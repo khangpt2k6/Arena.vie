@@ -257,12 +257,23 @@ def instrument(namespace, pairs, log, depth):
                 continue
 
 
-def run(reference, runner, script, starter_source):
-    """Returns (judged output lines, call log)."""
+def run(reference, runner, script, starter_source, later_source=None):
+    """Returns (judged output lines, call log).
+
+    `later_source` is for a problem whose starter only shows the first part,
+    such as a two part classic problem: Part 2 adds methods in its statement,
+    not in the starter. Its public methods join the contract where the starter
+    has no say, so a Part 2 call shows up in the log like any other. Helper
+    classes come along too, but their calls are nested inside an API call and
+    only outermost calls are logged.
+    """
     judged = io.StringIO()
     log = []
     depth = _Depth()
     pairs = contract(starter_source)
+    if later_source:
+        for pair, valued in contract(later_source).items():
+            pairs.setdefault(pair, valued)
 
     def emit(*parts, sep=" ", end="\n"):
         judged.write(sep.join(str(part) for part in parts) + end)

@@ -149,7 +149,7 @@ def execute_js(reference, runner, tests):
     return outputs
 
 
-def trace(reference, runner, starter, test_input):
+def trace(reference, runner, starter, test_input, later=None):
     """Attribute output lines and real method calls to the command that caused them.
 
     Every runner rebuilds its state from the first command, so running the
@@ -162,7 +162,7 @@ def trace(reference, runner, starter, test_input):
     seen_calls = []
     for index in range(1, len(lines) + 1):
         out, calls = record_calls.run(
-            reference, runner, chr(10).join(lines[:index]), starter
+            reference, runner, chr(10).join(lines[:index]), starter, later
         )
         if out[: len(seen_out)] != seen_out:
             raise SystemExit(
@@ -195,6 +195,9 @@ def fill_python(folder, slug, tests):
     reference = read(os.path.join(folder, slug + ".reference.py"))
     starter = read(os.path.join(folder, slug + ".starter.py"))
     runner = read(os.path.join(folder, slug + ".runner.py"))
+    # A classic problem's starter is Part 1 only. Its Part 2 methods are in the
+    # reference, and the trace should show them when a Part 2 case calls them.
+    later = reference if os.path.basename(os.path.normpath(folder)) == "classic" else None
 
     for test in tests:
         output = execute(reference, runner, test["input"])
@@ -207,7 +210,7 @@ def fill_python(folder, slug, tests):
         # be written into the test file.
         traceable = not test.get("perf") and command_count(test["input"]) <= TRACE_LIMIT
         if traceable:
-            test["steps"] = trace(reference, runner, starter, test["input"])
+            test["steps"] = trace(reference, runner, starter, test["input"], later)
         else:
             test.pop("steps", None)
 

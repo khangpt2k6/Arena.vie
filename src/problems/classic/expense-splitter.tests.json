@@ -235,27 +235,9 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'alice'"
-            ],
-            "returns": "1000"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'bob'"
-            ],
-            "returns": "0"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'carol'"
-            ],
-            "returns": "-1000"
+            "method": "simplify",
+            "args": [],
+            "returns": "['carol pays alice 1000']"
           }
         ]
       },
@@ -1500,27 +1482,9 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'alice'"
-            ],
-            "returns": "1000"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'bob'"
-            ],
-            "returns": "1000"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'carol'"
-            ],
-            "returns": "-2000"
+            "method": "simplify",
+            "args": [],
+            "returns": "['carol pays alice 1000', 'carol pays bob 1000']"
           }
         ]
       }
@@ -1667,27 +1631,9 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'alice'"
-            ],
-            "returns": "1000"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'bob'"
-            ],
-            "returns": "0"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'carol'"
-            ],
-            "returns": "-1000"
+            "method": "simplify",
+            "args": [],
+            "returns": "['carol pays alice 1000']"
           }
         ]
       }
@@ -1804,35 +1750,9 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'alice'"
-            ],
-            "returns": "6000"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'bob'"
-            ],
-            "returns": "-3800"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'carol'"
-            ],
-            "returns": "-2000"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'dave'"
-            ],
-            "returns": "-200"
+            "method": "simplify",
+            "args": [],
+            "returns": "['bob pays alice 3800', 'carol pays alice 2000', 'dave pays alice 200']"
           }
         ]
       },
@@ -1971,19 +1891,9 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'alice'"
-            ],
-            "returns": "0"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'bob'"
-            ],
-            "returns": "0"
+            "method": "simplify",
+            "args": [],
+            "returns": "[]"
           }
         ]
       }
@@ -2330,27 +2240,9 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'alice'"
-            ],
-            "returns": "500"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'bob'"
-            ],
-            "returns": "50"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'carol'"
-            ],
-            "returns": "-550"
+            "method": "simplify",
+            "args": [],
+            "returns": "['carol pays alice 500', 'carol pays bob 50']"
           }
         ]
       }
@@ -2430,11 +2322,9 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'alice'"
-            ],
-            "returns": "0"
+            "method": "simplify",
+            "args": [],
+            "returns": "[]"
           }
         ]
       }
@@ -2663,27 +2553,9 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'alice'"
-            ],
-            "returns": "200"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'bob'"
-            ],
-            "returns": "-100"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'carol'"
-            ],
-            "returns": "-100"
+            "method": "simplify",
+            "args": [],
+            "returns": "['bob pays alice 100', 'carol pays alice 100']"
           }
         ]
       }
@@ -2830,27 +2702,9 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'alice'"
-            ],
-            "returns": "66"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'bob'"
-            ],
-            "returns": "-33"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'carol'"
-            ],
-            "returns": "-33"
+            "method": "simplify",
+            "args": [],
+            "returns": "['bob pays alice 33', 'carol pays alice 33']"
           }
         ]
       }
@@ -2979,27 +2833,9 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'alice'"
-            ],
-            "returns": "0"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'bob'"
-            ],
-            "returns": "0"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'carol'"
-            ],
-            "returns": "0"
+            "method": "simplify",
+            "args": [],
+            "returns": "[]"
           }
         ]
       }
@@ -3146,27 +2982,9 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'alice'"
-            ],
-            "returns": "200"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'bob'"
-            ],
-            "returns": "-100"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'carol'"
-            ],
-            "returns": "-100"
+            "method": "simplify",
+            "args": [],
+            "returns": "['bob pays alice 100', 'carol pays alice 100']"
           }
         ]
       }
@@ -3288,19 +3106,9 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'alice'"
-            ],
-            "returns": "500"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'bob'"
-            ],
-            "returns": "-500"
+            "method": "simplify",
+            "args": [],
+            "returns": "['bob pays alice 500']"
           }
         ]
       }
@@ -3421,19 +3229,9 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'alice'"
-            ],
-            "returns": "0"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'bob'"
-            ],
-            "returns": "0"
+            "method": "simplify",
+            "args": [],
+            "returns": "[]"
           }
         ]
       }
@@ -3588,27 +3386,9 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'alice'"
-            ],
-            "returns": "600"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'bob'"
-            ],
-            "returns": "-300"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'carol'"
-            ],
-            "returns": "-300"
+            "method": "simplify",
+            "args": [],
+            "returns": "['bob pays alice 300', 'carol pays alice 300']"
           }
         ]
       }
@@ -3970,27 +3750,9 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'alice'"
-            ],
-            "returns": "900"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'bob'"
-            ],
-            "returns": "-900"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'carol'"
-            ],
-            "returns": "0"
+            "method": "simplify",
+            "args": [],
+            "returns": "['bob pays alice 900']"
           }
         ]
       }
@@ -4145,27 +3907,9 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'alice'"
-            ],
-            "returns": "500"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'bob'"
-            ],
-            "returns": "-300"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'carol'"
-            ],
-            "returns": "-200"
+            "method": "simplify",
+            "args": [],
+            "returns": "['bob pays alice 300', 'carol pays alice 200']"
           }
         ]
       }
@@ -4304,27 +4048,9 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'alice'"
-            ],
-            "returns": "670"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'bob'"
-            ],
-            "returns": "-330"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'carol'"
-            ],
-            "returns": "-340"
+            "method": "simplify",
+            "args": [],
+            "returns": "['carol pays alice 340', 'bob pays alice 330']"
           }
         ]
       }
@@ -4571,19 +4297,9 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'alice'"
-            ],
-            "returns": "750"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'bob'"
-            ],
-            "returns": "-750"
+            "method": "simplify",
+            "args": [],
+            "returns": "['bob pays alice 750']"
           }
         ]
       }
@@ -4714,27 +4430,9 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'alice'"
-            ],
-            "returns": "800"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'bob'"
-            ],
-            "returns": "-400"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'carol'"
-            ],
-            "returns": "-400"
+            "method": "simplify",
+            "args": [],
+            "returns": "['bob pays alice 400', 'carol pays alice 400']"
           }
         ]
       }
@@ -4856,19 +4554,9 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'alice'"
-            ],
-            "returns": "988"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'bob'"
-            ],
-            "returns": "-988"
+            "method": "simplify",
+            "args": [],
+            "returns": "['bob pays alice 988']"
           }
         ]
       }
@@ -5337,19 +5025,9 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'alice'"
-            ],
-            "returns": "0"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'bob'"
-            ],
-            "returns": "0"
+            "method": "simplify",
+            "args": [],
+            "returns": "[]"
           }
         ]
       }
@@ -5473,19 +5151,9 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'alice'"
-            ],
-            "returns": "300"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'bob'"
-            ],
-            "returns": "-300"
+            "method": "simplify",
+            "args": [],
+            "returns": "['bob pays alice 300']"
           }
         ]
       }
@@ -5625,19 +5293,9 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'alice'"
-            ],
-            "returns": "-450"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'bob'"
-            ],
-            "returns": "450"
+            "method": "simplify",
+            "args": [],
+            "returns": "['alice pays bob 450']"
           }
         ]
       }
@@ -5768,27 +5426,9 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'alice'"
-            ],
-            "returns": "-400"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'bob'"
-            ],
-            "returns": "0"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'carol'"
-            ],
-            "returns": "400"
+            "method": "simplify",
+            "args": [],
+            "returns": "['alice pays carol 400']"
           }
         ]
       }
@@ -6286,27 +5926,9 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'alice'"
-            ],
-            "returns": "50"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'bob'"
-            ],
-            "returns": "100"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'carol'"
-            ],
-            "returns": "-150"
+            "method": "simplify",
+            "args": [],
+            "returns": "['carol pays bob 100', 'carol pays alice 50']"
           }
         ]
       }
@@ -6397,19 +6019,9 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'alice'"
-            ],
-            "returns": "0"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'bob'"
-            ],
-            "returns": "0"
+            "method": "simplify",
+            "args": [],
+            "returns": "[]"
           }
         ]
       },
@@ -6524,27 +6136,9 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'alice'"
-            ],
-            "returns": "200"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'bob'"
-            ],
-            "returns": "-100"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'carol'"
-            ],
-            "returns": "-100"
+            "method": "simplify",
+            "args": [],
+            "returns": "['bob pays alice 100', 'carol pays alice 100']"
           }
         ]
       },
@@ -6590,27 +6184,9 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'alice'"
-            ],
-            "returns": "200"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'bob'"
-            ],
-            "returns": "-100"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'carol'"
-            ],
-            "returns": "-100"
+            "method": "simplify",
+            "args": [],
+            "returns": "['bob pays alice 100', 'carol pays alice 100']"
           }
         ]
       },
@@ -6741,27 +6317,9 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'alice'"
-            ],
-            "returns": "0"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'bob'"
-            ],
-            "returns": "0"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'carol'"
-            ],
-            "returns": "0"
+            "method": "simplify",
+            "args": [],
+            "returns": "[]"
           }
         ]
       },
@@ -6917,35 +6475,9 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'alice'"
-            ],
-            "returns": "200"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'bob'"
-            ],
-            "returns": "200"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'carol'"
-            ],
-            "returns": "-200"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'dave'"
-            ],
-            "returns": "-200"
+            "method": "simplify",
+            "args": [],
+            "returns": "['carol pays alice 200', 'dave pays bob 200']"
           }
         ]
       },
@@ -7183,35 +6715,9 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'alice'"
-            ],
-            "returns": "450"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'bob'"
-            ],
-            "returns": "50"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'carol'"
-            ],
-            "returns": "150"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'dave'"
-            ],
-            "returns": "-650"
+            "method": "simplify",
+            "args": [],
+            "returns": "['dave pays alice 450', 'dave pays carol 150', 'dave pays bob 50']"
           }
         ]
       }
@@ -7390,27 +6896,9 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'alice'"
-            ],
-            "returns": "0"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'bob'"
-            ],
-            "returns": "0"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'carol'"
-            ],
-            "returns": "0"
+            "method": "simplify",
+            "args": [],
+            "returns": "[]"
           }
         ]
       }
@@ -7718,27 +7206,9 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'alice'"
-            ],
-            "returns": "-373"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'bob'"
-            ],
-            "returns": "476"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'carol'"
-            ],
-            "returns": "-103"
+            "method": "simplify",
+            "args": [],
+            "returns": "['alice pays bob 373', 'carol pays bob 103']"
           }
         ]
       }
@@ -8006,19 +7476,9 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'alice'"
-            ],
-            "returns": "-466"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'bob'"
-            ],
-            "returns": "466"
+            "method": "simplify",
+            "args": [],
+            "returns": "['alice pays bob 466']"
           }
         ]
       }
@@ -8402,35 +7862,9 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'alice'"
-            ],
-            "returns": "-1560"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'bob'"
-            ],
-            "returns": "-359"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'carol'"
-            ],
-            "returns": "320"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'dave'"
-            ],
-            "returns": "1599"
+            "method": "simplify",
+            "args": [],
+            "returns": "['alice pays dave 1560', 'bob pays carol 320', 'bob pays dave 39']"
           }
         ]
       }
@@ -8863,35 +8297,9 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'alice'"
-            ],
-            "returns": "-3546"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'bob'"
-            ],
-            "returns": "-1689"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'carol'"
-            ],
-            "returns": "7886"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'dave'"
-            ],
-            "returns": "-2651"
+            "method": "simplify",
+            "args": [],
+            "returns": "['alice pays carol 3546', 'dave pays carol 2651', 'bob pays carol 1689']"
           }
         ]
       }
@@ -9223,35 +8631,9 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'alice'"
-            ],
-            "returns": "5100"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'bob'"
-            ],
-            "returns": "-68"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'carol'"
-            ],
-            "returns": "513"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'dave'"
-            ],
-            "returns": "-5545"
+            "method": "simplify",
+            "args": [],
+            "returns": "['dave pays alice 5100', 'dave pays carol 445', 'bob pays carol 68']"
           }
         ]
       }
@@ -9593,19 +8975,9 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'alice'"
-            ],
-            "returns": "-4266"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'bob'"
-            ],
-            "returns": "4266"
+            "method": "simplify",
+            "args": [],
+            "returns": "['alice pays bob 4266']"
           }
         ]
       }
@@ -9894,27 +9266,9 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'alice'"
-            ],
-            "returns": "17"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'bob'"
-            ],
-            "returns": "-235"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'carol'"
-            ],
-            "returns": "218"
+            "method": "simplify",
+            "args": [],
+            "returns": "['bob pays carol 218', 'bob pays alice 17']"
           }
         ]
       }
@@ -10152,27 +9506,9 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'alice'"
-            ],
-            "returns": "14"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'bob'"
-            ],
-            "returns": "-35"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'carol'"
-            ],
-            "returns": "21"
+            "method": "simplify",
+            "args": [],
+            "returns": "['bob pays carol 21', 'bob pays alice 14']"
           }
         ]
       }
@@ -10463,27 +9799,9 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'alice'"
-            ],
-            "returns": "-8"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'bob'"
-            ],
-            "returns": "1692"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'carol'"
-            ],
-            "returns": "-1684"
+            "method": "simplify",
+            "args": [],
+            "returns": "['carol pays bob 1684', 'alice pays bob 8']"
           }
         ]
       }
@@ -10738,27 +10056,9 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'alice'"
-            ],
-            "returns": "-1234"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'bob'"
-            ],
-            "returns": "1066"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'carol'"
-            ],
-            "returns": "168"
+            "method": "simplify",
+            "args": [],
+            "returns": "['alice pays bob 1066', 'alice pays carol 168']"
           }
         ]
       }
@@ -11075,19 +10375,9 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'alice'"
-            ],
-            "returns": "-4758"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'bob'"
-            ],
-            "returns": "4758"
+            "method": "simplify",
+            "args": [],
+            "returns": "['alice pays bob 4758']"
           }
         ]
       }
@@ -11419,35 +10709,9 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'alice'"
-            ],
-            "returns": "252"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'bob'"
-            ],
-            "returns": "-358"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'carol'"
-            ],
-            "returns": "-243"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'dave'"
-            ],
-            "returns": "349"
+            "method": "simplify",
+            "args": [],
+            "returns": "['bob pays dave 349', 'carol pays alice 243', 'bob pays alice 9']"
           }
         ]
       }
@@ -11744,35 +11008,9 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'alice'"
-            ],
-            "returns": "-1360"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'bob'"
-            ],
-            "returns": "389"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'carol'"
-            ],
-            "returns": "-667"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'dave'"
-            ],
-            "returns": "1638"
+            "method": "simplify",
+            "args": [],
+            "returns": "['alice pays dave 1360', 'carol pays bob 389', 'carol pays dave 278']"
           }
         ]
       }
@@ -12157,27 +11395,9 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'alice'"
-            ],
-            "returns": "-618"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'bob'"
-            ],
-            "returns": "1042"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'carol'"
-            ],
-            "returns": "-424"
+            "method": "simplify",
+            "args": [],
+            "returns": "['alice pays bob 618', 'carol pays bob 424']"
           }
         ]
       }
@@ -12510,27 +11730,9 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'alice'"
-            ],
-            "returns": "428"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'bob'"
-            ],
-            "returns": "-990"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'carol'"
-            ],
-            "returns": "562"
+            "method": "simplify",
+            "args": [],
+            "returns": "['bob pays carol 562', 'bob pays alice 428']"
           }
         ]
       }
@@ -12784,27 +11986,9 @@
         "calls": [
           {
             "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'alice'"
-            ],
-            "returns": "567"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'bob'"
-            ],
-            "returns": "2067"
-          },
-          {
-            "target": "ExpenseSharing",
-            "method": "net",
-            "args": [
-              "'carol'"
-            ],
-            "returns": "-2634"
+            "method": "simplify",
+            "args": [],
+            "returns": "['carol pays bob 2067', 'carol pays alice 567']"
           }
         ]
       }

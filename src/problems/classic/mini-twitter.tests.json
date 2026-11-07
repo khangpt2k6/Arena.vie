@@ -2832,7 +2832,17 @@
         "out": [
           "before 1 3 2,1"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed_before",
+            "args": [
+              "1",
+              "3"
+            ],
+            "returns": "[2, 1]"
+          }
+        ]
       },
       {
         "cmd": "Post 2 13",
@@ -2854,14 +2864,34 @@
         "out": [
           "before 1 3 2,1"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed_before",
+            "args": [
+              "1",
+              "3"
+            ],
+            "returns": "[2, 1]"
+          }
+        ]
       },
       {
         "cmd": "Before 1 1",
         "out": [
           "before 1 1 -"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed_before",
+            "args": [
+              "1",
+              "1"
+            ],
+            "returns": "[]"
+          }
+        ]
       }
     ],
     "expected": "feed 1 12,11,10,9,8,7,6,5,4,3\nbefore 1 3 2,1\nbefore 1 3 2,1\nbefore 1 1 -"
@@ -2996,7 +3026,17 @@
         "out": [
           "before 1 11 21,10,20"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed_before",
+            "args": [
+              "1",
+              "11"
+            ],
+            "returns": "[21, 10, 20]"
+          }
+        ]
       },
       {
         "cmd": "Unfollow 1 2",
@@ -3018,28 +3058,68 @@
         "out": [
           "before 1 11 10"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed_before",
+            "args": [
+              "1",
+              "11"
+            ],
+            "returns": "[10]"
+          }
+        ]
       },
       {
         "cmd": "Before 1 21",
         "out": [
           "before 1 21 10"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed_before",
+            "args": [
+              "1",
+              "21"
+            ],
+            "returns": "[10]"
+          }
+        ]
       },
       {
         "cmd": "Before 1 30",
         "out": [
           "before 1 30 11,10"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed_before",
+            "args": [
+              "1",
+              "30"
+            ],
+            "returns": "[11, 10]"
+          }
+        ]
       },
       {
         "cmd": "Before 1 20",
         "out": [
           "before 1 20 -"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed_before",
+            "args": [
+              "1",
+              "20"
+            ],
+            "returns": "[]"
+          }
+        ]
       }
     ],
     "expected": "feed 1 11,21,10,20\nbefore 1 11 21,10,20\nbefore 1 11 10\nbefore 1 21 10\nbefore 1 30 11,10\nbefore 1 20 -"
@@ -3287,7 +3367,17 @@
         "out": [
           "before 5 62 61,60"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed_before",
+            "args": [
+              "5",
+              "62"
+            ],
+            "returns": "[61, 60]"
+          }
+        ]
       },
       {
         "cmd": "Post 5 500",
@@ -3354,7 +3444,17 @@
         "out": [
           "before 5 62 61,60"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed_before",
+            "args": [
+              "5",
+              "62"
+            ],
+            "returns": "[61, 60]"
+          }
+        ]
       },
       {
         "cmd": "Feed 5",
@@ -3377,7 +3477,17 @@
         "out": [
           "before 5 64 63,62,61,60"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed_before",
+            "args": [
+              "5",
+              "64"
+            ],
+            "returns": "[63, 62, 61, 60]"
+          }
+        ]
       }
     ],
     "expected": "feed 5 71,70,69,68,67,66,65,64,63,62\nbefore 5 62 61,60\nbefore 5 62 61,60\nfeed 5 73,72,501,500,71,70,69,68,67,66\nbefore 5 64 63,62,61,60"
@@ -3662,7 +3772,17 @@
         "out": [
           "before 1 3 2,1,51,50"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed_before",
+            "args": [
+              "1",
+              "3"
+            ],
+            "returns": "[2, 1, 51, 50]"
+          }
+        ]
       },
       {
         "cmd": "Feed 1",
@@ -3685,7 +3805,17 @@
         "out": [
           "before 1 5 4,3,2,1,51,50"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed_before",
+            "args": [
+              "1",
+              "5"
+            ],
+            "returns": "[4, 3, 2, 1, 51, 50]"
+          }
+        ]
       }
     ],
     "expected": "feed 1 12,11,10,9,8,7,6,5,4,3\nbefore 1 3 2,1,51,50\nfeed 1 52,12,11,10,9,8,7,6,5,4\nbefore 1 5 4,3,2,1,51,50"
@@ -3819,28 +3949,68 @@
         "out": [
           "before 7 1 15,800,2,4,900"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed_before",
+            "args": [
+              "7",
+              "1"
+            ],
+            "returns": "[15, 800, 2, 4, 900]"
+          }
+        ]
       },
       {
         "cmd": "Before 7 800",
         "out": [
           "before 7 800 2,4,900"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed_before",
+            "args": [
+              "7",
+              "800"
+            ],
+            "returns": "[2, 4, 900]"
+          }
+        ]
       },
       {
         "cmd": "Before 7 2",
         "out": [
           "before 7 2 4,900"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed_before",
+            "args": [
+              "7",
+              "2"
+            ],
+            "returns": "[4, 900]"
+          }
+        ]
       },
       {
         "cmd": "Before 7 900",
         "out": [
           "before 7 900 -"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed_before",
+            "args": [
+              "7",
+              "900"
+            ],
+            "returns": "[]"
+          }
+        ]
       }
     ],
     "expected": "before 7 1 15,800,2,4,900\nbefore 7 800 2,4,900\nbefore 7 2 4,900\nbefore 7 900 -"
@@ -4125,21 +4295,51 @@
         "out": [
           "before 4 45 44,43,42,41,40"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed_before",
+            "args": [
+              "4",
+              "45"
+            ],
+            "returns": "[44, 43, 42, 41, 40]"
+          }
+        ]
       },
       {
         "cmd": "Before 4 44",
         "out": [
           "before 4 44 43,42,41,40"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed_before",
+            "args": [
+              "4",
+              "44"
+            ],
+            "returns": "[43, 42, 41, 40]"
+          }
+        ]
       },
       {
         "cmd": "Before 4 40",
         "out": [
           "before 4 40 -"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed_before",
+            "args": [
+              "4",
+              "40"
+            ],
+            "returns": "[]"
+          }
+        ]
       },
       {
         "cmd": "Unfollow 4 4",
@@ -4161,7 +4361,17 @@
         "out": [
           "before 4 50 49,48,47,46,45,44,43,42,41,40"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed_before",
+            "args": [
+              "4",
+              "50"
+            ],
+            "returns": "[49, 48, 47, 46, 45, 44, 43, 42, 41, 40]"
+          }
+        ]
       }
     ],
     "expected": "feed 4 54,53,52,51,50,49,48,47,46,45\nbefore 4 45 44,43,42,41,40\nbefore 4 44 43,42,41,40\nbefore 4 40 -\nbefore 4 50 49,48,47,46,45,44,43,42,41,40"
@@ -4295,35 +4505,85 @@
         "out": [
           "before 1 91 11,21"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed_before",
+            "args": [
+              "1",
+              "91"
+            ],
+            "returns": "[11, 21]"
+          }
+        ]
       },
       {
         "cmd": "Before 1 90",
         "out": [
           "before 1 90 21"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed_before",
+            "args": [
+              "1",
+              "90"
+            ],
+            "returns": "[21]"
+          }
+        ]
       },
       {
         "cmd": "Before 2 91",
         "out": [
           "before 2 91 21"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed_before",
+            "args": [
+              "2",
+              "91"
+            ],
+            "returns": "[21]"
+          }
+        ]
       },
       {
         "cmd": "Before 9 12",
         "out": [
           "before 9 12 91,90"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed_before",
+            "args": [
+              "9",
+              "12"
+            ],
+            "returns": "[91, 90]"
+          }
+        ]
       },
       {
         "cmd": "Before 3 22",
         "out": [
           "before 3 22 -"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Twitter",
+            "method": "feed_before",
+            "args": [
+              "3",
+              "22"
+            ],
+            "returns": "[]"
+          }
+        ]
       }
     ],
     "expected": "before 1 91 11,21\nbefore 1 90 21\nbefore 2 91 21\nbefore 9 12 91,90\nbefore 3 22 -"

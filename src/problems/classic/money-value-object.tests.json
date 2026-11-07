@@ -234,30 +234,11 @@
         "calls": [
           {
             "target": "Money",
-            "method": "__init__",
+            "method": "split",
             "args": [
-              "334",
-              "'USD'"
+              "3"
             ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "333",
-              "'USD'"
-            ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "333",
-              "'USD'"
-            ],
-            "returns": null
+            "returns": "[<Money>, <Money>, <Money>]"
           },
           {
             "target": "Money",
@@ -327,30 +308,11 @@
         "calls": [
           {
             "target": "Money",
-            "method": "__init__",
+            "method": "split",
             "args": [
-              "-33",
-              "'USD'"
+              "3"
             ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "-33",
-              "'USD'"
-            ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "-34",
-              "'USD'"
-            ],
-            "returns": null
+            "returns": "[<Money>, <Money>, <Money>]"
           },
           {
             "target": "Money",
@@ -2158,30 +2120,11 @@
         "calls": [
           {
             "target": "Money",
-            "method": "__init__",
+            "method": "split",
             "args": [
-              "34",
-              "'USD'"
+              "3"
             ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "33",
-              "'USD'"
-            ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "33",
-              "'USD'"
-            ],
-            "returns": null
+            "returns": "[<Money>, <Money>, <Money>]"
           },
           {
             "target": "Money",
@@ -2251,30 +2194,11 @@
         "calls": [
           {
             "target": "Money",
-            "method": "__init__",
+            "method": "split",
             "args": [
-              "334",
-              "'USD'"
+              "3"
             ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "333",
-              "'USD'"
-            ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "333",
-              "'USD'"
-            ],
-            "returns": null
+            "returns": "[<Money>, <Money>, <Money>]"
           },
           {
             "target": "Money",
@@ -2344,30 +2268,11 @@
         "calls": [
           {
             "target": "Money",
-            "method": "__init__",
+            "method": "split",
             "args": [
-              "1",
-              "'USD'"
+              "3"
             ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "0",
-              "'USD'"
-            ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "0",
-              "'USD'"
-            ],
-            "returns": null
+            "returns": "[<Money>, <Money>, <Money>]"
           },
           {
             "target": "Money",
@@ -2447,30 +2352,11 @@
         "calls": [
           {
             "target": "Money",
-            "method": "__init__",
+            "method": "split",
             "args": [
-              "300",
-              "'USD'"
+              "3"
             ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "300",
-              "'USD'"
-            ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "300",
-              "'USD'"
-            ],
-            "returns": null
+            "returns": "[<Money>, <Money>, <Money>]"
           },
           {
             "target": "Money",
@@ -2531,84 +2417,11 @@
         "calls": [
           {
             "target": "Money",
-            "method": "__init__",
+            "method": "split",
             "args": [
-              "100",
-              "'USD'"
+              "9"
             ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "100",
-              "'USD'"
-            ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "100",
-              "'USD'"
-            ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "100",
-              "'USD'"
-            ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "100",
-              "'USD'"
-            ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "100",
-              "'USD'"
-            ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "100",
-              "'USD'"
-            ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "100",
-              "'USD'"
-            ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "100",
-              "'USD'"
-            ],
-            "returns": null
+            "returns": "[<Money>, <Money>, <Money>, <Money>, <Money>, <Money>, <Money>, <Money>, <Money>]"
           },
           {
             "target": "Money",
@@ -2739,12 +2552,11 @@
         "calls": [
           {
             "target": "Money",
-            "method": "__init__",
+            "method": "split",
             "args": [
-              "900",
-              "'USD'"
+              "1"
             ],
-            "returns": null
+            "returns": "[<Money>]"
           },
           {
             "target": "Money",
@@ -2799,39 +2611,11 @@
         "calls": [
           {
             "target": "Money",
-            "method": "__init__",
+            "method": "split",
             "args": [
-              "0",
-              "'USD'"
+              "4"
             ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "0",
-              "'USD'"
-            ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "0",
-              "'USD'"
-            ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "0",
-              "'USD'"
-            ],
-            "returns": null
+            "returns": "[<Money>, <Money>, <Money>, <Money>]"
           },
           {
             "target": "Money",
@@ -2897,12 +2681,11 @@
         "calls": [
           {
             "target": "Money",
-            "method": "__init__",
+            "method": "split",
             "args": [
-              "0",
-              "'USD'"
+              "1"
             ],
-            "returns": null
+            "returns": "[<Money>]"
           },
           {
             "target": "Money",
@@ -2956,30 +2739,11 @@
         "calls": [
           {
             "target": "Money",
-            "method": "__init__",
+            "method": "split",
             "args": [
-              "-33",
-              "'USD'"
+              "3"
             ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "-33",
-              "'USD'"
-            ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "-34",
-              "'USD'"
-            ],
-            "returns": null
+            "returns": "[<Money>, <Money>, <Money>]"
           },
           {
             "target": "Money",
@@ -3048,21 +2812,11 @@
         "calls": [
           {
             "target": "Money",
-            "method": "__init__",
+            "method": "split",
             "args": [
-              "0",
-              "'EUR'"
+              "2"
             ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "-1",
-              "'EUR'"
-            ],
-            "returns": null
+            "returns": "[<Money>, <Money>]"
           },
           {
             "target": "Money",
@@ -3131,48 +2885,11 @@
         "calls": [
           {
             "target": "Money",
-            "method": "__init__",
+            "method": "split",
             "args": [
-              "1",
-              "'USD'"
+              "5"
             ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "0",
-              "'USD'"
-            ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "0",
-              "'USD'"
-            ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "0",
-              "'USD'"
-            ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "0",
-              "'USD'"
-            ],
-            "returns": null
+            "returns": "[<Money>, <Money>, <Money>, <Money>, <Money>]"
           },
           {
             "target": "Money",
@@ -3270,48 +2987,11 @@
         "calls": [
           {
             "target": "Money",
-            "method": "__init__",
+            "method": "split",
             "args": [
-              "1",
-              "'USD'"
+              "5"
             ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "1",
-              "'USD'"
-            ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "0",
-              "'USD'"
-            ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "0",
-              "'USD'"
-            ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "0",
-              "'USD'"
-            ],
-            "returns": null
+            "returns": "[<Money>, <Money>, <Money>, <Money>, <Money>]"
           },
           {
             "target": "Money",
@@ -3421,66 +3101,11 @@
         "calls": [
           {
             "target": "Money",
-            "method": "__init__",
+            "method": "split",
             "args": [
-              "1",
-              "'USD'"
+              "7"
             ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "1",
-              "'USD'"
-            ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "1",
-              "'USD'"
-            ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "0",
-              "'USD'"
-            ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "0",
-              "'USD'"
-            ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "0",
-              "'USD'"
-            ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "0",
-              "'USD'"
-            ],
-            "returns": null
+            "returns": "[<Money>, <Money>, <Money>, <Money>, <Money>, <Money>, <Money>]"
           },
           {
             "target": "Money",
@@ -3587,30 +3212,11 @@
         "calls": [
           {
             "target": "Money",
-            "method": "__init__",
+            "method": "split",
             "args": [
-              "1",
-              "'USD'"
+              "3"
             ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "1",
-              "'USD'"
-            ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "1",
-              "'USD'"
-            ],
-            "returns": null
+            "returns": "[<Money>, <Money>, <Money>]"
           },
           {
             "target": "Money",
@@ -3664,21 +3270,11 @@
         "calls": [
           {
             "target": "Money",
-            "method": "__init__",
+            "method": "split",
             "args": [
-              "2",
-              "'USD'"
+              "2"
             ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "1",
-              "'USD'"
-            ],
-            "returns": null
+            "returns": "[<Money>, <Money>]"
           },
           {
             "target": "Money",
@@ -3743,12 +3339,11 @@
         "calls": [
           {
             "target": "Money",
-            "method": "__init__",
+            "method": "split",
             "args": [
-              "100",
-              "'USD'"
+              "1"
             ],
-            "returns": null
+            "returns": "[<Money>]"
           },
           {
             "target": "Money",
@@ -3816,30 +3411,11 @@
         "calls": [
           {
             "target": "Money",
-            "method": "__init__",
+            "method": "split",
             "args": [
-              "34",
-              "'USD'"
+              "3"
             ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "33",
-              "'USD'"
-            ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "33",
-              "'USD'"
-            ],
-            "returns": null
+            "returns": "[<Money>, <Money>, <Money>]"
           },
           {
             "target": "Money",
@@ -3923,30 +3499,11 @@
         "calls": [
           {
             "target": "Money",
-            "method": "__init__",
+            "method": "split",
             "args": [
-              "34",
-              "'USD'"
+              "3"
             ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "33",
-              "'USD'"
-            ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "33",
-              "'USD'"
-            ],
-            "returns": null
+            "returns": "[<Money>, <Money>, <Money>]"
           },
           {
             "target": "Money",
@@ -5639,30 +5196,11 @@
         "calls": [
           {
             "target": "Money",
-            "method": "__init__",
+            "method": "split",
             "args": [
-              "167",
-              "'USD'"
+              "3"
             ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "167",
-              "'USD'"
-            ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "166",
-              "'USD'"
-            ],
-            "returns": null
+            "returns": "[<Money>, <Money>, <Money>]"
           },
           {
             "target": "Money",
@@ -5937,48 +5475,11 @@
         "calls": [
           {
             "target": "Money",
-            "method": "__init__",
+            "method": "split",
             "args": [
-              "-1999",
-              "'GBP'"
+              "5"
             ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "-2000",
-              "'GBP'"
-            ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "-2000",
-              "'GBP'"
-            ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "-2000",
-              "'GBP'"
-            ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "-2000",
-              "'GBP'"
-            ],
-            "returns": null
+            "returns": "[<Money>, <Money>, <Money>, <Money>, <Money>]"
           },
           {
             "target": "Money",
@@ -6572,12 +6073,11 @@
         "calls": [
           {
             "target": "Money",
-            "method": "__init__",
+            "method": "split",
             "args": [
-              "-250",
-              "'USD'"
+              "1"
             ],
-            "returns": null
+            "returns": "[<Money>]"
           },
           {
             "target": "Money",
@@ -6607,39 +6107,11 @@
         "calls": [
           {
             "target": "Money",
-            "method": "__init__",
+            "method": "split",
             "args": [
-              "371",
-              "'USD'"
+              "4"
             ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "371",
-              "'USD'"
-            ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "371",
-              "'USD'"
-            ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "371",
-              "'USD'"
-            ],
-            "returns": null
+            "returns": "[<Money>, <Money>, <Money>, <Money>]"
           },
           {
             "target": "Money",
@@ -7221,30 +6693,11 @@
         "calls": [
           {
             "target": "Money",
-            "method": "__init__",
+            "method": "split",
             "args": [
-              "0",
-              "'JPY'"
+              "3"
             ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "0",
-              "'JPY'"
-            ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "0",
-              "'JPY'"
-            ],
-            "returns": null
+            "returns": "[<Money>, <Money>, <Money>]"
           },
           {
             "target": "Money",
@@ -7781,21 +7234,11 @@
         "calls": [
           {
             "target": "Money",
-            "method": "__init__",
+            "method": "split",
             "args": [
-              "0",
-              "'GBP'"
+              "2"
             ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "0",
-              "'GBP'"
-            ],
-            "returns": null
+            "returns": "[<Money>, <Money>]"
           },
           {
             "target": "Money",
@@ -7935,39 +7378,11 @@
         "calls": [
           {
             "target": "Money",
-            "method": "__init__",
+            "method": "split",
             "args": [
-              "309",
-              "'GBP'"
+              "4"
             ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "309",
-              "'GBP'"
-            ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "308",
-              "'GBP'"
-            ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "308",
-              "'GBP'"
-            ],
-            "returns": null
+            "returns": "[<Money>, <Money>, <Money>, <Money>]"
           },
           {
             "target": "Money",
@@ -8086,39 +7501,11 @@
         "calls": [
           {
             "target": "Money",
-            "method": "__init__",
+            "method": "split",
             "args": [
-              "0",
-              "'GBP'"
+              "4"
             ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "0",
-              "'GBP'"
-            ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "0",
-              "'GBP'"
-            ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "0",
-              "'GBP'"
-            ],
-            "returns": null
+            "returns": "[<Money>, <Money>, <Money>, <Money>]"
           },
           {
             "target": "Money",
@@ -8720,12 +8107,11 @@
         "calls": [
           {
             "target": "Money",
-            "method": "__init__",
+            "method": "split",
             "args": [
-              "100",
-              "'GBP'"
+              "1"
             ],
-            "returns": null
+            "returns": "[<Money>]"
           },
           {
             "target": "Money",
@@ -10113,39 +9499,11 @@
         "calls": [
           {
             "target": "Money",
-            "method": "__init__",
+            "method": "split",
             "args": [
-              "1",
-              "'EUR'"
+              "4"
             ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "0",
-              "'EUR'"
-            ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "0",
-              "'EUR'"
-            ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "0",
-              "'EUR'"
-            ],
-            "returns": null
+            "returns": "[<Money>, <Money>, <Money>, <Money>]"
           },
           {
             "target": "Money",
@@ -10294,57 +9652,11 @@
         "calls": [
           {
             "target": "Money",
-            "method": "__init__",
+            "method": "split",
             "args": [
-              "42",
-              "'EUR'"
+              "6"
             ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "42",
-              "'EUR'"
-            ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "42",
-              "'EUR'"
-            ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "42",
-              "'EUR'"
-            ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "41",
-              "'EUR'"
-            ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "41",
-              "'EUR'"
-            ],
-            "returns": null
+            "returns": "[<Money>, <Money>, <Money>, <Money>, <Money>, <Money>]"
           },
           {
             "target": "Money",
@@ -10888,12 +10200,11 @@
         "calls": [
           {
             "target": "Money",
-            "method": "__init__",
+            "method": "split",
             "args": [
-              "-250",
-              "'GBP'"
+              "1"
             ],
-            "returns": null
+            "returns": "[<Money>]"
           },
           {
             "target": "Money",
@@ -10925,57 +10236,11 @@
         "calls": [
           {
             "target": "Money",
-            "method": "__init__",
+            "method": "split",
             "args": [
-              "-41",
-              "'GBP'"
+              "6"
             ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "-41",
-              "'GBP'"
-            ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "-42",
-              "'GBP'"
-            ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "-42",
-              "'GBP'"
-            ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "-42",
-              "'GBP'"
-            ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "-42",
-              "'GBP'"
-            ],
-            "returns": null
+            "returns": "[<Money>, <Money>, <Money>, <Money>, <Money>, <Money>]"
           },
           {
             "target": "Money",
@@ -11177,39 +10442,11 @@
         "calls": [
           {
             "target": "Money",
-            "method": "__init__",
+            "method": "split",
             "args": [
-              "0",
-              "'GBP'"
+              "4"
             ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "0",
-              "'GBP'"
-            ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "0",
-              "'GBP'"
-            ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "0",
-              "'GBP'"
-            ],
-            "returns": null
+            "returns": "[<Money>, <Money>, <Money>, <Money>]"
           },
           {
             "target": "Money",
@@ -11816,30 +11053,11 @@
         "calls": [
           {
             "target": "Money",
-            "method": "__init__",
+            "method": "split",
             "args": [
-              "34",
-              "'EUR'"
+              "3"
             ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "34",
-              "'EUR'"
-            ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "33",
-              "'EUR'"
-            ],
-            "returns": null
+            "returns": "[<Money>, <Money>, <Money>]"
           },
           {
             "target": "Money",
@@ -12207,30 +11425,11 @@
         "calls": [
           {
             "target": "Money",
-            "method": "__init__",
+            "method": "split",
             "args": [
-              "0",
-              "'USD'"
+              "3"
             ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "0",
-              "'USD'"
-            ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "-1",
-              "'USD'"
-            ],
-            "returns": null
+            "returns": "[<Money>, <Money>, <Money>]"
           },
           {
             "target": "Money",
@@ -12423,12 +11622,11 @@
         "calls": [
           {
             "target": "Money",
-            "method": "__init__",
+            "method": "split",
             "args": [
-              "-39996",
-              "'USD'"
+              "1"
             ],
-            "returns": null
+            "returns": "[<Money>]"
           },
           {
             "target": "Money",
@@ -13271,57 +12469,11 @@
         "calls": [
           {
             "target": "Money",
-            "method": "__init__",
+            "method": "split",
             "args": [
-              "0",
-              "'JPY'"
+              "6"
             ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "0",
-              "'JPY'"
-            ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "0",
-              "'JPY'"
-            ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "0",
-              "'JPY'"
-            ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "0",
-              "'JPY'"
-            ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "0",
-              "'JPY'"
-            ],
-            "returns": null
+            "returns": "[<Money>, <Money>, <Money>, <Money>, <Money>, <Money>]"
           },
           {
             "target": "Money",
@@ -13413,12 +12565,11 @@
         "calls": [
           {
             "target": "Money",
-            "method": "__init__",
+            "method": "split",
             "args": [
-              "100",
-              "'JPY'"
+              "1"
             ],
-            "returns": null
+            "returns": "[<Money>]"
           },
           {
             "target": "Money",
@@ -13447,30 +12598,11 @@
         "calls": [
           {
             "target": "Money",
-            "method": "__init__",
+            "method": "split",
             "args": [
-              "34",
-              "'JPY'"
+              "3"
             ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "33",
-              "'JPY'"
-            ],
-            "returns": null
-          },
-          {
-            "target": "Money",
-            "method": "__init__",
-            "args": [
-              "33",
-              "'JPY'"
-            ],
-            "returns": null
+            "returns": "[<Money>, <Money>, <Money>]"
           },
           {
             "target": "Money",

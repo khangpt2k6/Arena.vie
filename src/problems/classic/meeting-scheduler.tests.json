@@ -1418,14 +1418,36 @@
         "out": [
           "move m1 a"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "move",
+            "args": [
+              "'m1'",
+              "10",
+              "12"
+            ],
+            "returns": "'a'"
+          }
+        ]
       },
       {
         "cmd": "Move m1 13 14",
         "out": [
           "move m1 b"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "move",
+            "args": [
+              "'m1'",
+              "13",
+              "14"
+            ],
+            "returns": "'b'"
+          }
+        ]
       },
       {
         "cmd": "Book m3 9 10 8",
@@ -1451,7 +1473,18 @@
         "out": [
           "move m3 none"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "move",
+            "args": [
+              "'m3'",
+              "13",
+              "14"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Sched b",
@@ -1568,7 +1601,18 @@
         "out": [
           "move m1 mid"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "move",
+            "args": [
+              "'m1'",
+              "11",
+              "12"
+            ],
+            "returns": "'mid'"
+          }
+        ]
       },
       {
         "cmd": "Sched small",
@@ -1665,7 +1709,18 @@
         "out": [
           "move m1 a"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "move",
+            "args": [
+              "'m1'",
+              "10",
+              "11"
+            ],
+            "returns": "'a'"
+          }
+        ]
       },
       {
         "cmd": "Sched a",
@@ -1688,7 +1743,18 @@
         "out": [
           "move m1 a"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "move",
+            "args": [
+              "'m1'",
+              "9",
+              "12"
+            ],
+            "returns": "'a'"
+          }
+        ]
       },
       {
         "cmd": "Sched a",
@@ -1788,21 +1854,54 @@
         "out": [
           "move m1 none"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "move",
+            "args": [
+              "'m1'",
+              "13",
+              "14"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Move m1 14 13",
         "out": [
           "move m1 none"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "move",
+            "args": [
+              "'m1'",
+              "14",
+              "13"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Move zzz 15 16",
         "out": [
           "move zzz none"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "move",
+            "args": [
+              "'zzz'",
+              "15",
+              "16"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Sched a",
@@ -4705,7 +4804,18 @@
         "out": [
           "move m1 r1"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "move",
+            "args": [
+              "'m1'",
+              "10",
+              "11"
+            ],
+            "returns": "'r1'"
+          }
+        ]
       },
       {
         "cmd": "Sched r1",
@@ -4728,7 +4838,18 @@
         "out": [
           "move m1 r1"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "move",
+            "args": [
+              "'m1'",
+              "9",
+              "12"
+            ],
+            "returns": "'r1'"
+          }
+        ]
       },
       {
         "cmd": "Sched r1",
@@ -4809,7 +4930,18 @@
         "out": [
           "move m1 r1"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "move",
+            "args": [
+              "'m1'",
+              "15",
+              "16"
+            ],
+            "returns": "'r1'"
+          }
+        ]
       },
       {
         "cmd": "Sched r1",
@@ -4927,7 +5059,18 @@
         "out": [
           "move m1 none"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "move",
+            "args": [
+              "'m1'",
+              "11",
+              "12"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Sched r1",
@@ -4950,7 +5093,18 @@
         "out": [
           "move m1 none"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "move",
+            "args": [
+              "'m1'",
+              "11",
+              "11"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Sched r1",
@@ -5012,7 +5166,18 @@
         "out": [
           "move ghost none"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "move",
+            "args": [
+              "'ghost'",
+              "9",
+              "10"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Book m1 9 10 1",
@@ -5054,7 +5219,18 @@
         "out": [
           "move m1 none"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "move",
+            "args": [
+              "'m1'",
+              "9",
+              "10"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Sched r1",
@@ -5171,7 +5347,18 @@
         "out": [
           "move m2 big"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "move",
+            "args": [
+              "'m2'",
+              "9",
+              "10"
+            ],
+            "returns": "'big'"
+          }
+        ]
       },
       {
         "cmd": "Sched small",
@@ -5301,7 +5488,18 @@
         "out": [
           "move m1 big"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "move",
+            "args": [
+              "'m1'",
+              "13",
+              "14"
+            ],
+            "returns": "'big'"
+          }
+        ]
       },
       {
         "cmd": "Sched big",
@@ -5398,21 +5596,54 @@
         "out": [
           "move m1 r1"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "move",
+            "args": [
+              "'m1'",
+              "10",
+              "11"
+            ],
+            "returns": "'r1'"
+          }
+        ]
       },
       {
         "cmd": "Move m1 11 12",
         "out": [
           "move m1 r1"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "move",
+            "args": [
+              "'m1'",
+              "11",
+              "12"
+            ],
+            "returns": "'r1'"
+          }
+        ]
       },
       {
         "cmd": "Move m1 9 10",
         "out": [
           "move m1 r1"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "move",
+            "args": [
+              "'m1'",
+              "9",
+              "10"
+            ],
+            "returns": "'r1'"
+          }
+        ]
       },
       {
         "cmd": "Sched r1",
@@ -5493,7 +5724,18 @@
         "out": [
           "move m1 none"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "move",
+            "args": [
+              "'m1'",
+              "9",
+              "9"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Avail 9 10 1",
@@ -6430,7 +6672,18 @@
         "out": [
           "move m1 none"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "move",
+            "args": [
+              "'m1'",
+              "13",
+              "14"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Avail 16 18 2",
@@ -6492,14 +6745,36 @@
         "out": [
           "move m2 none"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "move",
+            "args": [
+              "'m2'",
+              "15",
+              "17"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Move m4 15 16",
         "out": [
           "move m4 none"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "move",
+            "args": [
+              "'m4'",
+              "15",
+              "16"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Book m5 10 11 2",
@@ -7010,7 +7285,18 @@
         "out": [
           "move m6 ra"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "move",
+            "args": [
+              "'m6'",
+              "15",
+              "16"
+            ],
+            "returns": "'ra'"
+          }
+        ]
       },
       {
         "cmd": "Avail 10 11 1",
@@ -7265,7 +7551,18 @@
         "out": [
           "move m1 rc"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "move",
+            "args": [
+              "'m1'",
+              "10",
+              "12"
+            ],
+            "returns": "'rc'"
+          }
+        ]
       },
       {
         "cmd": "Avail 10 13 1",
@@ -7487,7 +7784,18 @@
         "out": [
           "move m2 none"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "move",
+            "args": [
+              "'m2'",
+              "13",
+              "14"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Book m7 16 17 5",
@@ -8764,7 +9072,18 @@
         "out": [
           "move m1 rc"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "move",
+            "args": [
+              "'m1'",
+              "14",
+              "16"
+            ],
+            "returns": "'rc'"
+          }
+        ]
       },
       {
         "cmd": "Book m5 8 11 3",
@@ -8808,7 +9127,18 @@
         "out": [
           "move m4 none"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "move",
+            "args": [
+              "'m4'",
+              "9",
+              "12"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Avail 10 11 5",
@@ -9133,7 +9463,18 @@
         "out": [
           "move m0 none"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "move",
+            "args": [
+              "'m0'",
+              "8",
+              "8"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Avail 15 15 1",
@@ -9158,14 +9499,36 @@
         "out": [
           "move m0 ra"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "move",
+            "args": [
+              "'m0'",
+              "10",
+              "13"
+            ],
+            "returns": "'ra'"
+          }
+        ]
       },
       {
         "cmd": "Move m0 13 13",
         "out": [
           "move m0 none"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "move",
+            "args": [
+              "'m0'",
+              "13",
+              "13"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Avail 13 15 5",
@@ -9241,7 +9604,18 @@
         "out": [
           "move m1 none"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "move",
+            "args": [
+              "'m1'",
+              "16",
+              "19"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Sched rb",
@@ -9738,7 +10112,18 @@
         "out": [
           "move m1 none"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "move",
+            "args": [
+              "'m1'",
+              "16",
+              "16"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Cancel m4",
@@ -9780,7 +10165,18 @@
         "out": [
           "move m2 none"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "move",
+            "args": [
+              "'m2'",
+              "9",
+              "11"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Sched ghost",
@@ -10069,14 +10465,36 @@
         "out": [
           "move m2 none"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "move",
+            "args": [
+              "'m2'",
+              "9",
+              "10"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Move m0 12 13",
         "out": [
           "move m0 none"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "move",
+            "args": [
+              "'m0'",
+              "12",
+              "13"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Book m3 14 15 0",
@@ -10881,7 +11299,18 @@
         "out": [
           "move m0 none"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "move",
+            "args": [
+              "'m0'",
+              "12",
+              "12"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Book m3 8 10 3",
@@ -10939,7 +11368,18 @@
         "out": [
           "move m0 none"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "move",
+            "args": [
+              "'m0'",
+              "12",
+              "13"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Sched rc",
@@ -10997,7 +11437,18 @@
         "out": [
           "move m0 none"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "move",
+            "args": [
+              "'m0'",
+              "10",
+              "11"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Sched ghost",
@@ -11020,7 +11471,18 @@
         "out": [
           "move m3 none"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "move",
+            "args": [
+              "'m3'",
+              "15",
+              "15"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Cancel m0",
@@ -11059,7 +11521,18 @@
         "out": [
           "move m4 rc"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "move",
+            "args": [
+              "'m4'",
+              "15",
+              "18"
+            ],
+            "returns": "'rc'"
+          }
+        ]
       },
       {
         "cmd": "Sched ra",
@@ -11437,7 +11910,18 @@
         "out": [
           "move m4 ra"
         ],
-        "calls": []
+        "calls": [
+          {
+            "target": "Scheduler",
+            "method": "move",
+            "args": [
+              "'m4'",
+              "12",
+              "13"
+            ],
+            "returns": "'ra'"
+          }
+        ]
       },
       {
         "cmd": "Book m6 10 11 0",

@@ -152,7 +152,18 @@
       {
         "cmd": "Deal apple 2 1",
         "out": [],
-        "calls": []
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add_deal",
+            "args": [
+              "'apple'",
+              "2",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Add apple 5 100",
@@ -194,9 +205,9 @@
         "calls": [
           {
             "target": "Cart",
-            "method": "subtotal",
+            "method": "total",
             "args": [],
-            "returns": "500"
+            "returns": "400"
           }
         ]
       },
@@ -226,9 +237,9 @@
         "calls": [
           {
             "target": "Cart",
-            "method": "subtotal",
+            "method": "total",
             "args": [],
-            "returns": "600"
+            "returns": "400"
           }
         ]
       },
@@ -258,9 +269,9 @@
         "calls": [
           {
             "target": "Cart",
-            "method": "subtotal",
+            "method": "total",
             "args": [],
-            "returns": "1100"
+            "returns": "900"
           }
         ]
       }
@@ -289,7 +300,18 @@
       {
         "cmd": "Deal apple 1 1",
         "out": [],
-        "calls": []
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add_deal",
+            "args": [
+              "'apple'",
+              "1",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Add apple 1 300",
@@ -317,7 +339,7 @@
         "calls": [
           {
             "target": "Cart",
-            "method": "subtotal",
+            "method": "total",
             "args": [],
             "returns": "300"
           }
@@ -349,9 +371,9 @@
         "calls": [
           {
             "target": "Cart",
-            "method": "subtotal",
+            "method": "total",
             "args": [],
-            "returns": "600"
+            "returns": "300"
           }
         ]
       },
@@ -381,9 +403,9 @@
         "calls": [
           {
             "target": "Cart",
-            "method": "subtotal",
+            "method": "total",
             "args": [],
-            "returns": "900"
+            "returns": "600"
           }
         ]
       },
@@ -413,9 +435,9 @@
         "calls": [
           {
             "target": "Cart",
-            "method": "subtotal",
+            "method": "total",
             "args": [],
-            "returns": "1200"
+            "returns": "600"
           }
         ]
       },
@@ -473,7 +495,18 @@
       {
         "cmd": "Deal milk 3 1",
         "out": [],
-        "calls": []
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add_deal",
+            "args": [
+              "'milk'",
+              "3",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Total",
@@ -483,7 +516,7 @@
         "calls": [
           {
             "target": "Cart",
-            "method": "subtotal",
+            "method": "total",
             "args": [],
             "returns": "0"
           }
@@ -515,7 +548,7 @@
         "calls": [
           {
             "target": "Cart",
-            "method": "subtotal",
+            "method": "total",
             "args": [],
             "returns": "400"
           }
@@ -524,7 +557,18 @@
       {
         "cmd": "Deal bread 1 1",
         "out": [],
-        "calls": []
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add_deal",
+            "args": [
+              "'bread'",
+              "1",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Total",
@@ -534,9 +578,9 @@
         "calls": [
           {
             "target": "Cart",
-            "method": "subtotal",
+            "method": "total",
             "args": [],
-            "returns": "400"
+            "returns": "200"
           }
         ]
       },
@@ -566,9 +610,9 @@
         "calls": [
           {
             "target": "Cart",
-            "method": "subtotal",
+            "method": "total",
             "args": [],
-            "returns": "1200"
+            "returns": "800"
           }
         ]
       },
@@ -611,7 +655,18 @@
       {
         "cmd": "Deal eggs 2 1",
         "out": [],
-        "calls": []
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add_deal",
+            "args": [
+              "'eggs'",
+              "2",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Add eggs 3 50",
@@ -639,9 +694,9 @@
         "calls": [
           {
             "target": "Cart",
-            "method": "subtotal",
+            "method": "total",
             "args": [],
-            "returns": "150"
+            "returns": "100"
           }
         ]
       },
@@ -670,7 +725,7 @@
         "calls": [
           {
             "target": "Cart",
-            "method": "subtotal",
+            "method": "total",
             "args": [],
             "returns": "0"
           }
@@ -702,9 +757,9 @@
         "calls": [
           {
             "target": "Cart",
-            "method": "subtotal",
+            "method": "total",
             "args": [],
-            "returns": "300"
+            "returns": "200"
           }
         ]
       },
@@ -730,7 +785,7 @@
         "calls": [
           {
             "target": "Cart",
-            "method": "subtotal",
+            "method": "total",
             "args": [],
             "returns": "0"
           }
@@ -762,9 +817,9 @@
         "calls": [
           {
             "target": "Cart",
-            "method": "subtotal",
+            "method": "total",
             "args": [],
-            "returns": "150"
+            "returns": "100"
           }
         ]
       }
@@ -811,7 +866,18 @@
       {
         "cmd": "Deal apple 2 1",
         "out": [],
-        "calls": []
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add_deal",
+            "args": [
+              "'apple'",
+              "2",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Total",
@@ -821,16 +887,27 @@
         "calls": [
           {
             "target": "Cart",
-            "method": "subtotal",
+            "method": "total",
             "args": [],
-            "returns": "600"
+            "returns": "400"
           }
         ]
       },
       {
         "cmd": "Deal apple 1 1",
         "out": [],
-        "calls": []
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add_deal",
+            "args": [
+              "'apple'",
+              "1",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Total",
@@ -840,16 +917,27 @@
         "calls": [
           {
             "target": "Cart",
-            "method": "subtotal",
+            "method": "total",
             "args": [],
-            "returns": "600"
+            "returns": "300"
           }
         ]
       },
       {
         "cmd": "Deal apple 5 1",
         "out": [],
-        "calls": []
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add_deal",
+            "args": [
+              "'apple'",
+              "5",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Total",
@@ -859,9 +947,9 @@
         "calls": [
           {
             "target": "Cart",
-            "method": "subtotal",
+            "method": "total",
             "args": [],
-            "returns": "600"
+            "returns": "500"
           }
         ]
       },
@@ -904,7 +992,18 @@
       {
         "cmd": "Deal apple 1 1",
         "out": [],
-        "calls": []
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add_deal",
+            "args": [
+              "'apple'",
+              "1",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Add apple 2 100",
@@ -932,9 +1031,9 @@
         "calls": [
           {
             "target": "Cart",
-            "method": "subtotal",
+            "method": "total",
             "args": [],
-            "returns": "200"
+            "returns": "100"
           }
         ]
       },
@@ -964,9 +1063,9 @@
         "calls": [
           {
             "target": "Cart",
-            "method": "subtotal",
+            "method": "total",
             "args": [],
-            "returns": "1200"
+            "returns": "600"
           }
         ]
       },
@@ -995,9 +1094,9 @@
         "calls": [
           {
             "target": "Cart",
-            "method": "subtotal",
+            "method": "total",
             "args": [],
-            "returns": "900"
+            "returns": "600"
           }
         ]
       },
@@ -1041,7 +1140,18 @@
       {
         "cmd": "Deal pen 3 2",
         "out": [],
-        "calls": []
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add_deal",
+            "args": [
+              "'pen'",
+              "3",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Add pen 4 10",
@@ -1069,7 +1179,7 @@
         "calls": [
           {
             "target": "Cart",
-            "method": "subtotal",
+            "method": "total",
             "args": [],
             "returns": "40"
           }
@@ -1101,9 +1211,9 @@
         "calls": [
           {
             "target": "Cart",
-            "method": "subtotal",
+            "method": "total",
             "args": [],
-            "returns": "50"
+            "returns": "30"
           }
         ]
       },
@@ -1133,9 +1243,9 @@
         "calls": [
           {
             "target": "Cart",
-            "method": "subtotal",
+            "method": "total",
             "args": [],
-            "returns": "90"
+            "returns": "70"
           }
         ]
       },
@@ -1165,9 +1275,9 @@
         "calls": [
           {
             "target": "Cart",
-            "method": "subtotal",
+            "method": "total",
             "args": [],
-            "returns": "100"
+            "returns": "60"
           }
         ]
       },
@@ -1224,12 +1334,34 @@
       {
         "cmd": "Deal apple 2 1",
         "out": [],
-        "calls": []
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add_deal",
+            "args": [
+              "'apple'",
+              "2",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Deal milk 1 1",
         "out": [],
-        "calls": []
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add_deal",
+            "args": [
+              "'milk'",
+              "1",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Add apple 3 100",
@@ -1325,9 +1457,9 @@
         "calls": [
           {
             "target": "Cart",
-            "method": "subtotal",
+            "method": "total",
             "args": [],
-            "returns": "900"
+            "returns": "700"
           }
         ]
       },
@@ -1356,9 +1488,9 @@
         "calls": [
           {
             "target": "Cart",
-            "method": "subtotal",
+            "method": "total",
             "args": [],
-            "returns": "800"
+            "returns": "600"
           }
         ]
       },
@@ -1410,7 +1542,7 @@
         "calls": [
           {
             "target": "Cart",
-            "method": "subtotal",
+            "method": "total",
             "args": [],
             "returns": "0"
           }
@@ -1419,7 +1551,18 @@
       {
         "cmd": "Deal apple 1 1",
         "out": [],
-        "calls": []
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add_deal",
+            "args": [
+              "'apple'",
+              "1",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Total",
@@ -1429,7 +1572,7 @@
         "calls": [
           {
             "target": "Cart",
-            "method": "subtotal",
+            "method": "total",
             "args": [],
             "returns": "0"
           }
@@ -1479,7 +1622,7 @@
         "calls": [
           {
             "target": "Cart",
-            "method": "subtotal",
+            "method": "total",
             "args": [],
             "returns": "0"
           }
@@ -13427,12 +13570,34 @@
       {
         "cmd": "Deal bread 1 1",
         "out": [],
-        "calls": []
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add_deal",
+            "args": [
+              "'bread'",
+              "1",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Deal apple 2 1",
         "out": [],
-        "calls": []
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add_deal",
+            "args": [
+              "'apple'",
+              "2",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Sub",
@@ -13451,7 +13616,18 @@
       {
         "cmd": "Deal eggs 2 1",
         "out": [],
-        "calls": []
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add_deal",
+            "args": [
+              "'eggs'",
+              "2",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Add bread 7 50",
@@ -13520,12 +13696,34 @@
       {
         "cmd": "Deal milk 2 1",
         "out": [],
-        "calls": []
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add_deal",
+            "args": [
+              "'milk'",
+              "2",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Deal bread 1 1",
         "out": [],
-        "calls": []
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add_deal",
+            "args": [
+              "'bread'",
+              "1",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Add milk 7 150",
@@ -13566,7 +13764,18 @@
       {
         "cmd": "Deal bread 2 1",
         "out": [],
-        "calls": []
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add_deal",
+            "args": [
+              "'bread'",
+              "2",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Rem eggs 2",
@@ -13588,12 +13797,34 @@
       {
         "cmd": "Deal milk 1 1",
         "out": [],
-        "calls": []
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add_deal",
+            "args": [
+              "'milk'",
+              "1",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Deal eggs 1 1",
         "out": [],
-        "calls": []
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add_deal",
+            "args": [
+              "'eggs'",
+              "1",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Add apple 7 0",
@@ -13687,9 +13918,9 @@
         "calls": [
           {
             "target": "Cart",
-            "method": "subtotal",
+            "method": "total",
             "args": [],
-            "returns": "13488"
+            "returns": "8742"
           }
         ]
       }
@@ -13723,7 +13954,7 @@
         "calls": [
           {
             "target": "Cart",
-            "method": "subtotal",
+            "method": "total",
             "args": [],
             "returns": "0"
           }
@@ -13750,7 +13981,18 @@
       {
         "cmd": "Deal bread 2 1",
         "out": [],
-        "calls": []
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add_deal",
+            "args": [
+              "'bread'",
+              "2",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Rem eggs 99",
@@ -13772,7 +14014,18 @@
       {
         "cmd": "Deal milk 2 1",
         "out": [],
-        "calls": []
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add_deal",
+            "args": [
+              "'milk'",
+              "2",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Add bread 4 150",
@@ -13863,7 +14116,18 @@
       {
         "cmd": "Deal bread 1 1",
         "out": [],
-        "calls": []
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add_deal",
+            "args": [
+              "'bread'",
+              "1",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Rem apple 5",
@@ -13919,7 +14183,18 @@
       {
         "cmd": "Deal eggs 3 2",
         "out": [],
-        "calls": []
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add_deal",
+            "args": [
+              "'eggs'",
+              "3",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Add bread 7 150",
@@ -13997,9 +14272,9 @@
         "calls": [
           {
             "target": "Cart",
-            "method": "subtotal",
+            "method": "total",
             "args": [],
-            "returns": "2150"
+            "returns": "1250"
           }
         ]
       },
@@ -14011,9 +14286,9 @@
         "calls": [
           {
             "target": "Cart",
-            "method": "subtotal",
+            "method": "total",
             "args": [],
-            "returns": "2150"
+            "returns": "1250"
           }
         ]
       },
@@ -14025,9 +14300,9 @@
         "calls": [
           {
             "target": "Cart",
-            "method": "subtotal",
+            "method": "total",
             "args": [],
-            "returns": "2150"
+            "returns": "1250"
           }
         ]
       },
@@ -14039,9 +14314,9 @@
         "calls": [
           {
             "target": "Cart",
-            "method": "subtotal",
+            "method": "total",
             "args": [],
-            "returns": "2150"
+            "returns": "1250"
           }
         ]
       },
@@ -14053,9 +14328,9 @@
         "calls": [
           {
             "target": "Cart",
-            "method": "subtotal",
+            "method": "total",
             "args": [],
-            "returns": "2150"
+            "returns": "1250"
           }
         ]
       },
@@ -14067,9 +14342,9 @@
         "calls": [
           {
             "target": "Cart",
-            "method": "subtotal",
+            "method": "total",
             "args": [],
-            "returns": "2150"
+            "returns": "1250"
           }
         ]
       },
@@ -14113,9 +14388,9 @@
         "calls": [
           {
             "target": "Cart",
-            "method": "subtotal",
+            "method": "total",
             "args": [],
-            "returns": "2150"
+            "returns": "1250"
           }
         ]
       }
@@ -14167,7 +14442,7 @@
         "calls": [
           {
             "target": "Cart",
-            "method": "subtotal",
+            "method": "total",
             "args": [],
             "returns": "2997"
           }
@@ -14213,7 +14488,7 @@
         "calls": [
           {
             "target": "Cart",
-            "method": "subtotal",
+            "method": "total",
             "args": [],
             "returns": "2997"
           }
@@ -14227,7 +14502,7 @@
         "calls": [
           {
             "target": "Cart",
-            "method": "subtotal",
+            "method": "total",
             "args": [],
             "returns": "2997"
           }
@@ -14236,7 +14511,18 @@
       {
         "cmd": "Deal milk 3 1",
         "out": [],
-        "calls": []
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add_deal",
+            "args": [
+              "'milk'",
+              "3",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Total",
@@ -14246,7 +14532,7 @@
         "calls": [
           {
             "target": "Cart",
-            "method": "subtotal",
+            "method": "total",
             "args": [],
             "returns": "2997"
           }
@@ -14309,7 +14595,18 @@
       {
         "cmd": "Deal apple 1 1",
         "out": [],
-        "calls": []
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add_deal",
+            "args": [
+              "'apple'",
+              "1",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Total",
@@ -14319,9 +14616,9 @@
         "calls": [
           {
             "target": "Cart",
-            "method": "subtotal",
+            "method": "total",
             "args": [],
-            "returns": "7193"
+            "returns": "6144"
           }
         ]
       },
@@ -14346,12 +14643,34 @@
       {
         "cmd": "Deal milk 1 2",
         "out": [],
-        "calls": []
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add_deal",
+            "args": [
+              "'milk'",
+              "1",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Deal apple 3 1",
         "out": [],
-        "calls": []
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add_deal",
+            "args": [
+              "'apple'",
+              "3",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Total",
@@ -14361,9 +14680,9 @@
         "calls": [
           {
             "target": "Cart",
-            "method": "subtotal",
+            "method": "total",
             "args": [],
-            "returns": "20180"
+            "returns": "20080"
           }
         ]
       },
@@ -14425,9 +14744,9 @@
         "calls": [
           {
             "target": "Cart",
-            "method": "subtotal",
+            "method": "total",
             "args": [],
-            "returns": "21179"
+            "returns": "21079"
           }
         ]
       }
@@ -14461,7 +14780,7 @@
         "calls": [
           {
             "target": "Cart",
-            "method": "subtotal",
+            "method": "total",
             "args": [],
             "returns": "0"
           }
@@ -14487,7 +14806,18 @@
       {
         "cmd": "Deal eggs 3 1",
         "out": [],
-        "calls": []
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add_deal",
+            "args": [
+              "'eggs'",
+              "3",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Rem apple 2",
@@ -14563,17 +14893,50 @@
       {
         "cmd": "Deal eggs 1 2",
         "out": [],
-        "calls": []
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add_deal",
+            "args": [
+              "'eggs'",
+              "1",
+              "2"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Deal bread 2 1",
         "out": [],
-        "calls": []
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add_deal",
+            "args": [
+              "'bread'",
+              "2",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Deal milk 3 1",
         "out": [],
-        "calls": []
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add_deal",
+            "args": [
+              "'milk'",
+              "3",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Add milk 1 50",
@@ -14672,16 +15035,27 @@
         "calls": [
           {
             "target": "Cart",
-            "method": "subtotal",
+            "method": "total",
             "args": [],
-            "returns": "6993"
+            "returns": "5994"
           }
         ]
       },
       {
         "cmd": "Deal apple 2 1",
         "out": [],
-        "calls": []
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add_deal",
+            "args": [
+              "'apple'",
+              "2",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Add apple 7 50",
@@ -14704,12 +15078,34 @@
       {
         "cmd": "Deal apple 2 1",
         "out": [],
-        "calls": []
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add_deal",
+            "args": [
+              "'apple'",
+              "2",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Deal bread 2 1",
         "out": [],
-        "calls": []
+        "calls": [
+          {
+            "target": "Cart",
+            "method": "add_deal",
+            "args": [
+              "'bread'",
+              "2",
+              "1"
+            ],
+            "returns": null
+          }
+        ]
       },
       {
         "cmd": "Rem milk 99",
@@ -14785,9 +15181,9 @@
         "calls": [
           {
             "target": "Cart",
-            "method": "subtotal",
+            "method": "total",
             "args": [],
-            "returns": "5345"
+            "returns": "3247"
           }
         ]
       }
