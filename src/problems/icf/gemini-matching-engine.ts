@@ -49,6 +49,10 @@ book and reports every trade.</p>
 const source = `
 <p>This was the take-home Gemini's Engine team sent from about 2020 to 2023.
 Level 1 is the original prompt.</p>
+<p>LeetCode 1801, Number of Orders in the Backlog, is the algorithmic core
+of level 1: the same two heaps and partial fills, without order ids or
+trade reports. Prep lists for Gemini's online assessment carry it, but no
+report quotes it as an OA question.</p>
 `
 
 export const geminiMatchingEngine: Problem = {

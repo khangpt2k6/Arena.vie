@@ -72,6 +72,12 @@ code printed <code>12.4521000</code>. A third was <code>52.67656</code>.</p>
 <p>Gemini's own API sends every price and amount as a string and tells clients
 never to parse them as floats. In the real round you have to ask how many
 decimals to print and how to round. This statement answers both.</p>
+<p>The graph core of level 2 is LeetCode 399, Evaluate Division, with
+currencies in place of variables. Amazon asks that graph too. An SDE intern
+candidate in Haifa, interviewed in February 2026, wrote on
+<a href="https://www.glassdoor.com/Interview/Amazon-Interview-E6036-RVW105921578.htm" target="_blank" rel="noreferrer">Glassdoor</a>
+that one of two coding questions was converting units using a graph, the
+same ratio search with units in place of currencies.</p>
 `
 
 export const geminiCurrencyConverter: Problem = {
@@ -79,7 +85,7 @@ export const geminiCurrencyConverter: Problem = {
   title: 'Currency Converter to USD',
   difficulty: 'Medium',
   budgetMinutes: 40,
-  companies: ['gemini'],
+  companies: ['gemini', 'amazon'],
   category: 'icf',
   group: 'simulation',
   topics: ['Decimal arithmetic', 'Rounding', 'Graphs', 'Backtracking'],

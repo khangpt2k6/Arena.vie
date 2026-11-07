@@ -46,8 +46,8 @@ here follow the report: one route, then the best rate over several, then the
 route behind it. The constraints, the answers for an unknown or identical
 currency, and the guarantee that the best route is unique are this version's
 choices.</p>
-<p>Exchange Rates on this site is LeetCode 399: quotes there work both ways
-and every chain gives the same rate, so any route is the answer. Here quotes
+<p>Level 2 of Currency Converter on this site is LeetCode 399: quotes there
+work both ways and every chain gives the same rate, so any route is the answer. Here quotes
 are one way and routes can disagree, so which route you take matters.</p>
 <p>Google asked a close relative in an intern loop. A 1point3acres thread of
 16 October 2025,
@@ -296,7 +296,7 @@ state a tie rule (fewest quotes, say) if you are asked to handle ties.</p>
 
 <h3>Follow-ups interviewers push</h3>
 <ul>
-  <li><strong>Two-way quotes with consistent rates.</strong> LeetCode 399, Exchange Rates on this site. Any route gives the same answer, so a weighted union-find answers each query in close to constant time.</li>
+  <li><strong>Two-way quotes with consistent rates.</strong> LeetCode 399, level 2 of Currency Converter on this site. Any route gives the same answer, so a weighted union-find answers each query in close to constant time.</li>
   <li><strong>Cycles, and arbitrage.</strong> A cycle whose product is above 1 is a negative cycle on <code>-log(value)</code>. Bellman-Ford finds one in <code>O(V * E)</code>: if one more round after <code>V - 1</code> rounds of relaxation still improves something, there is arbitrage. Without such a cycle, Bellman-Ford also gives the best rate.</li>
   <li><strong>Many queries on one set of quotes.</strong> Build the index and a topological order once. For a fixed target, one backward pass gives the best rate from every source. For all pairs on a small graph, run the pass from each source.</li>
   <li><strong>Fees per hop.</strong> A fixed fee per conversion makes the result depend on the amount, not just the rate, so the pass has to carry amounts. A percentage fee is just a smaller value.</li>

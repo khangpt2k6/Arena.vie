@@ -72,6 +72,10 @@ needed, one per connected group of houses: level 1 under another name.</p>
 <a href="https://www.1point3acres.com/interview/problems/company/meta" target="_blank" rel="noreferrer">1point3acres Meta question bank</a>
 lists a Number of Islands variant where the grid is reached through an
 API, one onsite report from August 2026, no level given.</p>
+<p>Gemini: prep-site lists (TechPrep, Dataford) that collect questions for
+Gemini's online assessment include LeetCode 200, framed there as counting
+pods of desks on a trading floor. No round report quotes that prompt, so
+treat level 1 as likely practice rather than a known question.</p>
 `
 
 export const microsoftNumberOfIslands: Problem = {
@@ -79,7 +83,7 @@ export const microsoftNumberOfIslands: Problem = {
   title: 'Number of Islands, Then Islands as Land Arrives',
   difficulty: 'Medium',
   budgetMinutes: 40,
-  companies: ['microsoft', 'doordash', 'google', 'linkedin', 'tesla', 'amazon', 'servicenow', 'meta'],
+  companies: ['microsoft', 'doordash', 'google', 'linkedin', 'tesla', 'amazon', 'servicenow', 'meta', 'gemini'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Graphs', 'BFS', 'DFS', 'Union-find', 'Matrix'],

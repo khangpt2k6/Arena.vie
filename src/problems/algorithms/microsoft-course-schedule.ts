@@ -62,6 +62,17 @@ promised to have no cycles.</p>
 <p>LeetCode 210 is also on MongoDB's LeetCode company list (the
 <a href="https://github.com/snehasishroy/leetcode-companywise-interview-questions/tree/master/mongodb" target="_blank" rel="noreferrer">GitHub snapshot</a>
 updated in August 2026), with no dated report or level.</p>
+<p>Intuit asks level 2 in another shape. PracHub lists
+<a href="https://prachub.com/interview-questions/produce-valid-student-lineup-from-parent-array" target="_blank" rel="noreferrer">"Produce valid student lineup from parent array"</a>
+as an Intuit Software Engineer online assessment question dated 11 February
+2026: a parent array with <code>-1</code> for the roots, every parent ahead
+of its children, and the lexicographically smallest valid order. That is
+level 2 where each job waits on at most one other, so the same min-heap
+answers it. A
+<a href="https://www.1point3acres.com/interview/thread/1163280" target="_blank" rel="noreferrer">1point3acres summary</a>
+of a US new grad Intuit OA (30 January 2026) mentions a Student Arrangement
+question that may be the same one. Both are full time OAs, and the full
+statement is locked.</p>
 `
 
 export const microsoftCourseSchedule: Problem = {
@@ -69,7 +80,7 @@ export const microsoftCourseSchedule: Problem = {
   title: 'Job Dependencies, Then Race Results',
   difficulty: 'Medium',
   budgetMinutes: 40,
-  companies: ['microsoft', 'google', 'linkedin', 'tesla', 'adobe', 'amazon', 'mongodb'],
+  companies: ['microsoft', 'google', 'linkedin', 'tesla', 'adobe', 'amazon', 'mongodb', 'intuit'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Graphs', 'Topological sort', 'BFS', 'Heap'],

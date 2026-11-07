@@ -1,5 +1,4 @@
 import { geminiBatchSettlements } from './algorithms/gemini-batch-settlements'
-import { geminiExchangeRates } from './algorithms/gemini-exchange-rates'
 import { geminiExpandString } from './algorithms/gemini-expand-string'
 import { decagonCsatTracker } from './algorithms/decagon-csat-tracker'
 import { decagonRecipeCart } from './algorithms/decagon-recipe-cart'
@@ -8,9 +7,7 @@ import { decagonTicTacToeGames } from './algorithms/decagon-tic-tac-toe-games'
 import { geminiGroupAnagrams } from './algorithms/gemini-group-anagrams'
 import { geminiMakerFees } from './algorithms/gemini-maker-fees'
 import { geminiNetFlowWindows } from './algorithms/gemini-net-flow-windows'
-import { geminiOrderBacklog } from './algorithms/gemini-order-backlog'
 import { geminiStringCompression } from './algorithms/gemini-string-compression'
-import { geminiTradingDesks } from './algorithms/gemini-trading-desks'
 import { hubspotFrequentSubstring } from './algorithms/hubspot-frequent-substring'
 import { ripplingDocumentWords } from './algorithms/rippling-document-words'
 import { ripplingParenthesesDepth } from './algorithms/rippling-parentheses-depth'
@@ -28,7 +25,6 @@ import { intuitPalindromeCost } from './algorithms/intuit-palindrome-cost'
 import { intuitDungeonGame } from './algorithms/intuit-dungeon-game'
 import { intuitLfuCache } from './algorithms/intuit-lfu-cache'
 import { intuitSafestPath } from './algorithms/intuit-safest-path'
-import { intuitStudentLineup } from './algorithms/intuit-student-lineup'
 import { microsoftBlockAllocator } from './algorithms/microsoft-block-allocator'
 import { microsoftStockTrading } from './algorithms/microsoft-stock-trading'
 import { microsoftEventCooldown } from './algorithms/microsoft-event-cooldown'
@@ -111,7 +107,6 @@ import { teslaWorkerSlots } from './algorithms/tesla-worker-slots'
 import { teslaShortestBridge } from './algorithms/tesla-shortest-bridge'
 import { teslaSolarPanelFit } from './algorithms/tesla-solar-panel-fit'
 import { atmCashDispenser } from './classic/atm-cash-dispenser'
-import { autocompleteSystem } from './classic/autocomplete-system'
 import { browserHistory } from './classic/browser-history'
 import { hitCounter } from './classic/hit-counter'
 import { leaderboard } from './classic/leaderboard'
@@ -139,7 +134,6 @@ import { moneyValueObject } from './classic/money-value-object'
 import { parkingLot } from './classic/parking-lot'
 import { rateLimiter } from './classic/rate-limiter'
 import { shoppingCart } from './classic/shopping-cart'
-import { textEditorUndo } from './classic/text-editor-undo'
 import { ticTacToe } from './classic/tic-tac-toe'
 import { debugCartTotals } from './codebase/debug-cart-totals/meta'
 import { debugLruEviction } from './codebase/debug-lru-eviction/meta'
@@ -290,12 +284,9 @@ export const problems: Problem[] = [
   amazonBoughtTogether,
   geminiGroupAnagrams,
   geminiStringCompression,
-  geminiTradingDesks,
   geminiNetFlowWindows,
   geminiMakerFees,
   hubspotFrequentSubstring,
-  geminiExchangeRates,
-  geminiOrderBacklog,
   ripplingDocumentWords,
   ripplingParenthesesDepth,
   ripplingRobotSmallestString,
@@ -373,7 +364,6 @@ export const problems: Problem[] = [
   mongodbDocumentQuery,
   stripeLoadBalancer,
   stripeAccountBalance,
-  intuitStudentLineup,
   intuitSafestPath,
   stripeShippingRoute,
   stripeMerchantAlerts,
@@ -399,7 +389,6 @@ export const problems: Problem[] = [
   parkingLot,
   meetingScheduler,
   miniTwitter,
-  autocompleteSystem,
   atmCashDispenser,
   // Program to an interface
   observerStockTicker,
@@ -426,7 +415,6 @@ export const problems: Problem[] = [
   // State & history
   browserHistory,
   stateVendingMachine,
-  textEditorUndo,
   snakeGame,
   elevatorSystem,
   // Pluggable systems
@@ -532,6 +520,21 @@ export const problemsBySlug = new Map(problems.map((problem) => [problem.slug, p
 
 export function getProblem(slug: string): Problem | undefined {
   return problemsBySlug.get(slug)
+}
+
+/**
+ * Problems that were dropped because another one already covers them as one
+ * of its levels, mapped to that problem. Old links and bookmarks land there
+ * instead of on a blank page.
+ */
+export const MERGED_INTO: Readonly<Record<string, string>> = {
+  'rippling-median-sorted-arrays': 'rippling-median-salary',
+  'gemini-trading-desks': 'microsoft-number-of-islands',
+  'intuit-student-lineup': 'microsoft-course-schedule',
+  'gemini-exchange-rates': 'gemini-currency-converter',
+  'gemini-order-backlog': 'gemini-matching-engine',
+  'autocomplete-system': 'amazon-autocomplete',
+  'text-editor-undo': 'document-editor',
 }
 
 export const allTopics: string[] = [

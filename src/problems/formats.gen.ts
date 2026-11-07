@@ -46,10 +46,6 @@ export const FORMAT_STARTERS: Record<string, { format: RoundFormat; python: stri
     format: 'coderpad',
     python: "from typing import List\n\n\ndef compress(chars: List[str]) -> int:\n    pass\n\n\nif __name__ == \"__main__\":\n    chars = [\"a\", \"a\", \"b\", \"c\", \"c\", \"c\"]\n    print(compress(chars))\n",
   },
-  "gemini-trading-desks": {
-    format: 'coderpad',
-    python: "from typing import List\n\n\ndef countPods(grid: List[List[str]]) -> int:\n    pass\n\n\nif __name__ == \"__main__\":\n    grid = [\n        [\"0\", \"1\", \"1\", \"0\", \"1\"],\n        [\"0\", \"1\", \"0\", \"0\", \"1\"],\n        [\"1\", \"0\", \"0\", \"1\", \"1\"],\n        [\"1\", \"1\", \"0\", \"0\", \"0\"],\n    ]\n    print(countPods(grid))\n",
-  },
   "gemini-net-flow-windows": {
     format: 'coderpad',
     python: "from typing import List\n\n\ndef countWindows(deltas: List[int], k: int) -> int:\n    pass\n\n\nif __name__ == \"__main__\":\n    deltas = [5, 2, -2, 5]\n    k = 5\n    print(countWindows(deltas, k))\n",
@@ -57,14 +53,6 @@ export const FORMAT_STARTERS: Record<string, { format: RoundFormat; python: stri
   "gemini-maker-fees": {
     format: 'coderpad',
     python: "from typing import List\n\n\ndef maxProfit(prices: List[int], fee: int) -> int:\n    pass\n\n\nif __name__ == \"__main__\":\n    prices = [2, 6, 3, 9, 4, 12]\n    fee = 2\n    print(maxProfit(prices, fee))\n",
-  },
-  "gemini-exchange-rates": {
-    format: 'coderpad',
-    python: "from typing import List\n\n\ndef convert(pairs: List[List[str]], rates: List[float], queries: List[List[str]]) -> List[float]:\n    pass\n\n\nif __name__ == \"__main__\":\n    pairs = [[\"BTC\", \"USD\"], [\"ETH\", \"USD\"]]\n    rates = [65000.5, 3200.25]\n    queries = [[\"BTC\", \"ETH\"], [\"ETH\", \"BTC\"], [\"USD\", \"USD\"], [\"BTC\", \"DOGE\"], [\"DOGE\", \"DOGE\"]]\n    print(convert(pairs, rates, queries))\n",
-  },
-  "gemini-order-backlog": {
-    format: 'coderpad',
-    python: "from typing import List\n\n\ndef backlogAfter(orders: List[List[int]]) -> int:\n    pass\n\n\nif __name__ == \"__main__\":\n    orders = [[20, 4, 1], [18, 3, 1], [25, 6, 0], [12, 2, 0]]\n    print(backlogAfter(orders))\n",
   },
   "rippling-document-words": {
     format: 'coderpad',
@@ -229,10 +217,6 @@ export const FORMAT_STARTERS: Record<string, { format: RoundFormat; python: stri
   "stripe-account-balance": {
     format: 'coderpad',
     python: "from typing import List\n\n\n# ---- level 1 ----------------------------------------------------------\ndef computeBalances(transactions: List[str]) -> List[str]:\n    pass\n\n\n# ---- level 3 ----------------------------------------------------------\ndef rebalance(transactions: List[str], minimum: int) -> List[str]:\n    pass\n\n\n# ---- level 1 ----------------------------------------------------------\nif __name__ == \"__main__\":\n    transactions = [\n        \"acct_1,1700000300,usd,5000\",\n        \"acct_2,1700000100,usd,1200\",\n        \"acct_1,1700000200,eur,700\",\n        \" acct_1 , 1700000400 , usd , -1500 \",\n    ]\n    print(computeBalances(transactions))\n",
-  },
-  "intuit-student-lineup": {
-    format: 'hackerrank',
-    python: "#!/bin/python3\n\nimport math\nimport os\nimport random\nimport re\nimport sys\n\n#\n# Complete the 'studentLineup' function below.\n#\n# The function is expected to return an INTEGER_ARRAY.\n# The function accepts INTEGER_ARRAY parent as parameter.\n#\n\ndef studentLineup(parent):\n    # Write your code here\n\nif __name__ == '__main__':\n    fptr = open(os.environ['OUTPUT_PATH'], 'w')\n\n    parent_count = int(input().strip())\n\n    parent = []\n\n    for _ in range(parent_count):\n        parent_item = int(input().strip())\n        parent.append(parent_item)\n\n    result = studentLineup(parent)\n\n    fptr.write('\\n'.join(map(str, result)))\n    fptr.write('\\n')\n\n    fptr.close()\n",
   },
   "intuit-safest-path": {
     format: 'hackerrank',
