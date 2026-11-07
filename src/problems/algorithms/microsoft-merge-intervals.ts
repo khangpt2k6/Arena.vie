@@ -72,6 +72,14 @@ Meta ranking (in the
 updated 21 October 2026). A Meta SWE intern candidate got the related
 Interval List Intersections (LeetCode 986) in January 2025, per their
 <a href="https://leetcode.com/discuss/post/6242211/meta-swe-intern-by-anonymous_user-dm4b/" target="_blank" rel="noreferrer">LeetCode Discuss post</a>.</p>
+<p>Morgan Stanley: Merge Intervals (LeetCode 56) or a variant was in the
+India Summer Analyst online assessment in three separate reports, February
+2022, October 2023 and February 2024 (LeetCode Discuss
+<a href="https://leetcode.com/discuss/post/5773157/" target="_blank" rel="noreferrer">5773157</a>
+and
+<a href="https://leetcode.com/discuss/post/4160432/" target="_blank" rel="noreferrer">4160432</a>),
+and it tops the six month list in the <a href="https://github.com/liquidslr/leetcode-company-wise-problems" target="_blank" rel="noreferrer">liquidslr scrape of LeetCode's company tags</a> (October 2026). No US report
+names it.</p>
 `
 
 export const microsoftMergeIntervals: Problem = {
@@ -79,7 +87,7 @@ export const microsoftMergeIntervals: Problem = {
   title: 'Merge Byte Ranges',
   difficulty: 'Medium',
   budgetMinutes: 35,
-  companies: ['microsoft', 'persona', 'google', 'linkedin', 'adobe', 'amazon', 'mongodb', 'servicenow', 'meta'],
+  companies: ['microsoft', 'persona', 'google', 'linkedin', 'adobe', 'amazon', 'mongodb', 'servicenow', 'meta', 'morganstanley'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Intervals', 'Sorting', 'Arrays'],

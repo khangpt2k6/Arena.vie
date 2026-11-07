@@ -30,6 +30,9 @@ code had to run against hidden tests.</p>
 <p>Level 2 is not from either report. It is the follow-up that sits between
 them: the same depth, once the input may be invalid and holds more than one
 kind of bracket.</p>
+<p>Morgan Stanley: Longest Valid Parentheses (LeetCode 32) was in a 2022 India
+intern assessment (LeetCode Discuss), and it is in Morgan Stanley's
+LeetCode company list in the snehasishroy company-wise snapshot.</p>
 `
 
 export const ripplingParenthesesDepth: Problem = {
@@ -37,7 +40,7 @@ export const ripplingParenthesesDepth: Problem = {
   title: 'Parentheses Depth, Then Longest Valid Run',
   difficulty: 'Medium',
   budgetMinutes: 35,
-  companies: ['rippling'],
+  companies: ['rippling', 'morganstanley'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Strings', 'Stack', 'Dynamic programming'],

@@ -1,0 +1,17 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "twoSum",
+      "params": [{ "name": "nums", "type": "integer[]" }, { "name": "target", "type": "integer" }],
+      "returns": "integer[]"
+    },
+    {
+      "kind": "function",
+      "name": "threeSum",
+      "params": [{ "name": "nums", "type": "integer[]" }],
+      "returns": "list<list<integer>>",
+      "unordered": "deep"
+    }
+  ]
+}

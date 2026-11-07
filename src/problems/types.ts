@@ -583,6 +583,7 @@ export type CompanyTag =
   | 'stripe'
   | 'tesla'
   | 'ziprecruiter'
+  | 'morganstanley'
 
 export interface Problem {
   slug: string

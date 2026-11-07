@@ -106,6 +106,10 @@ import { teslaBalancedShoes } from './algorithms/tesla-balanced-shoes'
 import { teslaWorkerSlots } from './algorithms/tesla-worker-slots'
 import { teslaShortestBridge } from './algorithms/tesla-shortest-bridge'
 import { teslaSolarPanelFit } from './algorithms/tesla-solar-panel-fit'
+import { morganstanleyTwoSum } from './algorithms/morganstanley-two-sum'
+import { morganstanleyDeleteAndEarn } from './algorithms/morganstanley-delete-and-earn'
+import { morganstanleyBestTeam } from './algorithms/morganstanley-best-team'
+import { morganstanleyQuickEasies } from './algorithms/morganstanley-quick-easies'
 import { atmCashDispenser } from './classic/atm-cash-dispenser'
 import { browserHistory } from './classic/browser-history'
 import { hitCounter } from './classic/hit-counter'
@@ -282,6 +286,7 @@ export const problems: Problem[] = [
   stripeInvoiceReconciliation,
   amazonServerPower,
   amazonBoughtTogether,
+  morganstanleyQuickEasies,
   geminiGroupAnagrams,
   geminiStringCompression,
   geminiNetFlowWindows,
@@ -367,6 +372,9 @@ export const problems: Problem[] = [
   intuitSafestPath,
   stripeShippingRoute,
   stripeMerchantAlerts,
+  morganstanleyTwoSum,
+  morganstanleyDeleteAndEarn,
+  morganstanleyBestTeam,
   geminiBatchSettlements,
   ripplingMedianSalary,
   ripplingAlienDictionary,

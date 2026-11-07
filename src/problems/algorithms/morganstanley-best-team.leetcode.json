@@ -1,0 +1,16 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "bestTeamScore",
+      "params": [{ "name": "scores", "type": "integer[]" }, { "name": "ages", "type": "integer[]" }],
+      "returns": "integer"
+    },
+    {
+      "kind": "function",
+      "name": "longestObstacleCourseAtEachPosition",
+      "params": [{ "name": "obstacles", "type": "integer[]" }],
+      "returns": "integer[]"
+    }
+  ]
+}

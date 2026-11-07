@@ -171,6 +171,14 @@ export const COMPANY_TAGS: Record<CompanyTag, CompanyTagInfo> = {
     tone: 3,
     rounds: 'CodeSignal OA (4 level ICF: banking system or key-field-value store since late 2025, 4 question GCA before), recruiter call with sponsorship check, 50 minute CodeSignal phone screen in progressive parts (restaurant voting)',
   },
+  morganstanley: {
+    id: 'morganstanley',
+    name: 'Morgan Stanley',
+    logo: '/logos/company/morganstanley.png',
+    mark: 'M',
+    tone: 2,
+    rounds: 'Technology Summer Analyst (US): HireVue (3 behavioral prompts), usually no OA in the US (HackerRank with 2 LeetCode, 2 SQL and CS multiple choice in Hong Kong, SHL in India), then a Superday of one or two 40 to 45 minute interviews with engineers: two or three LeetCode easy to medium, core values, a resume deep dive and a few OOP questions, sometimes a case study',
+  },
 }
 
 export const ALL_COMPANY_TAGS: CompanyTag[] = Object.keys(COMPANY_TAGS) as CompanyTag[]
@@ -436,6 +444,25 @@ export const INTERN_RANKING: Partial<Record<CompanyTag, InternPick[]>> = {
     { slug: 'notion-page-permissions', tier: 'possible', why: 'Permissions on pages with an enum, 1point3acres phone screen late 2025; InterviewDB 3 reports (Jul 2026); statement reconstructed' },
     { slug: 'notion-top-errors', tier: 'possible', why: 'PracHub SWE onsite Jun 2026, reconstructed from the overview and a community answer' },
     { slug: 'microsoft-stream-stats', tier: 'unlikely', why: 'Sliding window median in one 1point3acres full time phone screen, Oct to Dec 2025' },
+  ],
+  morganstanley: [
+    { slug: 'morganstanley-quick-easies', tier: 'likely', why: 'NY Superday Dec 2024: three LeetCode easy in 40 minutes; Happy Number in a Montreal TSA interview Nov 2024; Minimum Absolute Difference in LA Oct 2025' },
+    { slug: 'microsoft-stock-trading', tier: 'likely', why: 'LC 121 is first on the all-time company list; the coding question of a Montreal TSA interview in 2024 (level 1)' },
+    { slug: 'morganstanley-two-sum', tier: 'likely', why: 'Two Sum third on the all-time list; 3Sum named in a TSA interview, May 2025 (Glassdoor summary)' },
+    { slug: 'gemini-group-anagrams', tier: 'likely', why: 'Hong Kong SWE intern live round, Sep 2025 (Taro); India experienced hire Jan 2026' },
+    { slug: 'microsoft-merge-intervals', tier: 'likely', why: 'India Summer Analyst OA in three reports, 2022 to 2024; first on the six month list; no US report' },
+    { slug: 'morganstanley-delete-and-earn', tier: 'possible', why: 'Top of the three and six month lists; India 2027 batch OA Apr 2026; House Robber in Code to Give Feb 2025' },
+    { slug: 'microsoft-longest-substring', tier: 'possible', why: 'On the three month list; unnamed sliding window questions in India rounds, 2025 and 2026' },
+    { slug: 'morganstanley-best-team', tier: 'possible', why: 'LC 1626 and 1964 are second and fifth all time, no dated report: OA practice' },
+    { slug: 'microsoft-linked-list', tier: 'possible', why: 'Linked list class and reverse in Glassdoor summaries; a hand-built stack in a 2025 India drive' },
+    { slug: 'microsoft-lru-ttl-cache', tier: 'possible', why: 'LC 146 fourteenth all time, no dated report (level 1)' },
+    { slug: 'servicenow-next-greater', tier: 'possible', why: 'LC 739 and 503 on the company lists, no dated report' },
+    { slug: 'meta-kth-largest', tier: 'possible', why: 'LC 215 on the all-time list, no dated report' },
+    { slug: 'rippling-parentheses-depth', tier: 'possible', why: 'Longest Valid Parentheses in a 2022 India intern assessment (level 3)' },
+    { slug: 'google-meeting-rooms', tier: 'possible', why: 'LC 253 on the snehasishroy all-time list, no dated report' },
+    { slug: 'servicenow-coin-change', tier: 'possible', why: 'One undated Glassdoor summary names Coin Change; LC 518 on the company list' },
+    { slug: 'intuit-lfu-cache', tier: 'unlikely', why: 'One new grad round, Jul 2023, India test format' },
+    { slug: 'parking-lot', tier: 'unlikely', why: 'Hong Kong analyst OOD question Nov 2024; no US TSA report has OOD' },
   ],
 }
 

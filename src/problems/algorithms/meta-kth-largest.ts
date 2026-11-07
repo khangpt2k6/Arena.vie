@@ -43,6 +43,8 @@ November 2024 listed a min heap and sorting question on
 in a set of three 30 minute rounds. The problem is not named; LeetCode 215 is
 on the
 <a href="https://raw.githubusercontent.com/snehasishroy/leetcode-companywise-interview-questions/master/servicenow/all.csv" target="_blank" rel="noreferrer">ServiceNow LeetCode list</a>.</p>
+<p>Morgan Stanley: LeetCode 215 is in Morgan Stanley's all-time list in the
+<a href="https://github.com/liquidslr/leetcode-company-wise-problems" target="_blank" rel="noreferrer">liquidslr scrape of LeetCode's company tags</a> (October 2026), with no dated report.</p>
 `
 
 export const metaKthLargest: Problem = {
@@ -50,7 +52,7 @@ export const metaKthLargest: Problem = {
   title: 'Kth Largest, K Closest, Then a Stream',
   difficulty: 'Medium',
   budgetMinutes: 35,
-  companies: ['meta', 'servicenow'],
+  companies: ['meta', 'servicenow', 'morganstanley'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Heap', 'Quickselect', 'Sorting', 'Streaming'],

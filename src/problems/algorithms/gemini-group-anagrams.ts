@@ -59,6 +59,11 @@ not named.</p>
 <a href="https://www.1point3acres.com/interview/problems/company/meta" target="_blank" rel="noreferrer">1point3acres Meta question bank</a>
 has one Meta phone screen report of Group Anagrams from May 2026, no level
 given.</p>
+<p>Morgan Stanley: a Hong Kong software engineering intern candidate on
+<a href="https://www.jointaro.com/interviews/companies/morgan-stanley/experiences/software-engineerinternship-september-1-2025-no-offer-positive-7e35e217/" target="_blank" rel="noreferrer">Taro</a>
+got grouping anagrams in the first live round (September 2025), and an
+experienced hire in India got it in January 2026 (LeetCode Discuss). LeetCode
+49 is also in Morgan Stanley's all-time list in the <a href="https://github.com/liquidslr/leetcode-company-wise-problems" target="_blank" rel="noreferrer">liquidslr scrape of LeetCode's company tags</a>.</p>
 `
 
 export const geminiGroupAnagrams: Problem = {
@@ -66,7 +71,7 @@ export const geminiGroupAnagrams: Problem = {
   title: 'Group Anagram Wallet Tags',
   difficulty: 'Medium',
   budgetMinutes: 30,
-  companies: ['gemini', 'adobe', 'mongodb', 'servicenow', 'meta'],
+  companies: ['gemini', 'adobe', 'mongodb', 'servicenow', 'meta', 'morganstanley'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Strings', 'Hashing', 'Sorting'],

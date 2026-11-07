@@ -60,6 +60,7 @@ export const parkingLot: Problem = {
   title: 'Multi Size Parking Lot',
   difficulty: 'Medium',
   budgetMinutes: 40,
+  companies: ['morganstanley'],
   category: 'classic',
   group: 'modelling',
   topics: ['Modelling', 'Resource allocation', 'Billing'],
@@ -71,6 +72,13 @@ export const parkingLot: Problem = {
   summary:
     'Design a three size parking lot with a smallest fitting spot rule and hourly billing, then let it grow floor by floor.',
   description,
+  source: `
+<p>Morgan Stanley: a Hong Kong Technology Analyst candidate was asked to design
+a parking lot in November 2024 (Glassdoor), with advice to learn design for
+banking and trading systems. No US Technology Summer Analyst report from
+2024 to 2026 has an object oriented design question, so treat this as a
+stretch for the US Superday.</p>
+`,
   levels: [
     {
       level: 1,

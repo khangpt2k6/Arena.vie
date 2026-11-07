@@ -47,6 +47,10 @@ as an unbounded knapsack variant in
 <a href="https://www.1point3acres.com/interview/thread/792548" target="_blank" rel="noreferrer">technical phone screen</a>
 (August 2021). No Persona report since 2021 names it, and only the post
 titles and summaries are public.</p>
+<p>Morgan Stanley: a Glassdoor review for Morgan Stanley, readable only as a
+search summary with no date or location, names Coin Change (LeetCode 322),
+and Coin Change II (LeetCode 518) is in Morgan Stanley's LeetCode company
+list. Thin evidence.</p>
 `
 
 export const servicenowCoinChange: Problem = {
@@ -54,7 +58,7 @@ export const servicenowCoinChange: Problem = {
   title: 'License Packs: Coin Change, Then Count the Ways',
   difficulty: 'Medium',
   budgetMinutes: 40,
-  companies: ['servicenow', 'persona'],
+  companies: ['servicenow', 'persona', 'morganstanley'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Dynamic programming', 'Arrays'],

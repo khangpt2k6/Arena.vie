@@ -1,0 +1,6 @@
+{
+  "levels": [
+    { "kind": "function", "name": "rob", "params": [{ "name": "nums", "type": "integer[]" }], "returns": "integer" },
+    { "kind": "function", "name": "deleteAndEarn", "params": [{ "name": "nums", "type": "integer[]" }], "returns": "integer" }
+  ]
+}

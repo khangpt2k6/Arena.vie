@@ -38,6 +38,10 @@ export const FORMAT_STARTERS: Record<string, { format: RoundFormat; python: stri
     format: 'coderpad',
     python: "from typing import List\n\n\n# ---- level 1 ----------------------------------------------------------\ndef mostPurchased(orders: List[str]) -> str:\n    pass\n\n\n# ---- level 2 ----------------------------------------------------------\ndef mostFrequentPair(orders: List[str]) -> List[str]:\n    pass\n\n\n# ---- level 3 ----------------------------------------------------------\ndef boughtWith(orders: List[str], product: str, k: int) -> List[str]:\n    pass\n\n\n# ---- level 1 ----------------------------------------------------------\nif __name__ == \"__main__\":\n    orders = [\"B03 B06 B08\", \"B06 B08\", \"B12 B06\"]\n    print(mostPurchased(orders))\n",
   },
+  "morganstanley-quick-easies": {
+    format: 'coderpad',
+    python: "from typing import List\n\n\n# ---- level 1 ----------------------------------------------------------\ndef firstUniqChar(s: str) -> int:\n    pass\n\n\n# ---- level 2 ----------------------------------------------------------\ndef isHappy(n: int) -> bool:\n    pass\n\n\n# ---- level 3 ----------------------------------------------------------\ndef minimumAbsDifference(arr: List[int]) -> List[List[int]]:\n    pass\n\n\n# ---- level 1 ----------------------------------------------------------\nif __name__ == \"__main__\":\n    s = \"tradetrades\"\n    print(firstUniqChar(s))\n",
+  },
   "gemini-group-anagrams": {
     format: 'coderpad',
     python: "from typing import List\n\n\ndef groupAnagrams(tags: List[str]) -> List[List[str]]:\n    pass\n\n\nif __name__ == \"__main__\":\n    tags = [\"cold\", \"earn\", \"clod\", \"near\", \"vault\", \"nare\"]\n    print(groupAnagrams(tags))\n",
@@ -229,6 +233,18 @@ export const FORMAT_STARTERS: Record<string, { format: RoundFormat; python: stri
   "stripe-merchant-alerts": {
     format: 'coderpad',
     python: "from typing import List\n\n\n# ---- level 1 ----------------------------------------------------------\ndef triggerAlerts(logs: List[str]) -> List[str]:\n    pass\n\n\n# ---- level 2 ----------------------------------------------------------\ndef triggerAlertsWithVolume(logs: List[str]) -> List[str]:\n    pass\n\n\n# ---- level 3 ----------------------------------------------------------\ndef alertsWithResolve(logs: List[str]) -> List[str]:\n    pass\n\n\n# ---- level 1 ----------------------------------------------------------\nif __name__ == \"__main__\":\n    logs = [\n        \"3,shopA,503,1\",\n        \"3,shopB,500,3\",\n        \"12,shopA,503,2\",\n        \"18,shopB,500,1\",\n        \"25,shopA,503,2\",\n        \"40,shopB,500,1\",\n    ]\n    print(triggerAlerts(logs))\n",
+  },
+  "morganstanley-two-sum": {
+    format: 'coderpad',
+    python: "from typing import List\n\n\n# ---- level 1 ----------------------------------------------------------\ndef twoSum(nums: List[int], target: int) -> List[int]:\n    pass\n\n\n# ---- level 2 ----------------------------------------------------------\ndef threeSum(nums: List[int]) -> List[List[int]]:\n    pass\n\n\n# ---- level 1 ----------------------------------------------------------\nif __name__ == \"__main__\":\n    nums = [4, 11, -2, 9, 7]\n    target = 13\n    print(twoSum(nums, target))\n",
+  },
+  "morganstanley-delete-and-earn": {
+    format: 'coderpad',
+    python: "from typing import List\n\n\n# ---- level 1 ----------------------------------------------------------\ndef rob(nums: List[int]) -> int:\n    pass\n\n\n# ---- level 2 ----------------------------------------------------------\ndef deleteAndEarn(nums: List[int]) -> int:\n    pass\n\n\n# ---- level 1 ----------------------------------------------------------\nif __name__ == \"__main__\":\n    nums = [5, 1, 2, 9, 3]\n    print(rob(nums))\n",
+  },
+  "morganstanley-best-team": {
+    format: 'coderpad',
+    python: "from typing import List\n\n\n# ---- level 1 ----------------------------------------------------------\ndef bestTeamScore(scores: List[int], ages: List[int]) -> int:\n    pass\n\n\n# ---- level 2 ----------------------------------------------------------\ndef longestObstacleCourseAtEachPosition(obstacles: List[int]) -> List[int]:\n    pass\n\n\n# ---- level 1 ----------------------------------------------------------\nif __name__ == \"__main__\":\n    scores = [3, 9, 4, 5]\n    ages = [20, 18, 22, 25]\n    print(bestTeamScore(scores, ages))\n",
   },
   "gemini-batch-settlements": {
     format: 'coderpad',

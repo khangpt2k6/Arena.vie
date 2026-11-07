@@ -36,6 +36,10 @@ up most in ServiceNow write-ups, and the
 (snapshot updated August 2026) tags LeetCode 503 and 739 as well. Levels 2
 and 3 are those two problems with the story painted on. They are not from
 the reports.</p>
+<p>Morgan Stanley: Daily Temperatures (LeetCode 739, the waiting time
+question here) is in Morgan Stanley's all-time list in the <a href="https://github.com/liquidslr/leetcode-company-wise-problems" target="_blank" rel="noreferrer">liquidslr scrape of LeetCode's company tags</a> (October
+2026), and Next Greater Element II (LeetCode 503) is in the <a href="https://github.com/snehasishroy/leetcode-companywise-interview-questions" target="_blank" rel="noreferrer">snehasishroy company-wise snapshot</a>. No dated
+report names either.</p>
 `
 
 export const servicenowNextGreater: Problem = {
@@ -43,7 +47,7 @@ export const servicenowNextGreater: Problem = {
   title: 'Next Higher Reading, Then Around the Clock',
   difficulty: 'Medium',
   budgetMinutes: 35,
-  companies: ['servicenow'],
+  companies: ['servicenow', 'morganstanley'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Stack', 'Arrays'],

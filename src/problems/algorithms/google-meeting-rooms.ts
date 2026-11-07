@@ -43,6 +43,8 @@ candidate on
 (September 2026, code on paper) had to find the fewest machines for jobs
 with start and end times, where a machine is free again at the end time.
 The interviewer gave no tests and asked for the candidate's own.</p>
+<p>Morgan Stanley: Meeting Rooms II (LeetCode 253) is in Morgan Stanley's
+all-time list in the <a href="https://github.com/snehasishroy/leetcode-companywise-interview-questions" target="_blank" rel="noreferrer">snehasishroy company-wise snapshot</a> (August 2026), with no dated report.</p>
 `
 
 export const googleMeetingRooms: Problem = {
@@ -50,7 +52,7 @@ export const googleMeetingRooms: Problem = {
   title: 'Meeting Rooms',
   difficulty: 'Medium',
   budgetMinutes: 40,
-  companies: ['google', 'amazon'],
+  companies: ['google', 'amazon', 'morganstanley'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Intervals', 'Heap', 'Sorting', 'Simulation'],

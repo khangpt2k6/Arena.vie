@@ -60,6 +60,10 @@ October 2026), and the
 <a href="https://www.1point3acres.com/interview/problems/company/meta" target="_blank" rel="noreferrer">1point3acres Meta question bank</a>
 has one phone screen report of Minimum Window Substring, level 3 here, from
 April 2026.</p>
+<p>Morgan Stanley: LeetCode 3 is on Morgan Stanley's three month list in the
+<a href="https://github.com/liquidslr/leetcode-company-wise-problems" target="_blank" rel="noreferrer">liquidslr scrape of LeetCode's company tags</a> (October 2026) and eleventh all time. Two India reports from 2025 and
+2026 mention an unnamed sliding window question in the first technical
+round.</p>
 `
 
 export const microsoftLongestSubstring: Problem = {
@@ -67,7 +71,7 @@ export const microsoftLongestSubstring: Problem = {
   title: 'Longest Substring, Then the Window Follow-ups',
   difficulty: 'Medium',
   budgetMinutes: 40,
-  companies: ['microsoft', 'doordash', 'tesla', 'adobe', 'servicenow', 'meta'],
+  companies: ['microsoft', 'doordash', 'tesla', 'adobe', 'servicenow', 'meta', 'morganstanley'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Strings', 'Sliding window', 'Hash map'],

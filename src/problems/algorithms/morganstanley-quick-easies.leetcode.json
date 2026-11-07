@@ -1,0 +1,7 @@
+{
+  "levels": [
+    { "kind": "function", "name": "firstUniqChar", "params": [{ "name": "s", "type": "string" }], "returns": "integer" },
+    { "kind": "function", "name": "isHappy", "params": [{ "name": "n", "type": "integer" }], "returns": "boolean" },
+    { "kind": "function", "name": "minimumAbsDifference", "params": [{ "name": "arr", "type": "integer[]" }], "returns": "list<list<integer>>" }
+  ]
+}

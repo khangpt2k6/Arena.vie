@@ -56,6 +56,10 @@ scratch on Glider, main function included, followed by questions on
 locking it for heavy traffic. The LRU half is on Arena already as LRU Cache with TTL
 (<code>microsoft-lru-ttl-cache</code>); this page is the LFU half. The
 statement and examples are LeetCode 460's task in our own words.</p>
+<p>Morgan Stanley: a Technology Analyst (new grad, labelled US but in the
+India test format) got LFU Cache in an interview round in July 2023
+(<a href="https://leetcode.com/discuss/post/3925846/" target="_blank" rel="noreferrer">LeetCode Discuss</a>).
+Full time, and a hard question for that loop.</p>
 `
 
 export const intuitLfuCache: Problem = {
@@ -63,7 +67,7 @@ export const intuitLfuCache: Problem = {
   title: 'LFU Cache',
   difficulty: 'Hard',
   budgetMinutes: 50,
-  companies: ['intuit'],
+  companies: ['intuit', 'morganstanley'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Design', 'Hash map', 'Linked list', 'Cache'],

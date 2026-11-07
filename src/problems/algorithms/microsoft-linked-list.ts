@@ -51,6 +51,11 @@ and India intern rounds asked for a segment reversal on one (level 2 here), in A
 (<a href="https://leetcode.com/discuss/post/7043950/" target="_blank" rel="noreferrer">LeetCode Discuss</a>)
 and in 2026
 (<a href="https://devbrainiac.com/blogs/144/servicenow-software-engineer-intern-interview-experience-2-rounds/" target="_blank" rel="noreferrer">DevBrainiac</a>).</p>
+<p>Morgan Stanley: Glassdoor summaries for Morgan Stanley mention building a
+linked list class and reversing it (LeetCode 206), and a 2025 India hiring
+drive asked for a stack built by hand. Remove Nth Node From End (LeetCode
+19) is on the six month list in the snehasishroy company-wise snapshot. No
+dated US intern report.</p>
 `
 
 export const microsoftLinkedList: Problem = {
@@ -58,7 +63,7 @@ export const microsoftLinkedList: Problem = {
   title: 'Linked List From Scratch',
   difficulty: 'Medium',
   budgetMinutes: 40,
-  companies: ['microsoft', 'amazon', 'servicenow'],
+  companies: ['microsoft', 'amazon', 'servicenow', 'morganstanley'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Linked list', 'Design', 'Two pointers'],

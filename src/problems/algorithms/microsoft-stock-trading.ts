@@ -52,6 +52,13 @@ LeetCode 121 and 122 are both on the ServiceNow LeetCode list.</p>
 has one onsite report of Best Time to Buy and Sell Stock (level 1 here)
 from May 2026, and a cheapest round trip flight question of the same
 shape in two phone screens in June and July 2026, no level given.</p>
+<p>Morgan Stanley: Best Time to Buy and Sell Stock (LeetCode 121) is first
+on Morgan Stanley's all-time list in the
+<a href="https://github.com/liquidslr/leetcode-company-wise-problems" target="_blank" rel="noreferrer">liquidslr scrape of LeetCode's company tags</a> (October 2026). It came up as the coding question in a Montreal
+Technology Summer Analyst interview in 2024 (Glassdoor), and a 2025 India
+hiring drive asked for the buy and sell days rather than the profit
+(<a href="https://leetcode.com/discuss/post/6656563/" target="_blank" rel="noreferrer">LeetCode Discuss</a>).
+Level 1 is the version to have cold.</p>
 `
 
 export const microsoftStockTrading: Problem = {
@@ -59,7 +66,7 @@ export const microsoftStockTrading: Problem = {
   title: 'Best Time to Trade a Stock, Three Ways',
   difficulty: 'Medium',
   budgetMinutes: 35,
-  companies: ['microsoft', 'tesla', 'adobe', 'servicenow', 'meta'],
+  companies: ['microsoft', 'tesla', 'adobe', 'servicenow', 'meta', 'morganstanley'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Arrays', 'Greedy', 'Dynamic programming'],

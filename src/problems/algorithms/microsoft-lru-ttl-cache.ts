@@ -80,6 +80,9 @@ LeetCode 146 is at the top of the ServiceNow LeetCode list.</p>
 LRU Cache in the second of two 45 minute interviews (posted 16 December
 2024), with a follow-up on building it from a linked list. Level 1 is that
 question.</p>
+<p>Morgan Stanley: LRU Cache (LeetCode 146) is fourteenth on Morgan
+Stanley's all-time list in the <a href="https://github.com/liquidslr/leetcode-company-wise-problems" target="_blank" rel="noreferrer">liquidslr scrape of LeetCode's company tags</a> (October 2026), with no dated intern
+report.</p>
 `
 
 export const microsoftLruTtlCache: Problem = {
@@ -87,7 +90,7 @@ export const microsoftLruTtlCache: Problem = {
   title: 'LRU Cache with TTL',
   difficulty: 'Medium',
   budgetMinutes: 40,
-  companies: ['microsoft', 'doordash', 'intuit', 'linkedin', 'tesla', 'adobe', 'mongodb', 'servicenow', 'meta'],
+  companies: ['microsoft', 'doordash', 'intuit', 'linkedin', 'tesla', 'adobe', 'mongodb', 'servicenow', 'meta', 'morganstanley'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Design', 'Hash map', 'Linked list', 'Heap'],

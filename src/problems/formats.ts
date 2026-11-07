@@ -54,6 +54,7 @@ export const COMPANY_FORMAT: Record<CompanyTag, RoundFormat> = {
   stripe: 'coderpad',
   tesla: 'coderpad',
   ziprecruiter: 'leetcode',
+  morganstanley: 'hackerrank',
 }
 
 export const FORMAT_LABEL: Record<RoundFormat, string> = {
