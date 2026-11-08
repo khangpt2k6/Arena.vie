@@ -33,7 +33,7 @@ import { AuthoringPanel } from '../components/room/AuthoringPanel'
 import { ResultsView } from '../components/room/ResultsView'
 import { setUsesCustom, useAuthoredProblem } from '../components/room/useAuthoredProblem'
 import { SplitPane } from '../components/SplitPane'
-import { MODE_PARAM, hasMode, isRoomMode, useRoomMode } from '../lib/board/mode'
+import { META_KEY, MODE_PARAM, hasMode, isRoomMode, useRoomMode } from '../lib/board/mode'
 import type { RoomMode } from '../lib/board/mode'
 import { Picker } from '../components/ui/Picker'
 import { ProblemPicker } from '../components/lobby/ProblemPicker'
@@ -103,6 +103,8 @@ const GRADE_EVENT = 'grade-result'
 
 /** Someone swapped the file for a starter. Without a line saying so, the code just changes. */
 const TEMPLATE_EVENT = 'template-loaded'
+/** Room map field set once the room's opening scaffold has been written. */
+const AUTO_TEMPLATE_FIELD = 'autoTemplate'
 
 /** The menu value for the loaded problem's own starter, next to the generic templates. */
 const PROBLEM_STARTER = 'problem'
@@ -326,10 +328,6 @@ export function InterviewRoomPage() {
     chatEnd.current?.scrollIntoView({ block: 'end' })
   }, [session.messages.length])
 
-  // A blank sheet is a state the room can sit in for a while, so it gets a
-  // line of its own rather than looking like the editor failed to load. Read
-  // only: the document is still driven entirely by the binding.
-  const [emptySheet, setEmptySheet] = useState(true)
   // A coding round or a system design round, shared by the whole room. The
   // board mounts the first time the room goes to design and then stays, like
   // the editor does, so a room that switches rounds keeps the canvas, the
@@ -367,14 +365,31 @@ export function InterviewRoomPage() {
       { replace: true },
     )
   }, [wantedMode, wantedProctor, live, isOwner, session.text, setMode, setProctored, setSearchParams])
+  // A fresh room opens on a random Python scaffold instead of a blank sheet.
+  // Owner only, so two seats cannot both write one, and once per room (a flag
+  // in the room map), so clearing the file later keeps it clear. The short
+  // wait lets a peer's sync land first, so stored code is never replaced.
   useEffect(() => {
     const text = session.text
-    if (!text) return
-    const read = () => setEmptySheet(text.length === 0)
-    read()
-    text.observe(read)
-    return () => text.unobserve(read)
-  }, [session.text])
+    const doc = text?.doc
+    if (!text || !doc || !live || !isOwner) return
+    const meta = doc.getMap(META_KEY)
+    if (meta.has(AUTO_TEMPLATE_FIELD)) return
+    const timer = window.setTimeout(() => {
+      if (meta.has(AUTO_TEMPLATE_FIELD)) return
+      if (text.length > 0) {
+        meta.set(AUTO_TEMPLATE_FIELD, 'existing')
+        return
+      }
+      const pool = TEMPLATES.filter((entry) => entry.id !== 'blank')
+      const pick = pool[Math.floor(Math.random() * pool.length)]
+      doc.transact(() => {
+        text.insert(0, pick.body)
+        meta.set(AUTO_TEMPLATE_FIELD, pick.id)
+      }, TEMPLATE_ORIGIN)
+    }, 600)
+    return () => window.clearTimeout(timer)
+  }, [session.text, live, isOwner])
 
   // Joining and leaving used to change nothing but a count. The roster avatar
   // animates in on its own because it is keyed by user id; this is the line
@@ -904,45 +919,6 @@ export function InterviewRoomPage() {
         </Suspense>
       ) : (
         <CodeSkeleton label="Joining" />
-      )}
-
-      {/* An empty file is a fork in the road, so it offers the roads. The
-          wrapper lets clicks through to Monaco; only the card catches them. */}
-      {emptySheet && session.text && (
-        <div className="pointer-events-none absolute inset-x-0 top-[18%] flex justify-center px-4">
-          <div className="room-start pointer-events-auto w-full max-w-[460px] animate-fade-up rounded-xl border border-line bg-surface p-4">
-            <p className="text-[13px] font-semibold text-ink">Start with a Python template</p>
-            <p className="mt-0.5 text-[11px] text-muted">Or click into the editor and start typing.</p>
-            {problemStarter.trim() && (
-              <button
-                type="button"
-                onClick={() => chooseTemplate(PROBLEM_STARTER)}
-                className="room-primary press room-focus mt-3 w-full justify-center"
-              >
-                <DocIcon />
-                Load the problem starter
-              </button>
-            )}
-            <div className="mt-3 grid grid-cols-2 gap-1.5 sm:grid-cols-3">
-              {TEMPLATES.filter((entry) => entry.id !== 'blank').map((entry) => (
-                <button
-                  key={entry.id}
-                  type="button"
-                  onClick={() => chooseTemplate(entry.id)}
-                  title={entry.hint}
-                  className="press room-focus group flex min-w-0 items-center gap-2 rounded-lg border border-line bg-surface-alt px-2.5 py-2 text-left hover:border-line-strong hover:bg-(--room-hover)"
-                >
-                  <span className="grid h-6 w-7 shrink-0 place-items-center rounded bg-surface font-mono text-[10px] font-bold text-ink-soft group-hover:text-ink">
-                    {entry.glyph}
-                  </span>
-                  <span className="min-w-0 truncate font-mono text-[11.5px] font-medium text-ink">
-                    {entry.label}
-                  </span>
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
       )}
 
       {/* Replacing code is the one template action that can lose work, and
