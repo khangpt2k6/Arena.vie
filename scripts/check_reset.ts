@@ -18,6 +18,7 @@ import {
   methodsAtLevel,
   pendingStubs,
   resetLevel,
+  rewindTo,
   starterUpTo,
 } from '../src/problems/starter'
 
@@ -125,6 +126,35 @@ for (const problem of problems) {
   checked += 1
   if (squash(grown) !== squash(starterUpTo(source, levels))) {
     failures.push(`${problem.slug}: added stubs do not land where the full starter has them`)
+  }
+}
+
+// "Go back to level N": later levels leave the file, level N is stubs again,
+// earlier levels keep what was typed.
+for (const problem of problems) {
+  const levels = Math.max(problem.levels.length, 1)
+  if (levels < 2) continue
+  for (const [language, source] of Object.entries(problem.starter)) {
+    if (!source || !isBanded(source)) continue
+    const where = `${problem.slug} (${language})`
+    const full = starterUpTo(source, levels)
+    const typed = typeInto(full)
+    for (let level = 1; level < levels; level += 1) {
+      const target = starterUpTo(source, level)
+      checked += 2
+      if (squash(rewindTo(source, level, full)) !== squash(target)) {
+        failures.push(`${where}: going back to ${level} from a fresh scaffold is not the level ${level} scaffold`)
+      }
+      // Typed earlier levels survive: resetting them afterwards lands on the scaffold.
+      let back = rewindTo(source, level, typed)
+      for (let earlier = 1; earlier < level; earlier += 1) back = resetLevel(source, earlier, back).code
+      if (squash(back) !== squash(target)) {
+        const a = squash(back).split('\n')
+        const b = squash(target).split('\n')
+        const at = a.findIndex((line, index) => line !== b[index])
+        failures.push(`${where}: going back to ${level} from typed code left the wrong file (${JSON.stringify(a[at])} vs ${JSON.stringify(b[at])})`)
+      }
+    }
   }
 }
 

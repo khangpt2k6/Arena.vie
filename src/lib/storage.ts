@@ -322,6 +322,21 @@ export function recordReveal(slug: string, level: number): void {
   commit(store)
 }
 
+/**
+ * Put a tiered problem back to `cleared` levels, for "go back to level N".
+ *
+ * Only the counter moves. History, the solved mark and the clock stay, since
+ * they record what happened rather than where the solver is now. The sync
+ * pushes the row as it is, so the lower count reaches the account too.
+ */
+export function setLevelsCleared(slug: string, cleared: number): void {
+  const store = read()
+  const current = store.progress[slug]
+  if (!current || current.levelsCleared === cleared) return
+  store.progress[slug] = { ...current, levelsCleared: Math.max(0, cleared) }
+  commit(store)
+}
+
 function draftKey(slug: string, language: LanguageId): string {
   return `${slug}::${language}`
 }

@@ -11,6 +11,7 @@ import {
   pendingStubs,
   resetLevel,
   resettableNames,
+  rewindTo,
   starterUpTo,
   trimDraftTo,
 } from '../problems/starter'
@@ -34,6 +35,7 @@ import {
   recordSubmission,
   saveDraft,
   setDraftSeed,
+  setLevelsCleared,
   setPreferredLanguage,
 } from '../lib/storage'
 import { useProblemProgress } from '../hooks/useProgress'
@@ -156,6 +158,8 @@ export function ProblemPage() {
   const [analysisRunning, setAnalysisRunning] = useState(false)
   const [fix, setFix] = useState<FixReport | undefined>(undefined)
   const [notice, setNotice] = useState('')
+  // What "go back to level N" replaced, so the banner can offer it back.
+  const [undo, setUndo] = useState<{ code: string; cleared: number; message: string } | null>(null)
   // The open draft was written against a scaffold this build no longer ships.
   const [staleSeed, setStaleSeed] = useState(false)
   const [celebration, setCelebration] = useState<CelebrationDetails | null>(null)
@@ -326,6 +330,7 @@ export function ProblemPage() {
     setAnalysis(null)
     setFix(undefined)
     setNotice('')
+    setUndo(null)
   }, [language, problem])
 
   // Debounce drafts so typing does not hit storage on every keystroke.
@@ -727,24 +732,69 @@ export function ProblemPage() {
     setStaleSeed(false)
     setResult(null)
     setNotice('')
+    setUndo(null)
   }
 
-  // One level's methods back to their stubs, the rest of the file as typed.
-  // Offered only once a second level is open; before that it is the whole file.
+  // "Go back to level N", offered once a second level is open. The current
+  // level resets its own methods. An earlier one rewinds everything: the
+  // progress, so the statement and the tests close the later levels again,
+  // and the code, which loses the later bands and has level N as stubs.
   const noun = levelNoun(problem.category)
-  const levelResets = Array.from({ length: activeLevel }, (_, index) => index + 1)
-    .map((level) => ({ level, names: resettableNames(starter, level) }))
-    .filter((entry) => entry.names.length > 0)
-  const resetOneLevel = (level: number) => {
-    const { code: next, reset } = resetLevel(starter, level, code)
+  const lower = noun.toLowerCase()
+  const levelChoices = Array.from({ length: activeLevel }, (_, index) => {
+    const level = index + 1
+    const names = resettableNames(starter, level)
+    const dropped = level + 1 === activeLevel ? `${lower} ${activeLevel}` : `${lower}s ${level + 1} to ${activeLevel}`
+    return {
+      value: String(level),
+      label: level === activeLevel ? `${noun} ${level} (current)` : `${noun} ${level}`,
+      hint:
+        level === activeLevel
+          ? names.length > 0 ? `${names.join(', ')} back to the stub` : 'Its methods back to the stubs'
+          : `Restart here, drops ${dropped}`,
+    }
+  })
+
+  const resetCurrent = () => {
+    const { code: next, reset } = resetLevel(starter, activeLevel, code)
+    setUndo(null)
     if (reset.length === 0) {
-      setNotice(`Nothing to reset in ${noun.toLowerCase()} ${level}: its methods are not in the file.`)
+      setNotice(`Nothing to reset in ${lower} ${activeLevel}: its methods are not in the file.`)
       return
     }
     setCode(next)
     setResult(null)
     const names = [...new Set(reset)]
-    setNotice(`${noun} ${level} reset: ${names.join(', ')} back to the stub${names.length === 1 ? '' : 's'}.`)
+    setNotice(`${noun} ${activeLevel} reset: ${names.join(', ')} back to the stub${names.length === 1 ? '' : 's'}.`)
+  }
+
+  const goBackTo = (level: number) => {
+    if (level >= activeLevel) {
+      resetCurrent()
+      return
+    }
+    const next = rewindTo(starter, level, code)
+    const fresh = starterUpTo(starter, level)
+    const message = `Back to ${lower} ${level}. Later ${lower}s are closed again and their code is gone.`
+    setUndo({ code, cleared: levelsCleared, message })
+    setCode(next)
+    if (fingerprint(next) === fingerprint(fresh)) {
+      setDraftSeed(problem.slug, language, fingerprint(fresh))
+      setStaleSeed(false)
+    }
+    setLevelsCleared(problem.slug, level - 1)
+    setResult(null)
+    setJustCleared(null)
+    setHighlight(null)
+    setNotice(message)
+  }
+
+  const undoGoBack = () => {
+    if (!undo) return
+    setCode(undo.code)
+    setLevelsCleared(problem.slug, undo.cleared)
+    setUndo(null)
+    setNotice('')
   }
 
   const editorPane = (
@@ -800,7 +850,7 @@ export function ProblemPage() {
           </button>
         )}
 
-        {levelResets.length > 1 ? (
+        {activeLevel > 1 ? (
           // A menu, not a select: it acts and then reads "Reset" again.
           <Picker<string>
             id="editor-reset"
@@ -809,10 +859,10 @@ export function ProblemPage() {
             value=""
             placeholder="Reset"
             searchable={false}
-            title="Reset the whole file or one level back to the starter"
+            title={`Reset the file, or go back to an earlier ${lower}`}
             onChange={(choice) => {
               if (choice === 'all') resetEditor()
-              else resetOneLevel(Number(choice))
+              else goBackTo(Number(choice))
             }}
             groups={[
               {
@@ -820,18 +870,11 @@ export function ProblemPage() {
                   {
                     value: 'all',
                     label: 'Whole file',
-                    hint: `Starter for ${noun.toLowerCase()}s 1 to ${activeLevel}, drops the draft`,
+                    hint: `Starter for ${lower}s 1 to ${activeLevel}, progress kept`,
                   },
                 ],
               },
-              {
-                label: `One ${noun.toLowerCase()}, keep the rest`,
-                options: levelResets.map(({ level, names }) => ({
-                  value: String(level),
-                  label: `${noun} ${level}`,
-                  hint: names.join(', '),
-                })),
-              },
+              { label: 'Go back to', options: levelChoices },
             ]}
           />
         ) : (
@@ -894,7 +937,16 @@ export function ProblemPage() {
       {notice && (
         <div className="animate-slide-in flex shrink-0 items-center gap-2 border-b border-brand-ring/50 bg-brand-soft/60 px-3 py-2 text-xs font-medium text-ink">
           <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-brand" aria-hidden />
-          {notice}
+          <span className="flex-1">{notice}</span>
+          {undo?.message === notice && (
+            <button
+              type="button"
+              onClick={undoGoBack}
+              className="press shrink-0 rounded-md px-2 py-1 text-[11px] font-semibold text-brand-dark hover:bg-brand-soft"
+            >
+              Undo
+            </button>
+          )}
         </div>
       )}
 

@@ -269,6 +269,56 @@ export function pendingStubs(source: string, level: number, code: string): strin
   return missing.length === 0 ? '' : missing.map((band) => band.text).join('\n\n') + '\n'
 }
 
+/** A line that is only a comment, in either language. */
+function isCommentLine(line: string): boolean {
+  return /^\s*(#|\/\/|\/\*|\*)/.test(line)
+}
+
+/**
+ * `code` taken back to `level`, for "go back to level N".
+ *
+ * Every later level leaves the file: its band marker, its methods and the
+ * comments sitting directly on them. Level N's methods go back to their
+ * stubs. Earlier levels, helpers, imports and the `__main__` block stay.
+ */
+export function rewindTo(source: string, level: number, code: string): string {
+  if (!isBanded(source)) return code
+
+  // A later band is a span, the way `starterUpTo` reads one: its marker down
+  // to the next marker. Edited or not, it goes. A `__main__` block the solver
+  // added under it ends the span, so their test code stays.
+  let mine: string[] = []
+  let dropping = false
+  for (const line of lines(code)) {
+    const marker = BAND.exec(line)
+    if (marker) dropping = Number(marker[1]) > level
+    else if (/^if\s+__name__\s*==/.test(line)) dropping = false
+    if (!dropping) mine.push(line)
+  }
+
+  // A later method moved out of its band goes too, with the decorators and
+  // comments sitting on it. Bottom up, so removing one copy of a name never
+  // changes which copy an earlier entry points at.
+  const later: { name: string; nth: number }[] = []
+  for (let next = level + 1; next <= MAX_LEVEL; next += 1) later.push(...declarationsOwnedBy(source, next))
+  later.sort((a, b) => b.nth - a.nth)
+  for (const { name, nth } of later) {
+    let from = findDeclaration(mine, name, nth)
+    const to = from < 0 ? undefined : blockEnd(mine, from)
+    if (to === undefined) continue
+    const attached = (line: string) => (isCommentLine(line) && !BAND.test(line)) || /^\s*@/.test(line)
+    while (from > 0 && attached(mine[from - 1])) from -= 1
+    mine = [...mine.slice(0, from), ...mine.slice(to + 1)]
+  }
+
+  return resetLevel(source, level, mine.join('\n'))
+    .code.replace(/\n[ \t]*(\n[ \t]*){3,}/g, '\n\n\n')
+    .replace(/\s+$/, '\n')
+}
+
+/** No starter bands deeper than this; a bound for walking the levels. */
+const MAX_LEVEL = 20
+
 /**
  * `code` with `stubs` put where the next method belongs.
  *
