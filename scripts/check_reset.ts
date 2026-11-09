@@ -11,7 +11,15 @@
  *   npx tsx --import ./scripts/register-hooks.mjs scripts/check_reset.ts
  */
 import { problems } from '../src/problems'
-import { declaredName, isBanded, resetLevel, starterUpTo } from '../src/problems/starter'
+import {
+  declaredName,
+  insertStubs,
+  isBanded,
+  methodsAtLevel,
+  pendingStubs,
+  resetLevel,
+  starterUpTo,
+} from '../src/problems/starter'
 
 const failures: string[] = []
 let checked = 0
@@ -101,6 +109,29 @@ for (const problem of problems) {
       failures.push(`${where}: resetting every level is not the scaffold (line ${at + 1}: ${JSON.stringify(a[at])} vs ${JSON.stringify(b[at])})`)
     }
   }
+}
+
+// "Add level N stubs" on a pad file: the stubs go above the `__main__` block,
+// and the file comes out as the full starter, blank lines aside.
+const squash = (code: string) => code.replace(/\r\n?/g, '\n').replace(/\n\s*\n/g, '\n').trim()
+for (const problem of problems) {
+  const levels = Math.max(problem.levels.length, 1)
+  const source = problem.starter.python
+  if (levels < 2 || !source || !isBanded(source) || !/^if __name__/m.test(source)) continue
+  // A level that only adds a comment has no stub to hand over.
+  if (Array.from({ length: levels - 1 }, (_, i) => methodsAtLevel(source, i + 2)).some((names) => names.length === 0)) continue
+  const opened = starterUpTo(source, 1)
+  const grown = insertStubs(opened, pendingStubs(source, levels, opened))
+  checked += 1
+  if (squash(grown) !== squash(starterUpTo(source, levels))) {
+    failures.push(`${problem.slug}: added stubs do not land where the full starter has them`)
+  }
+}
+
+// Without a main block they still go on the end.
+checked += 1
+if (insertStubs('def a():\n    pass\n', 'def b():\n    pass\n') !== 'def a():\n    pass\n\ndef b():\n    pass\n') {
+  failures.push('insertStubs: a file with no __main__ should get the stubs appended')
 }
 
 if (failures.length > 0) {

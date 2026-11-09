@@ -6,6 +6,7 @@ import { Wordmark } from '../components/brand/Wordmark'
 import { problems, getProblem } from '../problems'
 import {
   fingerprint,
+  insertStubs,
   pendingBands,
   pendingStubs,
   resetLevel,
@@ -427,7 +428,7 @@ export function ProblemPage() {
     stubbedAt.current = key
     setCode((current) => {
       const stubs = current ? pendingStubs(starter, activeLevel, current) : ''
-      return stubs ? `${current.replace(/\s+$/, '')}\n\n${stubs}` : current
+      return stubs ? insertStubs(current, stubs) : current
     })
   }, [activeLevel, isTutorial, language, problem, starter])
 
@@ -853,7 +854,7 @@ export function ProblemPage() {
             onClick={() =>
               setCode((current) => {
                 const stubs = pendingStubs(starter, activeLevel, current)
-                return stubs ? `${current.replace(/\s+$/, '')}\n\n${stubs}` : current
+                return stubs ? insertStubs(current, stubs) : current
               })
             }
             className="btn-outline press animate-fade-up h-8 gap-1.5 px-2.5 py-0 text-xs"

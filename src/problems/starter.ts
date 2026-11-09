@@ -270,6 +270,31 @@ export function pendingStubs(source: string, level: number, code: string): strin
 }
 
 /**
+ * `code` with `stubs` put where the next method belongs.
+ *
+ * That is the end of the file, except in a pad file whose sample runs under
+ * `if __name__ == "__main__":`. There the stubs go above that block, and above
+ * the band marker sitting on top of it, so the script part stays last the way
+ * a pad file is laid out.
+ */
+export function insertStubs(code: string, stubs: string): string {
+  if (!stubs) return code
+  const block = stubs.replace(/\s+$/, '')
+  const all = lines(code)
+  let at = all.findIndex((line) => /^if\s+__name__\s*==/.test(line))
+  if (at < 0) return `${code.replace(/\s+$/, '')}\n\n${block}\n`
+
+  // Take the marker over the main block with it, past any blank lines between.
+  let above = at - 1
+  while (above >= 0 && all[above].trim() === '') above -= 1
+  if (above >= 0 && BAND.test(all[above])) at = above
+
+  const before = all.slice(0, at).join('\n').replace(/\s+$/, '')
+  const after = all.slice(at).join('\n')
+  return before ? `${before}\n\n\n${block}\n\n\n${after}` : `${block}\n\n\n${after}`
+}
+
+/**
  * The public methods a level owns, the head of the file included for level 1.
  *
  * `methodsAtLevel` skips the head because it answers "what did this level

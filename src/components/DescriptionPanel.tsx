@@ -5,7 +5,7 @@ import { useVip } from '../lib/access'
 import { codeBlock, escapeHtml, handleCodeCopy, highlightCodeBlocks, highlightPython } from '../lib/highlight'
 import type { Problem, TestCase } from '../problems/types'
 import { examplesFor, withExamples } from '../problems/leetcode'
-import { FORMAT_LABEL, FORMAT_NOTE, stdinExamplesFor } from '../problems/formats'
+import { stdinExamplesFor } from '../problems/formats'
 import { hasVisual } from '../visuals'
 import { STRETCH_NOTE, pacingFor, showsPacing, stretchLevels } from '../lib/pacing'
 import { CategoryBadge, DifficultyBadge } from './badges'
@@ -282,19 +282,6 @@ export function DescriptionPanel({
                 </span>
               ))}
             </div>
-
-            {/* The statements were written for LeetCode's class Solution. A pad or
-                HackerRank file defines the functions at the top level instead. */}
-            {language === 'python' && problem.format && problem.format !== 'leetcode' && (
-              <p className="mt-4 rounded-xl bg-brand-soft/40 px-3 py-2 text-[12.5px] leading-5 text-ink-soft ring-1 ring-inset ring-brand-ring/50">
-                <span className="font-semibold text-ink">{FORMAT_LABEL[problem.format]} format.</span>{' '}
-                {FORMAT_NOTE[problem.format]}
-                {problem.leetcode?.levels[0].kind === 'function' &&
-                  (problem.format === 'coderpad' && problem.padClass
-                    ? ` Implement the methods in the provided ${problem.padClass} class.`
-                    : ' Write each function at the top level of the file; where the statement says class Solution, that is the LeetCode version.')}
-              </p>
-            )}
 
             {description.trim() && (
               <div
