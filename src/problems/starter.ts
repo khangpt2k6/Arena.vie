@@ -268,3 +268,151 @@ export function pendingStubs(source: string, level: number, code: string): strin
   const missing = pendingBands(source, level, code)
   return missing.length === 0 ? '' : missing.map((band) => band.text).join('\n\n') + '\n'
 }
+
+/**
+ * The public methods a level owns, the head of the file included for level 1.
+ *
+ * `methodsAtLevel` skips the head because it answers "what did this level
+ * add", and the head is there from the start. Resetting level 1 has to reach
+ * the methods declared up there too, or a class whose level 1 sits above the
+ * first marker would have nothing to reset.
+ *
+ * Each comes with which declaration of that name it is, counting from the top
+ * of the file, because one starter can hold several classes that all declare
+ * `allow` or `next`, and only the right one may be touched.
+ */
+function declarationsOwnedBy(source: string, level: number): { name: string; nth: number }[] {
+  const owned: { name: string; nth: number }[] = []
+  const seen = new Map<string, number>()
+  let current = 1
+  for (const line of lines(source)) {
+    const marker = BAND.exec(line)
+    if (marker) {
+      current = Number(marker[1])
+      continue
+    }
+    const name = declaredName(line)
+    if (!name || name.startsWith('__')) continue
+    const nth = seen.get(name) ?? 0
+    seen.set(name, nth + 1)
+    if (current === level) owned.push({ name, nth })
+  }
+  return owned
+}
+
+/** The method names a per-level reset would put back, once each, for the menu. */
+export function resettableNames(source: string, level: number): string[] {
+  if (!isBanded(source)) return []
+  return [...new Set(declarationsOwnedBy(source, level).map((entry) => entry.name))]
+}
+
+/** The line index of the `nth` declaration of `name`, or -1. */
+function findDeclaration(all: string[], name: string, nth: number): number {
+  let count = 0
+  for (let index = 0; index < all.length; index += 1) {
+    if (declaredName(all[index]) !== name) continue
+    if (count === nth) return index
+    count += 1
+  }
+  return -1
+}
+
+function indentOf(line: string): number {
+  return line.length - line.trimStart().length
+}
+
+/** A JavaScript line with its strings and comments blanked, so braces in them do not count. */
+function codeOnly(line: string): string {
+  return line
+    .replace(/(['"`])(?:\\.|(?!\1).)*\1/g, '""')
+    .replace(/\/\*.*?\*\//g, '')
+    .replace(/\/\/.*$/, '')
+}
+
+/**
+ * The index of the last line of the declaration that starts at `from`, or
+ * nothing when its end cannot be told.
+ *
+ * Python runs past a signature split over several lines, then to the last line
+ * indented deeper than the `def`. A comment sitting shallower does not end it,
+ * since Python ignores a comment's indentation, but it is not taken in either
+ * unless deeper code follows it. That keeps the next band marker where it is.
+ * JavaScript runs to the brace that closes the first one opened.
+ */
+function blockEnd(all: string[], from: number): number | undefined {
+  const head = all[from]
+  if (/^\s*def\s/.test(head)) {
+    const indent = indentOf(head)
+    const parens = (line: string) => (line.match(/\(/g)?.length ?? 0) - (line.match(/\)/g)?.length ?? 0)
+    let at = from
+    let depth = parens(head)
+    while (depth > 0 && at + 1 < all.length) {
+      at += 1
+      depth += parens(all[at])
+    }
+    let to = at
+    for (let next = at + 1; next < all.length; next += 1) {
+      const text = all[next].trim()
+      if (text.length === 0) continue
+      if (indentOf(all[next]) > indent) {
+        to = next
+        continue
+      }
+      if (text.startsWith('#')) continue
+      break
+    }
+    return to
+  }
+
+  let depth = 0
+  for (let at = from; at < all.length; at += 1) {
+    for (const ch of codeOnly(all[at])) {
+      if (ch === '{') depth += 1
+      else if (ch === '}') {
+        depth -= 1
+        if (depth === 0) return at
+      }
+    }
+  }
+  return undefined
+}
+
+/** Move a line by `shift` columns, leaving blank lines alone. */
+function shiftLine(line: string, shift: number): string {
+  if (shift === 0 || line.trim().length === 0) return line
+  if (shift > 0) return ' '.repeat(shift) + line
+  return line.startsWith(' '.repeat(-shift)) ? line.slice(-shift) : line.trimStart()
+}
+
+/**
+ * `code` with every method `level` owns put back to its starter stub.
+ *
+ * Only those methods change. The other levels' methods, helpers, imports and
+ * the `__main__` block all stay as typed. A method the buffer no longer
+ * declares is skipped and left out of `reset`; putting a missing signature
+ * back is what the "Add level N stubs" button is for.
+ */
+export function resetLevel(
+  source: string,
+  level: number,
+  code: string,
+): { code: string; reset: string[] } {
+  if (!isBanded(source)) return { code, reset: [] }
+  const stubs = lines(source)
+  let mine = lines(code)
+  const reset: string[] = []
+
+  for (const { name, nth } of declarationsOwnedBy(source, level)) {
+    const from = findDeclaration(stubs, name, nth)
+    const to = from < 0 ? undefined : blockEnd(stubs, from)
+    const at = findDeclaration(mine, name, nth)
+    const end = at < 0 ? undefined : blockEnd(mine, at)
+    if (to === undefined || end === undefined) continue
+
+    const shift = indentOf(mine[at]) - indentOf(stubs[from])
+    const stub = stubs.slice(from, to + 1).map((line) => shiftLine(line, shift))
+    mine = [...mine.slice(0, at), ...stub, ...mine.slice(end + 1)]
+    reset.push(name)
+  }
+  return { code: mine.join('\n'), reset }
+}

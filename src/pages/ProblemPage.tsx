@@ -8,6 +8,8 @@ import {
   fingerprint,
   pendingBands,
   pendingStubs,
+  resetLevel,
+  resettableNames,
   starterUpTo,
   trimDraftTo,
 } from '../problems/starter'
@@ -723,6 +725,25 @@ export function ProblemPage() {
     setDraftSeed(problem.slug, language, fingerprint(scaffold))
     setStaleSeed(false)
     setResult(null)
+    setNotice('')
+  }
+
+  // One level's methods back to their stubs, the rest of the file as typed.
+  // Offered only once a second level is open; before that it is the whole file.
+  const noun = levelNoun(problem.category)
+  const levelResets = Array.from({ length: activeLevel }, (_, index) => index + 1)
+    .map((level) => ({ level, names: resettableNames(starter, level) }))
+    .filter((entry) => entry.names.length > 0)
+  const resetOneLevel = (level: number) => {
+    const { code: next, reset } = resetLevel(starter, level, code)
+    if (reset.length === 0) {
+      setNotice(`Nothing to reset in ${noun.toLowerCase()} ${level}: its methods are not in the file.`)
+      return
+    }
+    setCode(next)
+    setResult(null)
+    const names = [...new Set(reset)]
+    setNotice(`${noun} ${level} reset: ${names.join(', ')} back to the stub${names.length === 1 ? '' : 's'}.`)
   }
 
   const editorPane = (
@@ -778,17 +799,53 @@ export function ProblemPage() {
           </button>
         )}
 
-        <button
-          type="button"
-          onClick={resetEditor}
-          title="Reset to the starter code"
-          className="btn-ghost press h-8 gap-1.5 px-2.5 py-0 text-xs"
-        >
-          <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" aria-hidden>
-            <path d="M3 8a5 5 0 1 0 1.5-3.6M3 2.8v2.6h2.6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-          Reset
-        </button>
+        {levelResets.length > 1 ? (
+          // A menu, not a select: it acts and then reads "Reset" again.
+          <Picker<string>
+            id="editor-reset"
+            label="Reset"
+            size="sm"
+            value=""
+            placeholder="Reset"
+            searchable={false}
+            title="Reset the whole file or one level back to the starter"
+            onChange={(choice) => {
+              if (choice === 'all') resetEditor()
+              else resetOneLevel(Number(choice))
+            }}
+            groups={[
+              {
+                options: [
+                  {
+                    value: 'all',
+                    label: 'Whole file',
+                    hint: `Starter for ${noun.toLowerCase()}s 1 to ${activeLevel}, drops the draft`,
+                  },
+                ],
+              },
+              {
+                label: `One ${noun.toLowerCase()}, keep the rest`,
+                options: levelResets.map(({ level, names }) => ({
+                  value: String(level),
+                  label: `${noun} ${level}`,
+                  hint: names.join(', '),
+                })),
+              },
+            ]}
+          />
+        ) : (
+          <button
+            type="button"
+            onClick={resetEditor}
+            title="Reset to the starter code"
+            className="btn-ghost press h-8 gap-1.5 px-2.5 py-0 text-xs"
+          >
+            <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" aria-hidden>
+              <path d="M3 8a5 5 0 1 0 1.5-3.6M3 2.8v2.6h2.6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            Reset
+          </button>
+        )}
 
         {pending.length > 0 && (
           <button
