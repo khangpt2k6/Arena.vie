@@ -8,6 +8,7 @@ import { Walkthrough } from './components/Walkthrough'
 import { ProblemListPage } from './pages/ProblemListPage'
 import { ProblemRoute } from './pages/ProblemRoute'
 import { ProgressPage } from './pages/ProgressPage'
+import { LeaderboardPage } from './pages/LeaderboardPage'
 import { InterviewGuidePage } from './pages/InterviewGuidePage'
 import { InterviewLobbyPage } from './pages/InterviewLobbyPage'
 import { InterviewJoinPage } from './pages/InterviewJoinPage'
@@ -52,6 +53,7 @@ export default function AppShell() {
             <Route path="/problem/:slug" element={<ProblemRoute />} />
             <Route path="/roadmap" element={<RoadmapPage />} />
             <Route path="/progress" element={<ProgressPage />} />
+            <Route path="/leaderboard" element={<LeaderboardPage />} />
             <Route
               path="/companies"
               element={

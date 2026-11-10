@@ -14,6 +14,7 @@ const LINKS = [
   { to: '/problems', label: 'Problems', end: true },
   { to: '/roadmap', label: 'Roadmap' },
   { to: '/progress', label: 'Progress' },
+  { to: '/leaderboard', label: 'Leaderboard' },
   { to: '/guide', label: 'Scoring' },
   { to: '/interview', label: 'Interview' },
   { to: '/companies', label: 'Companies' },
