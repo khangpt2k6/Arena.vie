@@ -1,68 +1,246 @@
-import type { CSSProperties } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
+import { useReducedMotion } from '../../hooks/useReducedMotion'
+import { Check } from './icons'
 import { reveal } from './motion'
 import { SplitWords } from './SplitWords'
 
 /*
- * How the AI features are built, for the engineers reading the page. Every
- * line is checkable in the repository:
- * - the agent loop, its 16 step cap, the command allowlist and the clipping
- *   of old tool output: src/lib/ai/agent.ts
- * - prompts, validation, model routes, reasoning effort, the JSON scorecard
- *   and one tool call at a time: supabase/functions/_shared/assistant.ts
- * - auth, the plan check, fallbacks and timeouts: supabase/functions/ai-assist
- * - sanitized markdown: CoachWidget and the assistant panels
+ * How the AI features are built, drawn rather than told. Every label is
+ * checkable in the repository:
+ * - the agent loop, its 16 step cap and the command allowlist: src/lib/ai/agent.ts
+ * - model routes, reasoning effort, the JSON scorecard and its shape:
+ *   supabase/functions/_shared/assistant.ts
+ * - auth, the plan check, fallbacks and the 30 s first byte timeout:
+ *   supabase/functions/ai-assist/index.ts
  * - live evals: scripts/check_ai.ts (`npm run check-ai`)
  */
 
-const LAYERS = [
-  {
-    name: 'Browser',
-    tag: 'React, Monaco, Pyodide',
-    lines: ['Agent tool loop runs here', 'pytest in a WebAssembly worker', 'Diffs wait for Accept'],
-  },
-  {
-    name: 'ai-assist edge function',
-    tag: 'Supabase, Deno',
-    lines: ['Auth and plan check', 'Request validation', 'Server-built prompts per kind'],
-  },
-  {
-    name: 'Any OpenAI-compatible model',
-    tag: 'OpenAI by default',
-    lines: ['Routed per request kind', 'Ordered fallbacks', 'Or your own key, from the browser'],
-  },
+function Tile({ title, className = '', index, children }: { title: string; className?: string; index: number; children: ReactNode }) {
+  return (
+    <div ref={reveal} data-reveal style={{ '--i': index } as CSSProperties} className={`l-card l-hood-tile ${className}`}>
+      <h3 className="l-hood-title">{title}</h3>
+      {children}
+    </div>
+  )
+}
+
+/* ---------- request path ---------- */
+
+const PATH = [
+  { name: 'Browser', tag: 'React', chips: ['Monaco', 'Pyodide pytest', 'Agent loop', 'Diff gate'] },
+  { name: 'ai-assist', tag: 'Edge function', chips: ['Auth + VIP', 'Validate', 'Prompt per kind', 'Model router'] },
+  { name: 'Models', tag: 'OpenAI-compatible', chips: ['gpt-5.4-mini', 'gpt-5-mini', 'Your own key'] },
 ]
 
-const CARDS = [
-  {
-    title: 'An agent loop the browser owns',
-    body: 'The model only decides. list_files, read_file, write_file and run_command execute against the live workspace, one call at a time, capped at 16 steps, with old tool output clipped head and tail before it is sent again.',
-  },
-  {
-    title: 'Guardrails, not trust',
-    body: 'Every write is a diff the candidate accepts or rejects, and a rejection tells the agent to stop and ask. Commands are allowlisted to pytest and python. Model markdown renders without raw HTML, and links only go to this site or http(s).',
-  },
-  {
-    title: 'Prompts live on the server',
-    body: 'The edge function builds the system prompt for each kind (chat, agent, grade, coach, design) and validates roles, sizes and tool names, so the key behind it is never a general purpose proxy.',
-  },
-  {
-    title: 'Routing with fallback',
-    body: 'Each kind has its own ordered model list, token budget and reasoning effort. A model that is rate limited, down or slow to its first byte falls through to the next. Chat streams as server-sent events; agent steps and scorecards come back whole.',
-  },
-  {
-    title: 'An LLM judge, anchored',
-    body: 'The grader returns one JSON scorecard against a written rubric, anchored on the hidden test results, and reads the diff, the prompts and the agent transcript as evidence for each score.',
-  },
-  {
-    title: 'Live evals',
-    body: 'npm run check-ai drives the chat stream, the full agent loop against real pytest in a temp directory, and the scorecard, end to end against a live model.',
-  },
+function Wire({ out, back }: { out: string; back: string }) {
+  return (
+    <div className="l-wire" aria-hidden="true">
+      <span className="l-wire-rail" data-dir="out">
+        <span className="l-wire-label">{out}</span>
+      </span>
+      <span className="l-wire-rail" data-dir="back">
+        <span className="l-wire-label">{back}</span>
+      </span>
+    </div>
+  )
+}
+
+function RequestPath() {
+  return (
+    <div className="l-path">
+      {PATH.map((node, index) => (
+        <div key={node.name} className="contents">
+          {index > 0 && <Wire out={index === 1 ? 'request' : 'completion'} back={index === 1 ? 'SSE stream' : 'tokens'} />}
+          <div className="l-path-node">
+            <span className="l-path-tag">{node.tag}</span>
+            <span className="l-path-name">{node.name}</span>
+            <span className="mt-3 flex flex-wrap gap-1.5">
+              {node.chips.map((chip) => (
+                <span key={chip} className="l-path-chip">
+                  {chip}
+                </span>
+              ))}
+            </span>
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+/* ---------- agent loop ---------- */
+
+const CX = 180
+const CY = 160
+const R = 112
+const LOOP = [
+  { x: CX, y: CY - R, label: 'Model decides', sub: 'next tool' },
+  { x: CX + R, y: CY, label: 'Tool call', sub: 'one at a time' },
+  { x: CX, y: CY + R, label: 'You accept', sub: 'writes only' },
+  { x: CX - R, y: CY, label: 'Workspace', sub: 'pytest runs' },
 ]
+
+/** An arrowhead on the ring, pointing clockwise, at `deg` from the top. */
+function RingArrow({ deg }: { deg: number }) {
+  const rad = ((deg - 90) * Math.PI) / 180
+  const x = CX + R * Math.cos(rad)
+  const y = CY + R * Math.sin(rad)
+  return <path d="M-5,-6 L5,0 L-5,6 Z" className="l-loop-arrow" transform={`translate(${x} ${y}) rotate(${deg})`} />
+}
+
+function AgentLoop() {
+  const reduced = useReducedMotion()
+  const ring = `M${CX},${CY - R} A${R},${R} 0 1,1 ${CX - 0.01},${CY - R}`
+  return (
+    <svg viewBox="0 0 360 320" className="l-loop" role="img" aria-label="The agent loop: the model decides, calls one tool, writes wait for your accept, the workspace runs it, and the result goes back to the model, at most 16 steps">
+      <path d={ring} className="l-loop-ring" />
+      {[45, 135, 225, 315].map((deg) => (
+        <RingArrow key={deg} deg={deg} />
+      ))}
+      {!reduced && (
+        <circle r="5" className="l-loop-dot">
+          <animateMotion dur="5.5s" repeatCount="indefinite" path={ring} />
+        </circle>
+      )}
+      <text x={CX} y={CY + 4} textAnchor="middle" className="l-loop-big">
+        ≤16
+      </text>
+      <text x={CX} y={CY + 26} textAnchor="middle" className="l-loop-small">
+        steps
+      </text>
+      {LOOP.map((node) => (
+        <g key={node.label} transform={`translate(${node.x} ${node.y})`}>
+          <rect x={-56} y={-21} width={112} height={42} rx={11} className="l-loop-node" />
+          <text y={-2} textAnchor="middle" className="l-loop-label">
+            {node.label}
+          </text>
+          <text y={13} textAnchor="middle" className="l-loop-sub">
+            {node.sub}
+          </text>
+        </g>
+      ))}
+    </svg>
+  )
+}
+
+/* ---------- routing ---------- */
+
+const ROUTES = [
+  { kinds: ['chat', 'coach', 'design', 'agent'], first: 'gpt-5.4-mini', then: 'gpt-5-mini', effort: 'low' },
+  { kinds: ['grade'], first: 'gpt-5-mini', then: 'gpt-5.4-mini', effort: 'medium' },
+]
+
+function Routing() {
+  return (
+    <div className="grid gap-3">
+      {ROUTES.map((route) => (
+        <div key={route.first} className="l-route">
+          <span className="flex flex-wrap gap-1">
+            {route.kinds.map((kind) => (
+              <span key={kind} className="l-path-chip">
+                {kind}
+              </span>
+            ))}
+          </span>
+          <span className="l-route-arrow" aria-hidden="true" />
+          <span className="l-route-model">{route.first}</span>
+          <span className="l-route-fallback">
+            <span aria-hidden="true">↳ </span>
+            {route.then}
+          </span>
+          <span className="l-route-effort">effort {route.effort}</span>
+        </div>
+      ))}
+      <div className="flex flex-wrap gap-1.5 pt-1">
+        <span className="l-path-chip">30 s first byte timeout</span>
+        <span className="l-path-chip">SSE streaming</span>
+        <span className="l-path-chip">one tool call at a time</span>
+      </div>
+    </div>
+  )
+}
+
+/* ---------- judge ---------- */
+
+const EVIDENCE = ['Hidden tests', 'Your diff', 'Your prompts', 'Agent transcript']
+const SCORES: [string, number][] = [
+  ['correctness', 4],
+  ['verification', 4],
+  ['ai_use', 3],
+]
+
+const K = ({ children }: { children: ReactNode }) => <span className="l-j-key">"{children}"</span>
+const S = ({ children }: { children: ReactNode }) => <span className="l-j-str">"{children}"</span>
+
+function Judge() {
+  return (
+    <div className="l-judge">
+      <ul className="grid gap-1.5">
+        {EVIDENCE.map((item) => (
+          <li key={item} className="l-path-chip l-judge-in">
+            {item}
+          </li>
+        ))}
+      </ul>
+      <span className="l-judge-funnel" aria-hidden="true">
+        <span>LLM judge</span>
+      </span>
+      <div className="l-judge-json" role="img" aria-label="An example scorecard: verdict Hire, correctness 4, verification 4, AI use 3">
+        <span className="block">{'{'}</span>
+        <span className="block pl-[2ch]">
+          <K>verdict</K>: <S>Hire</S>,
+        </span>
+        <span className="block pl-[2ch]">
+          <K>dimensions</K>: [
+        </span>
+        {SCORES.map(([key, score], index) => (
+          <span key={key} className="block pl-[4ch]">
+            {'{ '}
+            <K>key</K>: <S>{key}</S>, <K>score</K>: <span className="l-j-num">{score}</span>
+            {index < SCORES.length - 1 ? ' },' : ' }'}
+          </span>
+        ))}
+        <span className="block pl-[2ch]">]</span>
+        <span className="block">{'}'}</span>
+      </div>
+    </div>
+  )
+}
+
+/* ---------- guardrails and evals ---------- */
+
+const GUARDS = ['Writes wait for Accept', 'Only pytest and python run', 'No raw HTML from models', 'Prompts built on the server']
+const EVALS = ['chat stream', 'agent loop on real pytest', 'scorecard JSON']
+
+function Guards() {
+  return (
+    <div className="grid gap-4">
+      <ul className="grid gap-2">
+        {GUARDS.map((guard) => (
+          <li key={guard} className="flex items-center gap-2.5 text-[14px] font-semibold text-ink">
+            <span className="l-guard-icon" aria-hidden="true">
+              <Check className="h-3 w-3" />
+            </span>
+            {guard}
+          </li>
+        ))}
+      </ul>
+      <div className="l-evals">
+        <span className="l-evals-cmd">$ npm run check-ai</span>
+        {EVALS.map((item) => (
+          <span key={item} className="l-evals-row">
+            <Check className="h-3 w-3" />
+            {item}
+          </span>
+        ))}
+      </div>
+    </div>
+  )
+}
 
 /**
- * Under the hood: the AI system behind the rounds and Owl, drawn as three
- * layers and six decisions. Pitched at engineers, so it names the mechanisms
- * rather than selling them.
+ * Under the hood: the AI system behind the rounds and Owl as a bento of
+ * diagrams, for the engineers reading the page. Words are kept to labels.
  */
 export function UnderTheHood() {
   return (
@@ -73,44 +251,26 @@ export function UnderTheHood() {
           <h2 id="stack-title" className="l-display mt-3 text-[38px] text-ink sm:text-[52px]">
             <SplitWords text="Built like a production AI system." />
           </h2>
-          <p className="mt-5 text-[17px] leading-[1.65] text-ink-soft">
-            The same pipeline serves the chat assistant, the coding agent, the grader and Owl. Here is how a request
-            moves through it.
-          </p>
+          <p className="mt-5 text-[17px] leading-[1.65] text-ink-soft">One pipeline for the chat, the agent, the grader and Owl.</p>
         </div>
 
-        <ol ref={reveal} data-reveal aria-label="Request path" className="l-flow mt-12">
-          {LAYERS.map((layer, index) => (
-            <li key={layer.name} className="l-flow-node l-card" style={{ '--i': index } as CSSProperties}>
-              {index > 0 && <span aria-hidden="true" className="l-flow-link" />}
-              <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--l-accent)]">{layer.tag}</span>
-              <span className="mt-1.5 block font-display text-[19px] font-bold tracking-[-0.02em] text-ink">{layer.name}</span>
-              <ul className="mt-3 grid gap-1.5 text-[13.5px] text-ink-soft">
-                {layer.lines.map((line) => (
-                  <li key={line} className="flex items-start gap-2">
-                    <span aria-hidden="true" className="mt-[0.55em] h-1 w-1 shrink-0 rounded-full bg-[var(--l-accent)]" />
-                    {line}
-                  </li>
-                ))}
-              </ul>
-            </li>
-          ))}
-        </ol>
-
-        <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {CARDS.map((card, index) => (
-            <li
-              key={card.title}
-              ref={reveal}
-              data-reveal
-              style={{ '--i': index } as CSSProperties}
-              className="l-card l-lift p-6"
-            >
-              <h3 className="font-display text-[18px] font-bold tracking-[-0.02em] text-ink">{card.title}</h3>
-              <p className="mt-2 text-[14.5px] leading-[1.65] text-ink-soft">{card.body}</p>
-            </li>
-          ))}
-        </ul>
+        <div className="mt-12 grid gap-4 lg:grid-cols-12">
+          <Tile title="Request path" index={0} className="lg:col-span-12">
+            <RequestPath />
+          </Tile>
+          <Tile title="Agent loop" index={1} className="lg:col-span-5">
+            <AgentLoop />
+          </Tile>
+          <Tile title="Routing with fallback" index={2} className="lg:col-span-7">
+            <Routing />
+          </Tile>
+          <Tile title="Anchored LLM judge" index={3} className="lg:col-span-7">
+            <Judge />
+          </Tile>
+          <Tile title="Guardrails and live evals" index={4} className="lg:col-span-5">
+            <Guards />
+          </Tile>
+        </div>
       </div>
     </section>
   )

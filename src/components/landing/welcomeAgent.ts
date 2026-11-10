@@ -10,8 +10,9 @@
  *
  * Matching is keyword scoring over normalized text: lower case, Vietnamese
  * diacritics folded away, so "lộ trình" and "lo trinh" both match. A tie goes
- * to the intent listed first, so the narrow ones (tips, scoring, modes) come
- * before the broad "what is the AI round".
+ * to the intent listed first, so the makers (diagram, image, video) and the
+ * narrow ones (tips, scoring, modes) come before the broad "what is the AI
+ * round".
  */
 import { COMPANY_TAGS } from '../../data/companyTags'
 import type { CompanyTag } from '../../problems/types'
@@ -24,24 +25,36 @@ export interface WelcomeAction {
   to: string
 }
 
+/**
+ * Something the chat "makes" under its answer: a picture, a clip or a
+ * diagram. All of them are drawn ahead of time (welcomeArtifacts.tsx); the
+ * chat plays the making of them, and its "via" line says demo.
+ */
+export type WelcomeArtifact =
+  | { kind: 'image'; id: 'bigo' | 'habits' }
+  | { kind: 'video'; clip: string }
+  | { kind: 'diagram'; id: 'agent-loop' | 'url-shortener' }
+
 export interface WelcomeReply {
   intent: string
   /** Markdown. Links into the app are `/problem/slug` style. */
   text: string
   actions?: WelcomeAction[]
   suggestions?: string[]
+  artifact?: WelcomeArtifact
 }
 
 export const MAIN_SUGGESTIONS = [
   'What is an AI-assisted interview?',
-  'Start me on an AI round',
+  'Draw the agent loop as a diagram',
+  'Make me a Big-O cheat sheet image',
+  'Show me a video of a round',
   'Plan my two weeks of prep',
-  'How is this built?',
 ]
 
 export const GREETING: WelcomeReply = {
   intent: 'greeting',
-  text: "Hi, I'm **Owl**, the prep agent on Arena.vie.\n\nGot a coding round where AI is allowed in the room? I can explain how it is graded, drop you into a practice repo, or plan your prep. What's on your calendar?",
+  text: "Hi, I'm **Owl**, the prep agent on Arena.vie.\n\nGot a coding round where AI is allowed in the room? I can explain how it is graded, plan your prep, draw a diagram, or make you a cheat sheet. What's on your calendar?",
   suggestions: MAIN_SUGGESTIONS,
 }
 
@@ -95,7 +108,85 @@ interface Intent {
   reply: (message: string) => WelcomeReply
 }
 
+/** The clip for a message: the round it names, or the codebase round. */
+function pickClip(normal: string): (typeof ROUNDS)[number] {
+  const wanted: [RegExp, string][] = [
+    [/ (system design|design|whiteboard) /, 'design'],
+    [/ (review|pr) /, 'review'],
+    [/ (algorithm|algorithms|leetcode) /, 'algorithms'],
+    [/ (simulation|codesignal) /, 'simulation'],
+  ]
+  const id = wanted.find(([pattern]) => pattern.test(normal))?.[1] ?? 'debugging'
+  return ROUNDS.find((round) => round.id === id && round.media.kind === 'video') ?? ROUNDS.find((round) => round.id === 'debugging')!
+}
+
+const MAKERS: Intent[] = [
+  {
+    id: 'diagram',
+    keys: [['diagram', 5], ['flowchart', 5], ['flow chart', 5], ['mermaid', 5], ['draw', 4], ['sketch', 3], ['so do', 5], ['ve so do', 5]],
+    reply: (message) => {
+      const url = / (url|shortener|tinyurl|system design|rut gon) /.test(normalize(message))
+      return url
+        ? {
+            intent: 'diagram',
+            text: 'Here is a starting design for a **URL shortener**. In the round, say why the cache sits in front of the database and how short codes stay unique across servers.',
+            artifact: { kind: 'diagram', id: 'url-shortener' },
+            actions: [{ label: 'Practice it', to: '/problem/design-url-shortener' }],
+            suggestions: ['Draw the agent loop as a diagram', 'Make me a Big-O cheat sheet image'],
+          }
+        : {
+            intent: 'diagram',
+            text: 'Here is how the **agent** works in the AI round. Every write stops at you before it touches the workspace, and each test result goes back to the model.',
+            artifact: { kind: 'diagram', id: 'agent-loop' },
+            actions: [{ label: 'Try it on Ride Fares', to: '/problem/ai-ride-fares' }],
+            suggestions: ['Draw a URL shortener diagram', 'Show me a video of a round'],
+          }
+    },
+  },
+  {
+    id: 'image',
+    keys: [
+      ['image', 5], ['picture', 5], ['poster', 5], ['cheat sheet', 5], ['cheatsheet', 5], ['wallpaper', 5], ['infographic', 5],
+      ['tao anh', 5], ['hinh anh', 5], ['ve anh', 5],
+    ],
+    reply: (message) => {
+      const bigo = / (big o|bigo|complexity|complexities|cheat sheet|cheatsheet|do phuc tap) /.test(normalize(message))
+      return bigo
+        ? {
+            intent: 'image',
+            text: 'Here is a **Big-O cheat sheet** you can save. Say each cost out loud as you code; interviewers listen for it.',
+            artifact: { kind: 'image', id: 'bigo' },
+            suggestions: ['Make a poster of the AI round habits', 'Draw the agent loop as a diagram'],
+          }
+        : {
+            intent: 'image',
+            text: 'Here is a poster of the **five habits** that score well in the AI round. Pin it next to your screen.',
+            artifact: { kind: 'image', id: 'habits' },
+            suggestions: ['Make me a Big-O cheat sheet image', 'Show me a video of a round'],
+          }
+    },
+  },
+  {
+    id: 'video',
+    keys: [['video', 5], ['clip', 5], ['movie', 4], ['animation', 4], ['record', 3], ['tao video', 5], ['phim', 4]],
+    reply: (message) => {
+      const round = pickClip(normalize(message))
+      return {
+        intent: 'video',
+        text: `Here is a short clip of a **${round.chip}** round.`,
+        artifact: { kind: 'video', clip: round.media.name },
+        actions: [{ label: 'Open this round', to: `/problem/${round.sample}` }],
+        suggestions: [
+          round.id === 'design' ? 'Show me a video of a PR review round' : 'Show me a video of a system design round',
+          'Draw the agent loop as a diagram',
+        ],
+      }
+    },
+  },
+]
+
 const INTENTS: Intent[] = [
+  ...MAKERS,
   {
     id: 'modes',
     keys: [['agent mode', 3], ['chat mode', 3], ['chat or agent', 3], ['agent', 1], ['difference', 1], [' vs ', 1], ['tools', 1], ['tool', 1]],

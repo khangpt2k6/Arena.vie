@@ -28,9 +28,9 @@ const ABILITIES = [
 /** Questions that open the welcome chat with that message already sent. */
 const PROMPTS = [
   'How do AI-assisted coding rounds work?',
-  'Plan my two weeks before an AI-allowed loop',
-  'What gets me marked down for AI use?',
-  'How is this built?',
+  'Draw the agent loop as a diagram',
+  'Make me a Big-O cheat sheet image',
+  'Show me a video of a system design round',
 ]
 
 /**

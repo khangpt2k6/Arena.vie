@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import type { CSSProperties, ReactNode } from 'react'
+import type { CSSProperties } from 'react'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { BrowserFrame } from './BrowserFrame'
 import { useInView } from './motion'
@@ -14,7 +14,8 @@ import { useInView } from './motion'
 type Step =
   | { kind: 'you'; text: string }
   | { kind: 'tool'; name: string; arg: string; note?: string }
-  | { kind: 'think'; text: ReactNode }
+  /** Backticks mark inline code. */
+  | { kind: 'think'; text: string }
   | { kind: 'diff'; path: string; minus: string; plus: string }
   | { kind: 'score'; verdict: string; rows: [string, number][] }
 
@@ -25,12 +26,7 @@ const SCRIPT: Step[] = [
   { kind: 'tool', name: 'read_file', arg: 'rides/money.py' },
   {
     kind: 'think',
-    text: (
-      <>
-        <code>to_cents</code> does <code>int(float("1.15") * 100)</code>, which is 114.999... and truncates to 114.
-        XL rates happen to survive the float.
-      </>
-    ),
+    text: '`to_cents` does `int(float("1.15") * 100)`, which is 114.999... and truncates to 114. XL rates happen to survive the float.',
   },
   {
     kind: 'diff',
@@ -52,15 +48,49 @@ const SCRIPT: Step[] = [
 
 const STEP_MS = 1150
 const HOLD_MS = 5200
+/** Typing speed: characters per tick, and the tick. */
+const TYPE_CHARS = 2
+const TYPE_MS = 24
 
-function Line({ step, index }: { step: Step; index: number }) {
+/** How many characters of a step type out: the prompt, the agent's thought, the line it writes. */
+function typable(step: Step | undefined): number {
+  if (!step) return 0
+  if (step.kind === 'you') return step.text.length
+  if (step.kind === 'think') return step.text.replace(/`/g, '').length
+  if (step.kind === 'diff') return step.plus.length
+  return 0
+}
+
+/** Text with `code` spans, cut after `upTo` visible characters. */
+function Inline({ text, upTo }: { text: string; upTo?: number }) {
+  let left = upTo ?? Number.POSITIVE_INFINITY
+  return (
+    <>
+      {text.split('`').map((part, index) => {
+        if (left <= 0) return null
+        const shown = part.slice(0, left)
+        left -= part.length
+        return index % 2 ? <code key={index}>{shown}</code> : <span key={index}>{shown}</span>
+      })}
+    </>
+  )
+}
+
+function Caret() {
+  return <span className="l-caret" aria-hidden="true" />
+}
+
+/** One line of the log. `typed` is how much of it has typed out so far; absent, it is all there. */
+function Line({ step, index, typed }: { step: Step; index: number; typed?: number }) {
   const style = { '--d': `${index * 30}ms` } as CSSProperties
+  const typing = typed !== undefined
   switch (step.kind) {
     case 'you':
       return (
         <li className="l-agent-line l-agent-you" style={style}>
           <span className="l-agent-who">you</span>
-          <span>{step.text}</span>
+          <span>{typing ? step.text.slice(0, typed) : step.text}</span>
+          {typing && <Caret />}
         </li>
       )
     case 'tool':
@@ -75,7 +105,8 @@ function Line({ step, index }: { step: Step; index: number }) {
       return (
         <li className="l-agent-line l-agent-think" style={style}>
           <span className="l-agent-who">agent</span>
-          <span>{step.text}</span>
+          <Inline text={step.text} upTo={typed} />
+          {typing && <Caret />}
         </li>
       )
     case 'diff':
@@ -84,10 +115,13 @@ function Line({ step, index }: { step: Step; index: number }) {
           <div className="l-agent-diff-head">
             <span className="l-agent-fn">write_file</span>
             <span className="l-agent-arg">{step.path}</span>
-            <span className="l-agent-accept">Accepted by you</span>
+            {typing ? <span className="l-agent-proposed">Proposed</span> : <span className="l-agent-accept">Accepted by you</span>}
           </div>
           <code className="l-agent-minus">- {step.minus}</code>
-          <code className="l-agent-plus">+ {step.plus}</code>
+          <code className="l-agent-plus">
+            + {typing ? step.plus.slice(0, typed) : step.plus}
+            {typing && <Caret />}
+          </code>
         </li>
       )
     case 'score':
@@ -113,24 +147,39 @@ function Line({ step, index }: { step: Step; index: number }) {
  * The hero's right side: an AI-assisted round in motion. The candidate gives
  * the agent a scoped task, the agent reads before it writes, the write waits
  * for the candidate's Accept, the tests run, and the round ends on a
- * scorecard. It plays only while on screen, and under reduced motion it is
- * the finished transcript, still.
+ * scorecard. The prompt, the agent's reasoning and the line it writes type
+ * out as they would live. It plays only while on screen, and under reduced
+ * motion it is the finished transcript, still.
  */
 export function AgentDemo() {
   const box = useRef<HTMLDivElement>(null)
   const inView = useInView(box, 0.2)
   const reduced = useReducedMotion()
   const [shown, setShown] = useState(1)
+  const [typed, setTyped] = useState(0)
 
+  // Type the newest line out if it types, then wait a beat and add the next.
   useEffect(() => {
     if (reduced || !inView) return
+    const full = typable(SCRIPT[shown - 1])
+    if (typed < full) {
+      const timer = window.setTimeout(() => setTyped(Math.min(full, typed + TYPE_CHARS)), TYPE_MS)
+      return () => window.clearTimeout(timer)
+    }
     const done = shown >= SCRIPT.length
-    const timer = window.setTimeout(() => setShown(done ? 1 : shown + 1), done ? HOLD_MS : STEP_MS)
+    const timer = window.setTimeout(
+      () => {
+        setShown(done ? 1 : shown + 1)
+        setTyped(0)
+      },
+      done ? HOLD_MS : full ? 650 : STEP_MS,
+    )
     return () => window.clearTimeout(timer)
-  }, [shown, inView, reduced])
+  }, [shown, typed, inView, reduced])
 
   const count = reduced ? SCRIPT.length : shown
-  const working = !reduced && count < SCRIPT.length
+  const typingNow = !reduced && typed < typable(SCRIPT[count - 1])
+  const working = !reduced && count < SCRIPT.length && !typingNow
 
   // The log fills from the top and, once it outgrows the frame on a narrow
   // screen, follows the newest line, fading what scrolled off under the top.
@@ -140,7 +189,7 @@ export function AgentDemo() {
     if (!node) return
     node.scrollTop = node.scrollHeight
     node.dataset.scrolled = String(node.scrollTop > 0)
-  }, [count, working])
+  }, [count, working, typed])
 
   return (
     <BrowserFrame tone="night" title="AI Round: Ride Fares" ratio="16 / 11" className="l-stage-frame">
@@ -157,7 +206,7 @@ export function AgentDemo() {
         </p>
         <ol ref={log} className="l-agent-log" aria-hidden="true">
           {SCRIPT.slice(0, count).map((step, index) => (
-            <Line key={index} step={step} index={index} />
+            <Line key={index} step={step} index={index} typed={typingNow && index === count - 1 ? typed : undefined} />
           ))}
           {working && (
             <li className="l-agent-line l-agent-working">
