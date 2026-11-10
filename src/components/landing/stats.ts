@@ -23,6 +23,8 @@ export interface LandingStats {
   total: number
   /** The algorithms track, which is all on the free plan. */
   algorithms: number
+  /** AI-assisted repository rounds, the ones the hero is about. */
+  ai: number
   /** Counted over the list a new visitor sees, which leaves the advanced set out. */
   byCompany: Partial<Record<CompanyTag, number>>
   samples: Record<string, SampleFacts>
@@ -46,7 +48,8 @@ export function loadLandingStats(): Promise<LandingStats> {
       }
     }
     const algorithms = problems.filter((problem) => problem.category === 'algorithm').length
-    return { total: problems.length, algorithms, byCompany, samples }
+    const ai = problems.filter((problem) => problem.category === 'ai').length
+    return { total: problems.length, algorithms, ai, byCompany, samples }
   })
   return pending
 }

@@ -2,12 +2,14 @@ import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { track } from '../../lib/analytics'
 import { Owl } from '../Owl'
-import { BrowserFrame, shotSources } from './BrowserFrame'
+import { AgentDemo } from './AgentDemo'
 import { ArrowRight } from './icons'
 import { magnet, useScrollProgress, useSpotlight } from './motion'
+import { openOwl } from './owlBus'
 import { SplitWords } from './SplitWords'
 
-const HERO_SHOT = shotSources('hero')
+/** The AI round the hero demo plays, and where its main button goes. */
+const HERO_ROUND = 'ai-ride-fares'
 
 /*
  * The bowl from the logo, in perspective: four rims stepping down to a lit
@@ -102,7 +104,9 @@ function Sparks() {
 }
 
 /**
- * The first screen: what the site is, who it is for, and the way in.
+ * The first screen: practice for the coding round where an AI assistant is
+ * allowed, shown working on the right, and the two ways in (an AI round, or a
+ * chat with Owl).
  *
  * It paints no ground of its own: the page's aurora shows through, with two
  * ribbons of light swaying over the top, a light the mouse carries, and a
@@ -135,57 +139,55 @@ export function Hero() {
         <div className="l-hero-copy stagger relative z-10 max-w-[620px]">
           <p className="l-chip l-eyebrow">
             <span aria-hidden="true" className="l-pulse" />
-            <span className="min-w-0">Interview practice for SWE intern and new grad loops</span>
+            <span className="min-w-0">AI-assisted coding interview practice</span>
           </p>
           <h1
             id="hero-title"
-            className="l-hero-title l-display mt-6 text-[clamp(46px,5.5vw,82px)] leading-[0.95] tracking-[-0.045em] text-night-ink"
+            className="l-hero-title l-display mt-6 text-[clamp(44px,5.2vw,78px)] leading-[0.95] tracking-[-0.045em] text-night-ink"
           >
-            <SplitWords text="Practice the round" />{' '}
+            <SplitWords text="The AI is in the room." />{' '}
             <span className="l-mark">
-              <SplitWords text="you'll actually get." start={3} />
+              <SplitWords text="Practice using it well." start={6} />
             </span>
           </h1>
           <p className="mt-7 max-w-[540px] text-[17px] leading-[1.65] text-night-muted sm:text-[18px]">
-            LeetCode covers one round. Real loops also hand you a multi-level simulation, a bug in someone
-            else's repo, a pull request to review and a design whiteboard. Arena.vie drills all of them in
-            Python or JavaScript, right in your browser.
+            More loops now hand you a real repository and let you code with an assistant, then grade how you used it.
+            Arena.vie puts you in that round with a chat assistant and a tool-using coding agent, and Owl, your prep
+            agent, plans the rest of the loop with you.
           </p>
           <div className="mt-9 flex flex-wrap items-center gap-3">
             <Link
               ref={magnet}
-              to="/problems"
+              to={`/problem/${HERO_ROUND}`}
               className="l-cta l-cta-lg l-shine"
-              onClick={() => track('landing_cta', { cta: 'hero_start' })}
+              onClick={() => track('landing_cta', { cta: 'hero_ai_round' })}
             >
-              Start practicing free
+              Try an AI round
               <ArrowRight />
             </Link>
-            <a href="#rounds" className="l-ghost l-cta-lg" onClick={() => track('landing_cta', { cta: 'hero_rounds' })}>
-              See the rounds
-            </a>
+            <button
+              type="button"
+              className="l-ghost l-cta-lg"
+              onClick={() => {
+                track('landing_cta', { cta: 'hero_owl' })
+                openOwl()
+              }}
+            >
+              <Owl mood="wink" size={26} motion="none" eager className="-my-1 -ml-1 max-w-none" />
+              Ask Owl
+            </button>
           </div>
           <p className="mt-6 font-mono text-[12px] font-medium tracking-[0.02em] text-night-muted">
-            No install. No credit card. Your code runs in your browser.
+            Chat or agent mode. Every write is a diff you accept. Scored like a debrief.
           </p>
         </div>
 
         <div className="l-stage animate-fade-up [animation-delay:160ms] xl:-mr-6 min-[1440px]:-mr-20">
           <div className="l-halo" aria-hidden="true" />
           <ArenaBowl />
-          <BrowserFrame tone="night" title="LRU Cache" className="l-stage-frame">
-            <img
-              {...HERO_SHOT}
-              sizes="(min-width: 1024px) 760px, 100vw"
-              width={1440}
-              height={900}
-              alt="An Arena.vie problem page: the LRU Cache statement, a Python solution in the editor and every sample case passing"
-              fetchPriority="high"
-              decoding="async"
-            />
-          </BrowserFrame>
-          <div className="l-stage-owl origin-bottom-left max-sm:scale-75">
-            <Owl mood="warrior" size={128} motion="idle" eager alt="The Arena.vie owl with a sword and shield" />
+          <AgentDemo />
+          <div className="l-stage-owl l-stage-owl-top origin-top-right max-sm:scale-75">
+            <Owl mood="laptop" size={104} motion="idle" eager alt="The Arena.vie owl pairing at a laptop" />
           </div>
         </div>
       </div>

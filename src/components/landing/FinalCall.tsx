@@ -3,12 +3,13 @@ import { track } from '../../lib/analytics'
 import { Owl } from '../Owl'
 import { ArrowRight } from './icons'
 import { magnet, reveal } from './motion'
+import { openOwl } from './owlBus'
 import { SplitWords } from './SplitWords'
 
 /**
  * The last stage before the footer: the owl under the spotlight on the arena
- * floor, and the page's main way in, once more, for somebody who read to the
- * end. Everything in it is a line the page has already made good on.
+ * floor, and the page's two ways in once more (an AI round, or a plan from
+ * Owl) for somebody who read to the end.
  */
 export function FinalCall() {
   return (
@@ -21,25 +22,35 @@ export function FinalCall() {
 
           <Owl mood="warrior" size={120} motion="idle" alt="" className="mx-auto" />
           <p className="l-eyebrow mt-6 text-[var(--l-accent)]">Your loop is coming</p>
-          <h2 id="final-title" className="l-display mx-auto mt-4 max-w-[760px] text-[clamp(40px,6vw,76px)] leading-[0.98] text-ink">
-            <SplitWords text="Step into the arena." />
+          <h2 id="final-title" className="l-display mx-auto mt-4 max-w-[820px] text-[clamp(40px,6vw,76px)] leading-[0.98] text-ink">
+            <SplitWords text="Walk in knowing how to steer it." />
           </h2>
-          <p className="mx-auto mt-5 max-w-[520px] text-[17px] leading-[1.65] text-ink-soft">
-            Pick the round on your calendar and practice it in the format it actually comes in.
+          <p className="mx-auto mt-5 max-w-[540px] text-[17px] leading-[1.65] text-ink-soft">
+            Practice the AI round until reading diffs and running tests is a habit, and let Owl plan the rest of the loop.
           </p>
-          <div className="mt-9 flex justify-center">
+          <div className="mt-9 flex flex-wrap justify-center gap-3">
             <Link
               ref={magnet}
-              to="/problems"
+              to="/problem/ai-ride-fares"
               className="l-cta l-cta-lg l-shine"
-              onClick={() => track('landing_cta', { cta: 'final_start' })}
+              onClick={() => track('landing_cta', { cta: 'final_ai_round' })}
             >
-              Start practicing free
+              Try an AI round
               <ArrowRight />
             </Link>
+            <button
+              type="button"
+              className="l-outline l-cta-lg"
+              onClick={() => {
+                track('landing_cta', { cta: 'final_owl' })
+                openOwl('Plan my two weeks of prep')
+              }}
+            >
+              Plan my prep with Owl
+            </button>
           </div>
           <p className="mt-5 font-mono text-[12px] font-medium tracking-[0.02em] text-muted">
-            No install. No credit card. Your code runs in your browser.
+            No install. Python runs in your browser. Every algorithms problem is free.
           </p>
         </div>
       </div>

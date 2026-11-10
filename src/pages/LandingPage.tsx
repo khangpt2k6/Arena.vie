@@ -4,7 +4,10 @@ import { LandingHeader } from '../components/landing/LandingHeader'
 import { Hero } from '../components/landing/Hero'
 import { ProofStrip } from '../components/landing/ProofStrip'
 import { RoundSwitcher } from '../components/landing/RoundSwitcher'
-import { HowItWorks } from '../components/landing/HowItWorks'
+import { AiRound } from '../components/landing/AiRound'
+import { PrepAgent } from '../components/landing/PrepAgent'
+import { UnderTheHood } from '../components/landing/UnderTheHood'
+import { WelcomeBot } from '../components/landing/WelcomeBot'
 import { MockInterviews } from '../components/landing/MockInterviews'
 import { CompanyPatterns } from '../components/landing/CompanyPatterns'
 import { Pricing } from '../components/landing/Pricing'
@@ -14,7 +17,7 @@ import { FinalCall } from '../components/landing/FinalCall'
 import { cardLight } from '../components/landing/motion'
 import '../components/landing/landing.css'
 
-const TITLE = 'Arena.vie: interview practice for SWE intern and new grad loops'
+const TITLE = 'Arena.vie: practice the AI-assisted coding interview'
 
 /**
  * The front door at `/`, for somebody arriving from a post or a link who has
@@ -66,8 +69,10 @@ export function LandingPage() {
       <main id="main">
         <Hero />
         <ProofStrip />
+        <AiRound />
+        <PrepAgent />
+        <UnderTheHood />
         <RoundSwitcher />
-        <HowItWorks />
         <MockInterviews />
         <CompanyPatterns />
         <Pricing />
@@ -75,6 +80,7 @@ export function LandingPage() {
         <FinalCall />
       </main>
       <LandingFooter />
+      <WelcomeBot />
     </div>
   )
 }

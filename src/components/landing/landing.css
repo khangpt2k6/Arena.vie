@@ -2066,3 +2066,315 @@ footer .l-rings { animation: l-rings-turn 200s linear infinite; }
    cyan, you in the accent. */
 .l-avatar-them { background: linear-gradient(135deg, #a5f3fc, #67e8f9); color: #0a0812; }
 .l-avatar-you { background: linear-gradient(135deg, var(--l-cta-1), var(--l-cta-3)); color: var(--color-on-amber); }
+
+/* ---------- agent demo (hero) ---------- */
+
+/* An AI round in motion inside the hero frame: a log that fills from the top
+   and, once it overflows, follows the newest line like a terminal, older
+   lines fading out under the top edge. */
+.l-agent {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: 0.85rem 0.95rem 0.95rem;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--color-night-ink);
+  background:
+    radial-gradient(70% 60% at 100% 0%, color-mix(in srgb, var(--l-hot-2) 10%, transparent), transparent 70%),
+    var(--color-night-raised);
+}
+.l-agent-bar { display: flex; align-items: center; gap: 0.4rem; }
+.l-agent-chip {
+  border-radius: 9999px;
+  border: 1px solid rgb(var(--l-glass) / 0.14);
+  padding: 0.1rem 0.55rem;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--color-night-muted);
+}
+.l-agent-chip-on {
+  border-color: color-mix(in srgb, var(--l-hot-2) 55%, transparent);
+  color: var(--l-accent);
+  background: var(--l-accent-soft);
+}
+.l-agent-log {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  overflow: hidden;
+  scroll-behavior: smooth;
+}
+.l-agent-log[data-scrolled="true"] {
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 14%);
+  mask-image: linear-gradient(180deg, transparent, #000 14%);
+}
+.l-agent-line {
+  flex: none;
+  animation: l-agent-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes l-agent-in {
+  from { opacity: 0; transform: translateY(8px); }
+}
+.l-agent-who {
+  margin-right: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-night-muted);
+}
+.l-agent-you,
+.l-agent-think {
+  border-radius: 0.75rem;
+  padding: 0.45rem 0.7rem;
+}
+.l-agent-you {
+  align-self: flex-end;
+  max-width: 88%;
+  background: var(--l-accent-soft);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--l-hot-2) 30%, transparent);
+}
+.l-agent-think {
+  max-width: 94%;
+  background: rgb(var(--l-glass) / 0.05);
+  box-shadow: inset 0 0 0 1px rgb(var(--l-glass) / 0.1);
+}
+.l-agent-think code,
+.l-owl-bot code {
+  border-radius: 4px;
+  background: rgb(var(--l-glass) / 0.08);
+  padding: 0 0.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+}
+.l-agent-tool,
+.l-agent-diff-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+.l-agent-fn { font-weight: 700; color: var(--l-hot-1); }
+.l-agent-arg { color: var(--color-night-ink); }
+.l-agent-note { color: var(--color-night-muted); }
+.l-agent-note::before { content: "// "; }
+.l-agent-pass { font-weight: 700; color: var(--color-grade-pass); }
+.l-agent-pass::before { content: "\2713  "; }
+.l-agent-diff {
+  display: grid;
+  gap: 0.15rem;
+  border-radius: 0.75rem;
+  border: 1px solid rgb(var(--l-glass) / 0.1);
+  padding: 0.5rem 0.6rem;
+  background: rgb(var(--l-glass) / 0.03);
+}
+.l-agent-diff-head { margin-bottom: 0.25rem; }
+.l-agent-minus,
+.l-agent-plus {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-radius: 4px;
+  padding: 0.05rem 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+.l-agent-minus { background: color-mix(in srgb, var(--color-hard) 14%, transparent); color: color-mix(in srgb, var(--color-hard) 70%, var(--color-night-ink)); }
+.l-agent-plus { background: color-mix(in srgb, var(--color-grade-pass) 16%, transparent); color: color-mix(in srgb, var(--color-grade-pass) 65%, var(--color-night-ink)); }
+.l-agent-accept {
+  margin-left: auto;
+  border-radius: 9999px;
+  padding: 0.05rem 0.55rem;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--color-on-amber);
+  background: linear-gradient(135deg, var(--l-cta-1), var(--l-cta-3));
+}
+.l-agent-score {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.9rem;
+  border-radius: 0.75rem;
+  padding: 0.5rem 0.7rem;
+  background: color-mix(in srgb, var(--color-grade-pass) 9%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-grade-pass) 30%, transparent);
+  font-size: 11.5px;
+}
+.l-agent-verdict { font-weight: 700; color: var(--color-grade-pass); }
+.l-agent-dim { display: inline-flex; align-items: center; gap: 0.35rem; color: var(--color-night-muted); }
+.l-agent-pips { display: inline-flex; gap: 3px; }
+.l-agent-pips > i {
+  height: 7px;
+  width: 7px;
+  border-radius: 2px;
+  background: rgb(var(--l-glass) / 0.16);
+}
+.l-agent-pips > i[data-on="true"] { background: var(--color-grade-pass); }
+.l-agent-working { padding-left: 0.2rem; }
+
+/* The demo's newest lines are at the bottom, so the owl perches on the top
+   right corner of the frame instead, over the empty end of the title bar. */
+.l-stage-owl.l-stage-owl-top {
+  left: auto;
+  bottom: auto;
+  right: -3%;
+  top: -13%;
+}
+
+@media (max-width: 639px) {
+  .l-agent { font-size: 11.5px; padding: 0.7rem; }
+  .l-agent-tool .l-agent-note { display: none; }
+}
+
+/* ---------- the AI round ---------- */
+
+.l-tool-chip {
+  border-radius: 6px;
+  border: 1px solid rgb(var(--l-glass) / 0.14);
+  padding: 0 0.4rem;
+  font-size: 11px;
+  color: var(--color-ink-soft);
+}
+.l-snippet .l-agent-accept { margin-left: 0; }
+.l-round-card { color: inherit; text-decoration: none; }
+.l-round-card:focus-visible { outline: 2px solid var(--l-accent); outline-offset: 3px; }
+
+/* ---------- under the hood ---------- */
+
+/* Three layers left to right with a lit connector between them, stacked
+   top to bottom on a phone. Each card after the first draws the connector
+   across the gap before it, so the card's own border pseudo elements stay
+   free. */
+.l-flow {
+  position: relative;
+  display: grid;
+  gap: 2.25rem;
+}
+@media (min-width: 900px) {
+  .l-flow { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.75rem; }
+}
+.l-flow-node { padding: 1.35rem 1.4rem 1.45rem; }
+.l-flow-link {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  height: 2.25rem;
+  width: 2px;
+  translate: -50% 0;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--l-hot-1), var(--l-hot-3));
+  opacity: 0.75;
+}
+@media (min-width: 900px) {
+  .l-flow-link {
+    left: auto;
+    right: 100%;
+    bottom: auto;
+    top: 50%;
+    height: 2px;
+    width: 2.75rem;
+    translate: 0 -50%;
+    background: linear-gradient(90deg, var(--l-hot-1), var(--l-hot-3));
+  }
+}
+
+/* ---------- prep agent ---------- */
+
+.l-online {
+  position: relative;
+  height: 7px;
+  width: 7px;
+  flex: none;
+  border-radius: 9999px;
+  background: #22c55e;
+  box-shadow: 0 0 8px 1px rgb(34 197 94 / 0.55);
+}
+.l-owl-you,
+.l-owl-bot {
+  max-width: 88%;
+  border-radius: 0.9rem;
+  padding: 0.5rem 0.75rem;
+}
+.l-owl-you {
+  justify-self: end;
+  border-bottom-right-radius: 0.3rem;
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+}
+.l-owl-bot {
+  justify-self: start;
+  border-bottom-left-radius: 0.3rem;
+  background: rgb(var(--l-glass) / 0.06);
+  box-shadow: inset 0 0 0 1px rgb(var(--l-glass) / 0.1);
+  color: var(--color-ink-soft);
+}
+
+/* ---------- welcome chat ---------- */
+
+/* The hello from Owl, a speech bubble over the launcher. */
+.l-teaser {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 5.5rem;
+  z-index: 45;
+  width: min(17rem, calc(100vw - 2rem));
+  transform-origin: bottom right;
+  border: 1px solid var(--color-line);
+  border-radius: 1rem 1rem 0.3rem 1rem;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-float), 0 20px 50px -30px color-mix(in srgb, var(--color-brand) 60%, transparent);
+}
+@media (max-width: 640px) {
+  .l-teaser { right: 1rem; bottom: 5.25rem; }
+}
+.l-teaser-body {
+  display: block;
+  width: 100%;
+  padding: 0.7rem 2rem 0.75rem 0.85rem;
+  text-align: left;
+  border-radius: inherit;
+}
+.l-teaser-body:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+
+.l-bot-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: 9999px;
+  border: 1px solid var(--color-brand-ring);
+  background: var(--color-brand-soft);
+  padding: 0.25rem 0.7rem;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-brand-dark);
+  transition: background-color 150ms ease, transform 150ms ease;
+}
+.l-bot-action:hover { transform: translateY(-1px); background: color-mix(in srgb, var(--color-brand) 18%, var(--color-brand-soft)); }
+.l-bot-action:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+.l-bot-via {
+  padding-left: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--color-muted);
+}
+.coach-composer.l-bot-composer {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.4rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .l-agent-line { animation: none; }
+  .l-agent-log { scroll-behavior: auto; }
+}

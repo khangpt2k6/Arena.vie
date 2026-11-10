@@ -1,60 +1,21 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent, MouseEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { Marked } from 'marked'
 import { aiReadiness, loadAiSettings, loadChat, saveChat, streamAssist } from '../../lib/ai/assistant'
 import type { AssistMessage } from '../../lib/ai/assistant'
 import { coachRequest, coachScope } from '../../lib/ai/coach'
 import { useAuth } from '../../lib/auth'
 import { usePlan } from '../../lib/plan'
-import { codeBlock, escapeHtml, handleCodeCopy, highlightSource } from '../../lib/highlight'
+import { handleCodeCopy } from '../../lib/highlight'
+import { Markdown } from './Markdown'
 import { Owl } from '../Owl'
 import { Sparkle } from '../brand/Sparkle'
 
-const LANGUAGE: Record<string, string> = { py: 'python', python: 'python', js: 'javascript', javascript: 'javascript', ts: 'typescript', typescript: 'typescript' }
-
-/**
- * Markdown from a model is not trusted the way an authored statement is, so
- * raw HTML is shown as text, images as their alt text, and a link only goes to
- * a page of this site or an http(s) address. Links into the app carry a data
- * attribute so a click routes instead of reloading.
- */
-const md = new Marked({
-  gfm: true,
-  breaks: true,
-  renderer: {
-    html({ text }) {
-      return escapeHtml(text)
-    },
-    image({ text }) {
-      return escapeHtml(text)
-    },
-    code({ text, lang }) {
-      return codeBlock(highlightSource(text, LANGUAGE[(lang ?? '').toLowerCase()] ?? ''))
-    },
-    link({ href, tokens }) {
-      const label = this.parser.parseInline(tokens)
-      if (href.startsWith('/') && !href.startsWith('//')) {
-        return `<a href="${escapeHtml(href)}" data-coach-link>${label}</a>`
-      }
-      if (/^https?:\/\//i.test(href)) {
-        return `<a href="${escapeHtml(href)}" target="_blank" rel="noreferrer noopener">${label}</a>`
-      }
-      return label
-    },
-  },
-})
-
-function Markdown({ source }: { source: string }) {
-  const html = useMemo(() => md.parse(source, { async: false }) as string, [source])
-  return <div className="coach-md" dangerouslySetInnerHTML={{ __html: html }} />
-}
-
 const PROBLEM_STARTERS = ['Give me a small hint', 'Review my code', 'What is the time complexity?', 'What will the interviewer ask next?']
 const GENERAL_STARTERS = [
-  'What should I practice for a Microsoft intern loop?',
-  'Pick 3 medium linked list problems for me',
-  'How do multi-level simulation rounds work?',
+  'How do AI-assisted coding rounds work, and how are they graded?',
+  'Plan two weeks of prep for an AI-allowed loop',
+  'Pick an AI round for me to start with',
   'Gợi ý lộ trình luyện 2 tuần cho mình',
 ]
 
@@ -63,7 +24,7 @@ function Spark({ className = '' }: { className?: string }) {
 }
 
 /**
- * Ask Owl: a chat in the corner of every app page.
+ * Ask Owl, the prep agent: a chat in the corner of every app page.
  *
  * On a problem it knows the statement, the unlocked levels and the solver's
  * draft, and coaches with hints before answers. Anywhere else it recommends
@@ -173,7 +134,7 @@ export function CoachWidget() {
 
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className="coach-launcher press" aria-label="Ask Owl, the study coach" title="Ask Owl">
+      <button type="button" onClick={() => setOpen(true)} className="coach-launcher press" aria-label="Ask Owl, the interview prep agent" title="Ask Owl">
         <span className="coach-launcher-ring" aria-hidden="true" />
         <Owl mood="idea" size={40} motion="none" eager className="relative max-w-none" />
         <Spark className="absolute -top-0.5 right-0" />
@@ -193,7 +154,7 @@ export function CoachWidget() {
             <span className="coach-beta">beta</span>
           </div>
           <div className="truncate text-[11.5px] text-muted" title={scope.label}>
-            {scope.problem ? `Coaching you on ${scope.label}` : 'Your study coach for every round'}
+            {scope.problem ? `Coaching you on ${scope.label}` : 'Your interview prep agent'}
           </div>
         </div>
         {messages.length > 0 && (
@@ -220,7 +181,7 @@ export function CoachWidget() {
             <p className="mx-auto mt-1 max-w-[17rem] text-center text-[12.5px] leading-5 text-muted">
               {scope.problem
                 ? 'I can see the statement and your code. I give hints before answers, so you still learn it.'
-                : 'Ask what to practice, how a round works, or for a plan before your loop.'}
+                : 'Ask how the AI-assisted round is graded, what to practice, or for a plan before your loop.'}
             </p>
             {!locked && !notReady && (
               <div className="mt-4 flex flex-col gap-1.5">

@@ -8,9 +8,10 @@ import { LandingLockup } from './LandingLockup'
 import { ArrowRight } from './icons'
 
 const ANCHORS = [
-  { href: '#rounds', label: 'Rounds' },
-  { href: '#how', label: 'How it works' },
-  { href: '#mock', label: 'Mock interviews' },
+  { href: '#ai-round', label: 'AI round' },
+  { href: '#agent', label: 'Prep agent' },
+  { href: '#stack', label: 'Under the hood' },
+  { href: '#rounds', label: 'All rounds' },
   { href: '#pro', label: 'Pricing' },
 ]
 
@@ -19,7 +20,7 @@ const ANCHORS = [
  *
  * A visitor here has not decided to practice yet, so the bar offers the page
  * (anchors to its sections) and one way in, rather than the app's six
- * destinations. The anchors drop off below md; the call to action never does.
+ * destinations. The anchors drop off below lg; the call to action never does.
  *
  * Sign in is the app's own AccountMenu, so signing in here is the same flow
  * as everywhere else. Without Supabase there is nothing to sign in to and it
@@ -46,7 +47,7 @@ export function LandingHeader() {
           <LandingLockup tone="night" />
         </Link>
 
-        <nav aria-label="Sections" className="hidden items-center gap-0.5 md:flex">
+        <nav aria-label="Sections" className="hidden items-center gap-0.5 lg:flex">
           {ANCHORS.map((anchor) => (
             <a key={anchor.href} href={anchor.href} className="l-navlink">
               {anchor.label}

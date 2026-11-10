@@ -47,7 +47,9 @@ function Pending({ label }: { label: string }) {
 }
 
 /**
- * The scoreboard: four facts, each one checkable on the site.
+ * The scoreboard: four facts, each one checkable on the site. The AI round
+ * and problem counts are read from the registry; the five dimensions are the
+ * grader's (GRADE_SYSTEM in supabase/functions/_shared/assistant.ts).
  *
  * It overlaps the foot of the hero, the way a scoreboard hangs over a
  * floor, as a pane of glass with the numbers lit from inside. They count up the
@@ -62,13 +64,17 @@ export function ProofStrip() {
     <div className="relative z-10 mx-auto -mt-16 max-w-[1200px] px-4 sm:px-6">
       <dl className="l-scoreboard l-card">
         {stats ? (
-          <Score index={0} value={stats.total} label="problems, Easy to Hard" />
+          <Score index={0} value={stats.ai} label="AI-assisted repo rounds, chat or agent" />
         ) : (
-          <Pending label="problems, Easy to Hard" />
+          <Pending label="AI-assisted repo rounds, chat or agent" />
         )}
-        <Score index={1} value={ROUNDS.length} label="tracks, one per interview round" />
-        <Score index={2} value={2} label="languages: Python and JavaScript" />
-        <Score index={3} value={0} label="installs. It all runs in your browser" />
+        <Score index={1} value={5} label="scorecard dimensions, AI use included" />
+        {stats ? (
+          <Score index={2} value={stats.total} label={`problems across ${ROUNDS.length} round types`} />
+        ) : (
+          <Pending label={`problems across ${ROUNDS.length} round types`} />
+        )}
+        <Score index={3} value={0} label="installs. Python runs in your browser" />
       </dl>
     </div>
   )

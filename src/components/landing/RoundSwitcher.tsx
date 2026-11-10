@@ -385,13 +385,13 @@ export function RoundSwitcher() {
     <section id="rounds" aria-labelledby="rounds-title" className="scroll-mt-20 pb-24 pt-20 sm:pb-28 sm:pt-32">
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
         <div ref={reveal} data-reveal className="max-w-[720px]">
-          <p className="l-eyebrow l-kicker">The fight card</p>
+          <p className="l-eyebrow l-kicker">The rest of the loop</p>
           <h2 id="rounds-title" className="l-display mt-3 text-[38px] text-ink sm:text-[52px]">
             <SplitWords text="Eight rounds. One arena." />
           </h2>
           <p className="mt-5 text-[17px] leading-[1.65] text-ink-soft">
-            A loop is rarely one LeetCode problem. Pick the round on your calendar and practice it in the
-            format it actually comes in.
+            The AI round is rarely the whole loop. Algorithms, a debugging repo, a PR review and a design
+            whiteboard come with it, each practiced in the format it actually comes in.
           </p>
         </div>
 

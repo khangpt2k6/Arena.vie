@@ -19,24 +19,28 @@ import { SplitWords } from './SplitWords'
  */
 const QUESTIONS = [
   {
+    q: 'What is an AI-assisted coding interview?',
+    a: `A coding round where you may use an AI assistant while you work, usually in a small repository with a spec and tests. Companies such as Meta, Canva and Rippling have started running them, and some Microsoft teams do too. They grade how you use the assistant as well as whether the code works: what you ask it, what you accept, and whether you verify. Ask your recruiter whether your loop allows it. ${NOT_AFFILIATED}`,
+  },
+  {
+    q: 'Will the agent just solve it for me?',
+    a: 'It can do a lot of the typing, which is the point: so can the one in the real round. Every file it writes waits as a diff for you to accept, it is told not to edit the tests, and the scorecard marks you down for pasting the whole task or accepting changes unread. Owl, the prep agent, gives hints in steps and only writes a full solution when you ask for one.',
+  },
+  {
+    q: 'Which model runs the assistant?',
+    a: 'By default a fast OpenAI model for chat, the agent and Owl, and a reasoning model for the scorecard, with a fallback for each. You can also bring your own key for any OpenAI-compatible endpoint. It stays in your browser and is sent only to the endpoint you typed.',
+  },
+  {
     q: 'Is it free?',
-    a: `To start, yes. The mock interview rooms, every algorithms problem and 10 classic OOP problems are free. VIP opens everything else (the other OOP and simulation problems, integration, debugging, system design and AI coding rounds, company tags and the companies list) for ${VIP_PRICE}, paid once. The admin can also grant access.`,
+    a: `To start, yes. The mock interview rooms, every algorithms problem and 10 classic OOP problems are free. VIP opens everything else (the AI rounds and the scorecard, Owl in the app, the other OOP and simulation problems, integration, debugging and system design, company tags and the companies list) for ${VIP_PRICE}, paid once. The admin can also grant access.`,
   },
   {
     q: 'Do I need to install anything?',
-    a: 'No. Python runs on Pyodide, about 10 MB that your browser downloads once and caches. JavaScript runs in a fresh web worker for every run. A recent desktop browser is all you need.',
-  },
-  {
-    q: 'Which languages can I use?',
-    a: 'Python and JavaScript. Each problem ships the languages its round uses: every algorithms problem comes in both, the JavaScript track is JavaScript only, and the simulations, OOP drills and codebase rounds are Python. Java and C++ are not supported yet.',
-  },
-  {
-    q: 'Are these real interview questions?',
-    a: `They follow the formats and patterns candidates describe in public interview reports. A problem tagged with a company says which report it is based on. ${NOT_AFFILIATED}`,
+    a: 'No. Python runs on Pyodide, about 10 MB that your browser downloads once and caches, and the AI rounds run real pytest on it. JavaScript runs in a fresh web worker for every run. A recent desktop browser is all you need.',
   },
   {
     q: 'Do I need an account?',
-    a: 'Not to look around. You can read the free problems and join a mock interview as a guest without one. Running and submitting code takes a free sign in, which also syncs your progress across machines, and VIP is tied to that account.',
+    a: 'Not to look around or to chat with Owl on this page. You can read the free problems and join a mock interview as a guest without one. Running and submitting code takes a free sign in, which also syncs your progress across machines, and VIP is tied to that account.',
   },
 ]
 
@@ -53,7 +57,7 @@ export function Faq() {
             <SplitWords text="Before you step in." />
           </h2>
           <p className="mt-5 max-w-[380px] text-[16px] leading-[1.65] text-ink-soft">
-            The quickest answer to most of these is a problem. It takes one click and no install.
+            Something else? Owl answers in the corner of this page, in English or Vietnamese.
           </p>
           <Link ref={magnet} to="/problems" className="l-cta mt-7">
             Open the problem list
