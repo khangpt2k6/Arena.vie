@@ -22,3 +22,6 @@ rm*.png
 
 # Agent worktrees
 .claude/worktrees/
+
+# Demo video pipeline: recordings, renders and the speaking script
+demo/
