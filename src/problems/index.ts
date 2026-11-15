@@ -119,6 +119,7 @@ import { snakeGame } from './classic/snake-game'
 import { timeBasedKvStore } from './classic/time-based-kv-store'
 import { undergroundSystem } from './classic/underground-system'
 import { concertSeatBooking } from './classic/concert-seat-booking'
+import { servicenowIncidentQueue } from './classic/servicenow-incident-queue'
 import { aiRideFares } from './codebase/ai-ride-fares/meta'
 import { aiRipplingExpensePolicy } from './codebase/ai-rippling-expense-policy/meta'
 import { aiMicrosoftBlobService } from './codebase/ai-microsoft-blob-service/meta'
@@ -413,6 +414,7 @@ export const problems: Problem[] = [
   dateRange,
   builderHttpRequest,
   concertSeatBooking,
+  servicenowIncidentQueue,
   // Reading code you did not write
   tutorialFirstDebug,
   debugCartTotals,

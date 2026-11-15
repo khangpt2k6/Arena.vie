@@ -1,0 +1,5915 @@
+[
+  {
+    "id": "ex-desk-api",
+    "level": 1,
+    "name": "Route, assign by load, wait for triage",
+    "sample": true,
+    "input": "New\nRoute network netops\nAgent ann netops\nAgent bob netops\nOpen i1 network 2 0\nOpen i2 network 1 1\nOpen i3 printer 2 2\nWaiting\nResolve i1\nOpen i4 network 3 4\nQueue ann\nAgent dan triage\nWho i3\nWaiting",
+    "expected": "agent ann true\nagent bob true\nopen i1 ann\nopen i2 bob\nopen i3 none\nwaiting i3\nresolve i1 true\nopen i4 ann\nqueue ann i4\nagent dan true\nwho i3 dan\nwaiting -",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Route network netops",
+        "out": [],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_route",
+            "args": [
+              "'network'",
+              "'netops'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Agent ann netops",
+        "out": [
+          "agent ann true"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_agent",
+            "args": [
+              "'ann'",
+              "'netops'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Agent bob netops",
+        "out": [
+          "agent bob true"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_agent",
+            "args": [
+              "'bob'",
+              "'netops'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i1 network 2 0",
+        "out": [
+          "open i1 ann"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i1'",
+              "'network'",
+              "2",
+              "0"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i2 network 1 1",
+        "out": [
+          "open i2 bob"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i2'",
+              "'network'",
+              "1",
+              "1"
+            ],
+            "returns": "'bob'"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i3 printer 2 2",
+        "out": [
+          "open i3 none"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i3'",
+              "'printer'",
+              "2",
+              "2"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Waiting",
+        "out": [
+          "waiting i3"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "unassigned",
+            "args": [],
+            "returns": "['i3']"
+          }
+        ]
+      },
+      {
+        "cmd": "Resolve i1",
+        "out": [
+          "resolve i1 true"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "resolve",
+            "args": [
+              "'i1'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i4 network 3 4",
+        "out": [
+          "open i4 ann"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i4'",
+              "'network'",
+              "3",
+              "4"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Queue ann",
+        "out": [
+          "queue ann i4"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "queue",
+            "args": [
+              "'ann'"
+            ],
+            "returns": "['i4']"
+          }
+        ]
+      },
+      {
+        "cmd": "Agent dan triage",
+        "out": [
+          "agent dan true"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_agent",
+            "args": [
+              "'dan'",
+              "'triage'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Who i3",
+        "out": [
+          "who i3 dan"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "assignee",
+            "args": [
+              "'i3'"
+            ],
+            "returns": "'dan'"
+          }
+        ]
+      },
+      {
+        "cmd": "Waiting",
+        "out": [
+          "waiting -"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "unassigned",
+            "args": [],
+            "returns": "[]"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "iq-002",
+    "level": 1,
+    "name": "Refused ids, names and priorities",
+    "sample": true,
+    "input": "New\nAgent ann netops\nAgent ann mailops\nOpen i1 network 2 0\nTryOpen i1 network 2 1\nTryOpen i2 network 5 1\nTryOpen i2 network 0 1\nResolve i1\nResolve i1\nTryResolve i9\nTryWho i9\nTryQueue zed\nQueue ann",
+    "expected": "agent ann true\nagent ann false\nopen i1 none\ntryopen error incident already exists\ntryopen error priority must be 1 to 4\ntryopen error priority must be 1 to 4\nresolve i1 true\nresolve i1 false\ntryresolve error unknown incident\ntrywho error unknown incident\ntryqueue error unknown agent\nqueue ann -",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Agent ann netops",
+        "out": [
+          "agent ann true"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_agent",
+            "args": [
+              "'ann'",
+              "'netops'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Agent ann mailops",
+        "out": [
+          "agent ann false"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_agent",
+            "args": [
+              "'ann'",
+              "'mailops'"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i1 network 2 0",
+        "out": [
+          "open i1 none"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i1'",
+              "'network'",
+              "2",
+              "0"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "TryOpen i1 network 2 1",
+        "out": [
+          "tryopen error incident already exists"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "TryOpen i2 network 5 1",
+        "out": [
+          "tryopen error priority must be 1 to 4"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "TryOpen i2 network 0 1",
+        "out": [
+          "tryopen error priority must be 1 to 4"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Resolve i1",
+        "out": [
+          "resolve i1 true"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "resolve",
+            "args": [
+              "'i1'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Resolve i1",
+        "out": [
+          "resolve i1 false"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "resolve",
+            "args": [
+              "'i1'"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "TryResolve i9",
+        "out": [
+          "tryresolve error unknown incident"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "TryWho i9",
+        "out": [
+          "trywho error unknown incident"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "TryQueue zed",
+        "out": [
+          "tryqueue error unknown agent"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Queue ann",
+        "out": [
+          "queue ann -"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "queue",
+            "args": [
+              "'ann'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "iq-003",
+    "level": 1,
+    "name": "Most urgent first: priority, then tick, then id",
+    "sample": true,
+    "input": "New\nRoute db dba\nAgent ann dba\nOpen i3 db 3 0\nOpen i1 db 1 5\nOpen i2 db 1 2\nOpen i0 db 3 0\nQueue ann\nWho i0",
+    "expected": "agent ann true\nopen i3 ann\nopen i1 ann\nopen i2 ann\nopen i0 ann\nqueue ann i2,i1,i0,i3\nwho i0 ann",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Route db dba",
+        "out": [],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_route",
+            "args": [
+              "'db'",
+              "'dba'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Agent ann dba",
+        "out": [
+          "agent ann true"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_agent",
+            "args": [
+              "'ann'",
+              "'dba'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i3 db 3 0",
+        "out": [
+          "open i3 ann"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i3'",
+              "'db'",
+              "3",
+              "0"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i1 db 1 5",
+        "out": [
+          "open i1 ann"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i1'",
+              "'db'",
+              "1",
+              "5"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i2 db 1 2",
+        "out": [
+          "open i2 ann"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i2'",
+              "'db'",
+              "1",
+              "2"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i0 db 3 0",
+        "out": [
+          "open i0 ann"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i0'",
+              "'db'",
+              "3",
+              "0"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Queue ann",
+        "out": [
+          "queue ann i2,i1,i0,i3"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "queue",
+            "args": [
+              "'ann'"
+            ],
+            "returns": "['i2', 'i1', 'i0', 'i3']"
+          }
+        ]
+      },
+      {
+        "cmd": "Who i0",
+        "out": [
+          "who i0 ann"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "assignee",
+            "args": [
+              "'i0'"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ex-desk-sla",
+    "level": 2,
+    "name": "Deadlines by priority, resolved ones drop out",
+    "sample": true,
+    "input": "New\nRoute network netops\nAgent ann netops\nOpen i1 network 1 0\nOpen i2 network 2 1\nOverdue 3\nOverdue 4\nOverdue 9\nResolve i1\nOverdue 9",
+    "expected": "agent ann true\nopen i1 ann\nopen i2 ann\noverdue 3 -\noverdue 4 i1\noverdue 9 i1,i2\nresolve i1 true\noverdue 9 i2",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Route network netops",
+        "out": [],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_route",
+            "args": [
+              "'network'",
+              "'netops'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Agent ann netops",
+        "out": [
+          "agent ann true"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_agent",
+            "args": [
+              "'ann'",
+              "'netops'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i1 network 1 0",
+        "out": [
+          "open i1 ann"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i1'",
+              "'network'",
+              "1",
+              "0"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i2 network 2 1",
+        "out": [
+          "open i2 ann"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i2'",
+              "'network'",
+              "2",
+              "1"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Overdue 3",
+        "out": [
+          "overdue 3 -"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "overdue",
+            "args": [
+              "3"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Overdue 4",
+        "out": [
+          "overdue 4 i1"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "overdue",
+            "args": [
+              "4"
+            ],
+            "returns": "['i1']"
+          }
+        ]
+      },
+      {
+        "cmd": "Overdue 9",
+        "out": [
+          "overdue 9 i1,i2"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "overdue",
+            "args": [
+              "9"
+            ],
+            "returns": "['i1', 'i2']"
+          }
+        ]
+      },
+      {
+        "cmd": "Resolve i1",
+        "out": [
+          "resolve i1 true"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "resolve",
+            "args": [
+              "'i1'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Overdue 9",
+        "out": [
+          "overdue 9 i2"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "overdue",
+            "args": [
+              "9"
+            ],
+            "returns": "['i2']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "iq-005",
+    "level": 1,
+    "name": "A load tie goes to the smaller name",
+    "sample": false,
+    "input": "New\nRoute hw hwteam\nAgent zoe hwteam\nAgent amy hwteam\nOpen i1 hw 2 0\nOpen i2 hw 2 0\nOpen i3 hw 2 0\nQueue amy\nQueue zoe",
+    "expected": "agent zoe true\nagent amy true\nopen i1 amy\nopen i2 zoe\nopen i3 amy\nqueue amy i1,i3\nqueue zoe i2",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Route hw hwteam",
+        "out": [],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_route",
+            "args": [
+              "'hw'",
+              "'hwteam'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Agent zoe hwteam",
+        "out": [
+          "agent zoe true"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_agent",
+            "args": [
+              "'zoe'",
+              "'hwteam'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Agent amy hwteam",
+        "out": [
+          "agent amy true"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_agent",
+            "args": [
+              "'amy'",
+              "'hwteam'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i1 hw 2 0",
+        "out": [
+          "open i1 amy"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i1'",
+              "'hw'",
+              "2",
+              "0"
+            ],
+            "returns": "'amy'"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i2 hw 2 0",
+        "out": [
+          "open i2 zoe"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i2'",
+              "'hw'",
+              "2",
+              "0"
+            ],
+            "returns": "'zoe'"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i3 hw 2 0",
+        "out": [
+          "open i3 amy"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i3'",
+              "'hw'",
+              "2",
+              "0"
+            ],
+            "returns": "'amy'"
+          }
+        ]
+      },
+      {
+        "cmd": "Queue amy",
+        "out": [
+          "queue amy i1,i3"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "queue",
+            "args": [
+              "'amy'"
+            ],
+            "returns": "['i1', 'i3']"
+          }
+        ]
+      },
+      {
+        "cmd": "Queue zoe",
+        "out": [
+          "queue zoe i2"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "queue",
+            "args": [
+              "'zoe'"
+            ],
+            "returns": "['i2']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "iq-006",
+    "level": 1,
+    "name": "A new route only changes future incidents",
+    "sample": false,
+    "input": "New\nRoute vpn teamA\nAgent ann teamA\nAgent bob teamB\nOpen i1 vpn 2 0\nRoute vpn teamB\nOpen i2 vpn 2 1\nWho i1\nWho i2\nQueue ann\nQueue bob",
+    "expected": "agent ann true\nagent bob true\nopen i1 ann\nopen i2 bob\nwho i1 ann\nwho i2 bob\nqueue ann i1\nqueue bob i2",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Route vpn teamA",
+        "out": [],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_route",
+            "args": [
+              "'vpn'",
+              "'teamA'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Agent ann teamA",
+        "out": [
+          "agent ann true"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_agent",
+            "args": [
+              "'ann'",
+              "'teamA'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Agent bob teamB",
+        "out": [
+          "agent bob true"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_agent",
+            "args": [
+              "'bob'",
+              "'teamB'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i1 vpn 2 0",
+        "out": [
+          "open i1 ann"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i1'",
+              "'vpn'",
+              "2",
+              "0"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Route vpn teamB",
+        "out": [],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_route",
+            "args": [
+              "'vpn'",
+              "'teamB'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Open i2 vpn 2 1",
+        "out": [
+          "open i2 bob"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i2'",
+              "'vpn'",
+              "2",
+              "1"
+            ],
+            "returns": "'bob'"
+          }
+        ]
+      },
+      {
+        "cmd": "Who i1",
+        "out": [
+          "who i1 ann"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "assignee",
+            "args": [
+              "'i1'"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Who i2",
+        "out": [
+          "who i2 bob"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "assignee",
+            "args": [
+              "'i2'"
+            ],
+            "returns": "'bob'"
+          }
+        ]
+      },
+      {
+        "cmd": "Queue ann",
+        "out": [
+          "queue ann i1"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "queue",
+            "args": [
+              "'ann'"
+            ],
+            "returns": "['i1']"
+          }
+        ]
+      },
+      {
+        "cmd": "Queue bob",
+        "out": [
+          "queue bob i2"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "queue",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "['i2']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "iq-007",
+    "level": 1,
+    "name": "Resolved incidents do not count as load",
+    "sample": false,
+    "input": "New\nRoute app apps\nAgent ann apps\nAgent bob apps\nOpen i1 app 2 0\nOpen i2 app 2 1\nOpen i3 app 2 2\nResolve i1\nResolve i3\nOpen i4 app 2 3\nOpen i5 app 2 4\nQueue ann\nQueue bob",
+    "expected": "agent ann true\nagent bob true\nopen i1 ann\nopen i2 bob\nopen i3 ann\nresolve i1 true\nresolve i3 true\nopen i4 ann\nopen i5 ann\nqueue ann i4,i5\nqueue bob i2",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Route app apps",
+        "out": [],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_route",
+            "args": [
+              "'app'",
+              "'apps'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Agent ann apps",
+        "out": [
+          "agent ann true"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_agent",
+            "args": [
+              "'ann'",
+              "'apps'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Agent bob apps",
+        "out": [
+          "agent bob true"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_agent",
+            "args": [
+              "'bob'",
+              "'apps'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i1 app 2 0",
+        "out": [
+          "open i1 ann"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i1'",
+              "'app'",
+              "2",
+              "0"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i2 app 2 1",
+        "out": [
+          "open i2 bob"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i2'",
+              "'app'",
+              "2",
+              "1"
+            ],
+            "returns": "'bob'"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i3 app 2 2",
+        "out": [
+          "open i3 ann"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i3'",
+              "'app'",
+              "2",
+              "2"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Resolve i1",
+        "out": [
+          "resolve i1 true"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "resolve",
+            "args": [
+              "'i1'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Resolve i3",
+        "out": [
+          "resolve i3 true"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "resolve",
+            "args": [
+              "'i3'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i4 app 2 3",
+        "out": [
+          "open i4 ann"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i4'",
+              "'app'",
+              "2",
+              "3"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i5 app 2 4",
+        "out": [
+          "open i5 ann"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i5'",
+              "'app'",
+              "2",
+              "4"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Queue ann",
+        "out": [
+          "queue ann i4,i5"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "queue",
+            "args": [
+              "'ann'"
+            ],
+            "returns": "['i4', 'i5']"
+          }
+        ]
+      },
+      {
+        "cmd": "Queue bob",
+        "out": [
+          "queue bob i2"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "queue",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "['i2']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "iq-008",
+    "level": 1,
+    "name": "An empty team keeps its incident waiting, not triage",
+    "sample": false,
+    "input": "New\nRoute vpn netops\nAgent tia triage\nOpen i1 vpn 1 0\nOpen i2 printer 1 0\nWho i1\nWho i2\nWaiting\nQueue tia",
+    "expected": "agent tia true\nopen i1 none\nopen i2 tia\nwho i1 none\nwho i2 tia\nwaiting i1\nqueue tia i2",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Route vpn netops",
+        "out": [],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_route",
+            "args": [
+              "'vpn'",
+              "'netops'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Agent tia triage",
+        "out": [
+          "agent tia true"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_agent",
+            "args": [
+              "'tia'",
+              "'triage'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i1 vpn 1 0",
+        "out": [
+          "open i1 none"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i1'",
+              "'vpn'",
+              "1",
+              "0"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i2 printer 1 0",
+        "out": [
+          "open i2 tia"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i2'",
+              "'printer'",
+              "1",
+              "0"
+            ],
+            "returns": "'tia'"
+          }
+        ]
+      },
+      {
+        "cmd": "Who i1",
+        "out": [
+          "who i1 none"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "assignee",
+            "args": [
+              "'i1'"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Who i2",
+        "out": [
+          "who i2 tia"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "assignee",
+            "args": [
+              "'i2'"
+            ],
+            "returns": "'tia'"
+          }
+        ]
+      },
+      {
+        "cmd": "Waiting",
+        "out": [
+          "waiting i1"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "unassigned",
+            "args": [],
+            "returns": "['i1']"
+          }
+        ]
+      },
+      {
+        "cmd": "Queue tia",
+        "out": [
+          "queue tia i2"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "queue",
+            "args": [
+              "'tia'"
+            ],
+            "returns": "['i2']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "iq-009",
+    "level": 1,
+    "name": "A new agent takes every waiting incident of their own team only",
+    "sample": false,
+    "input": "New\nRoute vpn netops\nRoute mail mailops\nOpen i1 vpn 2 0\nOpen i2 mail 1 1\nOpen i3 vpn 4 2\nOpen i4 vpn 1 3\nWaiting\nAgent ann netops\nQueue ann\nWaiting\nAgent bob netops\nQueue bob\nOpen i5 vpn 2 4\nWho i5",
+    "expected": "open i1 none\nopen i2 none\nopen i3 none\nopen i4 none\nwaiting i2,i4,i1,i3\nagent ann true\nqueue ann i4,i1,i3\nwaiting i2\nagent bob true\nqueue bob -\nopen i5 bob\nwho i5 bob",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Route vpn netops",
+        "out": [],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_route",
+            "args": [
+              "'vpn'",
+              "'netops'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Route mail mailops",
+        "out": [],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_route",
+            "args": [
+              "'mail'",
+              "'mailops'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Open i1 vpn 2 0",
+        "out": [
+          "open i1 none"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i1'",
+              "'vpn'",
+              "2",
+              "0"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i2 mail 1 1",
+        "out": [
+          "open i2 none"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i2'",
+              "'mail'",
+              "1",
+              "1"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i3 vpn 4 2",
+        "out": [
+          "open i3 none"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i3'",
+              "'vpn'",
+              "4",
+              "2"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i4 vpn 1 3",
+        "out": [
+          "open i4 none"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i4'",
+              "'vpn'",
+              "1",
+              "3"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Waiting",
+        "out": [
+          "waiting i2,i4,i1,i3"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "unassigned",
+            "args": [],
+            "returns": "['i2', 'i4', 'i1', 'i3']"
+          }
+        ]
+      },
+      {
+        "cmd": "Agent ann netops",
+        "out": [
+          "agent ann true"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_agent",
+            "args": [
+              "'ann'",
+              "'netops'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Queue ann",
+        "out": [
+          "queue ann i4,i1,i3"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "queue",
+            "args": [
+              "'ann'"
+            ],
+            "returns": "['i4', 'i1', 'i3']"
+          }
+        ]
+      },
+      {
+        "cmd": "Waiting",
+        "out": [
+          "waiting i2"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "unassigned",
+            "args": [],
+            "returns": "['i2']"
+          }
+        ]
+      },
+      {
+        "cmd": "Agent bob netops",
+        "out": [
+          "agent bob true"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_agent",
+            "args": [
+              "'bob'",
+              "'netops'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Queue bob",
+        "out": [
+          "queue bob -"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "queue",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i5 vpn 2 4",
+        "out": [
+          "open i5 bob"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i5'",
+              "'vpn'",
+              "2",
+              "4"
+            ],
+            "returns": "'bob'"
+          }
+        ]
+      },
+      {
+        "cmd": "Who i5",
+        "out": [
+          "who i5 bob"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "assignee",
+            "args": [
+              "'i5'"
+            ],
+            "returns": "'bob'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "iq-010",
+    "level": 1,
+    "name": "A refused agent takes nothing",
+    "sample": false,
+    "input": "New\nRoute vpn netops\nAgent ann mailops\nOpen i1 vpn 2 0\nAgent ann netops\nWho i1\nWaiting\nQueue ann",
+    "expected": "agent ann true\nopen i1 none\nagent ann false\nwho i1 none\nwaiting i1\nqueue ann -",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Route vpn netops",
+        "out": [],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_route",
+            "args": [
+              "'vpn'",
+              "'netops'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Agent ann mailops",
+        "out": [
+          "agent ann true"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_agent",
+            "args": [
+              "'ann'",
+              "'mailops'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i1 vpn 2 0",
+        "out": [
+          "open i1 none"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i1'",
+              "'vpn'",
+              "2",
+              "0"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Agent ann netops",
+        "out": [
+          "agent ann false"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_agent",
+            "args": [
+              "'ann'",
+              "'netops'"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Who i1",
+        "out": [
+          "who i1 none"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "assignee",
+            "args": [
+              "'i1'"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Waiting",
+        "out": [
+          "waiting i1"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "unassigned",
+            "args": [],
+            "returns": "['i1']"
+          }
+        ]
+      },
+      {
+        "cmd": "Queue ann",
+        "out": [
+          "queue ann -"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "queue",
+            "args": [
+              "'ann'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "iq-011",
+    "level": 1,
+    "name": "The assignee stays after resolve",
+    "sample": false,
+    "input": "New\nRoute db dba\nAgent ann dba\nOpen i1 db 2 0\nResolve i1\nWho i1\nQueue ann\nResolve i1\nWho i1",
+    "expected": "agent ann true\nopen i1 ann\nresolve i1 true\nwho i1 ann\nqueue ann -\nresolve i1 false\nwho i1 ann",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Route db dba",
+        "out": [],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_route",
+            "args": [
+              "'db'",
+              "'dba'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Agent ann dba",
+        "out": [
+          "agent ann true"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_agent",
+            "args": [
+              "'ann'",
+              "'dba'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i1 db 2 0",
+        "out": [
+          "open i1 ann"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i1'",
+              "'db'",
+              "2",
+              "0"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Resolve i1",
+        "out": [
+          "resolve i1 true"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "resolve",
+            "args": [
+              "'i1'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Who i1",
+        "out": [
+          "who i1 ann"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "assignee",
+            "args": [
+              "'i1'"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Queue ann",
+        "out": [
+          "queue ann -"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "queue",
+            "args": [
+              "'ann'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Resolve i1",
+        "out": [
+          "resolve i1 false"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "resolve",
+            "args": [
+              "'i1'"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Who i1",
+        "out": [
+          "who i1 ann"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "assignee",
+            "args": [
+              "'i1'"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "iq-012",
+    "level": 1,
+    "name": "Resolving a waiting incident",
+    "sample": false,
+    "input": "New\nOpen i1 x 2 0\nOpen i2 y 1 0\nWaiting\nResolve i1\nWaiting\nWho i1\nAgent ann triage\nWho i1\nWho i2\nQueue ann",
+    "expected": "open i1 none\nopen i2 none\nwaiting i2,i1\nresolve i1 true\nwaiting i2\nwho i1 none\nagent ann true\nwho i1 none\nwho i2 ann\nqueue ann i2",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Open i1 x 2 0",
+        "out": [
+          "open i1 none"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i1'",
+              "'x'",
+              "2",
+              "0"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i2 y 1 0",
+        "out": [
+          "open i2 none"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i2'",
+              "'y'",
+              "1",
+              "0"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Waiting",
+        "out": [
+          "waiting i2,i1"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "unassigned",
+            "args": [],
+            "returns": "['i2', 'i1']"
+          }
+        ]
+      },
+      {
+        "cmd": "Resolve i1",
+        "out": [
+          "resolve i1 true"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "resolve",
+            "args": [
+              "'i1'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Waiting",
+        "out": [
+          "waiting i2"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "unassigned",
+            "args": [],
+            "returns": "['i2']"
+          }
+        ]
+      },
+      {
+        "cmd": "Who i1",
+        "out": [
+          "who i1 none"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "assignee",
+            "args": [
+              "'i1'"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Agent ann triage",
+        "out": [
+          "agent ann true"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_agent",
+            "args": [
+              "'ann'",
+              "'triage'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Who i1",
+        "out": [
+          "who i1 none"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "assignee",
+            "args": [
+              "'i1'"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Who i2",
+        "out": [
+          "who i2 ann"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "assignee",
+            "args": [
+              "'i2'"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Queue ann",
+        "out": [
+          "queue ann i2"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "queue",
+            "args": [
+              "'ann'"
+            ],
+            "returns": "['i2']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "iq-013",
+    "level": 1,
+    "name": "A resolved id cannot be opened again",
+    "sample": false,
+    "input": "New\nAgent ann triage\nOpen i1 x 2 0\nResolve i1\nTryOpen i1 x 2 5\nQueue ann\nTryOpen i2 x 9 5\nOpen i2 x 4 5\nQueue ann",
+    "expected": "agent ann true\nopen i1 ann\nresolve i1 true\ntryopen error incident already exists\nqueue ann -\ntryopen error priority must be 1 to 4\nopen i2 ann\nqueue ann i2",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Agent ann triage",
+        "out": [
+          "agent ann true"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_agent",
+            "args": [
+              "'ann'",
+              "'triage'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i1 x 2 0",
+        "out": [
+          "open i1 ann"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i1'",
+              "'x'",
+              "2",
+              "0"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Resolve i1",
+        "out": [
+          "resolve i1 true"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "resolve",
+            "args": [
+              "'i1'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "TryOpen i1 x 2 5",
+        "out": [
+          "tryopen error incident already exists"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Queue ann",
+        "out": [
+          "queue ann -"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "queue",
+            "args": [
+              "'ann'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "TryOpen i2 x 9 5",
+        "out": [
+          "tryopen error priority must be 1 to 4"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Open i2 x 4 5",
+        "out": [
+          "open i2 ann"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i2'",
+              "'x'",
+              "4",
+              "5"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Queue ann",
+        "out": [
+          "queue ann i2"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "queue",
+            "args": [
+              "'ann'"
+            ],
+            "returns": "['i2']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "iq-014",
+    "level": 1,
+    "name": "Duplicate id is checked before priority",
+    "sample": false,
+    "input": "New\nOpen i1 x 2 0\nTryOpen i1 x 7 0\nTryOpen i2 x 7 0\nTryOpen i2 x -1 0\nWaiting",
+    "expected": "open i1 none\ntryopen error incident already exists\ntryopen error priority must be 1 to 4\ntryopen error priority must be 1 to 4\nwaiting i1",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Open i1 x 2 0",
+        "out": [
+          "open i1 none"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i1'",
+              "'x'",
+              "2",
+              "0"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "TryOpen i1 x 7 0",
+        "out": [
+          "tryopen error incident already exists"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "TryOpen i2 x 7 0",
+        "out": [
+          "tryopen error priority must be 1 to 4"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "TryOpen i2 x -1 0",
+        "out": [
+          "tryopen error priority must be 1 to 4"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Waiting",
+        "out": [
+          "waiting i1"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "unassigned",
+            "args": [],
+            "returns": "['i1']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "iq-015",
+    "level": 1,
+    "name": "Unknowns raise, empties are empty",
+    "sample": false,
+    "input": "New\nWaiting\nTryQueue ann\nTryWho i1\nTryResolve i1\nAgent ann triage\nQueue ann\nWaiting",
+    "expected": "waiting -\ntryqueue error unknown agent\ntrywho error unknown incident\ntryresolve error unknown incident\nagent ann true\nqueue ann -\nwaiting -",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Waiting",
+        "out": [
+          "waiting -"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "unassigned",
+            "args": [],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "TryQueue ann",
+        "out": [
+          "tryqueue error unknown agent"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "TryWho i1",
+        "out": [
+          "trywho error unknown incident"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "TryResolve i1",
+        "out": [
+          "tryresolve error unknown incident"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Agent ann triage",
+        "out": [
+          "agent ann true"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_agent",
+            "args": [
+              "'ann'",
+              "'triage'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Queue ann",
+        "out": [
+          "queue ann -"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "queue",
+            "args": [
+              "'ann'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Waiting",
+        "out": [
+          "waiting -"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "unassigned",
+            "args": [],
+            "returns": "[]"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "iq-016",
+    "level": 1,
+    "name": "Ticks out of order still sort by tick",
+    "sample": false,
+    "input": "New\nAgent ann triage\nOpen b 2 2 50\nOpen a 2 2 10\nOpen c 2 2 30\nOpen d 2 1 99\nQueue ann",
+    "expected": "agent ann true\nopen b ann\nopen a ann\nopen c ann\nopen d ann\nqueue ann d,a,c,b",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Agent ann triage",
+        "out": [
+          "agent ann true"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_agent",
+            "args": [
+              "'ann'",
+              "'triage'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Open b 2 2 50",
+        "out": [
+          "open b ann"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'b'",
+              "'2'",
+              "2",
+              "50"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Open a 2 2 10",
+        "out": [
+          "open a ann"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'a'",
+              "'2'",
+              "2",
+              "10"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Open c 2 2 30",
+        "out": [
+          "open c ann"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'c'",
+              "'2'",
+              "2",
+              "30"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Open d 2 1 99",
+        "out": [
+          "open d ann"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'d'",
+              "'2'",
+              "1",
+              "99"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Queue ann",
+        "out": [
+          "queue ann d,a,c,b"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "queue",
+            "args": [
+              "'ann'"
+            ],
+            "returns": "['d', 'a', 'c', 'b']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "iq-017",
+    "level": 1,
+    "name": "Ids compare as strings",
+    "sample": false,
+    "input": "New\nAgent ann triage\nOpen i10 x 2 0\nOpen i9 x 2 0\nOpen i1 x 2 0\nQueue ann",
+    "expected": "agent ann true\nopen i10 ann\nopen i9 ann\nopen i1 ann\nqueue ann i1,i10,i9",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Agent ann triage",
+        "out": [
+          "agent ann true"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_agent",
+            "args": [
+              "'ann'",
+              "'triage'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i10 x 2 0",
+        "out": [
+          "open i10 ann"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i10'",
+              "'x'",
+              "2",
+              "0"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i9 x 2 0",
+        "out": [
+          "open i9 ann"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i9'",
+              "'x'",
+              "2",
+              "0"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i1 x 2 0",
+        "out": [
+          "open i1 ann"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i1'",
+              "'x'",
+              "2",
+              "0"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Queue ann",
+        "out": [
+          "queue ann i1,i10,i9"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "queue",
+            "args": [
+              "'ann'"
+            ],
+            "returns": "['i1', 'i10', 'i9']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "iq-018",
+    "level": 1,
+    "name": "A route can point at triage on purpose",
+    "sample": false,
+    "input": "New\nRoute vpn triage\nAgent tia triage\nAgent ann netops\nOpen i1 vpn 2 0\nOpen i2 other 2 0\nQueue tia\nQueue ann",
+    "expected": "agent tia true\nagent ann true\nopen i1 tia\nopen i2 tia\nqueue tia i1,i2\nqueue ann -",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Route vpn triage",
+        "out": [],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_route",
+            "args": [
+              "'vpn'",
+              "'triage'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Agent tia triage",
+        "out": [
+          "agent tia true"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_agent",
+            "args": [
+              "'tia'",
+              "'triage'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Agent ann netops",
+        "out": [
+          "agent ann true"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_agent",
+            "args": [
+              "'ann'",
+              "'netops'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i1 vpn 2 0",
+        "out": [
+          "open i1 tia"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i1'",
+              "'vpn'",
+              "2",
+              "0"
+            ],
+            "returns": "'tia'"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i2 other 2 0",
+        "out": [
+          "open i2 tia"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i2'",
+              "'other'",
+              "2",
+              "0"
+            ],
+            "returns": "'tia'"
+          }
+        ]
+      },
+      {
+        "cmd": "Queue tia",
+        "out": [
+          "queue tia i1,i2"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "queue",
+            "args": [
+              "'tia'"
+            ],
+            "returns": "['i1', 'i2']"
+          }
+        ]
+      },
+      {
+        "cmd": "Queue ann",
+        "out": [
+          "queue ann -"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "queue",
+            "args": [
+              "'ann'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "iq-019",
+    "level": 1,
+    "name": "Three agents share the load evenly",
+    "sample": false,
+    "input": "New\nRoute app apps\nAgent cy apps\nAgent bo apps\nAgent al apps\nOpen i1 app 3 1\nOpen i2 app 3 2\nOpen i3 app 3 3\nOpen i4 app 3 4\nOpen i5 app 3 5\nOpen i6 app 3 6\nOpen i7 app 3 7\nQueue al\nQueue bo\nQueue cy",
+    "expected": "agent cy true\nagent bo true\nagent al true\nopen i1 al\nopen i2 bo\nopen i3 cy\nopen i4 al\nopen i5 bo\nopen i6 cy\nopen i7 al\nqueue al i1,i4,i7\nqueue bo i2,i5\nqueue cy i3,i6",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Route app apps",
+        "out": [],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_route",
+            "args": [
+              "'app'",
+              "'apps'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Agent cy apps",
+        "out": [
+          "agent cy true"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_agent",
+            "args": [
+              "'cy'",
+              "'apps'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Agent bo apps",
+        "out": [
+          "agent bo true"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_agent",
+            "args": [
+              "'bo'",
+              "'apps'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Agent al apps",
+        "out": [
+          "agent al true"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_agent",
+            "args": [
+              "'al'",
+              "'apps'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i1 app 3 1",
+        "out": [
+          "open i1 al"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i1'",
+              "'app'",
+              "3",
+              "1"
+            ],
+            "returns": "'al'"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i2 app 3 2",
+        "out": [
+          "open i2 bo"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i2'",
+              "'app'",
+              "3",
+              "2"
+            ],
+            "returns": "'bo'"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i3 app 3 3",
+        "out": [
+          "open i3 cy"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i3'",
+              "'app'",
+              "3",
+              "3"
+            ],
+            "returns": "'cy'"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i4 app 3 4",
+        "out": [
+          "open i4 al"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i4'",
+              "'app'",
+              "3",
+              "4"
+            ],
+            "returns": "'al'"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i5 app 3 5",
+        "out": [
+          "open i5 bo"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i5'",
+              "'app'",
+              "3",
+              "5"
+            ],
+            "returns": "'bo'"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i6 app 3 6",
+        "out": [
+          "open i6 cy"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i6'",
+              "'app'",
+              "3",
+              "6"
+            ],
+            "returns": "'cy'"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i7 app 3 7",
+        "out": [
+          "open i7 al"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i7'",
+              "'app'",
+              "3",
+              "7"
+            ],
+            "returns": "'al'"
+          }
+        ]
+      },
+      {
+        "cmd": "Queue al",
+        "out": [
+          "queue al i1,i4,i7"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "queue",
+            "args": [
+              "'al'"
+            ],
+            "returns": "['i1', 'i4', 'i7']"
+          }
+        ]
+      },
+      {
+        "cmd": "Queue bo",
+        "out": [
+          "queue bo i2,i5"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "queue",
+            "args": [
+              "'bo'"
+            ],
+            "returns": "['i2', 'i5']"
+          }
+        ]
+      },
+      {
+        "cmd": "Queue cy",
+        "out": [
+          "queue cy i3,i6"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "queue",
+            "args": [
+              "'cy'"
+            ],
+            "returns": "['i3', 'i6']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "iq-020",
+    "level": 2,
+    "name": "The deadline tick itself is late",
+    "sample": false,
+    "input": "New\nAgent ann triage\nOpen p1 x 1 10\nOpen p2 x 2 10\nOpen p3 x 3 10\nOpen p4 x 4 10\nOverdue 13\nOverdue 14\nOverdue 18\nOverdue 34\nOverdue 81\nOverdue 82",
+    "expected": "agent ann true\nopen p1 ann\nopen p2 ann\nopen p3 ann\nopen p4 ann\noverdue 13 -\noverdue 14 p1\noverdue 18 p1,p2\noverdue 34 p1,p2,p3\noverdue 81 p1,p2,p3\noverdue 82 p1,p2,p3,p4",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Agent ann triage",
+        "out": [
+          "agent ann true"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_agent",
+            "args": [
+              "'ann'",
+              "'triage'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Open p1 x 1 10",
+        "out": [
+          "open p1 ann"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'p1'",
+              "'x'",
+              "1",
+              "10"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Open p2 x 2 10",
+        "out": [
+          "open p2 ann"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'p2'",
+              "'x'",
+              "2",
+              "10"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Open p3 x 3 10",
+        "out": [
+          "open p3 ann"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'p3'",
+              "'x'",
+              "3",
+              "10"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Open p4 x 4 10",
+        "out": [
+          "open p4 ann"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'p4'",
+              "'x'",
+              "4",
+              "10"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Overdue 13",
+        "out": [
+          "overdue 13 -"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "overdue",
+            "args": [
+              "13"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Overdue 14",
+        "out": [
+          "overdue 14 p1"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "overdue",
+            "args": [
+              "14"
+            ],
+            "returns": "['p1']"
+          }
+        ]
+      },
+      {
+        "cmd": "Overdue 18",
+        "out": [
+          "overdue 18 p1,p2"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "overdue",
+            "args": [
+              "18"
+            ],
+            "returns": "['p1', 'p2']"
+          }
+        ]
+      },
+      {
+        "cmd": "Overdue 34",
+        "out": [
+          "overdue 34 p1,p2,p3"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "overdue",
+            "args": [
+              "34"
+            ],
+            "returns": "['p1', 'p2', 'p3']"
+          }
+        ]
+      },
+      {
+        "cmd": "Overdue 81",
+        "out": [
+          "overdue 81 p1,p2,p3"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "overdue",
+            "args": [
+              "81"
+            ],
+            "returns": "['p1', 'p2', 'p3']"
+          }
+        ]
+      },
+      {
+        "cmd": "Overdue 82",
+        "out": [
+          "overdue 82 p1,p2,p3,p4"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "overdue",
+            "args": [
+              "82"
+            ],
+            "returns": "['p1', 'p2', 'p3', 'p4']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "iq-021",
+    "level": 2,
+    "name": "Waiting incidents can be overdue",
+    "sample": false,
+    "input": "New\nRoute vpn netops\nOpen i1 vpn 1 0\nOpen i2 mail 2 0\nOverdue 10\nAgent ann netops\nOverdue 10\nResolve i1\nOverdue 10",
+    "expected": "open i1 none\nopen i2 none\noverdue 10 i1,i2\nagent ann true\noverdue 10 i1,i2\nresolve i1 true\noverdue 10 i2",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Route vpn netops",
+        "out": [],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_route",
+            "args": [
+              "'vpn'",
+              "'netops'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Open i1 vpn 1 0",
+        "out": [
+          "open i1 none"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i1'",
+              "'vpn'",
+              "1",
+              "0"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i2 mail 2 0",
+        "out": [
+          "open i2 none"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i2'",
+              "'mail'",
+              "2",
+              "0"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Overdue 10",
+        "out": [
+          "overdue 10 i1,i2"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "overdue",
+            "args": [
+              "10"
+            ],
+            "returns": "['i1', 'i2']"
+          }
+        ]
+      },
+      {
+        "cmd": "Agent ann netops",
+        "out": [
+          "agent ann true"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_agent",
+            "args": [
+              "'ann'",
+              "'netops'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Overdue 10",
+        "out": [
+          "overdue 10 i1,i2"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "overdue",
+            "args": [
+              "10"
+            ],
+            "returns": "['i1', 'i2']"
+          }
+        ]
+      },
+      {
+        "cmd": "Resolve i1",
+        "out": [
+          "resolve i1 true"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "resolve",
+            "args": [
+              "'i1'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Overdue 10",
+        "out": [
+          "overdue 10 i2"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "overdue",
+            "args": [
+              "10"
+            ],
+            "returns": "['i2']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "iq-022",
+    "level": 2,
+    "name": "Same deadline breaks on id",
+    "sample": false,
+    "input": "New\nAgent ann triage\nOpen zz x 1 4\nOpen aa x 2 0\nOpen mm x 1 4\nOverdue 8\nOverdue 7",
+    "expected": "agent ann true\nopen zz ann\nopen aa ann\nopen mm ann\noverdue 8 aa,mm,zz\noverdue 7 -",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Agent ann triage",
+        "out": [
+          "agent ann true"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_agent",
+            "args": [
+              "'ann'",
+              "'triage'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Open zz x 1 4",
+        "out": [
+          "open zz ann"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'zz'",
+              "'x'",
+              "1",
+              "4"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Open aa x 2 0",
+        "out": [
+          "open aa ann"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'aa'",
+              "'x'",
+              "2",
+              "0"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Open mm x 1 4",
+        "out": [
+          "open mm ann"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'mm'",
+              "'x'",
+              "1",
+              "4"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Overdue 8",
+        "out": [
+          "overdue 8 aa,mm,zz"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "overdue",
+            "args": [
+              "8"
+            ],
+            "returns": "['aa', 'mm', 'zz']"
+          }
+        ]
+      },
+      {
+        "cmd": "Overdue 7",
+        "out": [
+          "overdue 7 -"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "overdue",
+            "args": [
+              "7"
+            ],
+            "returns": "[]"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "iq-023",
+    "level": 2,
+    "name": "Asking before an incident opened",
+    "sample": false,
+    "input": "New\nAgent ann triage\nOpen i1 x 1 100\nOverdue 0\nOverdue 103\nOverdue 104\nQueue ann",
+    "expected": "agent ann true\nopen i1 ann\noverdue 0 -\noverdue 103 -\noverdue 104 i1\nqueue ann i1",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Agent ann triage",
+        "out": [
+          "agent ann true"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_agent",
+            "args": [
+              "'ann'",
+              "'triage'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i1 x 1 100",
+        "out": [
+          "open i1 ann"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i1'",
+              "'x'",
+              "1",
+              "100"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Overdue 0",
+        "out": [
+          "overdue 0 -"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "overdue",
+            "args": [
+              "0"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Overdue 103",
+        "out": [
+          "overdue 103 -"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "overdue",
+            "args": [
+              "103"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Overdue 104",
+        "out": [
+          "overdue 104 i1"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "overdue",
+            "args": [
+              "104"
+            ],
+            "returns": "['i1']"
+          }
+        ]
+      },
+      {
+        "cmd": "Queue ann",
+        "out": [
+          "queue ann i1"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "queue",
+            "args": [
+              "'ann'"
+            ],
+            "returns": "['i1']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "iq-024",
+    "level": 2,
+    "name": "Resolved late is still not overdue",
+    "sample": false,
+    "input": "New\nAgent ann triage\nOpen i1 x 1 0\nOverdue 50\nResolve i1\nOverdue 50\nOpen i2 x 4 0\nOverdue 72\nOverdue 71",
+    "expected": "agent ann true\nopen i1 ann\noverdue 50 i1\nresolve i1 true\noverdue 50 -\nopen i2 ann\noverdue 72 i2\noverdue 71 -",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Agent ann triage",
+        "out": [
+          "agent ann true"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_agent",
+            "args": [
+              "'ann'",
+              "'triage'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i1 x 1 0",
+        "out": [
+          "open i1 ann"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i1'",
+              "'x'",
+              "1",
+              "0"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Overdue 50",
+        "out": [
+          "overdue 50 i1"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "overdue",
+            "args": [
+              "50"
+            ],
+            "returns": "['i1']"
+          }
+        ]
+      },
+      {
+        "cmd": "Resolve i1",
+        "out": [
+          "resolve i1 true"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "resolve",
+            "args": [
+              "'i1'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Overdue 50",
+        "out": [
+          "overdue 50 -"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "overdue",
+            "args": [
+              "50"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i2 x 4 0",
+        "out": [
+          "open i2 ann"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i2'",
+              "'x'",
+              "4",
+              "0"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Overdue 72",
+        "out": [
+          "overdue 72 i2"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "overdue",
+            "args": [
+              "72"
+            ],
+            "returns": "['i2']"
+          }
+        ]
+      },
+      {
+        "cmd": "Overdue 71",
+        "out": [
+          "overdue 71 -"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "overdue",
+            "args": [
+              "71"
+            ],
+            "returns": "[]"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-001",
+    "level": 1,
+    "name": "Random desk run 1",
+    "sample": false,
+    "input": "New\nRoute mail netops\nRoute db dba\nRoute printer netops\nAgent cy dba\nOpen i0 mail 1 1\nOpen i1 vpn 2 4\nTryQueue ann\nTryOpen n2 vpn 5 7\nOpen i2 laptop 2 8\nTryQueue ann\nWho i2\nTryQueue dee\nResolve i1\nOpen i3 mail 2 13\nAgent eli dba\nWho i0\nWho i3\nResolve i2\nAgent bob netops\nWho i1\nOpen i4 printer 2 24\nWaiting\nAgent bob netops\nRoute printer netops\nRoute printer mailops\nOpen i5 printer 2 35\nQueue eli\nTryQueue ann\nTryOpen n6 vpn 9 40\nTryQueue ann\nTryQueue fay\nResolve i0\nAgent dee dba\nQueue bob\nQueue cy\nQueue dee\nQueue eli\nWaiting",
+    "expected": "agent cy true\nopen i0 none\nopen i1 none\ntryqueue error unknown agent\ntryopen error priority must be 1 to 4\nopen i2 none\ntryqueue error unknown agent\nwho i2 none\ntryqueue error unknown agent\nresolve i1 true\nopen i3 none\nagent eli true\nwho i0 none\nwho i3 none\nresolve i2 true\nagent bob true\nwho i1 none\nopen i4 bob\nwaiting -\nagent bob false\nopen i5 none\nqueue eli -\ntryqueue error unknown agent\ntryopen error priority must be 1 to 4\ntryqueue error unknown agent\ntryqueue error unknown agent\nresolve i0 true\nagent dee true\nqueue bob i3,i4\nqueue cy -\nqueue dee -\nqueue eli -\nwaiting i5"
+  },
+  {
+    "id": "g-002",
+    "level": 1,
+    "name": "Random desk run 2",
+    "sample": false,
+    "input": "New\nRoute vpn dba\nRoute db dba\nRoute printer mailops\nOpen i0 mail 2 0\nOpen i1 printer 2 2\nOpen i2 vpn 1 5\nResolve i1\nAgent eli triage\nWaiting\nOpen i3 laptop 4 10\nWaiting\nOpen i4 mail 2 16\nWaiting\nResolve i3\nTryQueue cy\nWaiting\nTryOpen i4 vpn 2 24\nTryQueue cy\nWho i0\nOpen i5 laptop 2 27\nResolve i1\nOpen i6 vpn 1 31\nTryQueue ann\nWho i3\nWaiting\nOpen i7 laptop 4 43\nResolve i0\nOpen i8 vpn 1 46\nTryOpen n9 vpn 9 48\nAgent dee triage\nWaiting\nOpen i9 mail 4 55\nWho i3\nResolve i2\nQueue dee\nQueue eli\nWaiting",
+    "expected": "open i0 none\nopen i1 none\nopen i2 none\nresolve i1 true\nagent eli true\nwaiting i2\nopen i3 eli\nwaiting i2\nopen i4 eli\nwaiting i2\nresolve i3 true\ntryqueue error unknown agent\nwaiting i2\ntryopen error incident already exists\ntryqueue error unknown agent\nwho i0 eli\nopen i5 eli\nresolve i1 false\nopen i6 none\ntryqueue error unknown agent\nwho i3 eli\nwaiting i2,i6\nopen i7 eli\nresolve i0 true\nopen i8 none\ntryopen error priority must be 1 to 4\nagent dee true\nwaiting i2,i6,i8\nopen i9 dee\nwho i3 eli\nresolve i2 true\nqueue dee i9\nqueue eli i4,i5,i7\nwaiting i6,i8"
+  },
+  {
+    "id": "g-003",
+    "level": 1,
+    "name": "Random desk run 3",
+    "sample": false,
+    "input": "New\nRoute db mailops\nRoute printer triage\nTryQueue cy\nOpen i0 printer 4 3\nTryOpen n1 vpn 9 4\nOpen i1 laptop 4 6\nOpen i2 laptop 2 6\nAgent dee dba\nResolve i0\nOpen i3 mail 2 7\nOpen i4 laptop 4 10\nTryOpen n5 vpn 9 13\nWho i0\nWaiting\nAgent fay mailops\nQueue dee\nTryQueue eli\nOpen i5 printer 3 27\nTryOpen n6 vpn 0 27\nAgent eli mailops\nWho i3\nOpen i6 mail 4 27\nWaiting\nAgent cy mailops\nQueue dee\nOpen i7 vpn 3 36\nQueue eli\nTryOpen n8 vpn 5 40\nOpen i8 printer 2 41\nTryOpen i6 vpn 2 42\nTryQueue ann\nQueue eli\nWho i2\nQueue cy\nQueue dee\nQueue eli\nQueue fay\nWaiting",
+    "expected": "tryqueue error unknown agent\nopen i0 none\ntryopen error priority must be 1 to 4\nopen i1 none\nopen i2 none\nagent dee true\nresolve i0 true\nopen i3 none\nopen i4 none\ntryopen error priority must be 1 to 4\nwho i0 none\nwaiting i2,i3,i1,i4\nagent fay true\nqueue dee -\ntryqueue error unknown agent\nopen i5 none\ntryopen error priority must be 1 to 4\nagent eli true\nwho i3 none\nopen i6 none\nwaiting i2,i3,i5,i1,i4,i6\nagent cy true\nqueue dee -\nopen i7 none\nqueue eli -\ntryopen error priority must be 1 to 4\nopen i8 none\ntryopen error incident already exists\ntryqueue error unknown agent\nqueue eli -\nwho i2 none\nqueue cy -\nqueue dee -\nqueue eli -\nqueue fay -\nwaiting i2,i3,i8,i5,i7,i1,i4,i6"
+  },
+  {
+    "id": "g-004",
+    "level": 1,
+    "name": "Random desk run 4",
+    "sample": false,
+    "input": "New\nRoute vpn triage\nRoute mail netops\nRoute db triage\nRoute printer triage\nOpen i0 mail 2 1\nOpen i1 printer 2 3\nAgent dee triage\nResolve i0\nOpen i2 db 4 3\nOpen i3 laptop 4 4\nResolve i0\nResolve i3\nOpen i4 mail 4 8\nTryQueue ann\nAgent eli triage\nTryQueue cy\nResolve i3\nWho i2\nQueue dee\nRoute mail triage\nOpen i5 laptop 1 21\nOpen i6 printer 2 23\nAgent fay netops\nOpen i7 db 2 23\nRoute mail netops\nAgent eli triage\nResolve i4\nOpen i8 printer 2 29\nAgent bob triage\nQueue bob\nQueue dee\nQueue eli\nQueue fay\nWaiting",
+    "expected": "open i0 none\nopen i1 none\nagent dee true\nresolve i0 true\nopen i2 dee\nopen i3 dee\nresolve i0 false\nresolve i3 true\nopen i4 none\ntryqueue error unknown agent\nagent eli true\ntryqueue error unknown agent\nresolve i3 false\nwho i2 dee\nqueue dee i1,i2\nopen i5 eli\nopen i6 eli\nagent fay true\nopen i7 dee\nagent eli false\nresolve i4 true\nopen i8 eli\nagent bob true\nqueue bob -\nqueue dee i1,i7,i2\nqueue eli i5,i6,i8\nqueue fay -\nwaiting -"
+  },
+  {
+    "id": "g-005",
+    "level": 1,
+    "name": "Random desk run 5",
+    "sample": false,
+    "input": "New\nRoute vpn mailops\nRoute db netops\nRoute printer triage\nTryQueue bob\nAgent dee dba\nWaiting\nWaiting\nWaiting\nOpen i0 laptop 4 11\nOpen i1 laptop 1 14\nTryQueue eli\nWaiting\nOpen i2 vpn 2 18\nAgent cy dba\nOpen i3 printer 2 23\nAgent ann mailops\nOpen i4 db 2 24\nOpen i5 db 4 24\nWaiting\nWho i2\nOpen i6 printer 4 30\nOpen i7 printer 3 30\nOpen i8 mail 2 30\nOpen i9 db 4 33\nResolve i2\nWho i5\nWaiting\nTryQueue bob\nQueue ann\nQueue cy\nQueue dee\nWaiting",
+    "expected": "tryqueue error unknown agent\nagent dee true\nwaiting -\nwaiting -\nwaiting -\nopen i0 none\nopen i1 none\ntryqueue error unknown agent\nwaiting i1,i0\nopen i2 none\nagent cy true\nopen i3 none\nagent ann true\nopen i4 none\nopen i5 none\nwaiting i1,i3,i4,i0,i5\nwho i2 ann\nopen i6 none\nopen i7 none\nopen i8 none\nopen i9 none\nresolve i2 true\nwho i5 none\nwaiting i1,i3,i4,i8,i7,i0,i5,i6,i9\ntryqueue error unknown agent\nqueue ann -\nqueue cy -\nqueue dee -\nwaiting i1,i3,i4,i8,i7,i0,i5,i6,i9"
+  },
+  {
+    "id": "g-006",
+    "level": 1,
+    "name": "Random desk run 6",
+    "sample": false,
+    "input": "New\nRoute vpn mailops\nRoute mail netops\nRoute printer dba\nRoute vpn triage\nOpen i0 printer 2 0\nOpen i1 db 4 0\nTryOpen i0 vpn 2 1\nAgent cy netops\nOpen i2 mail 3 3\nTryOpen n3 vpn 5 5\nWho i1\nOpen i3 db 4 6\nRoute printer netops\nTryQueue eli\nWho i3\nOpen i4 printer 1 15\nWho i2\nAgent fay dba\nOpen i5 laptop 3 21\nAgent fay mailops\nOpen i6 db 4 21\nAgent dee dba\nOpen i7 vpn 2 23\nWho i6\nOpen i8 laptop 1 28\nOpen i9 printer 2 31\nResolve i8\nResolve i5\nWho i8\nAgent ann triage\nWaiting\nWho i7\nTryQueue eli\nQueue ann\nQueue cy\nQueue dee\nQueue fay\nWaiting",
+    "expected": "open i0 none\nopen i1 none\ntryopen error incident already exists\nagent cy true\nopen i2 cy\ntryopen error priority must be 1 to 4\nwho i1 none\nopen i3 none\ntryqueue error unknown agent\nwho i3 none\nopen i4 cy\nwho i2 cy\nagent fay true\nopen i5 none\nagent fay false\nopen i6 none\nagent dee true\nopen i7 none\nwho i6 none\nopen i8 none\nopen i9 cy\nresolve i8 true\nresolve i5 true\nwho i8 none\nagent ann true\nwaiting -\nwho i7 ann\ntryqueue error unknown agent\nqueue ann i7,i1,i3,i6\nqueue cy i4,i9,i2\nqueue dee -\nqueue fay i0\nwaiting -"
+  },
+  {
+    "id": "g-007",
+    "level": 1,
+    "name": "Random desk run 7",
+    "sample": false,
+    "input": "New\nRoute vpn netops\nRoute mail netops\nRoute db dba\nAgent cy mailops\nTryQueue bob\nTryOpen n0 vpn 9 3\nOpen i0 db 1 6\nWho i0\nWho i0\nTryQueue ann\nOpen i1 printer 2 13\nQueue cy\nTryQueue ann\nWho i1\nWho i1\nTryQueue fay\nTryQueue bob\nRoute mail triage\nWho i0\nOpen i2 db 4 28\nResolve i2\nWho i2\nOpen i3 mail 1 31\nOpen i4 vpn 4 31\nAgent eli dba\nWho i1\nWho i3\nTryQueue fay\nWaiting\nResolve i4\nAgent fay mailops\nOpen i5 mail 3 42\nWaiting\nOpen i6 vpn 2 45\nQueue cy\nQueue eli\nQueue fay\nWaiting",
+    "expected": "agent cy true\ntryqueue error unknown agent\ntryopen error priority must be 1 to 4\nopen i0 none\nwho i0 none\nwho i0 none\ntryqueue error unknown agent\nopen i1 none\nqueue cy -\ntryqueue error unknown agent\nwho i1 none\nwho i1 none\ntryqueue error unknown agent\ntryqueue error unknown agent\nwho i0 none\nopen i2 none\nresolve i2 true\nwho i2 none\nopen i3 none\nopen i4 none\nagent eli true\nwho i1 none\nwho i3 none\ntryqueue error unknown agent\nwaiting i3,i1,i4\nresolve i4 true\nagent fay true\nopen i5 none\nwaiting i3,i1,i5\nopen i6 none\nqueue cy -\nqueue eli i0\nqueue fay -\nwaiting i3,i1,i6,i5"
+  },
+  {
+    "id": "g-008",
+    "level": 1,
+    "name": "Random desk run 8",
+    "sample": false,
+    "input": "New\nRoute vpn mailops\nRoute db dba\nRoute printer mailops\nRoute laptop dba\nOpen i0 vpn 2 2\nOpen i1 printer 1 3\nAgent bob mailops\nOpen i2 laptop 1 3\nOpen i3 db 4 3\nResolve i1\nWaiting\nOpen i4 mail 4 5\nWho i4\nQueue bob\nRoute mail dba\nAgent ann dba\nAgent eli dba\nTryQueue cy\nQueue eli\nAgent ann netops\nWho i3\nResolve i4\nRoute vpn mailops\nTryQueue fay\nWaiting\nOpen i5 laptop 3 29\nOpen i6 db 2 32\nResolve i1\nAgent bob mailops\nWho i6\nAgent cy triage\nAgent eli triage\nQueue ann\nQueue bob\nQueue cy\nQueue eli\nWaiting",
+    "expected": "open i0 none\nopen i1 none\nagent bob true\nopen i2 none\nopen i3 none\nresolve i1 true\nwaiting i2,i3\nopen i4 none\nwho i4 none\nqueue bob i0\nagent ann true\nagent eli true\ntryqueue error unknown agent\nqueue eli -\nagent ann false\nwho i3 ann\nresolve i4 true\ntryqueue error unknown agent\nwaiting -\nopen i5 eli\nopen i6 eli\nresolve i1 false\nagent bob false\nwho i6 eli\nagent cy true\nagent eli false\nqueue ann i2,i3\nqueue bob i0\nqueue cy -\nqueue eli i6,i5\nwaiting -"
+  },
+  {
+    "id": "g-009",
+    "level": 1,
+    "name": "Random desk run 9",
+    "sample": false,
+    "input": "New\nRoute vpn dba\nRoute db netops\nRoute printer triage\nTryQueue ann\nWaiting\nOpen i0 laptop 1 5\nOpen i1 laptop 1 6\nOpen i2 mail 3 9\nRoute printer triage\nResolve i2\nOpen i3 db 4 14\nOpen i4 printer 2 16\nOpen i5 db 3 17\nTryQueue bob\nAgent eli dba\nOpen i6 printer 3 22\nTryQueue bob\nOpen i7 mail 4 23\nOpen i8 laptop 1 23\nWho i5\nOpen i9 printer 1 24\nOpen i10 mail 2 24\nResolve i3\nAgent cy netops\nResolve i3\nWaiting\nTryOpen i2 vpn 2 33\nWaiting\nOpen i11 mail 2 36\nAgent ann triage\nOpen i12 db 2 40\nWho i6\nQueue ann\nQueue cy\nQueue eli\nWaiting",
+    "expected": "tryqueue error unknown agent\nwaiting -\nopen i0 none\nopen i1 none\nopen i2 none\nresolve i2 true\nopen i3 none\nopen i4 none\nopen i5 none\ntryqueue error unknown agent\nagent eli true\nopen i6 none\ntryqueue error unknown agent\nopen i7 none\nopen i8 none\nwho i5 none\nopen i9 none\nopen i10 none\nresolve i3 true\nagent cy true\nresolve i3 false\nwaiting i0,i1,i8,i9,i4,i10,i6,i7\ntryopen error incident already exists\nwaiting i0,i1,i8,i9,i4,i10,i6,i7\nopen i11 none\nagent ann true\nopen i12 cy\nwho i6 ann\nqueue ann i0,i1,i8,i9,i4,i10,i11,i6,i7\nqueue cy i12,i5\nqueue eli -\nwaiting -"
+  },
+  {
+    "id": "g-010",
+    "level": 1,
+    "name": "Random desk run 10",
+    "sample": false,
+    "input": "New\nRoute vpn triage\nRoute mail dba\nRoute db netops\nRoute printer dba\nOpen i0 laptop 1 3\nOpen i1 db 2 3\nOpen i2 db 1 5\nAgent fay dba\nOpen i3 vpn 3 9\nOpen i4 vpn 4 9\nOpen i5 mail 2 10\nTryQueue bob\nOpen i6 laptop 2 12\nAgent ann triage\nAgent dee netops\nAgent ann triage\nWho i5\nOpen i7 db 1 18\nWaiting\nAgent ann mailops\nAgent fay dba\nWaiting\nOpen i8 vpn 4 29\nOpen i9 laptop 4 29\nAgent ann netops\nQueue ann\nQueue dee\nQueue fay\nWaiting",
+    "expected": "open i0 none\nopen i1 none\nopen i2 none\nagent fay true\nopen i3 none\nopen i4 none\nopen i5 fay\ntryqueue error unknown agent\nopen i6 none\nagent ann true\nagent dee true\nagent ann false\nwho i5 fay\nopen i7 dee\nwaiting -\nagent ann false\nagent fay false\nwaiting -\nopen i8 ann\nopen i9 ann\nagent ann false\nqueue ann i0,i6,i3,i4,i8,i9\nqueue dee i2,i7,i1\nqueue fay i5\nwaiting -",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Route vpn triage",
+        "out": [],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_route",
+            "args": [
+              "'vpn'",
+              "'triage'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Route mail dba",
+        "out": [],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_route",
+            "args": [
+              "'mail'",
+              "'dba'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Route db netops",
+        "out": [],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_route",
+            "args": [
+              "'db'",
+              "'netops'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Route printer dba",
+        "out": [],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_route",
+            "args": [
+              "'printer'",
+              "'dba'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Open i0 laptop 1 3",
+        "out": [
+          "open i0 none"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i0'",
+              "'laptop'",
+              "1",
+              "3"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i1 db 2 3",
+        "out": [
+          "open i1 none"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i1'",
+              "'db'",
+              "2",
+              "3"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i2 db 1 5",
+        "out": [
+          "open i2 none"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i2'",
+              "'db'",
+              "1",
+              "5"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Agent fay dba",
+        "out": [
+          "agent fay true"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_agent",
+            "args": [
+              "'fay'",
+              "'dba'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i3 vpn 3 9",
+        "out": [
+          "open i3 none"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i3'",
+              "'vpn'",
+              "3",
+              "9"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i4 vpn 4 9",
+        "out": [
+          "open i4 none"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i4'",
+              "'vpn'",
+              "4",
+              "9"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i5 mail 2 10",
+        "out": [
+          "open i5 fay"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i5'",
+              "'mail'",
+              "2",
+              "10"
+            ],
+            "returns": "'fay'"
+          }
+        ]
+      },
+      {
+        "cmd": "TryQueue bob",
+        "out": [
+          "tryqueue error unknown agent"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Open i6 laptop 2 12",
+        "out": [
+          "open i6 none"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i6'",
+              "'laptop'",
+              "2",
+              "12"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Agent ann triage",
+        "out": [
+          "agent ann true"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_agent",
+            "args": [
+              "'ann'",
+              "'triage'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Agent dee netops",
+        "out": [
+          "agent dee true"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_agent",
+            "args": [
+              "'dee'",
+              "'netops'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Agent ann triage",
+        "out": [
+          "agent ann false"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_agent",
+            "args": [
+              "'ann'",
+              "'triage'"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Who i5",
+        "out": [
+          "who i5 fay"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "assignee",
+            "args": [
+              "'i5'"
+            ],
+            "returns": "'fay'"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i7 db 1 18",
+        "out": [
+          "open i7 dee"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i7'",
+              "'db'",
+              "1",
+              "18"
+            ],
+            "returns": "'dee'"
+          }
+        ]
+      },
+      {
+        "cmd": "Waiting",
+        "out": [
+          "waiting -"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "unassigned",
+            "args": [],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Agent ann mailops",
+        "out": [
+          "agent ann false"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_agent",
+            "args": [
+              "'ann'",
+              "'mailops'"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Agent fay dba",
+        "out": [
+          "agent fay false"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_agent",
+            "args": [
+              "'fay'",
+              "'dba'"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Waiting",
+        "out": [
+          "waiting -"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "unassigned",
+            "args": [],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i8 vpn 4 29",
+        "out": [
+          "open i8 ann"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i8'",
+              "'vpn'",
+              "4",
+              "29"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i9 laptop 4 29",
+        "out": [
+          "open i9 ann"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i9'",
+              "'laptop'",
+              "4",
+              "29"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Agent ann netops",
+        "out": [
+          "agent ann false"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_agent",
+            "args": [
+              "'ann'",
+              "'netops'"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Queue ann",
+        "out": [
+          "queue ann i0,i6,i3,i4,i8,i9"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "queue",
+            "args": [
+              "'ann'"
+            ],
+            "returns": "['i0', 'i6', 'i3', 'i4', 'i8', 'i9']"
+          }
+        ]
+      },
+      {
+        "cmd": "Queue dee",
+        "out": [
+          "queue dee i2,i7,i1"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "queue",
+            "args": [
+              "'dee'"
+            ],
+            "returns": "['i2', 'i7', 'i1']"
+          }
+        ]
+      },
+      {
+        "cmd": "Queue fay",
+        "out": [
+          "queue fay i5"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "queue",
+            "args": [
+              "'fay'"
+            ],
+            "returns": "['i5']"
+          }
+        ]
+      },
+      {
+        "cmd": "Waiting",
+        "out": [
+          "waiting -"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "unassigned",
+            "args": [],
+            "returns": "[]"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-011",
+    "level": 2,
+    "name": "Random desk run with deadlines 1",
+    "sample": false,
+    "input": "New\nRoute mail dba\nRoute db triage\nRoute printer netops\nOverdue 82\nOpen i0 db 1 5\nOpen i1 mail 2 8\nOpen i2 laptop 4 11\nAgent ann mailops\nTryQueue eli\nAgent fay mailops\nWaiting\nWho i2\nWho i2\nOpen i3 laptop 2 24\nRoute db netops\nOpen i4 vpn 2 29\nOpen i5 db 4 32\nQueue fay\nOpen i6 db 2 36\nOpen i7 laptop 4 39\nOpen i8 printer 4 42\nTryOpen n9 vpn 9 42\nAgent bob netops\nWaiting\nResolve i1\nAgent ann mailops\nResolve i0\nAgent fay mailops\nOpen i9 laptop 3 52\nWho i9\nAgent cy netops\nAgent fay dba\nQueue cy\nQueue ann\nQueue bob\nQueue cy\nQueue fay\nWaiting\nOverdue 161",
+    "expected": "overdue 82 -\nopen i0 none\nopen i1 none\nopen i2 none\nagent ann true\ntryqueue error unknown agent\nagent fay true\nwaiting i0,i1,i2\nwho i2 none\nwho i2 none\nopen i3 none\nopen i4 none\nopen i5 none\nqueue fay -\nopen i6 none\nopen i7 none\nopen i8 none\ntryopen error priority must be 1 to 4\nagent bob true\nwaiting i0,i1,i3,i4,i2,i7\nresolve i1 true\nagent ann false\nresolve i0 true\nagent fay false\nopen i9 none\nwho i9 none\nagent cy true\nagent fay false\nqueue cy -\nqueue ann -\nqueue bob i6,i5,i8\nqueue cy -\nqueue fay -\nwaiting i3,i4,i9,i2,i7\noverdue 161 i3,i4,i6,i9,i2,i5,i7,i8"
+  },
+  {
+    "id": "g-012",
+    "level": 2,
+    "name": "Random desk run with deadlines 2",
+    "sample": false,
+    "input": "New\nRoute vpn triage\nRoute mail triage\nRoute db dba\nRoute printer dba\nWaiting\nOpen i0 mail 4 3\nAgent ann triage\nOpen i1 mail 3 6\nOpen i2 laptop 2 8\nOpen i3 printer 3 8\nOpen i4 laptop 1 9\nRoute db netops\nOpen i5 vpn 2 11\nTryQueue bob\nOpen i6 laptop 3 16\nTryQueue bob\nResolve i4\nWho i0\nOpen i7 printer 1 23\nOpen i8 vpn 2 25\nTryOpen i5 vpn 2 26\nOpen i9 mail 2 26\nOpen i10 vpn 3 28\nResolve i5\nRoute mail mailops\nRoute vpn triage\nResolve i0\nOpen i11 laptop 1 38\nOpen i12 printer 2 39\nResolve i9\nTryQueue dee\nResolve i10\nQueue ann\nWaiting\nOverdue 144",
+    "expected": "waiting -\nopen i0 none\nagent ann true\nopen i1 ann\nopen i2 ann\nopen i3 none\nopen i4 ann\nopen i5 ann\ntryqueue error unknown agent\nopen i6 ann\ntryqueue error unknown agent\nresolve i4 true\nwho i0 ann\nopen i7 none\nopen i8 ann\ntryopen error incident already exists\nopen i9 ann\nopen i10 ann\nresolve i5 true\nresolve i0 true\nopen i11 ann\nopen i12 none\nresolve i9 true\ntryqueue error unknown agent\nresolve i10 true\nqueue ann i11,i2,i8,i1,i6\nwaiting i7,i12,i3\noverdue 144 i2,i7,i1,i3,i8,i6,i11,i12"
+  },
+  {
+    "id": "g-013",
+    "level": 2,
+    "name": "Random desk run with deadlines 3",
+    "sample": false,
+    "input": "New\nRoute vpn dba\nRoute db netops\nRoute printer mailops\nAgent cy dba\nOverdue 4\nOpen i0 vpn 1 5\nTryOpen i0 vpn 2 6\nAgent bob netops\nTryOpen i0 vpn 2 10\nWaiting\nTryOpen i0 vpn 2 14\nOverdue 20\nAgent ann dba\nOverdue 18\nAgent cy dba\nAgent bob netops\nOpen i1 laptop 4 21\nOverdue 28\nWho i1\nWho i0\nWaiting\nAgent fay triage\nWaiting\nWaiting\nQueue ann\nQueue bob\nQueue cy\nQueue fay\nWaiting\nOverdue 133",
+    "expected": "agent cy true\noverdue 4 -\nopen i0 cy\ntryopen error incident already exists\nagent bob true\ntryopen error incident already exists\nwaiting -\ntryopen error incident already exists\noverdue 20 i0\nagent ann true\noverdue 18 i0\nagent cy false\nagent bob false\nopen i1 none\noverdue 28 i0\nwho i1 none\nwho i0 cy\nwaiting i1\nagent fay true\nwaiting -\nwaiting -\nqueue ann -\nqueue bob -\nqueue cy i0\nqueue fay i1\nwaiting -\noverdue 133 i0,i1"
+  },
+  {
+    "id": "g-014",
+    "level": 2,
+    "name": "Random desk run with deadlines 4",
+    "sample": false,
+    "input": "New\nRoute vpn mailops\nRoute mail triage\nRoute db netops\nRoute printer netops\nOverdue 33\nOpen i0 db 2 3\nWaiting\nTryOpen n1 vpn 5 6\nTryQueue bob\nOpen i1 laptop 2 12\nWaiting\nWho i0\nOpen i2 printer 1 20\nResolve i1\nOverdue 33\nAgent eli triage\nTryOpen n3 vpn 9 26\nAgent cy dba\nAgent ann netops\nResolve i2\nOpen i3 db 4 31\nOpen i4 vpn 2 32\nAgent bob dba\nQueue cy\nAgent ann dba\nRoute laptop mailops\nWaiting\nWaiting\nWaiting\nWaiting\nWaiting\nWaiting\nQueue ann\nQueue bob\nQueue cy\nQueue eli\nWaiting\nOverdue 147",
+    "expected": "overdue 33 -\nopen i0 none\nwaiting i0\ntryopen error priority must be 1 to 4\ntryqueue error unknown agent\nopen i1 none\nwaiting i0,i1\nwho i0 none\nopen i2 none\nresolve i1 true\noverdue 33 i0,i2\nagent eli true\ntryopen error priority must be 1 to 4\nagent cy true\nagent ann true\nresolve i2 true\nopen i3 ann\nopen i4 none\nagent bob true\nqueue cy -\nagent ann false\nwaiting i4\nwaiting i4\nwaiting i4\nwaiting i4\nwaiting i4\nwaiting i4\nqueue ann i0,i3\nqueue bob -\nqueue cy -\nqueue eli -\nwaiting i4\noverdue 147 i0,i4,i3"
+  },
+  {
+    "id": "g-015",
+    "level": 2,
+    "name": "Random desk run with deadlines 5",
+    "sample": false,
+    "input": "New\nRoute mail netops\nRoute printer mailops\nWaiting\nOpen i0 vpn 4 4\nWho i0\nOpen i1 db 2 8\nAgent dee netops\nResolve i1\nOpen i2 printer 3 14\nAgent ann netops\nOverdue 27\nAgent dee mailops\nOpen i3 vpn 2 19\nTryQueue cy\nRoute vpn triage\nOpen i4 laptop 3 25\nWho i1\nAgent eli triage\nResolve i1\nTryOpen i2 vpn 2 31\nWho i0\nOpen i5 db 2 36\nAgent bob mailops\nOpen i6 vpn 2 42\nResolve i2\nResolve i4\nOpen i7 db 2 46\nRoute db triage\nAgent bob netops\nOpen i8 printer 1 54\nWho i2\nTryOpen i6 vpn 2 57\nResolve i0\nOpen i9 vpn 2 58\nQueue ann\nQueue bob\nQueue dee\nQueue eli\nWaiting\nOverdue 158",
+    "expected": "waiting -\nopen i0 none\nwho i0 none\nopen i1 none\nagent dee true\nresolve i1 true\nopen i2 none\nagent ann true\noverdue 27 -\nagent dee false\nopen i3 none\ntryqueue error unknown agent\nopen i4 none\nwho i1 none\nagent eli true\nresolve i1 false\ntryopen error incident already exists\nwho i0 eli\nopen i5 eli\nagent bob true\nopen i6 eli\nresolve i2 true\nresolve i4 true\nopen i7 eli\nagent bob false\nopen i8 bob\nwho i2 bob\ntryopen error incident already exists\nresolve i0 true\nopen i9 eli\nqueue ann -\nqueue bob i8\nqueue dee -\nqueue eli i3,i5,i6,i7,i9\nwaiting -\noverdue 158 i3,i5,i6,i7,i8,i9"
+  },
+  {
+    "id": "g-016",
+    "level": 2,
+    "name": "Random desk run with deadlines 6",
+    "sample": false,
+    "input": "New\nRoute vpn mailops\nRoute mail triage\nRoute db dba\nRoute printer triage\nWaiting\nOpen i0 printer 1 3\nTryOpen i0 vpn 2 6\nOpen i1 db 3 6\nTryOpen n2 vpn 0 8\nTryQueue ann\nOpen i2 db 2 11\nAgent cy dba\nOpen i3 laptop 2 13\nWho i1\nOpen i4 db 2 17\nOpen i5 laptop 1 19\nRoute printer netops\nRoute vpn dba\nAgent eli triage\nAgent cy netops\nAgent fay netops\nResolve i1\nQueue cy\nQueue eli\nQueue fay\nWaiting\nOverdue 127",
+    "expected": "waiting -\nopen i0 none\ntryopen error incident already exists\nopen i1 none\ntryopen error priority must be 1 to 4\ntryqueue error unknown agent\nopen i2 none\nagent cy true\nopen i3 none\nwho i1 cy\nopen i4 cy\nopen i5 none\nagent eli true\nagent cy false\nagent fay true\nresolve i1 true\nqueue cy i2,i4\nqueue eli i0,i5,i3\nqueue fay -\nwaiting -\noverdue 127 i0,i2,i3,i5,i4",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Route vpn mailops",
+        "out": [],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_route",
+            "args": [
+              "'vpn'",
+              "'mailops'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Route mail triage",
+        "out": [],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_route",
+            "args": [
+              "'mail'",
+              "'triage'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Route db dba",
+        "out": [],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_route",
+            "args": [
+              "'db'",
+              "'dba'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Route printer triage",
+        "out": [],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_route",
+            "args": [
+              "'printer'",
+              "'triage'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Waiting",
+        "out": [
+          "waiting -"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "unassigned",
+            "args": [],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i0 printer 1 3",
+        "out": [
+          "open i0 none"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i0'",
+              "'printer'",
+              "1",
+              "3"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "TryOpen i0 vpn 2 6",
+        "out": [
+          "tryopen error incident already exists"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Open i1 db 3 6",
+        "out": [
+          "open i1 none"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i1'",
+              "'db'",
+              "3",
+              "6"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "TryOpen n2 vpn 0 8",
+        "out": [
+          "tryopen error priority must be 1 to 4"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "TryQueue ann",
+        "out": [
+          "tryqueue error unknown agent"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Open i2 db 2 11",
+        "out": [
+          "open i2 none"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i2'",
+              "'db'",
+              "2",
+              "11"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Agent cy dba",
+        "out": [
+          "agent cy true"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_agent",
+            "args": [
+              "'cy'",
+              "'dba'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i3 laptop 2 13",
+        "out": [
+          "open i3 none"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i3'",
+              "'laptop'",
+              "2",
+              "13"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Who i1",
+        "out": [
+          "who i1 cy"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "assignee",
+            "args": [
+              "'i1'"
+            ],
+            "returns": "'cy'"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i4 db 2 17",
+        "out": [
+          "open i4 cy"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i4'",
+              "'db'",
+              "2",
+              "17"
+            ],
+            "returns": "'cy'"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i5 laptop 1 19",
+        "out": [
+          "open i5 none"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i5'",
+              "'laptop'",
+              "1",
+              "19"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Route printer netops",
+        "out": [],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_route",
+            "args": [
+              "'printer'",
+              "'netops'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Route vpn dba",
+        "out": [],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_route",
+            "args": [
+              "'vpn'",
+              "'dba'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Agent eli triage",
+        "out": [
+          "agent eli true"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_agent",
+            "args": [
+              "'eli'",
+              "'triage'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Agent cy netops",
+        "out": [
+          "agent cy false"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_agent",
+            "args": [
+              "'cy'",
+              "'netops'"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Agent fay netops",
+        "out": [
+          "agent fay true"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_agent",
+            "args": [
+              "'fay'",
+              "'netops'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Resolve i1",
+        "out": [
+          "resolve i1 true"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "resolve",
+            "args": [
+              "'i1'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Queue cy",
+        "out": [
+          "queue cy i2,i4"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "queue",
+            "args": [
+              "'cy'"
+            ],
+            "returns": "['i2', 'i4']"
+          }
+        ]
+      },
+      {
+        "cmd": "Queue eli",
+        "out": [
+          "queue eli i0,i5,i3"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "queue",
+            "args": [
+              "'eli'"
+            ],
+            "returns": "['i0', 'i5', 'i3']"
+          }
+        ]
+      },
+      {
+        "cmd": "Queue fay",
+        "out": [
+          "queue fay -"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "queue",
+            "args": [
+              "'fay'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Waiting",
+        "out": [
+          "waiting -"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "unassigned",
+            "args": [],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Overdue 127",
+        "out": [
+          "overdue 127 i0,i2,i3,i5,i4"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "overdue",
+            "args": [
+              "127"
+            ],
+            "returns": "['i0', 'i2', 'i3', 'i5', 'i4']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-017",
+    "level": 2,
+    "name": "Random desk run with deadlines 7",
+    "sample": false,
+    "input": "New\nRoute vpn netops\nRoute mail netops\nRoute db netops\nOpen i0 printer 4 3\nOpen i1 laptop 3 5\nAgent fay triage\nWaiting\nTryQueue cy\nOverdue 86\nAgent eli mailops\nOpen i2 db 2 9\nOpen i3 db 4 11\nResolve i1\nWho i2\nOverdue 25\nOpen i4 mail 3 17\nResolve i4\nOpen i5 laptop 2 17\nOpen i6 printer 3 19\nOpen i7 db 3 21\nOpen i8 printer 2 22\nResolve i8\nOpen i9 db 4 26\nTryQueue bob\nQueue eli\nQueue fay\nWaiting\nOverdue 128",
+    "expected": "open i0 none\nopen i1 none\nagent fay true\nwaiting -\ntryqueue error unknown agent\noverdue 86 i1,i0\nagent eli true\nopen i2 none\nopen i3 none\nresolve i1 true\nwho i2 none\noverdue 25 i2\nopen i4 none\nresolve i4 true\nopen i5 fay\nopen i6 fay\nopen i7 none\nopen i8 fay\nresolve i8 true\nopen i9 none\ntryqueue error unknown agent\nqueue eli -\nqueue fay i5,i6,i0\nwaiting i2,i7,i3,i9\noverdue 128 i2,i5,i6,i7,i0,i3,i9",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Route vpn netops",
+        "out": [],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_route",
+            "args": [
+              "'vpn'",
+              "'netops'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Route mail netops",
+        "out": [],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_route",
+            "args": [
+              "'mail'",
+              "'netops'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Route db netops",
+        "out": [],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_route",
+            "args": [
+              "'db'",
+              "'netops'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Open i0 printer 4 3",
+        "out": [
+          "open i0 none"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i0'",
+              "'printer'",
+              "4",
+              "3"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i1 laptop 3 5",
+        "out": [
+          "open i1 none"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i1'",
+              "'laptop'",
+              "3",
+              "5"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Agent fay triage",
+        "out": [
+          "agent fay true"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_agent",
+            "args": [
+              "'fay'",
+              "'triage'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Waiting",
+        "out": [
+          "waiting -"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "unassigned",
+            "args": [],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "TryQueue cy",
+        "out": [
+          "tryqueue error unknown agent"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Overdue 86",
+        "out": [
+          "overdue 86 i1,i0"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "overdue",
+            "args": [
+              "86"
+            ],
+            "returns": "['i1', 'i0']"
+          }
+        ]
+      },
+      {
+        "cmd": "Agent eli mailops",
+        "out": [
+          "agent eli true"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_agent",
+            "args": [
+              "'eli'",
+              "'mailops'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i2 db 2 9",
+        "out": [
+          "open i2 none"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i2'",
+              "'db'",
+              "2",
+              "9"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i3 db 4 11",
+        "out": [
+          "open i3 none"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i3'",
+              "'db'",
+              "4",
+              "11"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Resolve i1",
+        "out": [
+          "resolve i1 true"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "resolve",
+            "args": [
+              "'i1'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Who i2",
+        "out": [
+          "who i2 none"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "assignee",
+            "args": [
+              "'i2'"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Overdue 25",
+        "out": [
+          "overdue 25 i2"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "overdue",
+            "args": [
+              "25"
+            ],
+            "returns": "['i2']"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i4 mail 3 17",
+        "out": [
+          "open i4 none"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i4'",
+              "'mail'",
+              "3",
+              "17"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Resolve i4",
+        "out": [
+          "resolve i4 true"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "resolve",
+            "args": [
+              "'i4'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i5 laptop 2 17",
+        "out": [
+          "open i5 fay"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i5'",
+              "'laptop'",
+              "2",
+              "17"
+            ],
+            "returns": "'fay'"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i6 printer 3 19",
+        "out": [
+          "open i6 fay"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i6'",
+              "'printer'",
+              "3",
+              "19"
+            ],
+            "returns": "'fay'"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i7 db 3 21",
+        "out": [
+          "open i7 none"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i7'",
+              "'db'",
+              "3",
+              "21"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i8 printer 2 22",
+        "out": [
+          "open i8 fay"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i8'",
+              "'printer'",
+              "2",
+              "22"
+            ],
+            "returns": "'fay'"
+          }
+        ]
+      },
+      {
+        "cmd": "Resolve i8",
+        "out": [
+          "resolve i8 true"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "resolve",
+            "args": [
+              "'i8'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i9 db 4 26",
+        "out": [
+          "open i9 none"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i9'",
+              "'db'",
+              "4",
+              "26"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "TryQueue bob",
+        "out": [
+          "tryqueue error unknown agent"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Queue eli",
+        "out": [
+          "queue eli -"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "queue",
+            "args": [
+              "'eli'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Queue fay",
+        "out": [
+          "queue fay i5,i6,i0"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "queue",
+            "args": [
+              "'fay'"
+            ],
+            "returns": "['i5', 'i6', 'i0']"
+          }
+        ]
+      },
+      {
+        "cmd": "Waiting",
+        "out": [
+          "waiting i2,i7,i3,i9"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "unassigned",
+            "args": [],
+            "returns": "['i2', 'i7', 'i3', 'i9']"
+          }
+        ]
+      },
+      {
+        "cmd": "Overdue 128",
+        "out": [
+          "overdue 128 i2,i5,i6,i7,i0,i3,i9"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "overdue",
+            "args": [
+              "128"
+            ],
+            "returns": "['i2', 'i5', 'i6', 'i7', 'i0', 'i3', 'i9']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-018",
+    "level": 2,
+    "name": "Random desk run with deadlines 8",
+    "sample": false,
+    "input": "New\nRoute vpn triage\nRoute mail triage\nRoute db dba\nRoute printer triage\nOverdue 2\nAgent ann mailops\nTryQueue cy\nRoute laptop dba\nOpen i0 db 4 7\nWho i0\nRoute db netops\nRoute laptop mailops\nOpen i1 vpn 4 17\nOverdue 18\nOverdue 23\nOpen i2 vpn 2 20\nOverdue 28\nOpen i3 mail 3 26\nOpen i4 db 2 26\nTryOpen n5 vpn 9 27\nOpen i5 vpn 1 30\nOpen i6 vpn 1 31\nOverdue 34\nQueue ann\nWaiting\nOverdue 134",
+    "expected": "overdue 2 -\nagent ann true\ntryqueue error unknown agent\nopen i0 none\nwho i0 none\nopen i1 none\noverdue 18 -\noverdue 23 -\nopen i2 none\noverdue 28 i2\nopen i3 none\nopen i4 none\ntryopen error priority must be 1 to 4\nopen i5 none\nopen i6 none\noverdue 34 i2,i4,i5\nqueue ann -\nwaiting i5,i6,i2,i4,i3,i0,i1\noverdue 134 i2,i4,i5,i6,i3,i0,i1",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Route vpn triage",
+        "out": [],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_route",
+            "args": [
+              "'vpn'",
+              "'triage'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Route mail triage",
+        "out": [],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_route",
+            "args": [
+              "'mail'",
+              "'triage'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Route db dba",
+        "out": [],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_route",
+            "args": [
+              "'db'",
+              "'dba'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Route printer triage",
+        "out": [],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_route",
+            "args": [
+              "'printer'",
+              "'triage'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Overdue 2",
+        "out": [
+          "overdue 2 -"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "overdue",
+            "args": [
+              "2"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Agent ann mailops",
+        "out": [
+          "agent ann true"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_agent",
+            "args": [
+              "'ann'",
+              "'mailops'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "TryQueue cy",
+        "out": [
+          "tryqueue error unknown agent"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Route laptop dba",
+        "out": [],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_route",
+            "args": [
+              "'laptop'",
+              "'dba'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Open i0 db 4 7",
+        "out": [
+          "open i0 none"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i0'",
+              "'db'",
+              "4",
+              "7"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Who i0",
+        "out": [
+          "who i0 none"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "assignee",
+            "args": [
+              "'i0'"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Route db netops",
+        "out": [],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_route",
+            "args": [
+              "'db'",
+              "'netops'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Route laptop mailops",
+        "out": [],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "add_route",
+            "args": [
+              "'laptop'",
+              "'mailops'"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Open i1 vpn 4 17",
+        "out": [
+          "open i1 none"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i1'",
+              "'vpn'",
+              "4",
+              "17"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Overdue 18",
+        "out": [
+          "overdue 18 -"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "overdue",
+            "args": [
+              "18"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Overdue 23",
+        "out": [
+          "overdue 23 -"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "overdue",
+            "args": [
+              "23"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i2 vpn 2 20",
+        "out": [
+          "open i2 none"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i2'",
+              "'vpn'",
+              "2",
+              "20"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Overdue 28",
+        "out": [
+          "overdue 28 i2"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "overdue",
+            "args": [
+              "28"
+            ],
+            "returns": "['i2']"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i3 mail 3 26",
+        "out": [
+          "open i3 none"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i3'",
+              "'mail'",
+              "3",
+              "26"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i4 db 2 26",
+        "out": [
+          "open i4 none"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i4'",
+              "'db'",
+              "2",
+              "26"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "TryOpen n5 vpn 9 27",
+        "out": [
+          "tryopen error priority must be 1 to 4"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Open i5 vpn 1 30",
+        "out": [
+          "open i5 none"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i5'",
+              "'vpn'",
+              "1",
+              "30"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Open i6 vpn 1 31",
+        "out": [
+          "open i6 none"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "open",
+            "args": [
+              "'i6'",
+              "'vpn'",
+              "1",
+              "31"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Overdue 34",
+        "out": [
+          "overdue 34 i2,i4,i5"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "overdue",
+            "args": [
+              "34"
+            ],
+            "returns": "['i2', 'i4', 'i5']"
+          }
+        ]
+      },
+      {
+        "cmd": "Queue ann",
+        "out": [
+          "queue ann -"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "queue",
+            "args": [
+              "'ann'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Waiting",
+        "out": [
+          "waiting i5,i6,i2,i4,i3,i0,i1"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "unassigned",
+            "args": [],
+            "returns": "['i5', 'i6', 'i2', 'i4', 'i3', 'i0', 'i1']"
+          }
+        ]
+      },
+      {
+        "cmd": "Overdue 134",
+        "out": [
+          "overdue 134 i2,i4,i5,i6,i3,i0,i1"
+        ],
+        "calls": [
+          {
+            "target": "IncidentDesk",
+            "method": "overdue",
+            "args": [
+              "134"
+            ],
+            "returns": "['i2', 'i4', 'i5', 'i6', 'i3', 'i0', 'i1']"
+          }
+        ]
+      }
+    ]
+  }
+]
