@@ -26,7 +26,6 @@ export const ADVANCED: ReadonlySet<string> = new Set([
   // Senior leaning object design
   'atm-cash-dispenser',
   'money-value-object',
-  'concert-seat-booking',
   'elevator-system',
   'expense-splitter',
   'rate-limiter',
