@@ -60,7 +60,7 @@ export const parkingLot: Problem = {
   title: 'Multi Size Parking Lot',
   difficulty: 'Medium',
   budgetMinutes: 40,
-  companies: ['morganstanley'],
+  companies: ['morganstanley', 'servicenow'],
   category: 'classic',
   group: 'modelling',
   topics: ['Modelling', 'Resource allocation', 'Billing'],
@@ -78,6 +78,12 @@ a parking lot in November 2024 (Glassdoor), with advice to learn design for
 banking and trading systems. No US Technology Summer Analyst report from
 2024 to 2026 has an object oriented design question, so treat this as a
 stretch for the US Superday.</p>
+<p>ServiceNow: an on campus Associate Software Engineer round asked for a
+parking lot design, with every class and design pattern explained
+(<a href="https://www.geeksforgeeks.org/interview-experiences/servicenow-interview-experience-on-campus-for-associate-software-engineer-2/" target="_blank" rel="noreferrer">GeeksforGeeks</a>,
+August 2020). ServiceNow interns in Santa Clara (March 2026) and Seattle
+(August 2026) got a low level design question where they expected LeetCode,
+so a small class design like this one is worth having ready.</p>
 `,
   levels: [
     {

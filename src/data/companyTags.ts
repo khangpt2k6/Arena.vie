@@ -145,7 +145,7 @@ export const COMPANY_TAGS: Record<CompanyTag, CompanyTagInfo> = {
     logo: '/logos/company/servicenow.png',
     mark: 'S',
     tone: 2,
-    rounds: 'Recruiter screen, then one to three 30 to 45 minute rounds, each one LeetCode easy/medium plus a resume deep dive; some interns get schema design or LLD instead; India loops add a HackerRank OA with DSA, SQL and prompt engineering',
+    rounds: 'Recruiter screen, then one to three 30 to 45 minute rounds with a resume deep dive; 2026 US intern rounds lean to live object oriented design (booking, parking lot) with questions on every few lines, next to LeetCode easy/medium; India loops add a HackerRank OA with DSA, SQL and prompt engineering',
   },
   stripe: {
     id: 'stripe',
@@ -392,6 +392,9 @@ export const INTERN_RANKING: Partial<Record<CompanyTag, InternPick[]>> = {
     { slug: 'microsoft-merge-intervals', tier: 'possible', why: 'Adobe all time LeetCode list #6, no level' },
   ],
   servicenow: [
+    { slug: 'concert-seat-booking', tier: 'likely', why: 'A ServiceNow technical round: design a concert booking system in OOD, coded live with a question on almost every two lines (candidate report found Nov 2026); BookMyShow LLD in an IC2 round Oct 2026' },
+    { slug: 'parking-lot', tier: 'possible', why: 'On campus ASE round 2020 (classes and patterns explained); US interns got LLD instead of DSA in Mar and Aug 2026' },
+    { slug: 'meeting-scheduler', tier: 'possible', why: 'IC2 Hyderabad 2023: meeting scheduler with participants and conflicts, tables and API contracts' },
     { slug: 'servicenow-grid-paths', tier: 'likely', why: 'Intern round in India, Aug 2025: a grid minimum path sum DP with two follow-ups; unique paths I and II in an IC3 round, Jul 2025' },
     { slug: 'microsoft-longest-substring', tier: 'possible', why: 'A US intern round Nov 2024 was one sliding window medium (unnamed); LC 3 named in a Hyderabad SWE loop Nov 2024 and #1 on the ServiceNow LeetCode list' },
     { slug: 'meta-kth-largest', tier: 'possible', why: 'Santa Clara intern Nov 2024 (offer): a min heap and sorting question, problem not named' },

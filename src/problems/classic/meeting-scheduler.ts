@@ -55,9 +55,18 @@ export const meetingScheduler: Problem = {
   title: 'Meeting Room Scheduler',
   difficulty: 'Medium',
   budgetMinutes: 35,
+  companies: ['servicenow'],
   category: 'classic',
   group: 'modelling',
   topics: ['Intervals', 'Allocation', 'Modelling'],
+  source: `
+<p>ServiceNow: an IC2 round in Hyderabad
+(<a href="https://leetcode.com/discuss/post/3209051/" target="_blank" rel="noreferrer">LeetCode Discuss</a>,
+2023, offer) asked for a meeting scheduler where a user creates a meeting,
+adds participants and sees the conflicts, with the tables, API contracts and
+pseudo code for some of the calls. Rooms here stand in for participants: the
+conflict check is the same.</p>
+`,
   oopFocus: [
     'Give the room ownership of its own calendar',
     'Keep the room choice out of the room itself',

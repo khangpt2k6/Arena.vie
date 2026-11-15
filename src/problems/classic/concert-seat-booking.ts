@@ -54,6 +54,7 @@ export const concertSeatBooking: Problem = {
   title: 'Concert Seat Booking',
   difficulty: 'Medium',
   budgetMinutes: 40,
+  companies: ['servicenow'],
   category: 'classic',
   group: 'invariants',
   topics: ['Modelling', 'Invariants', 'Expiry', 'Reservations'],
@@ -65,6 +66,20 @@ export const concertSeatBooking: Problem = {
   summary:
     'Let fans hold a seat while they pay, then sell it, and never sell a seat twice. Then make holds run out on their own.',
   description,
+  source: `
+<p>ServiceNow: a candidate's technical round was "design a concert booking
+system" as object oriented design, coded live. They called it easy, but the
+interviewers asked a question about almost every two lines of code, so be
+ready to explain each class, field and check as you write it (candidate
+report, found November 2026).</p>
+<p>Booking systems come up in other ServiceNow loops too: a BookMyShow low
+level design (entities, APIs, tables) in an IC2 round on
+<a href="https://leetcode.com/discuss/post/8559935/" target="_blank" rel="noreferrer">LeetCode Discuss</a>
+(October 2026), and a BookMyShow style design in an Associate Software
+Engineer intern's hiring manager round
+(<a href="https://medium.com/@shashank21005/my-servicenow-interview-experience-ase-intern-016036b30cc1" target="_blank" rel="noreferrer">Medium</a>,
+November 2025).</p>
+`,
   levels: [
     {
       level: 1,
