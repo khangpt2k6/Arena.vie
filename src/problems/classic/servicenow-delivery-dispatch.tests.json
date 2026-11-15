@@ -1,0 +1,4807 @@
+[
+  {
+    "id": "ex-dispatch-api",
+    "level": 1,
+    "name": "Nearest partner, a waiting order, deliver and cancel",
+    "sample": true,
+    "input": "New 100\nPartner ann 0 0\nPartner bob 5 5\nPlace o1 4 4\nPlace o2 1 0\nPlace o3 2 2\nStatus o3\nFree\nDeliver o2 3 3\nWho o3\nCancel o1\nFree\nWho o1",
+    "expected": "partner ann true\npartner bob true\nplace o1 bob\nplace o2 ann\nplace o3 none\nstatus o3 waiting\nfree -\ndeliver o2 o3\nwho o3 ann\ncancel o1 true\nfree bob\nwho o1 none",
+    "steps": [
+      {
+        "cmd": "New 100",
+        "out": [],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "__init__",
+            "args": [
+              "100"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Partner ann 0 0",
+        "out": [
+          "partner ann true"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "add_partner",
+            "args": [
+              "'ann'",
+              "0",
+              "0"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Partner bob 5 5",
+        "out": [
+          "partner bob true"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "add_partner",
+            "args": [
+              "'bob'",
+              "5",
+              "5"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Place o1 4 4",
+        "out": [
+          "place o1 bob"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "place",
+            "args": [
+              "'o1'",
+              "4",
+              "4"
+            ],
+            "returns": "'bob'"
+          }
+        ]
+      },
+      {
+        "cmd": "Place o2 1 0",
+        "out": [
+          "place o2 ann"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "place",
+            "args": [
+              "'o2'",
+              "1",
+              "0"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Place o3 2 2",
+        "out": [
+          "place o3 none"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "place",
+            "args": [
+              "'o3'",
+              "2",
+              "2"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Status o3",
+        "out": [
+          "status o3 waiting"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "status",
+            "args": [
+              "'o3'"
+            ],
+            "returns": "'waiting'"
+          }
+        ]
+      },
+      {
+        "cmd": "Free",
+        "out": [
+          "free -"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "free",
+            "args": [],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Deliver o2 3 3",
+        "out": [
+          "deliver o2 o3"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "deliver",
+            "args": [
+              "'o2'",
+              "3",
+              "3"
+            ],
+            "returns": "'o3'"
+          }
+        ]
+      },
+      {
+        "cmd": "Who o3",
+        "out": [
+          "who o3 ann"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "partner_of",
+            "args": [
+              "'o3'"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Cancel o1",
+        "out": [
+          "cancel o1 true"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "cancel",
+            "args": [
+              "'o1'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Free",
+        "out": [
+          "free bob"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "free",
+            "args": [],
+            "returns": "['bob']"
+          }
+        ]
+      },
+      {
+        "cmd": "Who o1",
+        "out": [
+          "who o1 none"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "partner_of",
+            "args": [
+              "'o1'"
+            ],
+            "returns": "None"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dd-002",
+    "level": 1,
+    "name": "Refused names, ids and deliveries",
+    "sample": true,
+    "input": "New 100\nPartner ann 0 0\nPartner ann 9 9\nPlace o1 1 1\nTryPlace o1 2 2\nDeliver o1 3 3\nTryDeliver o1 3 3\nPlace o2 0 0\nCancel o2\nTryDeliver o2 0 0\nTryDeliver o9 0 0\nTryCancel o9\nTryStatus o9\nCancel o1\nStatus o1\nStatus o2",
+    "expected": "partner ann true\npartner ann false\nplace o1 ann\ntryplace error order already exists\ndeliver o1 none\ntrydeliver error order is not out for delivery\nplace o2 ann\ncancel o2 true\ntrydeliver error order is not out for delivery\ntrydeliver error unknown order\ntrycancel error unknown order\ntrystatus error unknown order\ncancel o1 false\nstatus o1 delivered\nstatus o2 cancelled",
+    "steps": [
+      {
+        "cmd": "New 100",
+        "out": [],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "__init__",
+            "args": [
+              "100"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Partner ann 0 0",
+        "out": [
+          "partner ann true"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "add_partner",
+            "args": [
+              "'ann'",
+              "0",
+              "0"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Partner ann 9 9",
+        "out": [
+          "partner ann false"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "add_partner",
+            "args": [
+              "'ann'",
+              "9",
+              "9"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Place o1 1 1",
+        "out": [
+          "place o1 ann"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "place",
+            "args": [
+              "'o1'",
+              "1",
+              "1"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "TryPlace o1 2 2",
+        "out": [
+          "tryplace error order already exists"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Deliver o1 3 3",
+        "out": [
+          "deliver o1 none"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "deliver",
+            "args": [
+              "'o1'",
+              "3",
+              "3"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "TryDeliver o1 3 3",
+        "out": [
+          "trydeliver error order is not out for delivery"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Place o2 0 0",
+        "out": [
+          "place o2 ann"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "place",
+            "args": [
+              "'o2'",
+              "0",
+              "0"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Cancel o2",
+        "out": [
+          "cancel o2 true"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "cancel",
+            "args": [
+              "'o2'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "TryDeliver o2 0 0",
+        "out": [
+          "trydeliver error order is not out for delivery"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "TryDeliver o9 0 0",
+        "out": [
+          "trydeliver error unknown order"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "TryCancel o9",
+        "out": [
+          "trycancel error unknown order"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "TryStatus o9",
+        "out": [
+          "trystatus error unknown order"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Cancel o1",
+        "out": [
+          "cancel o1 false"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "cancel",
+            "args": [
+              "'o1'"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Status o1",
+        "out": [
+          "status o1 delivered"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "status",
+            "args": [
+              "'o1'"
+            ],
+            "returns": "'delivered'"
+          }
+        ]
+      },
+      {
+        "cmd": "Status o2",
+        "out": [
+          "status o2 cancelled"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "status",
+            "args": [
+              "'o2'"
+            ],
+            "returns": "'cancelled'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ex-dispatch-reach",
+    "level": 2,
+    "name": "Only partners in reach take an order",
+    "sample": true,
+    "input": "New 5\nPartner ann 0 0\nPlace o1 10 0\nPlace o2 2 0\nDeliver o2 8 0\nPartner bob 0 0\nPlace o3 20 20\nPlace o4 1 1\nStatus o3\nFree",
+    "expected": "partner ann true\nplace o1 none\nplace o2 ann\ndeliver o2 o1\npartner bob true\nplace o3 none\nplace o4 bob\nstatus o3 waiting\nfree -",
+    "steps": [
+      {
+        "cmd": "New 5",
+        "out": [],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "__init__",
+            "args": [
+              "5"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Partner ann 0 0",
+        "out": [
+          "partner ann true"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "add_partner",
+            "args": [
+              "'ann'",
+              "0",
+              "0"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Place o1 10 0",
+        "out": [
+          "place o1 none"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "place",
+            "args": [
+              "'o1'",
+              "10",
+              "0"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Place o2 2 0",
+        "out": [
+          "place o2 ann"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "place",
+            "args": [
+              "'o2'",
+              "2",
+              "0"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Deliver o2 8 0",
+        "out": [
+          "deliver o2 o1"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "deliver",
+            "args": [
+              "'o2'",
+              "8",
+              "0"
+            ],
+            "returns": "'o1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Partner bob 0 0",
+        "out": [
+          "partner bob true"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "add_partner",
+            "args": [
+              "'bob'",
+              "0",
+              "0"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Place o3 20 20",
+        "out": [
+          "place o3 none"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "place",
+            "args": [
+              "'o3'",
+              "20",
+              "20"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Place o4 1 1",
+        "out": [
+          "place o4 bob"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "place",
+            "args": [
+              "'o4'",
+              "1",
+              "1"
+            ],
+            "returns": "'bob'"
+          }
+        ]
+      },
+      {
+        "cmd": "Status o3",
+        "out": [
+          "status o3 waiting"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "status",
+            "args": [
+              "'o3'"
+            ],
+            "returns": "'waiting'"
+          }
+        ]
+      },
+      {
+        "cmd": "Free",
+        "out": [
+          "free -"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "free",
+            "args": [],
+            "returns": "[]"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dd-004",
+    "level": 1,
+    "name": "A distance tie goes to the smaller name",
+    "sample": false,
+    "input": "New 100\nPartner zed 2 0\nPartner amy 0 2\nPartner kim -2 0\nPlace o1 0 0\nPlace o2 0 0\nPlace o3 0 0\nWho o1\nWho o2\nWho o3",
+    "expected": "partner zed true\npartner amy true\npartner kim true\nplace o1 amy\nplace o2 kim\nplace o3 zed\nwho o1 amy\nwho o2 kim\nwho o3 zed",
+    "steps": [
+      {
+        "cmd": "New 100",
+        "out": [],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "__init__",
+            "args": [
+              "100"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Partner zed 2 0",
+        "out": [
+          "partner zed true"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "add_partner",
+            "args": [
+              "'zed'",
+              "2",
+              "0"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Partner amy 0 2",
+        "out": [
+          "partner amy true"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "add_partner",
+            "args": [
+              "'amy'",
+              "0",
+              "2"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Partner kim -2 0",
+        "out": [
+          "partner kim true"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "add_partner",
+            "args": [
+              "'kim'",
+              "-2",
+              "0"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Place o1 0 0",
+        "out": [
+          "place o1 amy"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "place",
+            "args": [
+              "'o1'",
+              "0",
+              "0"
+            ],
+            "returns": "'amy'"
+          }
+        ]
+      },
+      {
+        "cmd": "Place o2 0 0",
+        "out": [
+          "place o2 kim"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "place",
+            "args": [
+              "'o2'",
+              "0",
+              "0"
+            ],
+            "returns": "'kim'"
+          }
+        ]
+      },
+      {
+        "cmd": "Place o3 0 0",
+        "out": [
+          "place o3 zed"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "place",
+            "args": [
+              "'o3'",
+              "0",
+              "0"
+            ],
+            "returns": "'zed'"
+          }
+        ]
+      },
+      {
+        "cmd": "Who o1",
+        "out": [
+          "who o1 amy"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "partner_of",
+            "args": [
+              "'o1'"
+            ],
+            "returns": "'amy'"
+          }
+        ]
+      },
+      {
+        "cmd": "Who o2",
+        "out": [
+          "who o2 kim"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "partner_of",
+            "args": [
+              "'o2'"
+            ],
+            "returns": "'kim'"
+          }
+        ]
+      },
+      {
+        "cmd": "Who o3",
+        "out": [
+          "who o3 zed"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "partner_of",
+            "args": [
+              "'o3'"
+            ],
+            "returns": "'zed'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dd-005",
+    "level": 1,
+    "name": "Waiting orders go out oldest first",
+    "sample": false,
+    "input": "New 100\nPartner ann 0 0\nPlace o1 0 0\nPlace o5 9 9\nPlace o2 1 1\nPlace o3 -5 -5\nDeliver o1 0 0\nStatus o5\nStatus o2\nDeliver o5 0 0\nDeliver o2 0 0\nDeliver o3 0 0\nFree",
+    "expected": "partner ann true\nplace o1 ann\nplace o5 none\nplace o2 none\nplace o3 none\ndeliver o1 o5\nstatus o5 assigned\nstatus o2 waiting\ndeliver o5 o2\ndeliver o2 o3\ndeliver o3 none\nfree ann",
+    "steps": [
+      {
+        "cmd": "New 100",
+        "out": [],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "__init__",
+            "args": [
+              "100"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Partner ann 0 0",
+        "out": [
+          "partner ann true"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "add_partner",
+            "args": [
+              "'ann'",
+              "0",
+              "0"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Place o1 0 0",
+        "out": [
+          "place o1 ann"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "place",
+            "args": [
+              "'o1'",
+              "0",
+              "0"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Place o5 9 9",
+        "out": [
+          "place o5 none"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "place",
+            "args": [
+              "'o5'",
+              "9",
+              "9"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Place o2 1 1",
+        "out": [
+          "place o2 none"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "place",
+            "args": [
+              "'o2'",
+              "1",
+              "1"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Place o3 -5 -5",
+        "out": [
+          "place o3 none"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "place",
+            "args": [
+              "'o3'",
+              "-5",
+              "-5"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Deliver o1 0 0",
+        "out": [
+          "deliver o1 o5"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "deliver",
+            "args": [
+              "'o1'",
+              "0",
+              "0"
+            ],
+            "returns": "'o5'"
+          }
+        ]
+      },
+      {
+        "cmd": "Status o5",
+        "out": [
+          "status o5 assigned"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "status",
+            "args": [
+              "'o5'"
+            ],
+            "returns": "'assigned'"
+          }
+        ]
+      },
+      {
+        "cmd": "Status o2",
+        "out": [
+          "status o2 waiting"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "status",
+            "args": [
+              "'o2'"
+            ],
+            "returns": "'waiting'"
+          }
+        ]
+      },
+      {
+        "cmd": "Deliver o5 0 0",
+        "out": [
+          "deliver o5 o2"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "deliver",
+            "args": [
+              "'o5'",
+              "0",
+              "0"
+            ],
+            "returns": "'o2'"
+          }
+        ]
+      },
+      {
+        "cmd": "Deliver o2 0 0",
+        "out": [
+          "deliver o2 o3"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "deliver",
+            "args": [
+              "'o2'",
+              "0",
+              "0"
+            ],
+            "returns": "'o3'"
+          }
+        ]
+      },
+      {
+        "cmd": "Deliver o3 0 0",
+        "out": [
+          "deliver o3 none"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "deliver",
+            "args": [
+              "'o3'",
+              "0",
+              "0"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Free",
+        "out": [
+          "free ann"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "free",
+            "args": [],
+            "returns": "['ann']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dd-006",
+    "level": 1,
+    "name": "A new partner takes the oldest waiting order",
+    "sample": false,
+    "input": "New 100\nPlace o1 3 3\nPlace o2 -3 -3\nStatus o1\nPartner ann 10 10\nWho o1\nStatus o2\nPartner bob -10 -10\nWho o2\nFree",
+    "expected": "place o1 none\nplace o2 none\nstatus o1 waiting\npartner ann true\nwho o1 ann\nstatus o2 waiting\npartner bob true\nwho o2 bob\nfree -",
+    "steps": [
+      {
+        "cmd": "New 100",
+        "out": [],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "__init__",
+            "args": [
+              "100"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Place o1 3 3",
+        "out": [
+          "place o1 none"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "place",
+            "args": [
+              "'o1'",
+              "3",
+              "3"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Place o2 -3 -3",
+        "out": [
+          "place o2 none"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "place",
+            "args": [
+              "'o2'",
+              "-3",
+              "-3"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Status o1",
+        "out": [
+          "status o1 waiting"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "status",
+            "args": [
+              "'o1'"
+            ],
+            "returns": "'waiting'"
+          }
+        ]
+      },
+      {
+        "cmd": "Partner ann 10 10",
+        "out": [
+          "partner ann true"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "add_partner",
+            "args": [
+              "'ann'",
+              "10",
+              "10"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Who o1",
+        "out": [
+          "who o1 ann"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "partner_of",
+            "args": [
+              "'o1'"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Status o2",
+        "out": [
+          "status o2 waiting"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "status",
+            "args": [
+              "'o2'"
+            ],
+            "returns": "'waiting'"
+          }
+        ]
+      },
+      {
+        "cmd": "Partner bob -10 -10",
+        "out": [
+          "partner bob true"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "add_partner",
+            "args": [
+              "'bob'",
+              "-10",
+              "-10"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Who o2",
+        "out": [
+          "who o2 bob"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "partner_of",
+            "args": [
+              "'o2'"
+            ],
+            "returns": "'bob'"
+          }
+        ]
+      },
+      {
+        "cmd": "Free",
+        "out": [
+          "free -"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "free",
+            "args": [],
+            "returns": "[]"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dd-007",
+    "level": 1,
+    "name": "Cancelling an assigned order hands the partner the next one",
+    "sample": false,
+    "input": "New 100\nPartner ann 0 0\nPlace o1 5 5\nPlace o2 1 1\nCancel o1\nWho o2\nWho o1\nStatus o1\nCancel o1\nFree",
+    "expected": "partner ann true\nplace o1 ann\nplace o2 none\ncancel o1 true\nwho o2 ann\nwho o1 none\nstatus o1 cancelled\ncancel o1 false\nfree -",
+    "steps": [
+      {
+        "cmd": "New 100",
+        "out": [],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "__init__",
+            "args": [
+              "100"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Partner ann 0 0",
+        "out": [
+          "partner ann true"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "add_partner",
+            "args": [
+              "'ann'",
+              "0",
+              "0"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Place o1 5 5",
+        "out": [
+          "place o1 ann"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "place",
+            "args": [
+              "'o1'",
+              "5",
+              "5"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Place o2 1 1",
+        "out": [
+          "place o2 none"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "place",
+            "args": [
+              "'o2'",
+              "1",
+              "1"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Cancel o1",
+        "out": [
+          "cancel o1 true"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "cancel",
+            "args": [
+              "'o1'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Who o2",
+        "out": [
+          "who o2 ann"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "partner_of",
+            "args": [
+              "'o2'"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Who o1",
+        "out": [
+          "who o1 none"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "partner_of",
+            "args": [
+              "'o1'"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Status o1",
+        "out": [
+          "status o1 cancelled"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "status",
+            "args": [
+              "'o1'"
+            ],
+            "returns": "'cancelled'"
+          }
+        ]
+      },
+      {
+        "cmd": "Cancel o1",
+        "out": [
+          "cancel o1 false"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "cancel",
+            "args": [
+              "'o1'"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Free",
+        "out": [
+          "free -"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "free",
+            "args": [],
+            "returns": "[]"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dd-008",
+    "level": 1,
+    "name": "Cancel frees the partner where they stand",
+    "sample": false,
+    "input": "New 100\nPartner ann 0 0\nPartner bob 6 0\nPlace o1 1 0\nCancel o1\nPlace o2 4 0\nWho o2",
+    "expected": "partner ann true\npartner bob true\nplace o1 ann\ncancel o1 true\nplace o2 bob\nwho o2 bob",
+    "steps": [
+      {
+        "cmd": "New 100",
+        "out": [],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "__init__",
+            "args": [
+              "100"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Partner ann 0 0",
+        "out": [
+          "partner ann true"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "add_partner",
+            "args": [
+              "'ann'",
+              "0",
+              "0"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Partner bob 6 0",
+        "out": [
+          "partner bob true"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "add_partner",
+            "args": [
+              "'bob'",
+              "6",
+              "0"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Place o1 1 0",
+        "out": [
+          "place o1 ann"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "place",
+            "args": [
+              "'o1'",
+              "1",
+              "0"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Cancel o1",
+        "out": [
+          "cancel o1 true"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "cancel",
+            "args": [
+              "'o1'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Place o2 4 0",
+        "out": [
+          "place o2 bob"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "place",
+            "args": [
+              "'o2'",
+              "4",
+              "0"
+            ],
+            "returns": "'bob'"
+          }
+        ]
+      },
+      {
+        "cmd": "Who o2",
+        "out": [
+          "who o2 bob"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "partner_of",
+            "args": [
+              "'o2'"
+            ],
+            "returns": "'bob'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dd-009",
+    "level": 1,
+    "name": "Deliver moves the partner",
+    "sample": false,
+    "input": "New 100\nPartner ann 0 0\nPartner bob 6 0\nPlace o1 1 0\nDeliver o1 10 0\nPlace o2 9 0\nWho o2\nPlace o3 0 0\nWho o3",
+    "expected": "partner ann true\npartner bob true\nplace o1 ann\ndeliver o1 none\nplace o2 ann\nwho o2 ann\nplace o3 bob\nwho o3 bob",
+    "steps": [
+      {
+        "cmd": "New 100",
+        "out": [],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "__init__",
+            "args": [
+              "100"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Partner ann 0 0",
+        "out": [
+          "partner ann true"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "add_partner",
+            "args": [
+              "'ann'",
+              "0",
+              "0"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Partner bob 6 0",
+        "out": [
+          "partner bob true"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "add_partner",
+            "args": [
+              "'bob'",
+              "6",
+              "0"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Place o1 1 0",
+        "out": [
+          "place o1 ann"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "place",
+            "args": [
+              "'o1'",
+              "1",
+              "0"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Deliver o1 10 0",
+        "out": [
+          "deliver o1 none"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "deliver",
+            "args": [
+              "'o1'",
+              "10",
+              "0"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Place o2 9 0",
+        "out": [
+          "place o2 ann"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "place",
+            "args": [
+              "'o2'",
+              "9",
+              "0"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Who o2",
+        "out": [
+          "who o2 ann"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "partner_of",
+            "args": [
+              "'o2'"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Place o3 0 0",
+        "out": [
+          "place o3 bob"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "place",
+            "args": [
+              "'o3'",
+              "0",
+              "0"
+            ],
+            "returns": "'bob'"
+          }
+        ]
+      },
+      {
+        "cmd": "Who o3",
+        "out": [
+          "who o3 bob"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "partner_of",
+            "args": [
+              "'o3'"
+            ],
+            "returns": "'bob'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dd-010",
+    "level": 1,
+    "name": "Delivered and cancelled orders stay put",
+    "sample": false,
+    "input": "New 100\nPartner ann 0 0\nPlace o1 0 0\nDeliver o1 1 1\nCancel o1\nStatus o1\nWho o1\nPlace o2 0 0\nCancel o2\nCancel o2\nTryDeliver o2 0 0\nWho o2\nFree",
+    "expected": "partner ann true\nplace o1 ann\ndeliver o1 none\ncancel o1 false\nstatus o1 delivered\nwho o1 ann\nplace o2 ann\ncancel o2 true\ncancel o2 false\ntrydeliver error order is not out for delivery\nwho o2 none\nfree ann",
+    "steps": [
+      {
+        "cmd": "New 100",
+        "out": [],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "__init__",
+            "args": [
+              "100"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Partner ann 0 0",
+        "out": [
+          "partner ann true"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "add_partner",
+            "args": [
+              "'ann'",
+              "0",
+              "0"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Place o1 0 0",
+        "out": [
+          "place o1 ann"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "place",
+            "args": [
+              "'o1'",
+              "0",
+              "0"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Deliver o1 1 1",
+        "out": [
+          "deliver o1 none"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "deliver",
+            "args": [
+              "'o1'",
+              "1",
+              "1"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Cancel o1",
+        "out": [
+          "cancel o1 false"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "cancel",
+            "args": [
+              "'o1'"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Status o1",
+        "out": [
+          "status o1 delivered"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "status",
+            "args": [
+              "'o1'"
+            ],
+            "returns": "'delivered'"
+          }
+        ]
+      },
+      {
+        "cmd": "Who o1",
+        "out": [
+          "who o1 ann"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "partner_of",
+            "args": [
+              "'o1'"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Place o2 0 0",
+        "out": [
+          "place o2 ann"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "place",
+            "args": [
+              "'o2'",
+              "0",
+              "0"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Cancel o2",
+        "out": [
+          "cancel o2 true"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "cancel",
+            "args": [
+              "'o2'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Cancel o2",
+        "out": [
+          "cancel o2 false"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "cancel",
+            "args": [
+              "'o2'"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "TryDeliver o2 0 0",
+        "out": [
+          "trydeliver error order is not out for delivery"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Who o2",
+        "out": [
+          "who o2 none"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "partner_of",
+            "args": [
+              "'o2'"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Free",
+        "out": [
+          "free ann"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "free",
+            "args": [],
+            "returns": "['ann']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dd-011",
+    "level": 1,
+    "name": "A cancelled waiting order is never handed out",
+    "sample": false,
+    "input": "New 100\nPartner ann 0 0\nPlace o1 0 0\nPlace o2 1 1\nPlace o3 2 2\nCancel o2\nDeliver o1 0 0\nWho o3\nStatus o2\nWho o2",
+    "expected": "partner ann true\nplace o1 ann\nplace o2 none\nplace o3 none\ncancel o2 true\ndeliver o1 o3\nwho o3 ann\nstatus o2 cancelled\nwho o2 none",
+    "steps": [
+      {
+        "cmd": "New 100",
+        "out": [],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "__init__",
+            "args": [
+              "100"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Partner ann 0 0",
+        "out": [
+          "partner ann true"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "add_partner",
+            "args": [
+              "'ann'",
+              "0",
+              "0"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Place o1 0 0",
+        "out": [
+          "place o1 ann"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "place",
+            "args": [
+              "'o1'",
+              "0",
+              "0"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Place o2 1 1",
+        "out": [
+          "place o2 none"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "place",
+            "args": [
+              "'o2'",
+              "1",
+              "1"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Place o3 2 2",
+        "out": [
+          "place o3 none"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "place",
+            "args": [
+              "'o3'",
+              "2",
+              "2"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Cancel o2",
+        "out": [
+          "cancel o2 true"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "cancel",
+            "args": [
+              "'o2'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Deliver o1 0 0",
+        "out": [
+          "deliver o1 o3"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "deliver",
+            "args": [
+              "'o1'",
+              "0",
+              "0"
+            ],
+            "returns": "'o3'"
+          }
+        ]
+      },
+      {
+        "cmd": "Who o3",
+        "out": [
+          "who o3 ann"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "partner_of",
+            "args": [
+              "'o3'"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Status o2",
+        "out": [
+          "status o2 cancelled"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "status",
+            "args": [
+              "'o2'"
+            ],
+            "returns": "'cancelled'"
+          }
+        ]
+      },
+      {
+        "cmd": "Who o2",
+        "out": [
+          "who o2 none"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "partner_of",
+            "args": [
+              "'o2'"
+            ],
+            "returns": "None"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dd-012",
+    "level": 1,
+    "name": "Used ids stay used",
+    "sample": false,
+    "input": "New 100\nPartner ann 0 0\nPlace o1 0 0\nDeliver o1 0 0\nTryPlace o1 0 0\nPlace o2 0 0\nCancel o2\nTryPlace o2 1 1\nFree",
+    "expected": "partner ann true\nplace o1 ann\ndeliver o1 none\ntryplace error order already exists\nplace o2 ann\ncancel o2 true\ntryplace error order already exists\nfree ann",
+    "steps": [
+      {
+        "cmd": "New 100",
+        "out": [],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "__init__",
+            "args": [
+              "100"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Partner ann 0 0",
+        "out": [
+          "partner ann true"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "add_partner",
+            "args": [
+              "'ann'",
+              "0",
+              "0"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Place o1 0 0",
+        "out": [
+          "place o1 ann"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "place",
+            "args": [
+              "'o1'",
+              "0",
+              "0"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Deliver o1 0 0",
+        "out": [
+          "deliver o1 none"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "deliver",
+            "args": [
+              "'o1'",
+              "0",
+              "0"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "TryPlace o1 0 0",
+        "out": [
+          "tryplace error order already exists"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Place o2 0 0",
+        "out": [
+          "place o2 ann"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "place",
+            "args": [
+              "'o2'",
+              "0",
+              "0"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Cancel o2",
+        "out": [
+          "cancel o2 true"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "cancel",
+            "args": [
+              "'o2'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "TryPlace o2 1 1",
+        "out": [
+          "tryplace error order already exists"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Free",
+        "out": [
+          "free ann"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "free",
+            "args": [],
+            "returns": "['ann']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dd-013",
+    "level": 1,
+    "name": "No partners at all",
+    "sample": false,
+    "input": "New 100\nPlace o1 0 0\nPlace o2 5 5\nFree\nStatus o1\nWho o1\nTryDeliver o1 0 0\nCancel o1\nPartner ann 0 0\nWho o2\nFree",
+    "expected": "place o1 none\nplace o2 none\nfree -\nstatus o1 waiting\nwho o1 none\ntrydeliver error order is not out for delivery\ncancel o1 true\npartner ann true\nwho o2 ann\nfree -",
+    "steps": [
+      {
+        "cmd": "New 100",
+        "out": [],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "__init__",
+            "args": [
+              "100"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Place o1 0 0",
+        "out": [
+          "place o1 none"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "place",
+            "args": [
+              "'o1'",
+              "0",
+              "0"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Place o2 5 5",
+        "out": [
+          "place o2 none"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "place",
+            "args": [
+              "'o2'",
+              "5",
+              "5"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Free",
+        "out": [
+          "free -"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "free",
+            "args": [],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Status o1",
+        "out": [
+          "status o1 waiting"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "status",
+            "args": [
+              "'o1'"
+            ],
+            "returns": "'waiting'"
+          }
+        ]
+      },
+      {
+        "cmd": "Who o1",
+        "out": [
+          "who o1 none"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "partner_of",
+            "args": [
+              "'o1'"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "TryDeliver o1 0 0",
+        "out": [
+          "trydeliver error order is not out for delivery"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Cancel o1",
+        "out": [
+          "cancel o1 true"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "cancel",
+            "args": [
+              "'o1'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Partner ann 0 0",
+        "out": [
+          "partner ann true"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "add_partner",
+            "args": [
+              "'ann'",
+              "0",
+              "0"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Who o2",
+        "out": [
+          "who o2 ann"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "partner_of",
+            "args": [
+              "'o2'"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Free",
+        "out": [
+          "free -"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "free",
+            "args": [],
+            "returns": "[]"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dd-014",
+    "level": 1,
+    "name": "A refused partner takes nothing",
+    "sample": false,
+    "input": "New 100\nPartner ann 0 0\nPlace o1 0 0\nPlace o2 0 0\nPartner ann 1 1\nStatus o2\nFree",
+    "expected": "partner ann true\nplace o1 ann\nplace o2 none\npartner ann false\nstatus o2 waiting\nfree -",
+    "steps": [
+      {
+        "cmd": "New 100",
+        "out": [],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "__init__",
+            "args": [
+              "100"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Partner ann 0 0",
+        "out": [
+          "partner ann true"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "add_partner",
+            "args": [
+              "'ann'",
+              "0",
+              "0"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Place o1 0 0",
+        "out": [
+          "place o1 ann"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "place",
+            "args": [
+              "'o1'",
+              "0",
+              "0"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Place o2 0 0",
+        "out": [
+          "place o2 none"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "place",
+            "args": [
+              "'o2'",
+              "0",
+              "0"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Partner ann 1 1",
+        "out": [
+          "partner ann false"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "add_partner",
+            "args": [
+              "'ann'",
+              "1",
+              "1"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Status o2",
+        "out": [
+          "status o2 waiting"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "status",
+            "args": [
+              "'o2'"
+            ],
+            "returns": "'waiting'"
+          }
+        ]
+      },
+      {
+        "cmd": "Free",
+        "out": [
+          "free -"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "free",
+            "args": [],
+            "returns": "[]"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dd-015",
+    "level": 1,
+    "name": "Negative coordinates",
+    "sample": false,
+    "input": "New 100\nPartner ann -10 -10\nPartner bob 10 10\nPlace o1 -7 -8\nPlace o2 -1 -1\nWho o1\nWho o2\nDeliver o1 -20 -20\nFree",
+    "expected": "partner ann true\npartner bob true\nplace o1 ann\nplace o2 bob\nwho o1 ann\nwho o2 bob\ndeliver o1 none\nfree ann",
+    "steps": [
+      {
+        "cmd": "New 100",
+        "out": [],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "__init__",
+            "args": [
+              "100"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Partner ann -10 -10",
+        "out": [
+          "partner ann true"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "add_partner",
+            "args": [
+              "'ann'",
+              "-10",
+              "-10"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Partner bob 10 10",
+        "out": [
+          "partner bob true"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "add_partner",
+            "args": [
+              "'bob'",
+              "10",
+              "10"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Place o1 -7 -8",
+        "out": [
+          "place o1 ann"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "place",
+            "args": [
+              "'o1'",
+              "-7",
+              "-8"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Place o2 -1 -1",
+        "out": [
+          "place o2 bob"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "place",
+            "args": [
+              "'o2'",
+              "-1",
+              "-1"
+            ],
+            "returns": "'bob'"
+          }
+        ]
+      },
+      {
+        "cmd": "Who o1",
+        "out": [
+          "who o1 ann"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "partner_of",
+            "args": [
+              "'o1'"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Who o2",
+        "out": [
+          "who o2 bob"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "partner_of",
+            "args": [
+              "'o2'"
+            ],
+            "returns": "'bob'"
+          }
+        ]
+      },
+      {
+        "cmd": "Deliver o1 -20 -20",
+        "out": [
+          "deliver o1 none"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "deliver",
+            "args": [
+              "'o1'",
+              "-20",
+              "-20"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Free",
+        "out": [
+          "free ann"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "free",
+            "args": [],
+            "returns": "['ann']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dd-016",
+    "level": 1,
+    "name": "Deliver returns none when nothing waits",
+    "sample": false,
+    "input": "New 100\nPartner ann 0 0\nPartner bob 1 1\nPlace o1 0 0\nDeliver o1 3 3\nFree\nPlace o2 3 3\nWho o2",
+    "expected": "partner ann true\npartner bob true\nplace o1 ann\ndeliver o1 none\nfree ann,bob\nplace o2 ann\nwho o2 ann",
+    "steps": [
+      {
+        "cmd": "New 100",
+        "out": [],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "__init__",
+            "args": [
+              "100"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Partner ann 0 0",
+        "out": [
+          "partner ann true"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "add_partner",
+            "args": [
+              "'ann'",
+              "0",
+              "0"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Partner bob 1 1",
+        "out": [
+          "partner bob true"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "add_partner",
+            "args": [
+              "'bob'",
+              "1",
+              "1"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Place o1 0 0",
+        "out": [
+          "place o1 ann"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "place",
+            "args": [
+              "'o1'",
+              "0",
+              "0"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Deliver o1 3 3",
+        "out": [
+          "deliver o1 none"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "deliver",
+            "args": [
+              "'o1'",
+              "3",
+              "3"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Free",
+        "out": [
+          "free ann,bob"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "free",
+            "args": [],
+            "returns": "['ann', 'bob']"
+          }
+        ]
+      },
+      {
+        "cmd": "Place o2 3 3",
+        "out": [
+          "place o2 ann"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "place",
+            "args": [
+              "'o2'",
+              "3",
+              "3"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Who o2",
+        "out": [
+          "who o2 ann"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "partner_of",
+            "args": [
+              "'o2'"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dd-017",
+    "level": 1,
+    "name": "Many orders, two partners",
+    "sample": false,
+    "input": "New 100\nPartner ann 0 0\nPartner bob 10 0\nPlace o1 9 0\nPlace o2 1 0\nPlace o3 5 0\nPlace o4 6 0\nDeliver o1 0 0\nDeliver o2 20 0\nWho o3\nWho o4\nDeliver o3 5 0\nDeliver o4 6 0\nFree",
+    "expected": "partner ann true\npartner bob true\nplace o1 bob\nplace o2 ann\nplace o3 none\nplace o4 none\ndeliver o1 o3\ndeliver o2 o4\nwho o3 bob\nwho o4 ann\ndeliver o3 none\ndeliver o4 none\nfree ann,bob",
+    "steps": [
+      {
+        "cmd": "New 100",
+        "out": [],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "__init__",
+            "args": [
+              "100"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Partner ann 0 0",
+        "out": [
+          "partner ann true"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "add_partner",
+            "args": [
+              "'ann'",
+              "0",
+              "0"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Partner bob 10 0",
+        "out": [
+          "partner bob true"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "add_partner",
+            "args": [
+              "'bob'",
+              "10",
+              "0"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Place o1 9 0",
+        "out": [
+          "place o1 bob"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "place",
+            "args": [
+              "'o1'",
+              "9",
+              "0"
+            ],
+            "returns": "'bob'"
+          }
+        ]
+      },
+      {
+        "cmd": "Place o2 1 0",
+        "out": [
+          "place o2 ann"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "place",
+            "args": [
+              "'o2'",
+              "1",
+              "0"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Place o3 5 0",
+        "out": [
+          "place o3 none"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "place",
+            "args": [
+              "'o3'",
+              "5",
+              "0"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Place o4 6 0",
+        "out": [
+          "place o4 none"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "place",
+            "args": [
+              "'o4'",
+              "6",
+              "0"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Deliver o1 0 0",
+        "out": [
+          "deliver o1 o3"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "deliver",
+            "args": [
+              "'o1'",
+              "0",
+              "0"
+            ],
+            "returns": "'o3'"
+          }
+        ]
+      },
+      {
+        "cmd": "Deliver o2 20 0",
+        "out": [
+          "deliver o2 o4"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "deliver",
+            "args": [
+              "'o2'",
+              "20",
+              "0"
+            ],
+            "returns": "'o4'"
+          }
+        ]
+      },
+      {
+        "cmd": "Who o3",
+        "out": [
+          "who o3 bob"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "partner_of",
+            "args": [
+              "'o3'"
+            ],
+            "returns": "'bob'"
+          }
+        ]
+      },
+      {
+        "cmd": "Who o4",
+        "out": [
+          "who o4 ann"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "partner_of",
+            "args": [
+              "'o4'"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Deliver o3 5 0",
+        "out": [
+          "deliver o3 none"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "deliver",
+            "args": [
+              "'o3'",
+              "5",
+              "0"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Deliver o4 6 0",
+        "out": [
+          "deliver o4 none"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "deliver",
+            "args": [
+              "'o4'",
+              "6",
+              "0"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Free",
+        "out": [
+          "free ann,bob"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "free",
+            "args": [],
+            "returns": "['ann', 'bob']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dd-018",
+    "level": 2,
+    "name": "Reach is inclusive",
+    "sample": false,
+    "input": "New 4\nPartner ann 0 0\nPlace o1 2 2\nDeliver o1 0 0\nPlace o2 3 2\nStatus o2\nFree\nPartner bob 3 3\nWho o2",
+    "expected": "partner ann true\nplace o1 ann\ndeliver o1 none\nplace o2 none\nstatus o2 waiting\nfree ann\npartner bob true\nwho o2 bob",
+    "steps": [
+      {
+        "cmd": "New 4",
+        "out": [],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "__init__",
+            "args": [
+              "4"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Partner ann 0 0",
+        "out": [
+          "partner ann true"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "add_partner",
+            "args": [
+              "'ann'",
+              "0",
+              "0"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Place o1 2 2",
+        "out": [
+          "place o1 ann"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "place",
+            "args": [
+              "'o1'",
+              "2",
+              "2"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Deliver o1 0 0",
+        "out": [
+          "deliver o1 none"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "deliver",
+            "args": [
+              "'o1'",
+              "0",
+              "0"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Place o2 3 2",
+        "out": [
+          "place o2 none"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "place",
+            "args": [
+              "'o2'",
+              "3",
+              "2"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Status o2",
+        "out": [
+          "status o2 waiting"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "status",
+            "args": [
+              "'o2'"
+            ],
+            "returns": "'waiting'"
+          }
+        ]
+      },
+      {
+        "cmd": "Free",
+        "out": [
+          "free ann"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "free",
+            "args": [],
+            "returns": "['ann']"
+          }
+        ]
+      },
+      {
+        "cmd": "Partner bob 3 3",
+        "out": [
+          "partner bob true"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "add_partner",
+            "args": [
+              "'bob'",
+              "3",
+              "3"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Who o2",
+        "out": [
+          "who o2 bob"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "partner_of",
+            "args": [
+              "'o2'"
+            ],
+            "returns": "'bob'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dd-019",
+    "level": 2,
+    "name": "Reach zero means same spot only",
+    "sample": false,
+    "input": "New 0\nPartner ann 1 1\nPlace o1 1 2\nPlace o2 1 1\nDeliver o2 1 2\nWho o1\nFree",
+    "expected": "partner ann true\nplace o1 none\nplace o2 ann\ndeliver o2 o1\nwho o1 ann\nfree -",
+    "steps": [
+      {
+        "cmd": "New 0",
+        "out": [],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "__init__",
+            "args": [
+              "0"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Partner ann 1 1",
+        "out": [
+          "partner ann true"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "add_partner",
+            "args": [
+              "'ann'",
+              "1",
+              "1"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Place o1 1 2",
+        "out": [
+          "place o1 none"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "place",
+            "args": [
+              "'o1'",
+              "1",
+              "2"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Place o2 1 1",
+        "out": [
+          "place o2 ann"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "place",
+            "args": [
+              "'o2'",
+              "1",
+              "1"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Deliver o2 1 2",
+        "out": [
+          "deliver o2 o1"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "deliver",
+            "args": [
+              "'o2'",
+              "1",
+              "2"
+            ],
+            "returns": "'o1'"
+          }
+        ]
+      },
+      {
+        "cmd": "Who o1",
+        "out": [
+          "who o1 ann"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "partner_of",
+            "args": [
+              "'o1'"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Free",
+        "out": [
+          "free -"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "free",
+            "args": [],
+            "returns": "[]"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dd-020",
+    "level": 2,
+    "name": "An old order out of reach is skipped, not blocking",
+    "sample": false,
+    "input": "New 3\nPartner ann 0 0\nPlace o1 0 0\nPlace o2 50 50\nPlace o3 1 0\nPlace o4 2 0\nDeliver o1 0 0\nWho o3\nStatus o2\nDeliver o3 0 0\nWho o4\nStatus o2\nFree",
+    "expected": "partner ann true\nplace o1 ann\nplace o2 none\nplace o3 none\nplace o4 none\ndeliver o1 o3\nwho o3 ann\nstatus o2 waiting\ndeliver o3 o4\nwho o4 ann\nstatus o2 waiting\nfree -",
+    "steps": [
+      {
+        "cmd": "New 3",
+        "out": [],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "__init__",
+            "args": [
+              "3"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Partner ann 0 0",
+        "out": [
+          "partner ann true"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "add_partner",
+            "args": [
+              "'ann'",
+              "0",
+              "0"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Place o1 0 0",
+        "out": [
+          "place o1 ann"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "place",
+            "args": [
+              "'o1'",
+              "0",
+              "0"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Place o2 50 50",
+        "out": [
+          "place o2 none"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "place",
+            "args": [
+              "'o2'",
+              "50",
+              "50"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Place o3 1 0",
+        "out": [
+          "place o3 none"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "place",
+            "args": [
+              "'o3'",
+              "1",
+              "0"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Place o4 2 0",
+        "out": [
+          "place o4 none"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "place",
+            "args": [
+              "'o4'",
+              "2",
+              "0"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Deliver o1 0 0",
+        "out": [
+          "deliver o1 o3"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "deliver",
+            "args": [
+              "'o1'",
+              "0",
+              "0"
+            ],
+            "returns": "'o3'"
+          }
+        ]
+      },
+      {
+        "cmd": "Who o3",
+        "out": [
+          "who o3 ann"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "partner_of",
+            "args": [
+              "'o3'"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Status o2",
+        "out": [
+          "status o2 waiting"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "status",
+            "args": [
+              "'o2'"
+            ],
+            "returns": "'waiting'"
+          }
+        ]
+      },
+      {
+        "cmd": "Deliver o3 0 0",
+        "out": [
+          "deliver o3 o4"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "deliver",
+            "args": [
+              "'o3'",
+              "0",
+              "0"
+            ],
+            "returns": "'o4'"
+          }
+        ]
+      },
+      {
+        "cmd": "Who o4",
+        "out": [
+          "who o4 ann"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "partner_of",
+            "args": [
+              "'o4'"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Status o2",
+        "out": [
+          "status o2 waiting"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "status",
+            "args": [
+              "'o2'"
+            ],
+            "returns": "'waiting'"
+          }
+        ]
+      },
+      {
+        "cmd": "Free",
+        "out": [
+          "free -"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "free",
+            "args": [],
+            "returns": "[]"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dd-021",
+    "level": 2,
+    "name": "Free partners and waiting orders side by side",
+    "sample": false,
+    "input": "New 2\nPartner ann 0 0\nPartner bob 10 10\nPlace o1 5 5\nFree\nStatus o1\nPartner cy 4 4\nWho o1\nFree",
+    "expected": "partner ann true\npartner bob true\nplace o1 none\nfree ann,bob\nstatus o1 waiting\npartner cy true\nwho o1 cy\nfree ann,bob",
+    "steps": [
+      {
+        "cmd": "New 2",
+        "out": [],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "__init__",
+            "args": [
+              "2"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Partner ann 0 0",
+        "out": [
+          "partner ann true"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "add_partner",
+            "args": [
+              "'ann'",
+              "0",
+              "0"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Partner bob 10 10",
+        "out": [
+          "partner bob true"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "add_partner",
+            "args": [
+              "'bob'",
+              "10",
+              "10"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Place o1 5 5",
+        "out": [
+          "place o1 none"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "place",
+            "args": [
+              "'o1'",
+              "5",
+              "5"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Free",
+        "out": [
+          "free ann,bob"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "free",
+            "args": [],
+            "returns": "['ann', 'bob']"
+          }
+        ]
+      },
+      {
+        "cmd": "Status o1",
+        "out": [
+          "status o1 waiting"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "status",
+            "args": [
+              "'o1'"
+            ],
+            "returns": "'waiting'"
+          }
+        ]
+      },
+      {
+        "cmd": "Partner cy 4 4",
+        "out": [
+          "partner cy true"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "add_partner",
+            "args": [
+              "'cy'",
+              "4",
+              "4"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Who o1",
+        "out": [
+          "who o1 cy"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "partner_of",
+            "args": [
+              "'o1'"
+            ],
+            "returns": "'cy'"
+          }
+        ]
+      },
+      {
+        "cmd": "Free",
+        "out": [
+          "free ann,bob"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "free",
+            "args": [],
+            "returns": "['ann', 'bob']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dd-022",
+    "level": 2,
+    "name": "The nearest in reach beats a nearer partner who is busy",
+    "sample": false,
+    "input": "New 6\nPartner ann 0 0\nPartner bob 5 0\nPlace o1 0 0\nPlace o2 1 0\nWho o2\nPlace o3 -1 0\nStatus o3\nDeliver o1 -1 0\nWho o3",
+    "expected": "partner ann true\npartner bob true\nplace o1 ann\nplace o2 bob\nwho o2 bob\nplace o3 none\nstatus o3 waiting\ndeliver o1 o3\nwho o3 ann",
+    "steps": [
+      {
+        "cmd": "New 6",
+        "out": [],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "__init__",
+            "args": [
+              "6"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Partner ann 0 0",
+        "out": [
+          "partner ann true"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "add_partner",
+            "args": [
+              "'ann'",
+              "0",
+              "0"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Partner bob 5 0",
+        "out": [
+          "partner bob true"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "add_partner",
+            "args": [
+              "'bob'",
+              "5",
+              "0"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Place o1 0 0",
+        "out": [
+          "place o1 ann"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "place",
+            "args": [
+              "'o1'",
+              "0",
+              "0"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Place o2 1 0",
+        "out": [
+          "place o2 bob"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "place",
+            "args": [
+              "'o2'",
+              "1",
+              "0"
+            ],
+            "returns": "'bob'"
+          }
+        ]
+      },
+      {
+        "cmd": "Who o2",
+        "out": [
+          "who o2 bob"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "partner_of",
+            "args": [
+              "'o2'"
+            ],
+            "returns": "'bob'"
+          }
+        ]
+      },
+      {
+        "cmd": "Place o3 -1 0",
+        "out": [
+          "place o3 none"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "place",
+            "args": [
+              "'o3'",
+              "-1",
+              "0"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Status o3",
+        "out": [
+          "status o3 waiting"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "status",
+            "args": [
+              "'o3'"
+            ],
+            "returns": "'waiting'"
+          }
+        ]
+      },
+      {
+        "cmd": "Deliver o1 -1 0",
+        "out": [
+          "deliver o1 o3"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "deliver",
+            "args": [
+              "'o1'",
+              "-1",
+              "0"
+            ],
+            "returns": "'o3'"
+          }
+        ]
+      },
+      {
+        "cmd": "Who o3",
+        "out": [
+          "who o3 ann"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "partner_of",
+            "args": [
+              "'o3'"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dd-023",
+    "level": 2,
+    "name": "A cancel in Part 2 only hands out orders in reach",
+    "sample": false,
+    "input": "New 3\nPartner ann 0 0\nPlace o1 0 0\nPlace o2 9 9\nPlace o3 2 1\nCancel o1\nWho o3\nStatus o2\nCancel o3\nStatus o2\nFree",
+    "expected": "partner ann true\nplace o1 ann\nplace o2 none\nplace o3 none\ncancel o1 true\nwho o3 ann\nstatus o2 waiting\ncancel o3 true\nstatus o2 waiting\nfree ann",
+    "steps": [
+      {
+        "cmd": "New 3",
+        "out": [],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "__init__",
+            "args": [
+              "3"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Partner ann 0 0",
+        "out": [
+          "partner ann true"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "add_partner",
+            "args": [
+              "'ann'",
+              "0",
+              "0"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Place o1 0 0",
+        "out": [
+          "place o1 ann"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "place",
+            "args": [
+              "'o1'",
+              "0",
+              "0"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Place o2 9 9",
+        "out": [
+          "place o2 none"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "place",
+            "args": [
+              "'o2'",
+              "9",
+              "9"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Place o3 2 1",
+        "out": [
+          "place o3 none"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "place",
+            "args": [
+              "'o3'",
+              "2",
+              "1"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Cancel o1",
+        "out": [
+          "cancel o1 true"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "cancel",
+            "args": [
+              "'o1'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Who o3",
+        "out": [
+          "who o3 ann"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "partner_of",
+            "args": [
+              "'o3'"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Status o2",
+        "out": [
+          "status o2 waiting"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "status",
+            "args": [
+              "'o2'"
+            ],
+            "returns": "'waiting'"
+          }
+        ]
+      },
+      {
+        "cmd": "Cancel o3",
+        "out": [
+          "cancel o3 true"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "cancel",
+            "args": [
+              "'o3'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Status o2",
+        "out": [
+          "status o2 waiting"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "status",
+            "args": [
+              "'o2'"
+            ],
+            "returns": "'waiting'"
+          }
+        ]
+      },
+      {
+        "cmd": "Free",
+        "out": [
+          "free ann"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "free",
+            "args": [],
+            "returns": "['ann']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dd-024",
+    "level": 2,
+    "name": "A new partner far away stays free",
+    "sample": false,
+    "input": "New 5\nPlace o1 0 0\nPartner ann 20 20\nFree\nStatus o1\nPartner bob 3 2\nWho o1\nFree",
+    "expected": "place o1 none\npartner ann true\nfree ann\nstatus o1 waiting\npartner bob true\nwho o1 bob\nfree ann",
+    "steps": [
+      {
+        "cmd": "New 5",
+        "out": [],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "__init__",
+            "args": [
+              "5"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Place o1 0 0",
+        "out": [
+          "place o1 none"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "place",
+            "args": [
+              "'o1'",
+              "0",
+              "0"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Partner ann 20 20",
+        "out": [
+          "partner ann true"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "add_partner",
+            "args": [
+              "'ann'",
+              "20",
+              "20"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Free",
+        "out": [
+          "free ann"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "free",
+            "args": [],
+            "returns": "['ann']"
+          }
+        ]
+      },
+      {
+        "cmd": "Status o1",
+        "out": [
+          "status o1 waiting"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "status",
+            "args": [
+              "'o1'"
+            ],
+            "returns": "'waiting'"
+          }
+        ]
+      },
+      {
+        "cmd": "Partner bob 3 2",
+        "out": [
+          "partner bob true"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "add_partner",
+            "args": [
+              "'bob'",
+              "3",
+              "2"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Who o1",
+        "out": [
+          "who o1 bob"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "partner_of",
+            "args": [
+              "'o1'"
+            ],
+            "returns": "'bob'"
+          }
+        ]
+      },
+      {
+        "cmd": "Free",
+        "out": [
+          "free ann"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "free",
+            "args": [],
+            "returns": "['ann']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-001",
+    "level": 1,
+    "name": "Random dispatch run 1",
+    "sample": false,
+    "input": "New 100\nPlace o0 9 17\nPartner cy 17 12\nTryDeliver o0 -20 -17\nPlace o1 -1 -11\nPartner bob -17 -6\nPlace o2 4 -10\nPartner ann 2 8\nTryPlace o2 0 0\nTryDeliver o1 13 11\nPlace o3 -5 -9\nCancel o1\nPartner eli -20 15\nStatus o3\nPlace o4 -18 10\nPlace o5 -1 -9\nPlace o6 -7 5\nStatus o6\nTryDeliver o5 -2 7\nTryDeliver o5 -15 -13\nPlace o7 12 19\nPartner cy 12 12\nPartner ann -4 -10\nCancel o7\nPlace o8 2 -8\nPlace o9 19 9\nPartner ann 2 -9\nTryDeliver o0 -18 10\nTryDeliver o2 11 7\nPlace o10 11 2\nTryPlace o7 0 0\nPartner dee 19 -13\nWho o1\nPlace o11 -4 20\nWho o11\nStatus o0\nStatus o1\nStatus o2\nStatus o3\nStatus o4\nStatus o5\nStatus o6\nStatus o7\nStatus o8\nStatus o9\nStatus o10\nStatus o11\nFree",
+    "expected": "place o0 none\npartner cy true\ntrydeliver ok\nplace o1 cy\npartner bob true\nplace o2 bob\npartner ann true\ntryplace error order already exists\ntrydeliver ok\nplace o3 ann\ncancel o1 false\npartner eli true\nstatus o3 assigned\nplace o4 eli\nplace o5 cy\nplace o6 none\nstatus o6 waiting\ntrydeliver ok\ntrydeliver error order is not out for delivery\nplace o7 none\npartner cy false\npartner ann false\ncancel o7 true\nplace o8 none\nplace o9 none\npartner ann false\ntrydeliver error order is not out for delivery\ntrydeliver ok\nplace o10 none\ntryplace error order already exists\npartner dee true\nwho o1 cy\nplace o11 none\nwho o11 none\nstatus o0 delivered\nstatus o1 delivered\nstatus o2 delivered\nstatus o3 assigned\nstatus o4 assigned\nstatus o5 delivered\nstatus o6 assigned\nstatus o7 cancelled\nstatus o8 assigned\nstatus o9 assigned\nstatus o10 waiting\nstatus o11 waiting\nfree -"
+  },
+  {
+    "id": "g-002",
+    "level": 1,
+    "name": "Random dispatch run 2",
+    "sample": false,
+    "input": "New 100\nPlace o0 -18 14\nFree\nPartner dee 16 7\nPartner cy -14 5\nPlace o1 2 13\nCancel o0\nPartner ann -8 -2\nPlace o2 0 -5\nTryPlace o1 0 0\nPlace o3 -3 19\nCancel o0\nPartner cy 15 1\nPartner dee -18 12\nStatus o2\nPlace o4 -5 15\nStatus o4\nStatus o4\nTryDeliver o1 8 11\nCancel o3\nPlace o5 9 -10\nPlace o6 -12 2\nStatus o6\nCancel o6\nPlace o7 -17 17\nPlace o8 17 11\nTryDeliver o1 -4 -10\nPlace o9 -16 -4\nTryDeliver o6 5 -12\nPlace o10 -19 -13\nWho o7\nPartner dee 12 9\nStatus o7\nPlace o11 6 18\nStatus o9\nStatus o0\nStatus o1\nStatus o2\nStatus o3\nStatus o4\nStatus o5\nStatus o6\nStatus o7\nStatus o8\nStatus o9\nStatus o10\nStatus o11\nFree",
+    "expected": "place o0 none\nfree -\npartner dee true\npartner cy true\nplace o1 cy\ncancel o0 true\npartner ann true\nplace o2 ann\ntryplace error order already exists\nplace o3 dee\ncancel o0 false\npartner cy false\npartner dee false\nstatus o2 assigned\nplace o4 none\nstatus o4 waiting\nstatus o4 waiting\ntrydeliver ok\ncancel o3 true\nplace o5 dee\nplace o6 none\nstatus o6 waiting\ncancel o6 true\nplace o7 none\nplace o8 none\ntrydeliver error order is not out for delivery\nplace o9 none\ntrydeliver error order is not out for delivery\nplace o10 none\nwho o7 none\npartner dee false\nstatus o7 waiting\nplace o11 none\nstatus o9 waiting\nstatus o0 cancelled\nstatus o1 delivered\nstatus o2 assigned\nstatus o3 cancelled\nstatus o4 assigned\nstatus o5 assigned\nstatus o6 cancelled\nstatus o7 waiting\nstatus o8 waiting\nstatus o9 waiting\nstatus o10 waiting\nstatus o11 waiting\nfree -"
+  },
+  {
+    "id": "g-003",
+    "level": 1,
+    "name": "Random dispatch run 3",
+    "sample": false,
+    "input": "New 100\nFree\nPartner ann -2 -5\nPartner bob -13 1\nFree\nPartner cy 6 10\nFree\nPlace o0 -9 14\nTryDeliver o0 -5 10\nPlace o1 12 8\nStatus o0\nStatus o0\nStatus o0\nPlace o2 10 -8\nStatus o1\nPlace o3 5 16\nPlace o4 -7 -5\nStatus o4\nPlace o5 0 18\nTryDeliver o2 -14 -17\nTryDeliver o2 -12 4\nTryDeliver o3 -19 -7\nPlace o6 -4 -5\nPlace o7 10 14\nTryPlace o0 0 0\nPlace o8 15 2\nFree\nStatus o0\nStatus o1\nStatus o2\nStatus o3\nStatus o4\nStatus o5\nStatus o6\nStatus o7\nStatus o8\nFree",
+    "expected": "free -\npartner ann true\npartner bob true\nfree ann,bob\npartner cy true\nfree ann,bob,cy\nplace o0 bob\ntrydeliver ok\nplace o1 cy\nstatus o0 delivered\nstatus o0 delivered\nstatus o0 delivered\nplace o2 ann\nstatus o1 assigned\nplace o3 bob\nplace o4 none\nstatus o4 waiting\nplace o5 none\ntrydeliver ok\ntrydeliver error order is not out for delivery\ntrydeliver ok\nplace o6 none\nplace o7 none\ntryplace error order already exists\nplace o8 none\nfree -\nstatus o0 delivered\nstatus o1 assigned\nstatus o2 delivered\nstatus o3 delivered\nstatus o4 assigned\nstatus o5 assigned\nstatus o6 waiting\nstatus o7 waiting\nstatus o8 waiting\nfree -"
+  },
+  {
+    "id": "g-004",
+    "level": 1,
+    "name": "Random dispatch run 4",
+    "sample": false,
+    "input": "New 100\nFree\nPlace o0 -5 6\nStatus o0\nFree\nPlace o1 14 5\nTryPlace o0 0 0\nPlace o2 10 9\nPlace o3 14 -10\nPlace o4 16 -20\nWho o1\nCancel o0\nTryPlace o1 0 0\nPartner dee 13 -7\nPartner bob -1 3\nFree\nPlace o5 -4 6\nPlace o6 -17 10\nTryDeliver o4 13 -12\nPartner eli 0 3\nPartner cy 6 11\nWho o3\nPlace o7 18 5\nFree\nStatus o0\nWho o6\nStatus o3\nPlace o8 -10 16\nTryDeliver o4 4 -2\nWho o8\nTryPlace o7 0 0\nTryPlace o6 0 0\nWho o2\nStatus o0\nStatus o1\nStatus o2\nStatus o3\nStatus o4\nStatus o5\nStatus o6\nStatus o7\nStatus o8\nFree",
+    "expected": "free -\nplace o0 none\nstatus o0 waiting\nfree -\nplace o1 none\ntryplace error order already exists\nplace o2 none\nplace o3 none\nplace o4 none\nwho o1 none\ncancel o0 true\ntryplace error order already exists\npartner dee true\npartner bob true\nfree -\nplace o5 none\nplace o6 none\ntrydeliver error order is not out for delivery\npartner eli true\npartner cy true\nwho o3 eli\nplace o7 none\nfree -\nstatus o0 cancelled\nwho o6 none\nstatus o3 assigned\nplace o8 none\ntrydeliver ok\nwho o8 none\ntryplace error order already exists\ntryplace error order already exists\nwho o2 bob\nstatus o0 cancelled\nstatus o1 assigned\nstatus o2 assigned\nstatus o3 assigned\nstatus o4 delivered\nstatus o5 assigned\nstatus o6 waiting\nstatus o7 waiting\nstatus o8 waiting\nfree -"
+  },
+  {
+    "id": "g-005",
+    "level": 1,
+    "name": "Random dispatch run 5",
+    "sample": false,
+    "input": "New 100\nPlace o0 1 -9\nPlace o1 -19 8\nTryDeliver o0 20 11\nPartner eli -20 -13\nPlace o2 -11 16\nTryPlace o2 0 0\nFree\nPlace o3 17 12\nPartner bob 5 -6\nStatus o1\nFree\nPlace o4 -20 9\nTryDeliver o4 5 -4\nTryDeliver o4 -20 0\nWho o1\nPlace o5 -9 19\nStatus o2\nWho o3\nStatus o3\nTryDeliver o3 0 -12\nPlace o6 -14 -15\nCancel o1\nStatus o0\nStatus o1\nStatus o2\nStatus o3\nStatus o4\nStatus o5\nStatus o6\nFree",
+    "expected": "place o0 none\nplace o1 none\ntrydeliver error order is not out for delivery\npartner eli true\nplace o2 none\ntryplace error order already exists\nfree -\nplace o3 none\npartner bob true\nstatus o1 assigned\nfree -\nplace o4 none\ntrydeliver error order is not out for delivery\ntrydeliver error order is not out for delivery\nwho o1 bob\nplace o5 none\nstatus o2 waiting\nwho o3 none\nstatus o3 waiting\ntrydeliver error order is not out for delivery\nplace o6 none\ncancel o1 true\nstatus o0 assigned\nstatus o1 cancelled\nstatus o2 assigned\nstatus o3 waiting\nstatus o4 waiting\nstatus o5 waiting\nstatus o6 waiting\nfree -"
+  },
+  {
+    "id": "g-006",
+    "level": 1,
+    "name": "Random dispatch run 6",
+    "sample": false,
+    "input": "New 100\nFree\nPartner ann -20 -19\nPlace o0 -19 -7\nPlace o1 14 1\nStatus o0\nPartner eli 15 0\nCancel o1\nTryDeliver o1 -3 -1\nPartner dee -14 -10\nPartner bob 17 -16\nTryDeliver o1 10 -7\nPlace o2 -18 14\nPlace o3 9 20\nStatus o1\nPartner cy 10 9\nCancel o0\nCancel o0\nCancel o3\nPlace o4 -1 17\nTryDeliver o0 6 7\nStatus o0\nStatus o1\nStatus o2\nStatus o3\nStatus o4\nFree",
+    "expected": "free -\npartner ann true\nplace o0 ann\nplace o1 none\nstatus o0 assigned\npartner eli true\ncancel o1 true\ntrydeliver error order is not out for delivery\npartner dee true\npartner bob true\ntrydeliver error order is not out for delivery\nplace o2 dee\nplace o3 eli\nstatus o1 cancelled\npartner cy true\ncancel o0 true\ncancel o0 false\ncancel o3 true\nplace o4 cy\ntrydeliver error order is not out for delivery\nstatus o0 cancelled\nstatus o1 cancelled\nstatus o2 assigned\nstatus o3 cancelled\nstatus o4 assigned\nfree ann,bob,eli",
+    "steps": [
+      {
+        "cmd": "New 100",
+        "out": [],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "__init__",
+            "args": [
+              "100"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Free",
+        "out": [
+          "free -"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "free",
+            "args": [],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Partner ann -20 -19",
+        "out": [
+          "partner ann true"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "add_partner",
+            "args": [
+              "'ann'",
+              "-20",
+              "-19"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Place o0 -19 -7",
+        "out": [
+          "place o0 ann"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "place",
+            "args": [
+              "'o0'",
+              "-19",
+              "-7"
+            ],
+            "returns": "'ann'"
+          }
+        ]
+      },
+      {
+        "cmd": "Place o1 14 1",
+        "out": [
+          "place o1 none"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "place",
+            "args": [
+              "'o1'",
+              "14",
+              "1"
+            ],
+            "returns": "None"
+          }
+        ]
+      },
+      {
+        "cmd": "Status o0",
+        "out": [
+          "status o0 assigned"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "status",
+            "args": [
+              "'o0'"
+            ],
+            "returns": "'assigned'"
+          }
+        ]
+      },
+      {
+        "cmd": "Partner eli 15 0",
+        "out": [
+          "partner eli true"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "add_partner",
+            "args": [
+              "'eli'",
+              "15",
+              "0"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Cancel o1",
+        "out": [
+          "cancel o1 true"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "cancel",
+            "args": [
+              "'o1'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "TryDeliver o1 -3 -1",
+        "out": [
+          "trydeliver error order is not out for delivery"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Partner dee -14 -10",
+        "out": [
+          "partner dee true"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "add_partner",
+            "args": [
+              "'dee'",
+              "-14",
+              "-10"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Partner bob 17 -16",
+        "out": [
+          "partner bob true"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "add_partner",
+            "args": [
+              "'bob'",
+              "17",
+              "-16"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "TryDeliver o1 10 -7",
+        "out": [
+          "trydeliver error order is not out for delivery"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Place o2 -18 14",
+        "out": [
+          "place o2 dee"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "place",
+            "args": [
+              "'o2'",
+              "-18",
+              "14"
+            ],
+            "returns": "'dee'"
+          }
+        ]
+      },
+      {
+        "cmd": "Place o3 9 20",
+        "out": [
+          "place o3 eli"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "place",
+            "args": [
+              "'o3'",
+              "9",
+              "20"
+            ],
+            "returns": "'eli'"
+          }
+        ]
+      },
+      {
+        "cmd": "Status o1",
+        "out": [
+          "status o1 cancelled"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "status",
+            "args": [
+              "'o1'"
+            ],
+            "returns": "'cancelled'"
+          }
+        ]
+      },
+      {
+        "cmd": "Partner cy 10 9",
+        "out": [
+          "partner cy true"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "add_partner",
+            "args": [
+              "'cy'",
+              "10",
+              "9"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Cancel o0",
+        "out": [
+          "cancel o0 true"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "cancel",
+            "args": [
+              "'o0'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Cancel o0",
+        "out": [
+          "cancel o0 false"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "cancel",
+            "args": [
+              "'o0'"
+            ],
+            "returns": "False"
+          }
+        ]
+      },
+      {
+        "cmd": "Cancel o3",
+        "out": [
+          "cancel o3 true"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "cancel",
+            "args": [
+              "'o3'"
+            ],
+            "returns": "True"
+          }
+        ]
+      },
+      {
+        "cmd": "Place o4 -1 17",
+        "out": [
+          "place o4 cy"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "place",
+            "args": [
+              "'o4'",
+              "-1",
+              "17"
+            ],
+            "returns": "'cy'"
+          }
+        ]
+      },
+      {
+        "cmd": "TryDeliver o0 6 7",
+        "out": [
+          "trydeliver error order is not out for delivery"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Status o0",
+        "out": [
+          "status o0 cancelled"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "status",
+            "args": [
+              "'o0'"
+            ],
+            "returns": "'cancelled'"
+          }
+        ]
+      },
+      {
+        "cmd": "Status o1",
+        "out": [
+          "status o1 cancelled"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "status",
+            "args": [
+              "'o1'"
+            ],
+            "returns": "'cancelled'"
+          }
+        ]
+      },
+      {
+        "cmd": "Status o2",
+        "out": [
+          "status o2 assigned"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "status",
+            "args": [
+              "'o2'"
+            ],
+            "returns": "'assigned'"
+          }
+        ]
+      },
+      {
+        "cmd": "Status o3",
+        "out": [
+          "status o3 cancelled"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "status",
+            "args": [
+              "'o3'"
+            ],
+            "returns": "'cancelled'"
+          }
+        ]
+      },
+      {
+        "cmd": "Status o4",
+        "out": [
+          "status o4 assigned"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "status",
+            "args": [
+              "'o4'"
+            ],
+            "returns": "'assigned'"
+          }
+        ]
+      },
+      {
+        "cmd": "Free",
+        "out": [
+          "free ann,bob,eli"
+        ],
+        "calls": [
+          {
+            "target": "Dispatcher",
+            "method": "free",
+            "args": [],
+            "returns": "['ann', 'bob', 'eli']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-007",
+    "level": 1,
+    "name": "Random dispatch run 7",
+    "sample": false,
+    "input": "New 100\nFree\nFree\nFree\nPlace o0 -12 2\nPlace o1 3 -20\nPartner eli 8 1\nPlace o2 13 -2\nPlace o3 20 9\nPartner bob -15 -19\nPlace o4 -10 1\nPlace o5 13 -16\nFree\nTryDeliver o5 18 -3\nWho o1\nCancel o3\nPlace o6 -7 -1\nCancel o5\nTryPlace o5 0 0\nPartner cy 5 8\nPlace o7 -18 -1\nPlace o8 -9 11\nStatus o4\nTryDeliver o5 -16 -11\nWho o5\nStatus o2\nFree\nFree\nPlace o9 13 -7\nPartner eli -17 -1\nStatus o0\nStatus o1\nStatus o2\nStatus o3\nStatus o4\nStatus o5\nStatus o6\nStatus o7\nStatus o8\nStatus o9\nFree",
+    "expected": "free -\nfree -\nfree -\nplace o0 none\nplace o1 none\npartner eli true\nplace o2 none\nplace o3 none\npartner bob true\nplace o4 none\nplace o5 none\nfree -\ntrydeliver error order is not out for delivery\nwho o1 bob\ncancel o3 true\nplace o6 none\ncancel o5 true\ntryplace error order already exists\npartner cy true\nplace o7 none\nplace o8 none\nstatus o4 waiting\ntrydeliver error order is not out for delivery\nwho o5 none\nstatus o2 assigned\nfree -\nfree -\nplace o9 none\npartner eli false\nstatus o0 assigned\nstatus o1 assigned\nstatus o2 assigned\nstatus o3 cancelled\nstatus o4 waiting\nstatus o5 cancelled\nstatus o6 waiting\nstatus o7 waiting\nstatus o8 waiting\nstatus o9 waiting\nfree -"
+  },
+  {
+    "id": "g-008",
+    "level": 1,
+    "name": "Random dispatch run 8",
+    "sample": false,
+    "input": "New 100\nPlace o0 20 -18\nStatus o0\nPlace o1 17 -15\nPlace o2 1 -20\nPartner eli 1 9\nPlace o3 -13 12\nPartner eli 11 14\nPlace o4 0 15\nPartner bob -7 18\nPlace o5 9 2\nFree\nPlace o6 -2 12\nPartner ann 10 7\nPartner dee 0 20\nPlace o7 -5 19\nCancel o5\nPlace o8 4 12\nStatus o1\nTryDeliver o5 5 -9\nPartner cy 9 -2\nPlace o9 -1 5\nTryDeliver o3 -16 -12\nPlace o10 -17 17\nPlace o11 9 -4\nFree\nPlace o12 -12 -15\nCancel o1\nCancel o6\nPlace o13 -15 -1\nPartner dee 17 8\nWho o2\nPlace o14 12 -13\nTryPlace o12 0 0\nStatus o0\nStatus o1\nStatus o2\nStatus o3\nStatus o4\nStatus o5\nStatus o6\nStatus o7\nStatus o8\nStatus o9\nStatus o10\nStatus o11\nStatus o12\nStatus o13\nStatus o14\nFree",
+    "expected": "place o0 none\nstatus o0 waiting\nplace o1 none\nplace o2 none\npartner eli true\nplace o3 none\npartner eli false\nplace o4 none\npartner bob true\nplace o5 none\nfree -\nplace o6 none\npartner ann true\npartner dee true\nplace o7 none\ncancel o5 true\nplace o8 none\nstatus o1 assigned\ntrydeliver error order is not out for delivery\npartner cy true\nplace o9 none\ntrydeliver ok\nplace o10 none\nplace o11 none\nfree -\nplace o12 none\ncancel o1 true\ncancel o6 true\nplace o13 none\npartner dee false\nwho o2 ann\nplace o14 none\ntryplace error order already exists\nstatus o0 assigned\nstatus o1 cancelled\nstatus o2 assigned\nstatus o3 delivered\nstatus o4 assigned\nstatus o5 cancelled\nstatus o6 cancelled\nstatus o7 assigned\nstatus o8 assigned\nstatus o9 waiting\nstatus o10 waiting\nstatus o11 waiting\nstatus o12 waiting\nstatus o13 waiting\nstatus o14 waiting\nfree -"
+  },
+  {
+    "id": "g-009",
+    "level": 1,
+    "name": "Random dispatch run 9",
+    "sample": false,
+    "input": "New 100\nPlace o0 8 15\nPartner dee -7 -16\nStatus o0\nCancel o0\nPlace o1 -2 -4\nTryDeliver o0 -1 -14\nPlace o2 16 -13\nPlace o3 2 -8\nWho o2\nPartner ann -11 3\nFree\nTryPlace o3 0 0\nCancel o3\nPartner ann 8 -6\nCancel o1\nPartner ann 3 0\nPlace o4 5 -2\nPlace o5 1 8\nPlace o6 -13 10\nPartner dee -4 -20\nTryDeliver o5 20 -18\nTryDeliver o5 0 0\nPlace o7 -7 -12\nTryDeliver o7 1 -9\nCancel o3\nStatus o3\nPartner eli 19 9\nCancel o4\nTryPlace o5 0 0\nStatus o3\nTryDeliver o2 -18 -16\nPlace o8 15 -20\nStatus o0\nStatus o1\nStatus o2\nStatus o3\nStatus o4\nStatus o5\nStatus o6\nStatus o7\nStatus o8\nFree",
+    "expected": "place o0 none\npartner dee true\nstatus o0 assigned\ncancel o0 true\nplace o1 dee\ntrydeliver error order is not out for delivery\nplace o2 none\nplace o3 none\nwho o2 none\npartner ann true\nfree -\ntryplace error order already exists\ncancel o3 true\npartner ann false\ncancel o1 true\npartner ann false\nplace o4 dee\nplace o5 none\nplace o6 none\npartner dee false\ntrydeliver error order is not out for delivery\ntrydeliver error order is not out for delivery\nplace o7 none\ntrydeliver error order is not out for delivery\ncancel o3 false\nstatus o3 cancelled\npartner eli true\ncancel o4 true\ntryplace error order already exists\nstatus o3 cancelled\ntrydeliver ok\nplace o8 none\nstatus o0 cancelled\nstatus o1 cancelled\nstatus o2 delivered\nstatus o3 cancelled\nstatus o4 cancelled\nstatus o5 assigned\nstatus o6 assigned\nstatus o7 assigned\nstatus o8 waiting\nfree -"
+  },
+  {
+    "id": "g-010",
+    "level": 1,
+    "name": "Random dispatch run 10",
+    "sample": false,
+    "input": "New 100\nFree\nPartner ann 16 12\nFree\nFree\nFree\nFree\nFree\nFree\nPlace o0 -16 -6\nFree\nCancel o0\nTryDeliver o0 17 18\nTryPlace o0 0 0\nPlace o1 18 -12\nPlace o2 15 -19\nTryPlace o1 0 0\nPlace o3 -17 2\nTryDeliver o1 -17 5\nWho o0\nStatus o2\nCancel o1\nCancel o1\nTryDeliver o1 -1 -10\nPartner dee -11 -14\nPartner bob -13 -11\nPlace o4 -18 -18\nTryDeliver o4 -1 -16\nStatus o4\nStatus o0\nStatus o1\nStatus o2\nStatus o3\nStatus o4\nFree",
+    "expected": "free -\npartner ann true\nfree ann\nfree ann\nfree ann\nfree ann\nfree ann\nfree ann\nplace o0 ann\nfree -\ncancel o0 true\ntrydeliver error order is not out for delivery\ntryplace error order already exists\nplace o1 ann\nplace o2 none\ntryplace error order already exists\nplace o3 none\ntrydeliver ok\nwho o0 none\nstatus o2 assigned\ncancel o1 false\ncancel o1 false\ntrydeliver error order is not out for delivery\npartner dee true\npartner bob true\nplace o4 bob\ntrydeliver ok\nstatus o4 delivered\nstatus o0 cancelled\nstatus o1 delivered\nstatus o2 assigned\nstatus o3 assigned\nstatus o4 delivered\nfree bob"
+  },
+  {
+    "id": "g-011",
+    "level": 2,
+    "name": "Random dispatch run in reach 1",
+    "sample": false,
+    "input": "New 3\nFree\nFree\nPlace o0 -14 17\nFree\nPlace o1 -1 12\nFree\nTryDeliver o0 -7 2\nWho o0\nPlace o2 -15 9\nPartner eli -16 16\nPlace o3 14 13\nFree\nStatus o3\nPlace o4 -5 16\nPlace o5 18 -15\nTryDeliver o0 -15 14\nCancel o3\nPlace o6 -15 -5\nTryPlace o2 0 0\nPlace o7 -8 -16\nTryDeliver o1 9 -3\nWho o3\nCancel o2\nStatus o0\nStatus o1\nStatus o2\nStatus o3\nStatus o4\nStatus o5\nStatus o6\nStatus o7\nFree",
+    "expected": "free -\nfree -\nplace o0 none\nfree -\nplace o1 none\nfree -\ntrydeliver error order is not out for delivery\nwho o0 none\nplace o2 none\npartner eli true\nplace o3 none\nfree -\nstatus o3 waiting\nplace o4 none\nplace o5 none\ntrydeliver ok\ncancel o3 true\nplace o6 none\ntryplace error order already exists\nplace o7 none\ntrydeliver error order is not out for delivery\nwho o3 none\ncancel o2 true\nstatus o0 delivered\nstatus o1 waiting\nstatus o2 cancelled\nstatus o3 cancelled\nstatus o4 waiting\nstatus o5 waiting\nstatus o6 waiting\nstatus o7 waiting\nfree eli"
+  },
+  {
+    "id": "g-012",
+    "level": 2,
+    "name": "Random dispatch run in reach 2",
+    "sample": false,
+    "input": "New 3\nFree\nPlace o0 -14 -19\nPlace o1 19 -12\nTryDeliver o1 -17 -16\nWho o1\nPartner dee -11 14\nTryDeliver o0 3 -13\nStatus o1\nTryPlace o0 0 0\nPartner dee 9 -9\nPartner dee -14 12\nPlace o2 -18 16\nPlace o3 15 15\nPlace o4 4 -7\nTryDeliver o3 -14 11\nTryDeliver o2 -4 18\nPlace o5 14 8\nTryDeliver o2 -9 5\nCancel o3\nPlace o6 -11 9\nPlace o7 -6 -6\nPartner cy 14 16\nTryDeliver o4 -2 3\nTryPlace o3 0 0\nPlace o8 17 -17\nStatus o0\nStatus o1\nStatus o2\nStatus o3\nStatus o4\nStatus o5\nStatus o6\nStatus o7\nStatus o8\nFree",
+    "expected": "free -\nplace o0 none\nplace o1 none\ntrydeliver error order is not out for delivery\nwho o1 none\npartner dee true\ntrydeliver error order is not out for delivery\nstatus o1 waiting\ntryplace error order already exists\npartner dee false\npartner dee false\nplace o2 none\nplace o3 none\nplace o4 none\ntrydeliver error order is not out for delivery\ntrydeliver error order is not out for delivery\nplace o5 none\ntrydeliver error order is not out for delivery\ncancel o3 true\nplace o6 none\nplace o7 none\npartner cy true\ntrydeliver error order is not out for delivery\ntryplace error order already exists\nplace o8 none\nstatus o0 waiting\nstatus o1 waiting\nstatus o2 waiting\nstatus o3 cancelled\nstatus o4 waiting\nstatus o5 waiting\nstatus o6 waiting\nstatus o7 waiting\nstatus o8 waiting\nfree cy,dee"
+  },
+  {
+    "id": "g-013",
+    "level": 2,
+    "name": "Random dispatch run in reach 3",
+    "sample": false,
+    "input": "New 3\nFree\nPartner eli -14 -16\nFree\nFree\nPlace o0 0 -11\nWho o0\nPartner eli 2 2\nStatus o0\nPlace o1 18 -2\nWho o0\nPartner ann -3 3\nTryDeliver o0 4 -6\nStatus o1\nWho o1\nPlace o2 -10 -11\nPlace o3 3 -1\nPlace o4 -15 -8\nPartner bob -3 10\nPlace o5 -4 7\nPartner cy 11 0\nTryDeliver o5 -3 -9\nPartner cy 3 -5\nCancel o3\nPartner ann 16 -6\nCancel o2\nWho o2\nPlace o6 2 -16\nCancel o0\nCancel o6\nTryDeliver o2 -3 -1\nFree\nPlace o7 -2 -13\nTryDeliver o2 -2 -5\nCancel o5\nStatus o0\nStatus o1\nStatus o2\nStatus o3\nStatus o4\nStatus o5\nStatus o6\nStatus o7\nFree",
+    "expected": "free -\npartner eli true\nfree eli\nfree eli\nplace o0 none\nwho o0 none\npartner eli false\nstatus o0 waiting\nplace o1 none\nwho o0 none\npartner ann true\ntrydeliver error order is not out for delivery\nstatus o1 waiting\nwho o1 none\nplace o2 none\nplace o3 none\nplace o4 none\npartner bob true\nplace o5 none\npartner cy true\ntrydeliver error order is not out for delivery\npartner cy false\ncancel o3 true\npartner ann false\ncancel o2 true\nwho o2 none\nplace o6 none\ncancel o0 true\ncancel o6 true\ntrydeliver error order is not out for delivery\nfree ann,bob,cy,eli\nplace o7 none\ntrydeliver error order is not out for delivery\ncancel o5 true\nstatus o0 cancelled\nstatus o1 waiting\nstatus o2 cancelled\nstatus o3 cancelled\nstatus o4 waiting\nstatus o5 cancelled\nstatus o6 cancelled\nstatus o7 waiting\nfree ann,bob,cy,eli"
+  },
+  {
+    "id": "g-014",
+    "level": 2,
+    "name": "Random dispatch run in reach 4",
+    "sample": false,
+    "input": "New 3\nFree\nPlace o0 -2 -3\nPartner ann 14 -15\nPlace o1 6 -17\nPlace o2 -3 7\nTryDeliver o0 -18 -10\nPartner dee 4 -11\nPlace o3 -12 -13\nWho o1\nPlace o4 6 10\nPartner dee -15 -19\nCancel o2\nPartner ann -10 12\nPlace o5 -20 19\nTryPlace o4 0 0\nPlace o6 15 -15\nWho o2\nFree\nPlace o7 5 -16\nPartner bob -20 -2\nTryDeliver o0 18 7\nPlace o8 10 -8\nPlace o9 16 11\nStatus o0\nStatus o1\nStatus o2\nStatus o3\nStatus o4\nStatus o5\nStatus o6\nStatus o7\nStatus o8\nStatus o9\nFree",
+    "expected": "free -\nplace o0 none\npartner ann true\nplace o1 none\nplace o2 none\ntrydeliver error order is not out for delivery\npartner dee true\nplace o3 none\nwho o1 none\nplace o4 none\npartner dee false\ncancel o2 true\npartner ann false\nplace o5 none\ntryplace error order already exists\nplace o6 ann\nwho o2 none\nfree dee\nplace o7 none\npartner bob true\ntrydeliver error order is not out for delivery\nplace o8 none\nplace o9 none\nstatus o0 waiting\nstatus o1 waiting\nstatus o2 cancelled\nstatus o3 waiting\nstatus o4 waiting\nstatus o5 waiting\nstatus o6 assigned\nstatus o7 waiting\nstatus o8 waiting\nstatus o9 waiting\nfree bob,dee"
+  },
+  {
+    "id": "g-015",
+    "level": 2,
+    "name": "Random dispatch run in wider reach 1",
+    "sample": false,
+    "input": "New 15\nFree\nFree\nFree\nFree\nFree\nFree\nFree\nFree\nPartner ann 8 13\nPartner eli -11 14\nFree\nFree\nFree\nFree\nPlace o0 9 2\nTryDeliver o0 18 -15\nStatus o0\nWho o0\nPartner cy 7 5\nPartner cy 5 19\nWho o0\nTryDeliver o0 -3 13\nPlace o1 -9 6\nTryDeliver o1 17 8\nCancel o1\nTryPlace o0 0 0\nFree\nTryPlace o0 0 0\nPlace o2 -11 -2\nTryDeliver o0 -11 20\nPartner ann 12 8\nStatus o0\nStatus o1\nStatus o2\nFree",
+    "expected": "free -\nfree -\nfree -\nfree -\nfree -\nfree -\nfree -\nfree -\npartner ann true\npartner eli true\nfree ann,eli\nfree ann,eli\nfree ann,eli\nfree ann,eli\nplace o0 ann\ntrydeliver ok\nstatus o0 delivered\nwho o0 ann\npartner cy true\npartner cy false\nwho o0 ann\ntrydeliver error order is not out for delivery\nplace o1 eli\ntrydeliver ok\ncancel o1 false\ntryplace error order already exists\nfree ann,cy,eli\ntryplace error order already exists\nplace o2 none\ntrydeliver error order is not out for delivery\npartner ann false\nstatus o0 delivered\nstatus o1 delivered\nstatus o2 waiting\nfree ann,cy,eli"
+  },
+  {
+    "id": "g-016",
+    "level": 2,
+    "name": "Random dispatch run in wider reach 2",
+    "sample": false,
+    "input": "New 15\nFree\nPlace o0 19 -19\nPartner eli -12 18\nCancel o0\nPlace o1 6 14\nTryDeliver o0 8 16\nWho o0\nPlace o2 -14 14\nPlace o3 2 7\nPlace o4 9 -2\nFree\nPlace o5 1 11\nPlace o6 -1 19\nFree\nPlace o7 -14 -3\nTryDeliver o6 -20 5\nPartner ann 11 -3\nPlace o8 -5 0\nPartner cy 15 1\nTryDeliver o1 -1 13\nPlace o9 4 4\nPartner eli -8 -15\nTryDeliver o0 -4 0\nStatus o0\nStatus o1\nStatus o2\nStatus o3\nStatus o4\nStatus o5\nStatus o6\nStatus o7\nStatus o8\nStatus o9\nFree",
+    "expected": "free -\nplace o0 none\npartner eli true\ncancel o0 true\nplace o1 none\ntrydeliver error order is not out for delivery\nwho o0 none\nplace o2 eli\nplace o3 none\nplace o4 none\nfree -\nplace o5 none\nplace o6 none\nfree -\nplace o7 none\ntrydeliver error order is not out for delivery\npartner ann true\nplace o8 none\npartner cy true\ntrydeliver error order is not out for delivery\nplace o9 cy\npartner eli false\ntrydeliver error order is not out for delivery\nstatus o0 cancelled\nstatus o1 waiting\nstatus o2 assigned\nstatus o3 waiting\nstatus o4 assigned\nstatus o5 waiting\nstatus o6 waiting\nstatus o7 waiting\nstatus o8 waiting\nstatus o9 assigned\nfree -"
+  },
+  {
+    "id": "g-017",
+    "level": 2,
+    "name": "Random dispatch run in wider reach 3",
+    "sample": false,
+    "input": "New 15\nFree\nPlace o0 -17 -9\nPlace o1 8 7\nTryDeliver o1 14 7\nPlace o2 -14 17\nCancel o1\nPartner ann -18 9\nPlace o3 2 0\nPartner cy 15 -12\nTryDeliver o0 -3 -2\nFree\nPlace o4 16 2\nPlace o5 -19 14\nStatus o3\nPlace o6 -13 10\nPartner bob -9 -12\nFree\nPartner dee 13 15\nTryDeliver o2 8 -20\nTryPlace o0 0 0\nTryDeliver o3 -7 -7\nTryDeliver o3 6 16\nTryPlace o5 0 0\nStatus o2\nPlace o7 -15 -13\nTryDeliver o1 1 -4\nStatus o0\nStatus o1\nStatus o2\nStatus o3\nStatus o4\nStatus o5\nStatus o6\nStatus o7\nFree",
+    "expected": "free -\nplace o0 none\nplace o1 none\ntrydeliver error order is not out for delivery\nplace o2 none\ncancel o1 true\npartner ann true\nplace o3 none\npartner cy true\ntrydeliver error order is not out for delivery\nfree cy\nplace o4 cy\nplace o5 none\nstatus o3 waiting\nplace o6 none\npartner bob true\nfree -\npartner dee true\ntrydeliver ok\ntryplace error order already exists\ntrydeliver error order is not out for delivery\ntrydeliver error order is not out for delivery\ntryplace error order already exists\nstatus o2 delivered\nplace o7 none\ntrydeliver error order is not out for delivery\nstatus o0 assigned\nstatus o1 cancelled\nstatus o2 delivered\nstatus o3 waiting\nstatus o4 assigned\nstatus o5 waiting\nstatus o6 waiting\nstatus o7 waiting\nfree ann,dee"
+  },
+  {
+    "id": "g-018",
+    "level": 2,
+    "name": "Random dispatch run in wider reach 4",
+    "sample": false,
+    "input": "New 15\nPartner bob -14 -11\nPartner cy 15 -6\nPlace o0 12 -11\nPartner ann 7 -14\nPlace o1 14 -8\nPlace o2 -8 -13\nWho o0\nTryDeliver o0 11 8\nPlace o3 -1 17\nFree\nPlace o4 -10 5\nPlace o5 15 13\nPlace o6 -19 -11\nPartner bob -6 -13\nPartner cy -2 3\nPartner ann -10 -9\nPlace o7 19 -2\nTryDeliver o3 0 -1\nPlace o8 12 17\nPlace o9 -10 6\nPartner bob -6 9\nPartner bob -4 -14\nPlace o10 11 -16\nPlace o11 -16 -14\nStatus o0\nTryDeliver o9 19 9\nPlace o12 -13 -3\nPlace o13 3 16\nStatus o7\nTryDeliver o8 -5 -3\nTryPlace o5 0 0\nPlace o14 -2 16\nStatus o11\nStatus o0\nStatus o1\nStatus o2\nStatus o3\nStatus o4\nStatus o5\nStatus o6\nStatus o7\nStatus o8\nStatus o9\nStatus o10\nStatus o11\nStatus o12\nStatus o13\nStatus o14\nFree",
+    "expected": "partner bob true\npartner cy true\nplace o0 cy\npartner ann true\nplace o1 ann\nplace o2 bob\nwho o0 cy\ntrydeliver ok\nplace o3 none\nfree cy\nplace o4 none\nplace o5 cy\nplace o6 none\npartner bob false\npartner cy false\npartner ann false\nplace o7 none\ntrydeliver error order is not out for delivery\nplace o8 none\nplace o9 none\npartner bob false\npartner bob false\nplace o10 none\nplace o11 none\nstatus o0 delivered\ntrydeliver error order is not out for delivery\nplace o12 none\nplace o13 none\nstatus o7 waiting\ntrydeliver error order is not out for delivery\ntryplace error order already exists\nplace o14 none\nstatus o11 waiting\nstatus o0 delivered\nstatus o1 assigned\nstatus o2 assigned\nstatus o3 waiting\nstatus o4 waiting\nstatus o5 assigned\nstatus o6 waiting\nstatus o7 waiting\nstatus o8 waiting\nstatus o9 waiting\nstatus o10 waiting\nstatus o11 waiting\nstatus o12 waiting\nstatus o13 waiting\nstatus o14 waiting\nfree -"
+  }
+]
