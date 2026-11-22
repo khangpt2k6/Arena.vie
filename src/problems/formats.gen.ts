@@ -236,11 +236,11 @@ export const FORMAT_STARTERS: Record<string, { format: RoundFormat; python: stri
   },
   "morganstanley-two-sum": {
     format: 'coderpad',
-    python: "from typing import List\n\n\n# ---- level 1 ----------------------------------------------------------\ndef twoSum(nums: List[int], target: int) -> List[int]:\n    pass\n\n\n# ---- level 2 ----------------------------------------------------------\ndef threeSum(nums: List[int]) -> List[List[int]]:\n    pass\n\n\n# ---- level 1 ----------------------------------------------------------\nif __name__ == \"__main__\":\n    nums = [4, 11, -2, 9, 7]\n    target = 13\n    print(twoSum(nums, target))\n",
+    python: "from typing import List\n\n\n# ---- level 1 ----------------------------------------------------------\ndef twoSum(nums: List[int], target: int) -> List[int]:\n    pass\n\n\n# ---- level 2 ----------------------------------------------------------\ndef threeSum(nums: List[int]) -> List[List[int]]:\n    pass\n\n\n# ---- level 3 ----------------------------------------------------------\ndef fourSum(nums: List[int], target: int) -> List[List[int]]:\n    pass\n\n\n# ---- level 1 ----------------------------------------------------------\nif __name__ == \"__main__\":\n    nums = [4, 11, -2, 9, 7]\n    target = 13\n    print(twoSum(nums, target))\n",
   },
   "morganstanley-delete-and-earn": {
     format: 'coderpad',
-    python: "from typing import List\n\n\n# ---- level 1 ----------------------------------------------------------\ndef rob(nums: List[int]) -> int:\n    pass\n\n\n# ---- level 2 ----------------------------------------------------------\ndef deleteAndEarn(nums: List[int]) -> int:\n    pass\n\n\n# ---- level 1 ----------------------------------------------------------\nif __name__ == \"__main__\":\n    nums = [5, 1, 2, 9, 3]\n    print(rob(nums))\n",
+    python: "from typing import List\n\n\n# ---- level 1 ----------------------------------------------------------\ndef rob(nums: List[int]) -> int:\n    pass\n\n\n# ---- level 2 ----------------------------------------------------------\ndef deleteAndEarn(nums: List[int]) -> int:\n    pass\n\n\n# ---- level 3 ----------------------------------------------------------\ndef robCircle(nums: List[int]) -> int:\n    pass\n\n\n# ---- level 1 ----------------------------------------------------------\nif __name__ == \"__main__\":\n    nums = [5, 1, 2, 9, 3]\n    print(rob(nums))\n",
   },
   "morganstanley-best-team": {
     format: 'coderpad',

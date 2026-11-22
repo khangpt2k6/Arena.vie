@@ -12,6 +12,13 @@
       "params": [{ "name": "nums", "type": "integer[]" }],
       "returns": "list<list<integer>>",
       "unordered": "deep"
+    },
+    {
+      "kind": "function",
+      "name": "fourSum",
+      "params": [{ "name": "nums", "type": "integer[]" }, { "name": "target", "type": "integer" }],
+      "returns": "list<list<integer>>",
+      "unordered": "deep"
     }
   ]
 }

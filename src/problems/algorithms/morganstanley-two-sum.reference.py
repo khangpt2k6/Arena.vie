@@ -1,5 +1,5 @@
 # Two Sum with one hash map pass, then 3Sum by sorting and walking two
-# pointers inward for every first number.
+# pointers inward for every first number, then 4Sum with two fixed numbers.
 from typing import List
 
 
@@ -43,6 +43,40 @@ class Solution:
             lo += 1
             hi -= 1
             # Skip copies so the same pair is not reported twice.
+            while lo < hi and nums[lo] == nums[lo - 1]:
+                lo += 1
+        return pairs
+
+    # ---- level 3 ----------------------------------------------------------
+    def fourSum(self, nums: List[int], target: int) -> List[List[int]]:
+        nums = sorted(nums)
+        found = []
+        for i in range(len(nums) - 3):
+            if i > 0 and nums[i] == nums[i - 1]:
+                continue  # same first number, same quadruplets
+            for j in range(i + 1, len(nums) - 2):
+                if j > i + 1 and nums[j] == nums[j - 1]:
+                    continue  # same second number under the same first
+                rest = target - nums[i] - nums[j]
+                for c, d in self.pairs_summing(nums, j + 1, rest):
+                    found.append([nums[i], nums[j], c, d])
+        return found
+
+    def pairs_summing(self, nums: List[int], lo: int, goal: int) -> List[List[int]]:
+        # Every distinct pair of values in nums[lo:] that adds up to goal.
+        pairs = []
+        hi = len(nums) - 1
+        while lo < hi:
+            total = nums[lo] + nums[hi]
+            if total < goal:
+                lo += 1
+                continue
+            if total > goal:
+                hi -= 1
+                continue
+            pairs.append([nums[lo], nums[hi]])
+            lo += 1
+            hi -= 1
             while lo < hi and nums[lo] == nums[lo - 1]:
                 lo += 1
         return pairs

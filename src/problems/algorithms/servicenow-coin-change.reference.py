@@ -1,6 +1,7 @@
 # Coin change three ways, all bottom-up so a large amount never recurses:
 # the fewest packs, the number of combinations, and one fewest-pack purchase
-# rebuilt from the same table the first level fills.
+# rebuilt from the same table the first level fills. Then Target Sum, which
+# becomes the combination count with each number used at most once.
 
 
 def _fewest_table(coins, amount):
@@ -48,3 +49,20 @@ class Solution:
                     left -= c
                     break
         return packs
+
+    # ---- level 4 ----------------------------------------------------------
+    def findTargetSumWays(self, nums: List[int], target: int) -> int:
+        # Plus signs on a set P, minus on the rest N: P - N = target and
+        # P + N = total, so P = (total + target) / 2. Count the subsets that
+        # add up to that.
+        total = sum(nums)
+        if abs(target) > total or (total + target) % 2:
+            return 0
+        goal = (total + target) // 2
+        ways = [1] + [0] * goal
+        for x in nums:
+            # Downward, so each number is used at most once. A 0 doubles
+            # every count: +0 and -0 are two different choices.
+            for s in range(goal, x - 1, -1):
+                ways[s] += ways[s - x]
+        return ways[goal]

@@ -15,7 +15,8 @@ oldest first. For each reading, find when the load next went higher.</p>
 (top-level functions in JavaScript). Each level adds one method.</p>
 <p>Level 1 is the next greater element to the right. Level 2 is LeetCode 739
 (how long until the load goes higher). Level 3 is LeetCode 503 (the readings
-repeat every day, so the search wraps around).</p>
+repeat every day, so the search wraps around). Level 4 is LeetCode 1944, the
+same stack on a line of people instead of load readings.</p>
 `
 
 const source = `
@@ -40,24 +41,37 @@ the reports.</p>
 question here) is in Morgan Stanley's all-time list in the <a href="https://github.com/liquidslr/leetcode-company-wise-problems" target="_blank" rel="noreferrer">liquidslr scrape of LeetCode's company tags</a> (October
 2026), and Next Greater Element II (LeetCode 503) is in the <a href="https://github.com/snehasishroy/leetcode-companywise-interview-questions" target="_blank" rel="noreferrer">snehasishroy company-wise snapshot</a>. No dated
 report names either.</p>
+<p>Level 4 is LeetCode 1944, and ServiceNow has asked it directly. In
+<a href="https://www.reddit.com/r/leetcode/comments/1ahw3xz/" target="_blank" rel="noreferrer">an r/leetcode thread</a>
+of February 2024 about ServiceNow's first round for a full time Seattle SWE
+role (0 to 2 years of experience, a 60 minute live HackerRank interview, not
+an online assessment), a candidate who had just sat that round wrote that
+they got a variation of Number of Visible People in a Queue. The first 15
+minutes or so went to their resume, and the question took the rest. They
+did not say how the variation differed.</p>
+<p>PracHub also files it, as
+<a href="https://prachub.com/interview-questions/count-visible-people-to-the-right-2" target="_blank" rel="noreferrer">Count Visible People to the Right</a>,
+a Google question reported on 10 August 2026, and lists ServiceNow among the
+companies that also asked it, with no round or level. The statement and the
+examples here are this version's own.</p>
 `
 
 export const servicenowNextGreater: Problem = {
   slug: 'servicenow-next-greater',
-  title: 'Next Higher Reading, Then Around the Clock',
+  title: 'Next Higher Reading, Around the Clock, Then People in Line',
   difficulty: 'Medium',
-  budgetMinutes: 35,
+  budgetMinutes: 50,
   companies: ['servicenow', 'morganstanley'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Stack', 'Arrays'],
   oopFocus: [
     'Keep the readings still waiting for an answer on a stack instead of scanning forward from each one',
-    'Store indices on the stack, not values, so the same loop can report a value or a distance',
+    'Store indices on the stack, not values, so the same loop can report a value, a distance or a count',
     'Wrap around by walking the array twice, not by copying it',
   ],
   summary:
-    'For each load reading, find the next higher one, then how many minutes until it, then the next higher one when the day wraps around.',
+    'For each load reading, find the next higher one, then how many minutes until it, then the next higher one when the day wraps around, then how many people each person in a line can see.',
   source,
   description,
   functional: true,
@@ -140,6 +154,38 @@ back to the start if needed.</p>
 a second copy of <code>readings</code>?</p>
 `,
     },
+    {
+      level: 4,
+      minutes: 15,
+      title: 'Who can see whom',
+      goal: 'Count the pops, plus the first taller person',
+      description: 'LeetCode 1944: how many people each person in a line can see.',
+      statement: `
+<p>This level leaves the load readings for a line of people, a classic that
+runs on the same stack. <code>heights[i]</code> is the height of person
+<code>i</code>. Everyone faces right, and no two people have the same
+height.</p>
+<p>Person <code>i</code> can see person <code>j</code> to their right
+(<code>i &lt; j</code>) when everyone standing between them is shorter than
+both of them. Two people standing next to each other always see each
+other.</p>
+<p>Implement <code>canSeePersonsCount(heights)</code>. Return an array where
+entry <code>i</code> is how many people person <code>i</code> can see.</p>
+<ul>
+  <li>Only people to the right count, so the last person always gets <code>0</code>.</li>
+  <li>Return an array the same length as <code>heights</code>.</li>
+</ul>
+<!-- examples -->
+<p><strong>Constraints:</strong></p>
+<ul>
+  <li>There are 1 to 10<sup>5</sup> people.</li>
+  <li>Heights are distinct whole numbers from 1 to 10<sup>5</sup>.</li>
+</ul>
+<p><strong>Follow-up:</strong> a hidden case has 8,000 people whose heights
+only fall, then one person taller than all of them. Checking every pair is
+about 32 million steps. Can you do it in O(n)?</p>
+`,
+    },
   ],
   hints: [
     'Level 1: a reading only needs an answer once something higher arrives. Keep the minutes that are still waiting on a stack.',
@@ -148,6 +194,8 @@ a second copy of <code>readings</code>?</p>
     'Each index is pushed once and popped at most once, so the whole thing is O(n) even though there is a loop inside a loop.',
     'Level 2: push indices instead of values. When index j is popped by index i, its answer is i - j.',
     'Level 3: loop i from 0 to 2n - 1 and read readings[i % n]. Push only while i < n. Whatever is still on the stack at the end is a day high and keeps -1.',
+    'Level 4: once someone taller than person i stands to their right, i sees nobody past that person. So walk left to right and keep the people who can still see someone new on the same kind of stack.',
+    'When person j arrives, every shorter person on the stack sees j and is hidden behind j from then on: add 1 to each and pop them. If someone is left on the stack, that taller person sees j over the ones just popped, so add 1 to them as well.',
   ],
   editorial: `
 <h3>Clarify before you write anything</h3>
@@ -156,6 +204,7 @@ a second copy of <code>readings</code>?</p>
   <li><strong>What if nothing is higher?</strong> <code>-1</code> at levels 1 and 3, <code>0</code> at level 2. Safe here because readings are never negative.</li>
   <li><strong>Print or return?</strong> The report says "print". Return the array and offer to print it.</li>
   <li><strong>How big?</strong> Up to 10<sup>5</sup> readings, which rules out the O(n<sup>2</sup>) scan.</li>
+  <li><strong>Level 4: can two people be the same height?</strong> Not here. Ask anyway, because an equal height changes who blocks the view.</li>
 </ul>
 
 <h3>Level 1: the monotonic stack</h3>
@@ -209,10 +258,35 @@ second lap only pops, so each index is still pushed once and popped at most
 once: O(n). What is left on the stack at the end is every copy of the
 highest reading, which correctly keeps <code>-1</code>.</p>
 
+<h3>Level 4: count the pops</h3>
+<pre><code>def canSeePersonsCount(self, heights):
+    answer = [0] * len(heights)
+    waiting = []
+    for i, height in enumerate(heights):
+        while waiting and heights[waiting[-1]] &lt; height:
+            answer[waiting.pop()] += 1
+        if waiting:
+            answer[waiting[-1]] += 1
+        waiting.append(i)
+    return answer</code></pre>
+<p>The stack holds the people who can still see someone new, the ones no
+taller person to their right hides yet. Their heights fall from the bottom
+of the stack to the top, and only shorter people stand between one entry and
+the next. When person <code>j</code> arrives, each shorter person on top sees
+<code>j</code>, because everyone between them is shorter still. They can
+never see past <code>j</code>, so they get one more and leave. The first
+taller person left sees <code>j</code> over the people just popped and
+stays. Everyone below that one is hidden behind it. Each person is pushed
+once and popped at most once: O(n).</p>
+<p>Walking from the right works too. Keep the heights the current person
+could see, pop and count the shorter ones, and add one more if someone taller
+is left. Both versions count the pops, plus the first taller person.</p>
+
 <h3>Complexity</h3>
 <ul>
   <li>Levels 1 and 2: O(n) time, O(n) space for the stack and the answer.</li>
   <li>Level 3: O(n) time (2n steps), O(n) space, no copy of the array.</li>
+  <li>Level 4: O(n) time, O(n) space.</li>
 </ul>
 
 <h3>Common traps</h3>
@@ -222,6 +296,8 @@ highest reading, which correctly keeps <code>-1</code>.</p>
   <li>Level 3: pushing on the second lap too. The answers happen to stay right, but the stack doubles and an interviewer will ask why. The second lap only has to settle what the first lap left behind.</li>
   <li>Level 3: going around more than twice "to be safe", or copying the array three times.</li>
   <li>Calling it O(n<sup>2</sup>) because of the nested loop. Count pushes and pops, not loops.</li>
+  <li>Level 4: forgetting the taller person left on the stack after the pops. They see the newcomer too.</li>
+  <li>Level 4: adding one for every taller person on the stack instead of only the top one. Everyone under the top is hidden behind it.</li>
 </ul>
 
 <h3>Follow-ups the interviewer will reach for</h3>
@@ -230,7 +306,7 @@ highest reading, which correctly keeps <code>-1</code>.</p>
   <li><strong>Two arrays</strong> (LeetCode 496): answer for a subset of the values using a map from value to its next greater.</li>
   <li><strong>Stock span</strong> (LeetCode 901): the same stack fed one price at a time.</li>
   <li><strong>Largest rectangle in a histogram</strong> (LeetCode 84): previous and next smaller bar from two stack passes.</li>
-  <li><strong>Number of visible people in a queue</strong> (LeetCode 1944, also on the ServiceNow list): count the pops.</li>
+  <li><strong>Level 4 with repeated heights</strong> (the PracHub follow-up): an equal height blocks the view past it, so pop on <code>&lt;=</code>. The taller person left on the stack then sees the newcomer only if the last person popped was strictly shorter than the newcomer.</li>
 </ul>
 `,
   starter: { python: starterPython, javascript: starterJavaScript },

@@ -1,4 +1,4 @@
-// One monotonic stack, three questions. The stack holds the indices still
+// One monotonic stack, four questions. The stack holds the indices still
 // waiting for a higher reading, and their readings never increase from the
 // bottom to the top, so each new reading settles a run of them at once.
 
@@ -57,6 +57,27 @@ var nextGreaterCircular = function(readings) {
       answer[waiting.pop()] = value
     }
     if (i < n) waiting.push(i)
+  }
+  return answer
+}
+
+// ---- level 4 ----------------------------------------------------------
+/**
+ * @param {number[]} heights
+ * @return {number[]}
+ */
+var canSeePersonsCount = function(heights) {
+  // The same waiting stack, now of people. Everyone shorter than the newcomer
+  // sees them, and is then hidden behind them for good, so they are popped.
+  // The first taller person left sees the newcomer too.
+  const answer = new Array(heights.length).fill(0)
+  const waiting = []
+  for (let i = 0; i < heights.length; i++) {
+    while (waiting.length && heights[waiting[waiting.length - 1]] < heights[i]) {
+      answer[waiting.pop()] += 1
+    }
+    if (waiting.length) answer[waiting[waiting.length - 1]] += 1
+    waiting.push(i)
   }
   return answer
 }

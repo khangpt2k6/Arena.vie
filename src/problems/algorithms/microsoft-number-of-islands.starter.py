@@ -10,3 +10,7 @@ class Solution:
     # ---- level 3 ----------------------------------------------------------
     def numIslands2(self, m: int, n: int, positions: List[List[int]]) -> List[int]:
         pass
+
+    # ---- level 4 ----------------------------------------------------------
+    def numDistinctIslands(self, grid: List[List[int]]) -> int:
+        pass

@@ -15,3 +15,12 @@ var rob = function(nums) {
 var deleteAndEarn = function(nums) {
 
 };
+
+// ---- level 3 ----------------------------------------------------------
+/**
+ * @param {number[]} nums
+ * @return {number}
+ */
+var robCircle = function(nums) {
+
+};

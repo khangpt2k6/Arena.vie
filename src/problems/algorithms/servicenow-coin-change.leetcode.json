@@ -17,6 +17,12 @@
       "name": "fewestPacks",
       "params": [{ "name": "coins", "type": "integer[]" }, { "name": "amount", "type": "integer" }],
       "returns": "integer[]"
+    },
+    {
+      "kind": "function",
+      "name": "findTargetSumWays",
+      "params": [{ "name": "nums", "type": "integer[]" }, { "name": "target", "type": "integer" }],
+      "returns": "integer"
     }
   ]
 }

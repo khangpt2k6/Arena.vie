@@ -67,7 +67,11 @@ got a grid of houses and empty lots and had to count the delivery partners
 needed, one per connected group of houses: level 1 under another name.</p>
 <p>ServiceNow: LeetCode 200 is at 87.5% on the
 <a href="https://raw.githubusercontent.com/snehasishroy/leetcode-companywise-interview-questions/master/servicenow/all.csv" target="_blank" rel="noreferrer">ServiceNow LeetCode list</a>
-(August 2026 snapshot). No ServiceNow report found names it.</p>
+(August 2026 snapshot). No ServiceNow report found names it. Level 4 is
+LeetCode 694, Number of Distinct Islands. PracHub files it as
+<a href="https://prachub.com/interview-questions/count-island-shapes-up-to-translation-only" target="_blank" rel="noreferrer">Count Island Shapes up to Translation Only</a>,
+an Anduril question reported on 9 September 2026, and lists ServiceNow among
+the companies that also asked it, with no round or level.</p>
 <p>The
 <a href="https://www.1point3acres.com/interview/problems/company/meta" target="_blank" rel="noreferrer">1point3acres Meta question bank</a>
 lists a Number of Islands variant where the grid is reached through an
@@ -93,7 +97,7 @@ export const microsoftNumberOfIslands: Problem = {
     'Keep a running count with union find instead of recounting after every change',
   ],
   summary:
-    'Count the islands in a grid, then find the largest one, then keep the island count as land cells are added one by one.',
+    'Count the islands in a grid, then find the largest one, then keep the island count as land cells are added one by one, then count the different island shapes.',
   source,
   description,
   functional: true,
@@ -179,6 +183,36 @@ of 10,000 cells, with a 500 ms limit. Can you make each addition close to
 O(1)?</p>
 `,
     },
+    {
+      level: 4,
+      minutes: 15,
+      stretch: true,
+      title: 'Different island shapes',
+      goal: 'One flood fill per island, one key per shape',
+      description: 'LeetCode 694: count the distinct island shapes.',
+      statement: `
+<p>Back to a full grid. As in level 2, each cell is the number
+<code>1</code> for land or <code>0</code> for water.</p>
+<p>Two islands have the <strong>same shape</strong> when one can be slid
+onto the other: move it some rows up or down and some columns left or
+right, without turning or flipping it, and its cells land exactly on the
+other island's cells.</p>
+<p>Implement <code>numDistinctIslands(grid)</code>. Return the number of
+different island shapes in the grid.</p>
+<ul>
+  <li>A copy that only matches after a turn or a mirror flip is a different shape.</li>
+  <li>You may change <code>grid</code>.</li>
+</ul>
+<!-- examples -->
+<p><strong>Constraints:</strong></p>
+<ul>
+  <li>The grid has 1 to 50 rows and 1 to 50 columns.</li>
+  <li>Every cell is the number <code>0</code> or <code>1</code>.</li>
+</ul>
+<p><strong>Follow-up:</strong> what would change if turned and flipped
+copies counted as the same shape too?</p>
+`,
+    },
   ],
   hints: [
     'Level 1: scan every cell. When you find land, that is a new island: add one, then flood fill the whole island to water so the scan never counts it again.',
@@ -187,6 +221,8 @@ O(1)?</p>
     'Level 3: recounting is too slow. Keep a count instead. A new land cell adds one island, and each time it touches a different island the two merge, so subtract one.',
     '"Is this neighbour on a different island?" is what union find answers. Give each land cell a parent, and find(cell) follows parents to the island\'s root. Two cells are on the same island when their roots match.',
     'Index the cell at (r, c) as r * n + c, and keep -1 as the parent of water. Skip a position that is already land, or it adds an island that does not exist.',
+    'Level 4: describe each island by its cells measured from the first cell the scan meets. Two islands have the same shape exactly when those offsets match.',
+    'Make the flood fill return the cells it sank. Turn them into offsets, store each island\'s offsets as one hashable key (a frozenset, or a sorted string in JavaScript) in a set, and return the size of the set.',
   ],
   editorial: `
 <h3>Clarify before you write anything</h3>
@@ -195,6 +231,7 @@ O(1)?</p>
   <li><strong>May I change the grid?</strong> Here yes, which lets the grid itself be the visited set. If not, keep a separate boolean grid or a set.</li>
   <li><strong>How big can it get?</strong> 300 by 300 is 90,000 cells. That is the number that rules out recursion in Python.</li>
   <li><strong>Level 3: can a position repeat?</strong> Yes. It must not add an island.</li>
+  <li><strong>Level 4: is a turned or flipped copy the same shape?</strong> No, only a slide is. Ask, because LeetCode 711 counts turns and flips as the same.</li>
 </ul>
 
 <h3>Level 1: one flood fill per island</h3>
@@ -261,10 +298,34 @@ reuse, not a block you copy.</p>
   <li>Path halving (<code>parent[i] = parent[parent[i]]</code>) keeps the trees flat. Add union by rank or size for the textbook bound: O(k * &alpha;(mn)), close to O(1) per addition.</li>
 </ul>
 
+<h3>Level 4: one key per shape</h3>
+<p>Measure every island from the first cell the row by row scan meets. A
+slide keeps the scan order of the cells, so a copy of the same shape is met
+first at the matching cell and gives the same set of offsets, wherever it
+sits. A turned or flipped copy gives a different set. So put each island's
+offsets in a set of shapes and count the set.</p>
+<pre><code>def numDistinctIslands(self, grid):
+    shapes = set()
+    for r in range(len(grid)):
+        for c in range(len(grid[0])):
+            if grid[r][c] == 1:
+                cells = flood(grid, r, c, 1, 0)   # the BFS from level 1, returning the cells
+                shapes.add(frozenset((x - r, y - c) for x, y in cells))
+    return len(shapes)</code></pre>
+<p>The only change to the flood fill is that it hands back the cells it
+sank, and level 2 takes the length of that list. Each cell is visited once
+and becomes one offset, so this is O(m * n) time, plus hashing the keys, and
+O(m * n) space.</p>
+<p>Another common key is the path the fill takes, one letter per move. It
+only works with a mark for every step back. Without them, a column of three
+with a cell beside its bottom and a column of three with a cell beside its
+middle write the same letters. A hidden case holds that pair.</p>
+
 <h3>Complexity</h3>
 <ul>
   <li>Levels 1 and 2: O(m * n) time, O(m * n) extra space in the worst case for the queue or stack.</li>
   <li>Level 3: O(m * n + k * &alpha;(mn)) time with both union find tricks, O(m * n) space.</li>
+  <li>Level 4: O(m * n) time and space.</li>
 </ul>
 
 <h3>Common traps</h3>
@@ -275,13 +336,15 @@ reuse, not a block you copy.</p>
   <li><code>queue.shift()</code> in JavaScript, which is O(n). Walk a head index instead.</li>
   <li>Level 3: indexing a cell as <code>r * m + c</code> instead of <code>r * n + c</code>. It only breaks on grids that are not square.</li>
   <li>Level 3: counting a repeated position as a new island.</li>
+  <li>Level 4: a key made of height, width and cell count. Two different shapes can share all three.</li>
+  <li>Level 4: a path key with no mark for the steps back, as above.</li>
 </ul>
 
 <h3>Follow-ups the interviewer will reach for</h3>
 <ul>
   <li><strong>The grid does not fit in memory.</strong> Read it a row at a time and union the current row with the one above, keeping only two rows of labels. That is how connected components are labelled in images, and the kind of "data bigger than one machine" turn an Azure Storage interviewer likes.</li>
   <li><strong>The grid is split across machines.</strong> Count islands per tile, then merge the islands that touch along the tile borders with a union find over border labels.</li>
-  <li><strong>Distinct island shapes.</strong> LeetCode 694: record each island's cells relative to its first cell, and put that signature in a set.</li>
+  <li><strong>Turns and flips count as the same shape</strong> (LeetCode 711). Build all eight turned and flipped versions of an island, slide each so its smallest cell sits at (0, 0), sort the cells, and keep the smallest of the eight as the key.</li>
   <li><strong>Land can also turn back into water.</strong> Union find cannot split a set. Recount the one island the cell was on, or process the operations in reverse so removals become additions.</li>
 </ul>
 `,

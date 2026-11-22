@@ -1,6 +1,7 @@
 // Coin change three ways, all bottom-up so a large amount never recurses:
 // the fewest packs, the number of combinations, and one fewest-pack purchase
-// rebuilt from the same table the first level fills.
+// rebuilt from the same table the first level fills. Then Target Sum, which
+// becomes the combination count with each number used at most once.
 
 const fewestTable = (coins, amount) => {
   // best[a] = fewest packs that make exactly a, or amount + 1 if none do.
@@ -67,4 +68,27 @@ var fewestPacks = function(coins, amount) {
     }
   }
   return packs
+}
+
+// ---- level 4 ----------------------------------------------------------
+/**
+ * @param {number[]} nums
+ * @param {number} target
+ * @return {number}
+ */
+var findTargetSumWays = function(nums, target) {
+  // Plus signs on a set P, minus on the rest N: P - N = target and
+  // P + N = total, so P = (total + target) / 2. Count the subsets that add up
+  // to that.
+  const total = nums.reduce((sum, x) => sum + x, 0)
+  if (Math.abs(target) > total || (total + target) % 2 !== 0) return 0
+  const goal = (total + target) / 2
+  const ways = new Array(goal + 1).fill(0)
+  ways[0] = 1
+  for (const x of nums) {
+    // Downward, so each number is used at most once. A 0 doubles every
+    // count: +0 and -0 are two different choices.
+    for (let s = goal; s >= x; s--) ways[s] += ways[s - x]
+  }
+  return ways[goal]
 }

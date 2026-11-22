@@ -27,3 +27,13 @@ var countWays = function(coins, amount) {
 var fewestPacks = function(coins, amount) {
 
 };
+
+// ---- level 4 ----------------------------------------------------------
+/**
+ * @param {number[]} nums
+ * @param {number} target
+ * @return {number}
+ */
+var findTargetSumWays = function(nums, target) {
+
+};

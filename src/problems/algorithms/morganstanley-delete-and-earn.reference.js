@@ -1,5 +1,6 @@
 // House Robber with two running totals, then Delete and Earn, which is the
-// same DP run over the values instead of the positions.
+// same DP run over the values instead of the positions, then the same street
+// bent into a circle, which is the row DP run twice.
 
 // ---- level 1 ----------------------------------------------------------
 /**
@@ -31,4 +32,17 @@ var deleteAndEarn = function(nums) {
   const earn = new Array(top + 1).fill(0)
   for (const x of nums) earn[x] += x
   return rob(earn)
+}
+
+// ---- level 3 ----------------------------------------------------------
+/**
+ * @param {number[]} nums
+ * @return {number}
+ */
+var robCircle = function(nums) {
+  // The first and last houses are neighbours now, so at least one of them is
+  // skipped. Solve the row without the last house and the row without the
+  // first, and keep the better one.
+  if (nums.length === 1) return nums[0]
+  return Math.max(rob(nums.slice(0, -1)), rob(nums.slice(1)))
 }

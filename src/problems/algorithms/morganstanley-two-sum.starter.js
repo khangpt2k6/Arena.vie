@@ -16,3 +16,13 @@ var twoSum = function(nums, target) {
 var threeSum = function(nums) {
 
 };
+
+// ---- level 3 ----------------------------------------------------------
+/**
+ * @param {number[]} nums
+ * @param {number} target
+ * @return {number[][]}
+ */
+var fourSum = function(nums, target) {
+
+};

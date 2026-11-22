@@ -9,7 +9,7 @@ import starterPython from './morganstanley-delete-and-earn.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>Two dynamic programming questions where taking one thing rules out its
+<p>Dynamic programming questions where taking one thing rules out its
 neighbours. Implement the following methods in the provided
 <code>Solution</code> class (top-level functions in JavaScript). Each level
 adds one method.</p>
@@ -34,14 +34,19 @@ on Glassdoor (May 2025, read only as a search summary) names a medium DP
 question in the interview next to 3Sum. Level 1 is the standard warm-up for
 level 2, which becomes the same DP once you see it. The statements and the
 examples here are this version's own.</p>
+<p>Level 3 is House Robber II (LeetCode 213). PracHub files it as
+<a href="https://prachub.com/interview-questions/maximize-a-nonadjacent-selection-around-a-circle" target="_blank" rel="noreferrer">Maximize a Nonadjacent Selection around a Circle</a>,
+a Google question reported on 1 October 2026, and lists ServiceNow among the
+companies that also asked it. The page gives no round or level for
+ServiceNow.</p>
 `
 
 export const morganstanleyDeleteAndEarn: Problem = {
   slug: 'morganstanley-delete-and-earn',
-  title: 'House Robber, Then Delete and Earn',
+  title: 'House Robber, Delete and Earn, Then Houses in a Circle',
   difficulty: 'Medium',
-  budgetMinutes: 35,
-  companies: ['morganstanley'],
+  budgetMinutes: 45,
+  companies: ['morganstanley', 'servicenow'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Dynamic programming', 'Arrays', 'Counting'],
@@ -51,7 +56,7 @@ export const morganstanleyDeleteAndEarn: Problem = {
     'Turn a new problem into one you have solved by changing what you index on',
   ],
   summary:
-    'The most you can take from a row when no two neighbours can both be taken (LeetCode 198), then Delete and Earn (LeetCode 740), which is the same DP over values instead of positions.',
+    'The most you can take from a row when no two neighbours can both be taken (LeetCode 198), then Delete and Earn (LeetCode 740), which is the same DP over values instead of positions, then the same street bent into a circle (LeetCode 213).',
   source,
   description,
   functional: true,
@@ -103,12 +108,42 @@ Return the most points you can earn.</p>
 over values up to 10,000. Can you do it in O(n + max value) time?</p>
 `,
     },
+    {
+      level: 3,
+      minutes: 10,
+      title: 'Houses in a circle',
+      goal: 'Break the circle into two rows',
+      description: 'LeetCode 213: the first and last houses are neighbours.',
+      statement: `
+<p>Back to the street of level 1, but it is now a circle: the last house
+stands next to the first one. <code>nums[i]</code> is still the cash in
+house <code>i</code>, and no two neighbouring houses can both be taken. So
+the first and the last house can no longer both be taken.</p>
+<p>Implement <code>robCircle(nums)</code>. Return the most cash you can
+take.</p>
+<ul>
+  <li>With one house there is no neighbour to worry about, so take it.</li>
+  <li>LeetCode 213 calls this <code>rob(nums)</code>. Here it gets its own name, so level 1 keeps <code>rob</code>.</li>
+</ul>
+<!-- examples -->
+<p><strong>Constraints:</strong></p>
+<ul>
+  <li>There are 1 to 100 houses.</li>
+  <li>Every house holds 0 to 1000.</li>
+</ul>
+<p><strong>Follow-up:</strong> hidden cases have 100 houses, so trying every
+subset is out. Can you solve it in O(n) time with what you wrote for
+level 1?</p>
+`,
+    },
   ],
   hints: [
     'Level 1: look at the last house. Either you take it, and then the best you can add is the best answer for the houses up to two before it, or you skip it, and the answer is the best for the houses up to one before.',
     'best[i] = max(best[i - 1], best[i - 2] + nums[i]). You only ever read the last two values, so keep two variables.',
     'Level 2: once you take one x, taking the other copies of x costs nothing more, because the x - 1s and x + 1s are already gone. So decide per value, not per entry.',
     'Let earn[v] be v times the number of copies of v. Choosing values with no two consecutive is exactly level 1 on the array earn[0..max].',
+    'Level 3: the first and last houses cannot both be taken, so every valid choice leaves at least one of them alone. Try each case.',
+    'Leaving the last house alone leaves a plain row, houses 0 to n - 2, and leaving the first alone leaves houses 1 to n - 1. Run level 1 on both and keep the larger. A single house needs its own check.',
   ],
   editorial: `
 <h3>Clarify before you write anything</h3>
@@ -116,6 +151,7 @@ over values up to 10,000. Can you do it in O(n + max value) time?</p>
   <li><strong>Can a value be zero or negative?</strong> Level 1 allows zeros. Negative cash never helps, since you would just skip that house. Ask if it comes up.</li>
   <li><strong>In level 2, do the removed neighbours earn anything?</strong> No. Only the entry you pick earns its value.</li>
   <li><strong>Must you use every entry?</strong> No. You can stop at any time.</li>
+  <li><strong>In level 3, can the circle have one house?</strong> Yes. It has no neighbour, so the answer is that house.</li>
 </ul>
 
 <h3>Level 1: take or skip</h3>
@@ -154,17 +190,33 @@ can be huge but few are distinct, sort the distinct values instead and
 apply the recurrence only between neighbours that differ by exactly 1;
 values with a gap between them do not interact.</p>
 
+<h3>Level 3: break the circle</h3>
+<p>The circle adds one rule: house 0 and house n - 1 cannot both be taken.
+So every valid choice leaves at least one of them alone. If it leaves house
+n - 1 alone, what remains is a plain row, houses 0 to n - 2, and level 1
+solves it. If it leaves house 0 alone, the row is houses 1 to n - 1. The
+answer is the better of the two rows.</p>
+<pre><code>def robCircle(self, nums):
+    if len(nums) == 1:
+        return nums[0]
+    return max(self.rob(nums[:-1]), self.rob(nums[1:]))</code></pre>
+<p>One house needs its own line: both rows are empty then, and would give 0.
+O(n) time. The two slices cost O(n) space. If the interviewer wants O(1),
+run the level 1 loop over an index range instead of a copy.</p>
+
 <h3>Common traps</h3>
 <ul>
   <li>Level 1: greedy choices, such as taking every other house, or always the bigger of two neighbours. <code>[6, 2, 1, 8]</code> needs two skips in a row.</li>
   <li>Level 1: plain recursion without memo is O(2<sup>n</sup>) and times out on the big case.</li>
   <li>Level 2: simulating the game, picking the biggest value first. With <code>[3, 4, 4, 5, 3, 3]</code> that takes the 5 and the 4s are gone, but the best answer takes the 3s and the 5.</li>
   <li>Level 2: running level 1 on the sorted distinct values as if they were neighbours, so 2 and 7 block each other.</li>
+  <li>Level 3: dropping both end houses at once, <code>rob(nums[1:-1])</code>. With <code>[10, 1, 2, 1]</code> that gives 2, but taking the 10 and the 2 gives 12.</li>
+  <li>Level 3: forgetting the single house. Both rows are empty, and the answer comes out 0.</li>
 </ul>
 
 <h3>Follow-ups the interviewer may reach for</h3>
 <ul>
-  <li><strong>The houses stand in a circle.</strong> The first and last are now neighbours. Run level 1 twice, once without the first house and once without the last, and take the larger (LeetCode 213).</li>
+  <li><strong>The houses form a binary tree</strong> (LeetCode 337). A parent and its child cannot both be taken. Each node returns two totals, the best with itself taken and the best without it, and its parent combines its children's pairs.</li>
   <li><strong>Return which houses to take.</strong> Keep the full <code>best</code> array and walk back from the end: house i was taken where <code>best[i] != best[i - 1]</code>.</li>
   <li><strong>Values up to 10<sup>9</sup>.</strong> The earn array no longer fits. Sort the distinct values and run the recurrence over them as described above.</li>
 </ul>

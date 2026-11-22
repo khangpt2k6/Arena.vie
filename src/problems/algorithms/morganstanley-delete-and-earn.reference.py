@@ -1,5 +1,6 @@
 # House Robber with two running totals, then Delete and Earn, which is the
-# same DP run over the values instead of the positions.
+# same DP run over the values instead of the positions, then the same street
+# bent into a circle, which is the row DP run twice.
 from typing import List
 
 
@@ -22,3 +23,12 @@ class Solution:
         for x in nums:
             earn[x] += x
         return self.rob(earn)
+
+    # ---- level 3 ----------------------------------------------------------
+    def robCircle(self, nums: List[int]) -> int:
+        # The first and last houses are neighbours now, so at least one of
+        # them is skipped. Solve the row without the last house and the row
+        # without the first, and keep the better one.
+        if len(nums) == 1:
+            return nums[0]
+        return max(self.rob(nums[:-1]), self.rob(nums[1:]))

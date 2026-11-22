@@ -24,3 +24,12 @@ var waitTime = function(readings) {
 var nextGreaterCircular = function(readings) {
 
 };
+
+// ---- level 4 ----------------------------------------------------------
+/**
+ * @param {number[]} heights
+ * @return {number[]}
+ */
+var canSeePersonsCount = function(heights) {
+
+};

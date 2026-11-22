@@ -26,3 +26,12 @@ var maxAreaOfIsland = function(grid) {
 var numIslands2 = function(m, n, positions) {
 
 };
+
+// ---- level 4 ----------------------------------------------------------
+/**
+ * @param {number[][]} grid
+ * @return {number}
+ */
+var numDistinctIslands = function(grid) {
+
+};

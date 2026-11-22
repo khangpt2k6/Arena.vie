@@ -2,6 +2,7 @@
   "levels": [
     { "kind": "function", "name": "nextGreater", "params": [{ "name": "readings", "type": "integer[]" }], "returns": "integer[]" },
     { "kind": "function", "name": "waitTime", "params": [{ "name": "readings", "type": "integer[]" }], "returns": "integer[]" },
-    { "kind": "function", "name": "nextGreaterCircular", "params": [{ "name": "readings", "type": "integer[]" }], "returns": "integer[]" }
+    { "kind": "function", "name": "nextGreaterCircular", "params": [{ "name": "readings", "type": "integer[]" }], "returns": "integer[]" },
+    { "kind": "function", "name": "canSeePersonsCount", "params": [{ "name": "heights", "type": "integer[]" }], "returns": "integer[]" }
   ]
 }

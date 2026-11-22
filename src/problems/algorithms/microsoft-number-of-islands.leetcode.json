@@ -8,6 +8,7 @@
       "name": "numIslands2",
       "params": [{ "name": "m", "type": "integer" }, { "name": "n", "type": "integer" }, { "name": "positions", "type": "integer[][]" }],
       "returns": "integer[]"
-    }
+    },
+    { "kind": "function", "diagram": { "kind": "grid", "grid": "grid", "shade": { "1": "brand" } }, "name": "numDistinctIslands", "params": [{ "name": "grid", "type": "integer[][]" }], "returns": "integer" }
   ]
 }

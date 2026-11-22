@@ -1,4 +1,4 @@
-# One monotonic stack, three questions. The stack holds the indices still
+# One monotonic stack, four questions. The stack holds the indices still
 # waiting for a higher reading, and their readings never increase from the
 # bottom to the top, so each new reading settles a run of them at once.
 
@@ -39,4 +39,19 @@ class Solution:
                 answer[waiting.pop()] = value
             if i < n:
                 waiting.append(i)
+        return answer
+
+    # ---- level 4 ----------------------------------------------------------
+    def canSeePersonsCount(self, heights: List[int]) -> List[int]:
+        # The same waiting stack, now of people. Everyone shorter than the
+        # newcomer sees them, and is then hidden behind them for good, so they
+        # are popped. The first taller person left sees the newcomer too.
+        answer = [0] * len(heights)
+        waiting = []
+        for i, height in enumerate(heights):
+            while waiting and heights[waiting[-1]] < height:
+                answer[waiting.pop()] += 1
+            if waiting:
+                answer[waiting[-1]] += 1
+            waiting.append(i)
         return answer

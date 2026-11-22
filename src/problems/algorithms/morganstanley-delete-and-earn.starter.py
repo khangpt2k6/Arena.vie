@@ -6,3 +6,7 @@ class Solution:
     # ---- level 2 ----------------------------------------------------------
     def deleteAndEarn(self, nums: List[int]) -> int:
         pass
+
+    # ---- level 3 ----------------------------------------------------------
+    def robCircle(self, nums: List[int]) -> int:
+        pass

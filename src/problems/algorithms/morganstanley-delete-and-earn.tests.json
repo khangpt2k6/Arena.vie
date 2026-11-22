@@ -240,5 +240,188 @@
     "perf": true,
     "timeoutMs": 1000,
     "expected": "61047846"
+  },
+  {
+    "id": "l3-sample-1",
+    "level": 3,
+    "name": "The two ends now touch",
+    "input": "[5,3,1,4]",
+    "sample": true,
+    "explanation": "In a row the best would be 5 + 4 = 9, but the first and last houses now stand next to each other. Without the last house the best is 5 + 1 = 6. Without the first it is 3 + 4 = 7.",
+    "expected": "7"
+  },
+  {
+    "id": "l3-sample-2",
+    "level": 3,
+    "name": "Two big houses that are not neighbours",
+    "input": "[6,2,2,6,2]",
+    "sample": true,
+    "explanation": "Houses 0 and 3 do not touch: houses 1 and 2 stand between them on one side and house 4 on the other. Taking both 6s gives 12.",
+    "expected": "12"
+  },
+  {
+    "id": "l3-sample-3",
+    "level": 3,
+    "name": "Three houses all touch",
+    "input": "[5,9,6]",
+    "sample": true,
+    "explanation": "In a circle of three, every house is next to the other two, so only one can be taken, and the 9 is the best. In a row, 5 + 6 = 11 would have been allowed.",
+    "expected": "9"
+  },
+  {
+    "id": "l3-one",
+    "level": 3,
+    "name": "One house",
+    "input": "[17]",
+    "sample": false,
+    "expected": "17"
+  },
+  {
+    "id": "l3-two",
+    "level": 3,
+    "name": "Two houses",
+    "input": "[7,3]",
+    "sample": false,
+    "expected": "7"
+  },
+  {
+    "id": "l3-zeros",
+    "level": 3,
+    "name": "Empty houses",
+    "input": "[0,0,0]",
+    "sample": false,
+    "expected": "0"
+  },
+  {
+    "id": "l3-even-equal",
+    "level": 3,
+    "name": "Six equal houses",
+    "input": "[5,5,5,5,5,5]",
+    "sample": false,
+    "expected": "15"
+  },
+  {
+    "id": "l3-odd-equal",
+    "level": 3,
+    "name": "Seven equal houses",
+    "input": "[5,5,5,5,5,5,5]",
+    "sample": false,
+    "expected": "15"
+  },
+  {
+    "id": "l3-ends-big",
+    "level": 3,
+    "name": "The two ends hold the most",
+    "input": "[9,1,1,9]",
+    "sample": false,
+    "expected": "10"
+  },
+  {
+    "id": "l3-ends-ten",
+    "level": 3,
+    "name": "Two tens at the ends",
+    "input": "[10,1,1,1,10]",
+    "sample": false,
+    "expected": "11"
+  },
+  {
+    "id": "l3-drop-both-trap",
+    "level": 3,
+    "name": "Dropping both end houses loses the best answer",
+    "input": "[10,1,2,1]",
+    "sample": false,
+    "expected": "12"
+  },
+  {
+    "id": "l3-max-values",
+    "level": 3,
+    "name": "Every house holds 1000",
+    "input": "[1000,1000,1000,1000,1000,1000,1000,1000,1000]",
+    "sample": false,
+    "expected": "4000"
+  },
+  {
+    "id": "l3-random-1",
+    "level": 3,
+    "name": "Random, 4 houses",
+    "input": "[998,583,517,243]",
+    "sample": false,
+    "expected": "1515"
+  },
+  {
+    "id": "l3-random-2",
+    "level": 3,
+    "name": "Random, 6 houses",
+    "input": "[641,393,684,631,37,63]",
+    "sample": false,
+    "expected": "1362"
+  },
+  {
+    "id": "l3-random-3",
+    "level": 3,
+    "name": "Random, 9 houses",
+    "input": "[6,0,2,6,7,7,3,5,4]",
+    "sample": false,
+    "expected": "24"
+  },
+  {
+    "id": "l3-random-4",
+    "level": 3,
+    "name": "Random, 12 houses",
+    "input": "[408,540,267,962,708,720,825,529,482,928,289,344]",
+    "sample": false,
+    "expected": "4023"
+  },
+  {
+    "id": "l3-random-5",
+    "level": 3,
+    "name": "Random, 16 houses",
+    "input": "[140,887,909,400,774,531,961,377,619,708,986,446,612,229,791,648]",
+    "sample": false,
+    "expected": "5792"
+  },
+  {
+    "id": "l3-random-6",
+    "level": 3,
+    "name": "Random, 18 houses",
+    "input": "[8,4,9,3,7,3,9,6,4,0,1,7,5,7,2,2,8,4]",
+    "sample": false,
+    "expected": "59"
+  },
+  {
+    "id": "l3-random-7",
+    "level": 3,
+    "name": "Random, 27 houses",
+    "input": "[778,688,937,403,271,188,550,580,131,747,434,588,223,461,84,586,874,347,329,416,137,719,469,611,576,873,371]",
+    "sample": false,
+    "expected": "7914"
+  },
+  {
+    "id": "l3-random-8",
+    "level": 3,
+    "name": "Random, 40 houses",
+    "input": "[731,814,879,377,424,939,16,409,217,444,697,165,142,285,431,97,288,785,652,124,389,187,987,500,934,290,214,869,892,477,718,243,961,175,764,412,159,187,140,576]",
+    "sample": false,
+    "expected": "11371"
+  },
+  {
+    "id": "l3-perf-random",
+    "level": 3,
+    "name": "100 random houses",
+    "input": "[490,857,678,328,81,119,675,633,439,988,287,79,228,295,88,121,398,249,220,788,602,473,222,963,715,991,356,668,624,995,780,169,656,602,699,880,902,950,417,951,726,661,56,235,494,865,321,930,998,674,70,858,632,434,664,437,728,282,17,481,250,337,1000,249,464,18,213,549,558,427,242,847,834,415,577,604,617,38,393,580,535,579,142,945,615,838,954,674,29,27,713,305,52,992,53,972,424,97,61,204]",
+    "sample": false,
+    "perf": true,
+    "timeoutMs": 2000,
+    "expected": "29322"
+  },
+  {
+    "id": "l3-perf-zigzag",
+    "level": 3,
+    "name": "100 houses, big and small in turn",
+    "input": "[49,1000,18,1000,0,1000,20,1000,17,1000,30,1000,30,1000,13,1000,0,1000,48,1000,12,1000,33,1000,29,1000,36,1000,22,1000,40,1000,0,1000,48,1000,29,1000,24,1000,24,1000,34,1000,3,1000,50,1000,23,1000,48,1000,29,1000,18,1000,46,1000,30,1000,10,1000,2,1000,30,1000,14,1000,30,1000,35,1000,35,1000,49,1000,14,1000,24,1000,38,1000,0,1000,31,1000,21,1000,13,1000,6,1000,2,1000,47,1000,13,1000,44,1000]",
+    "sample": false,
+    "perf": true,
+    "timeoutMs": 2000,
+    "expected": "50000"
   }
 ]
