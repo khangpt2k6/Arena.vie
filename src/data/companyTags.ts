@@ -392,7 +392,8 @@ export const INTERN_RANKING: Partial<Record<CompanyTag, InternPick[]>> = {
     { slug: 'microsoft-merge-intervals', tier: 'possible', why: 'Adobe all time LeetCode list #6, no level' },
   ],
   servicenow: [
-    { slug: 'concert-seat-booking', tier: 'likely', why: 'A ServiceNow technical round: design a concert booking system in OOD, coded live with a question on almost every two lines (candidate report found Nov 2026); BookMyShow LLD in an IC2 round Oct 2026' },
+    { slug: 'concert-seat-booking', tier: 'likely', why: 'A ServiceNow technical round: design a concert booking system in OOD, coded live with a question on almost every two lines (candidate report found Nov 2026); BookMyShow LLD in an IC2 round Oct 2026; FastPrep tags a movie ticket booking LLD (seat holds that expire, then confirm) for ServiceNow, Oct and Nov 2026' },
+    { slug: 'state-vending-machine', tier: 'likely', why: "PracHub's ServiceNow SWE intern 2027 article (Aug 2026): a vending machine OOD prompt in a recent intern loop, no visible test cases; also in PracHub's SWE guide and Glassdoor's internship questions" },
     { slug: 'servicenow-delivery-dispatch', tier: 'likely', why: 'Food delivery LLD (entities, status transitions, assigning partners) in an IC2 round 2026; Domino\'s delivery assignment under a 30 minute limit in an older IC1/IC2 round' },
     { slug: 'servicenow-incident-queue', tier: 'possible', why: "ServiceNow's own product: incident routing to the right team was a Staff design round Feb 2026; this is the intern sized LLD version" },
     { slug: 'servicenow-loan-emi', tier: 'possible', why: "PracHub's ServiceNow SWE guide (Oct 2026): a candidate-reported onsite LLD, loan management with monthly EMIs and advance payment adjustments; no level or date" },
@@ -414,6 +415,10 @@ export const INTERN_RANKING: Partial<Record<CompanyTag, InternPick[]>> = {
     { slug: 'microsoft-stock-trading', tier: 'possible', why: 'A stock trading variation in an IC2 first round, Aug 2025' },
     { slug: 'meta-valid-palindrome', tier: 'possible', why: 'Palindrome check in an ASE online assessment, Hyderabad, Nov 2024' },
     { slug: 'microsoft-linked-list', tier: 'possible', why: 'ASE Hyderabad Feb 2026: implement a linked list; linked list questions in IC2 rounds 2025 and India intern rounds 2025 to 2026' },
+    { slug: 'gemini-net-flow-windows', tier: 'possible', why: 'FastPrep: Subarray Sum Equals K told as a long story in round 2 of an IC3 loop, Bengaluru, last seen Nov 2026' },
+    { slug: 'microsoft-external-sort', tier: 'possible', why: "PracHub's ServiceNow SWE guide (Oct 2026): merge N sorted arrays in O(K log N), a candidate-reported onsite prompt (level 1)" },
+    { slug: 'quiz-event-loop-basics', tier: 'possible', why: "PracHub's SWE guide asks for the JavaScript event loop (microtasks before macrotasks); the intern 2027 article reports JavaScript questions in a later intern round" },
+    { slug: 'quiz-event-loop-nested', tier: 'possible', why: 'Same event loop prompt, with nested promises and timers' },
     { slug: 'microsoft-number-of-islands', tier: 'possible', why: '87.5% on the ServiceNow LeetCode list; no report names it' },
   ],
   decagon: [

@@ -7,7 +7,7 @@ export const quizEventLoopBasics: Problem = defineQuiz({
   title: 'Output: sync, microtask, macrotask',
   difficulty: 'Easy',
   budgetMinutes: 5,
-  companies: ['hubspot'],
+  companies: ['hubspot', 'servicenow'],
   category: 'javascript',
   group: 'javascript',
   topic: 'the event loop: synchronous code, microtasks and timers',

@@ -7,7 +7,7 @@ export const quizEventLoopNested: Problem = defineQuiz({
   title: 'Output: nested tasks and microtasks',
   difficulty: 'Hard',
   budgetMinutes: 15,
-  companies: ['hubspot'],
+  companies: ['hubspot', 'servicenow'],
   category: 'javascript',
   group: 'javascript',
   topic: 'the event loop: microtasks queued inside timers and timers queued inside microtasks',

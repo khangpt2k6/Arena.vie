@@ -34,6 +34,11 @@ question by itself. Levels 2 and 3 are the two follow-ups that question
 usually leads to: what to do when not every run fits in one merge, and how to
 make fewer, longer runs to begin with. Expect to talk through the disk side
 out loud as well as code. The editorial covers what to say.</p>
+<p>ServiceNow: <a href="https://prachub.com/interview-guide/servicenow-software-engineer-interview-questions-guide-2026" target="_blank" rel="noreferrer">PracHub's ServiceNow Software Engineer guide</a>
+(updated October 2026) lists a candidate-reported onsite prompt: merge N
+sorted arrays of different sizes into one sorted array with a heap, in
+O(K log N) for K values in total. That is level 1 here. The guide gives no
+level or date for the report.</p>
 `
 
 export const microsoftExternalSort: Problem = {
@@ -41,7 +46,7 @@ export const microsoftExternalSort: Problem = {
   title: 'External Sort: Merge Runs That Do Not Fit in Memory',
   difficulty: 'Medium',
   budgetMinutes: 45,
-  companies: ['microsoft'],
+  companies: ['microsoft', 'servicenow'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Heap', 'Sorting', 'Greedy', 'External memory'],

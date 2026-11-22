@@ -42,6 +42,12 @@ lists Subarray Sum Equals K with 3 reports from March to August 2026, in
 phone screens and onsites, with no level given. It ranks eighth on
 LeetCode's all-time Meta list (as mirrored in the
 <a href="https://github.com/liquidslr/leetcode-company-wise-problems/tree/main/Meta" target="_blank" rel="noreferrer">liquidslr lists</a>).</p>
+<p>ServiceNow: <a href="https://www.fastprep.io/problems/service-now-subarray-sum-equals-k" target="_blank" rel="noreferrer">FastPrep</a>
+lists Subarray Sum Equals K as a ServiceNow onsite question (one report, last
+seen November 2026). In round 2 of a Senior Software Engineer (IC3) loop in
+Bengaluru, the interviewer told a long story that came down to counting the
+subarrays whose sum equals a target, and the candidate matched it to
+LeetCode 560. The story itself was not shared.</p>
 `
 
 export const geminiNetFlowWindows: Problem = {
@@ -49,7 +55,7 @@ export const geminiNetFlowWindows: Problem = {
   title: 'Net Flow Windows',
   difficulty: 'Medium',
   budgetMinutes: 30,
-  companies: ['gemini', 'meta'],
+  companies: ['gemini', 'meta', 'servicenow'],
   category: 'algorithm',
   group: 'algorithms',
   topics: ['Arrays', 'Prefix sums', 'Hashing'],

@@ -22,7 +22,6 @@ export const ADVANCED: ReadonlySet<string> = new Set([
   'builder-http-request',
   'middleware-pipeline',
   'event-bus',
-  'state-vending-machine',
   // Senior leaning object design
   'atm-cash-dispenser',
   'money-value-object',
