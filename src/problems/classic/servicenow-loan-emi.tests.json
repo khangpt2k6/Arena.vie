@@ -1,0 +1,2161 @@
+[
+  {
+    "id": "ex-loan-api",
+    "level": 1,
+    "name": "Quote, open, pay twice",
+    "sample": true,
+    "input": "New\nQuote 1200000 1200 12\nQuote 1200000 1200 24\nOpen L1 ann 1200000 1200 12\nPay L1\nBalance L1\nInterest L1\nPay L1\nBalance L1\nLoans ann",
+    "expected": "quote 106619\nquote 56488\nopen L1 106619\npay L1 106619 left 11\nbalance L1 1105381\ninterest L1 12000\npay L1 106619 left 10\nbalance L1 1009816\nloans ann L1",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Quote 1200000 1200 12",
+        "out": [
+          "quote 106619"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "quote",
+            "args": [
+              "1200000",
+              "1200",
+              "12"
+            ],
+            "returns": "106619"
+          }
+        ]
+      },
+      {
+        "cmd": "Quote 1200000 1200 24",
+        "out": [
+          "quote 56488"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "quote",
+            "args": [
+              "1200000",
+              "1200",
+              "24"
+            ],
+            "returns": "56488"
+          }
+        ]
+      },
+      {
+        "cmd": "Open L1 ann 1200000 1200 12",
+        "out": [
+          "open L1 106619"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "open_loan",
+            "args": [
+              "'L1'",
+              "'ann'",
+              "1200000",
+              "1200",
+              "12"
+            ],
+            "returns": "106619"
+          }
+        ]
+      },
+      {
+        "cmd": "Pay L1",
+        "out": [
+          "pay L1 106619 left 11"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "pay",
+            "args": [
+              "'L1'"
+            ],
+            "returns": "106619"
+          },
+          {
+            "target": "LoanDesk",
+            "method": "installments_left",
+            "args": [
+              "'L1'"
+            ],
+            "returns": "11"
+          }
+        ]
+      },
+      {
+        "cmd": "Balance L1",
+        "out": [
+          "balance L1 1105381"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "balance",
+            "args": [
+              "'L1'"
+            ],
+            "returns": "1105381"
+          }
+        ]
+      },
+      {
+        "cmd": "Interest L1",
+        "out": [
+          "interest L1 12000"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "interest_paid",
+            "args": [
+              "'L1'"
+            ],
+            "returns": "12000"
+          }
+        ]
+      },
+      {
+        "cmd": "Pay L1",
+        "out": [
+          "pay L1 106619 left 10"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "pay",
+            "args": [
+              "'L1'"
+            ],
+            "returns": "106619"
+          },
+          {
+            "target": "LoanDesk",
+            "method": "installments_left",
+            "args": [
+              "'L1'"
+            ],
+            "returns": "10"
+          }
+        ]
+      },
+      {
+        "cmd": "Balance L1",
+        "out": [
+          "balance L1 1009816"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "balance",
+            "args": [
+              "'L1'"
+            ],
+            "returns": "1009816"
+          }
+        ]
+      },
+      {
+        "cmd": "Loans ann",
+        "out": [
+          "loans ann L1"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "loans_of",
+            "args": [
+              "'ann'"
+            ],
+            "returns": "['L1']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ex-zero-rate",
+    "level": 1,
+    "name": "A zero rate loan, the last installment absorbs the rounding",
+    "sample": true,
+    "input": "New\nOpen L1 bob 100000 0 3\nPay L1\nPay L1\nPay L1\nTryPay L1\nBalance L1\nLoans bob",
+    "expected": "open L1 33333\npay L1 33333 left 2\npay L1 33333 left 1\npay L1 33334 left 0\ntrypay error loan is closed\nbalance L1 0\nloans bob -",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Open L1 bob 100000 0 3",
+        "out": [
+          "open L1 33333"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "open_loan",
+            "args": [
+              "'L1'",
+              "'bob'",
+              "100000",
+              "0",
+              "3"
+            ],
+            "returns": "33333"
+          }
+        ]
+      },
+      {
+        "cmd": "Pay L1",
+        "out": [
+          "pay L1 33333 left 2"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "pay",
+            "args": [
+              "'L1'"
+            ],
+            "returns": "33333"
+          },
+          {
+            "target": "LoanDesk",
+            "method": "installments_left",
+            "args": [
+              "'L1'"
+            ],
+            "returns": "2"
+          }
+        ]
+      },
+      {
+        "cmd": "Pay L1",
+        "out": [
+          "pay L1 33333 left 1"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "pay",
+            "args": [
+              "'L1'"
+            ],
+            "returns": "33333"
+          },
+          {
+            "target": "LoanDesk",
+            "method": "installments_left",
+            "args": [
+              "'L1'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Pay L1",
+        "out": [
+          "pay L1 33334 left 0"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "pay",
+            "args": [
+              "'L1'"
+            ],
+            "returns": "33334"
+          },
+          {
+            "target": "LoanDesk",
+            "method": "installments_left",
+            "args": [
+              "'L1'"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "TryPay L1",
+        "out": [
+          "trypay error loan is closed"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Balance L1",
+        "out": [
+          "balance L1 0"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "balance",
+            "args": [
+              "'L1'"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Loans bob",
+        "out": [
+          "loans bob -"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "loans_of",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ex-errors",
+    "level": 1,
+    "name": "The two checks: a reused id and bad terms",
+    "sample": true,
+    "input": "New\nOpen L1 ann 500000 850 6\nTryOpen L1 bob 100000 850 6\nTryOpen L2 bob 0 850 6\nTryOpen L2 bob 100000 -50 6\nTryOpen L2 bob 100000 850 0\nTryOpen L2 bob 100000 850 6\nLoans bob\nLoans ann",
+    "expected": "open L1 85411\ntryopen error loan already exists\ntryopen error invalid loan terms\ntryopen error invalid loan terms\ntryopen error invalid loan terms\ntryopen ok\nloans bob L2\nloans ann L1",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Open L1 ann 500000 850 6",
+        "out": [
+          "open L1 85411"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "open_loan",
+            "args": [
+              "'L1'",
+              "'ann'",
+              "500000",
+              "850",
+              "6"
+            ],
+            "returns": "85411"
+          }
+        ]
+      },
+      {
+        "cmd": "TryOpen L1 bob 100000 850 6",
+        "out": [
+          "tryopen error loan already exists"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "TryOpen L2 bob 0 850 6",
+        "out": [
+          "tryopen error invalid loan terms"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "TryOpen L2 bob 100000 -50 6",
+        "out": [
+          "tryopen error invalid loan terms"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "TryOpen L2 bob 100000 850 0",
+        "out": [
+          "tryopen error invalid loan terms"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "TryOpen L2 bob 100000 850 6",
+        "out": [
+          "tryopen ok"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "open_loan",
+            "args": [
+              "'L2'",
+              "'bob'",
+              "100000",
+              "850",
+              "6"
+            ],
+            "returns": "17082"
+          }
+        ]
+      },
+      {
+        "cmd": "Loans bob",
+        "out": [
+          "loans bob L2"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "loans_of",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "['L2']"
+          }
+        ]
+      },
+      {
+        "cmd": "Loans ann",
+        "out": [
+          "loans ann L1"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "loans_of",
+            "args": [
+              "'ann'"
+            ],
+            "returns": "['L1']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "lo-one-month",
+    "level": 1,
+    "name": "One month: the only installment is principal plus a month of interest",
+    "sample": false,
+    "input": "New\nOpen L9 cyd 2500000 1800 1\nPay L9\nInterest L9\nBalance L9\nLoans cyd",
+    "expected": "open L9 2537500\npay L9 2537500 left 0\ninterest L9 37500\nbalance L9 0\nloans cyd -",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Open L9 cyd 2500000 1800 1",
+        "out": [
+          "open L9 2537500"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "open_loan",
+            "args": [
+              "'L9'",
+              "'cyd'",
+              "2500000",
+              "1800",
+              "1"
+            ],
+            "returns": "2537500"
+          }
+        ]
+      },
+      {
+        "cmd": "Pay L9",
+        "out": [
+          "pay L9 2537500 left 0"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "pay",
+            "args": [
+              "'L9'"
+            ],
+            "returns": "2537500"
+          },
+          {
+            "target": "LoanDesk",
+            "method": "installments_left",
+            "args": [
+              "'L9'"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Interest L9",
+        "out": [
+          "interest L9 37500"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "interest_paid",
+            "args": [
+              "'L9'"
+            ],
+            "returns": "37500"
+          }
+        ]
+      },
+      {
+        "cmd": "Balance L9",
+        "out": [
+          "balance L9 0"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "balance",
+            "args": [
+              "'L9'"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Loans cyd",
+        "out": [
+          "loans cyd -"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "loans_of",
+            "args": [
+              "'cyd'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "lo-two-customers",
+    "level": 1,
+    "name": "Two customers, loans close in a different order than they opened",
+    "sample": false,
+    "input": "New\nOpen A1 ann 30000 1200 2\nOpen B1 bob 80000 600 4\nOpen A2 ann 45000 0 2\nLoans ann\nPay A1\nPay A1\nLoans ann\nPay B1\nBalance B1\nInterest B1\nPay A2\nPay A2\nLoans ann\nLoans bob\nTryPay A1",
+    "expected": "open A1 15225\nopen B1 20251\nopen A2 22500\nloans ann A1,A2\npay A1 15225 left 1\npay A1 15226 left 0\nloans ann A2\npay B1 20251 left 3\nbalance B1 60149\ninterest B1 400\npay A2 22500 left 1\npay A2 22500 left 0\nloans ann -\nloans bob B1\ntrypay error loan is closed",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Open A1 ann 30000 1200 2",
+        "out": [
+          "open A1 15225"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "open_loan",
+            "args": [
+              "'A1'",
+              "'ann'",
+              "30000",
+              "1200",
+              "2"
+            ],
+            "returns": "15225"
+          }
+        ]
+      },
+      {
+        "cmd": "Open B1 bob 80000 600 4",
+        "out": [
+          "open B1 20251"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "open_loan",
+            "args": [
+              "'B1'",
+              "'bob'",
+              "80000",
+              "600",
+              "4"
+            ],
+            "returns": "20251"
+          }
+        ]
+      },
+      {
+        "cmd": "Open A2 ann 45000 0 2",
+        "out": [
+          "open A2 22500"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "open_loan",
+            "args": [
+              "'A2'",
+              "'ann'",
+              "45000",
+              "0",
+              "2"
+            ],
+            "returns": "22500"
+          }
+        ]
+      },
+      {
+        "cmd": "Loans ann",
+        "out": [
+          "loans ann A1,A2"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "loans_of",
+            "args": [
+              "'ann'"
+            ],
+            "returns": "['A1', 'A2']"
+          }
+        ]
+      },
+      {
+        "cmd": "Pay A1",
+        "out": [
+          "pay A1 15225 left 1"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "pay",
+            "args": [
+              "'A1'"
+            ],
+            "returns": "15225"
+          },
+          {
+            "target": "LoanDesk",
+            "method": "installments_left",
+            "args": [
+              "'A1'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Pay A1",
+        "out": [
+          "pay A1 15226 left 0"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "pay",
+            "args": [
+              "'A1'"
+            ],
+            "returns": "15226"
+          },
+          {
+            "target": "LoanDesk",
+            "method": "installments_left",
+            "args": [
+              "'A1'"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Loans ann",
+        "out": [
+          "loans ann A2"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "loans_of",
+            "args": [
+              "'ann'"
+            ],
+            "returns": "['A2']"
+          }
+        ]
+      },
+      {
+        "cmd": "Pay B1",
+        "out": [
+          "pay B1 20251 left 3"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "pay",
+            "args": [
+              "'B1'"
+            ],
+            "returns": "20251"
+          },
+          {
+            "target": "LoanDesk",
+            "method": "installments_left",
+            "args": [
+              "'B1'"
+            ],
+            "returns": "3"
+          }
+        ]
+      },
+      {
+        "cmd": "Balance B1",
+        "out": [
+          "balance B1 60149"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "balance",
+            "args": [
+              "'B1'"
+            ],
+            "returns": "60149"
+          }
+        ]
+      },
+      {
+        "cmd": "Interest B1",
+        "out": [
+          "interest B1 400"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "interest_paid",
+            "args": [
+              "'B1'"
+            ],
+            "returns": "400"
+          }
+        ]
+      },
+      {
+        "cmd": "Pay A2",
+        "out": [
+          "pay A2 22500 left 1"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "pay",
+            "args": [
+              "'A2'"
+            ],
+            "returns": "22500"
+          },
+          {
+            "target": "LoanDesk",
+            "method": "installments_left",
+            "args": [
+              "'A2'"
+            ],
+            "returns": "1"
+          }
+        ]
+      },
+      {
+        "cmd": "Pay A2",
+        "out": [
+          "pay A2 22500 left 0"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "pay",
+            "args": [
+              "'A2'"
+            ],
+            "returns": "22500"
+          },
+          {
+            "target": "LoanDesk",
+            "method": "installments_left",
+            "args": [
+              "'A2'"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Loans ann",
+        "out": [
+          "loans ann -"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "loans_of",
+            "args": [
+              "'ann'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Loans bob",
+        "out": [
+          "loans bob B1"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "loans_of",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "['B1']"
+          }
+        ]
+      },
+      {
+        "cmd": "TryPay A1",
+        "out": [
+          "trypay error loan is closed"
+        ],
+        "calls": []
+      }
+    ]
+  },
+  {
+    "id": "lo-long-loan",
+    "level": 1,
+    "name": "Ten years at 24 percent",
+    "sample": false,
+    "input": "New\nQuote 5000000 2400 120\nOpen L1 dev 5000000 2400 120\nPay L1\nPay L1\nPay L1\nBalance L1\nInterest L1\nLoans dev",
+    "expected": "quote 110240\nopen L1 110240\npay L1 110240 left 119\npay L1 110240 left 118\npay L1 110240 left 117\nbalance L1 4968661\ninterest L1 299381\nloans dev L1",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Quote 5000000 2400 120",
+        "out": [
+          "quote 110240"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "quote",
+            "args": [
+              "5000000",
+              "2400",
+              "120"
+            ],
+            "returns": "110240"
+          }
+        ]
+      },
+      {
+        "cmd": "Open L1 dev 5000000 2400 120",
+        "out": [
+          "open L1 110240"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "open_loan",
+            "args": [
+              "'L1'",
+              "'dev'",
+              "5000000",
+              "2400",
+              "120"
+            ],
+            "returns": "110240"
+          }
+        ]
+      },
+      {
+        "cmd": "Pay L1",
+        "out": [
+          "pay L1 110240 left 119"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "pay",
+            "args": [
+              "'L1'"
+            ],
+            "returns": "110240"
+          },
+          {
+            "target": "LoanDesk",
+            "method": "installments_left",
+            "args": [
+              "'L1'"
+            ],
+            "returns": "119"
+          }
+        ]
+      },
+      {
+        "cmd": "Pay L1",
+        "out": [
+          "pay L1 110240 left 118"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "pay",
+            "args": [
+              "'L1'"
+            ],
+            "returns": "110240"
+          },
+          {
+            "target": "LoanDesk",
+            "method": "installments_left",
+            "args": [
+              "'L1'"
+            ],
+            "returns": "118"
+          }
+        ]
+      },
+      {
+        "cmd": "Pay L1",
+        "out": [
+          "pay L1 110240 left 117"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "pay",
+            "args": [
+              "'L1'"
+            ],
+            "returns": "110240"
+          },
+          {
+            "target": "LoanDesk",
+            "method": "installments_left",
+            "args": [
+              "'L1'"
+            ],
+            "returns": "117"
+          }
+        ]
+      },
+      {
+        "cmd": "Balance L1",
+        "out": [
+          "balance L1 4968661"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "balance",
+            "args": [
+              "'L1'"
+            ],
+            "returns": "4968661"
+          }
+        ]
+      },
+      {
+        "cmd": "Interest L1",
+        "out": [
+          "interest L1 299381"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "interest_paid",
+            "args": [
+              "'L1'"
+            ],
+            "returns": "299381"
+          }
+        ]
+      },
+      {
+        "cmd": "Loans dev",
+        "out": [
+          "loans dev L1"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "loans_of",
+            "args": [
+              "'dev'"
+            ],
+            "returns": "['L1']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ex-prepay",
+    "level": 2,
+    "name": "Prepay twice: first keep the tenure, then keep the EMI",
+    "sample": true,
+    "input": "New\nOpen L1 ann 1200000 1200 12\nPay L1\nPay L1\nPrepay L1 300000 tenure\nPay L1\nPrepay L1 200000 emi\nPay L1\nBalance L1",
+    "expected": "open L1 106619\npay L1 106619 left 11\npay L1 106619 left 10\nprepay L1 300000 emi 74944 left 10\npay L1 74944 left 9\nprepay L1 200000 emi 74944 left 7\npay L1 74944 left 6\nbalance L1 371446",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Open L1 ann 1200000 1200 12",
+        "out": [
+          "open L1 106619"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "open_loan",
+            "args": [
+              "'L1'",
+              "'ann'",
+              "1200000",
+              "1200",
+              "12"
+            ],
+            "returns": "106619"
+          }
+        ]
+      },
+      {
+        "cmd": "Pay L1",
+        "out": [
+          "pay L1 106619 left 11"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "pay",
+            "args": [
+              "'L1'"
+            ],
+            "returns": "106619"
+          },
+          {
+            "target": "LoanDesk",
+            "method": "installments_left",
+            "args": [
+              "'L1'"
+            ],
+            "returns": "11"
+          }
+        ]
+      },
+      {
+        "cmd": "Pay L1",
+        "out": [
+          "pay L1 106619 left 10"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "pay",
+            "args": [
+              "'L1'"
+            ],
+            "returns": "106619"
+          },
+          {
+            "target": "LoanDesk",
+            "method": "installments_left",
+            "args": [
+              "'L1'"
+            ],
+            "returns": "10"
+          }
+        ]
+      },
+      {
+        "cmd": "Prepay L1 300000 tenure",
+        "out": [
+          "prepay L1 300000 emi 74944 left 10"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "prepay",
+            "args": [
+              "'L1'",
+              "300000",
+              "'tenure'"
+            ],
+            "returns": "300000"
+          },
+          {
+            "target": "LoanDesk",
+            "method": "emi",
+            "args": [
+              "'L1'"
+            ],
+            "returns": "74944"
+          },
+          {
+            "target": "LoanDesk",
+            "method": "installments_left",
+            "args": [
+              "'L1'"
+            ],
+            "returns": "10"
+          }
+        ]
+      },
+      {
+        "cmd": "Pay L1",
+        "out": [
+          "pay L1 74944 left 9"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "pay",
+            "args": [
+              "'L1'"
+            ],
+            "returns": "74944"
+          },
+          {
+            "target": "LoanDesk",
+            "method": "installments_left",
+            "args": [
+              "'L1'"
+            ],
+            "returns": "9"
+          }
+        ]
+      },
+      {
+        "cmd": "Prepay L1 200000 emi",
+        "out": [
+          "prepay L1 200000 emi 74944 left 7"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "prepay",
+            "args": [
+              "'L1'",
+              "200000",
+              "'emi'"
+            ],
+            "returns": "200000"
+          },
+          {
+            "target": "LoanDesk",
+            "method": "emi",
+            "args": [
+              "'L1'"
+            ],
+            "returns": "74944"
+          },
+          {
+            "target": "LoanDesk",
+            "method": "installments_left",
+            "args": [
+              "'L1'"
+            ],
+            "returns": "7"
+          }
+        ]
+      },
+      {
+        "cmd": "Pay L1",
+        "out": [
+          "pay L1 74944 left 6"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "pay",
+            "args": [
+              "'L1'"
+            ],
+            "returns": "74944"
+          },
+          {
+            "target": "LoanDesk",
+            "method": "installments_left",
+            "args": [
+              "'L1'"
+            ],
+            "returns": "6"
+          }
+        ]
+      },
+      {
+        "cmd": "Balance L1",
+        "out": [
+          "balance L1 371446"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "balance",
+            "args": [
+              "'L1'"
+            ],
+            "returns": "371446"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ex-prepay-payoff",
+    "level": 2,
+    "name": "A prepayment bigger than the balance closes the loan",
+    "sample": true,
+    "input": "New\nOpen L1 bob 400000 900 6\nPay L1\nTryPrepay L1 0 tenure\nPrepay L1 999999 emi\nTryPay L1\nTryPrepay L1 500 emi\nLoans bob\nInterest L1",
+    "expected": "open L1 68428\npay L1 68428 left 5\ntryprepay error amount must be positive\nprepay L1 334572 emi 68428 left 0\ntrypay error loan is closed\ntryprepay error loan is closed\nloans bob -\ninterest L1 3000",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Open L1 bob 400000 900 6",
+        "out": [
+          "open L1 68428"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "open_loan",
+            "args": [
+              "'L1'",
+              "'bob'",
+              "400000",
+              "900",
+              "6"
+            ],
+            "returns": "68428"
+          }
+        ]
+      },
+      {
+        "cmd": "Pay L1",
+        "out": [
+          "pay L1 68428 left 5"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "pay",
+            "args": [
+              "'L1'"
+            ],
+            "returns": "68428"
+          },
+          {
+            "target": "LoanDesk",
+            "method": "installments_left",
+            "args": [
+              "'L1'"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "TryPrepay L1 0 tenure",
+        "out": [
+          "tryprepay error amount must be positive"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Prepay L1 999999 emi",
+        "out": [
+          "prepay L1 334572 emi 68428 left 0"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "prepay",
+            "args": [
+              "'L1'",
+              "999999",
+              "'emi'"
+            ],
+            "returns": "334572"
+          },
+          {
+            "target": "LoanDesk",
+            "method": "emi",
+            "args": [
+              "'L1'"
+            ],
+            "returns": "68428"
+          },
+          {
+            "target": "LoanDesk",
+            "method": "installments_left",
+            "args": [
+              "'L1'"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "TryPay L1",
+        "out": [
+          "trypay error loan is closed"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "TryPrepay L1 500 emi",
+        "out": [
+          "tryprepay error loan is closed"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Loans bob",
+        "out": [
+          "loans bob -"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "loans_of",
+            "args": [
+              "'bob'"
+            ],
+            "returns": "[]"
+          }
+        ]
+      },
+      {
+        "cmd": "Interest L1",
+        "out": [
+          "interest L1 3000"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "interest_paid",
+            "args": [
+              "'L1'"
+            ],
+            "returns": "3000"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "lo-prepay-zero-rate",
+    "level": 2,
+    "name": "Both modes on a zero rate loan",
+    "sample": false,
+    "input": "New\nOpen Z1 cyd 120000 0 12\nPay Z1\nPrepay Z1 30000 emi\nPrepay Z1 20000 tenure\nPay Z1\nBalance Z1",
+    "expected": "open Z1 10000\npay Z1 10000 left 11\nprepay Z1 30000 emi 10000 left 8\nprepay Z1 20000 emi 7500 left 8\npay Z1 7500 left 7\nbalance Z1 52500",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Open Z1 cyd 120000 0 12",
+        "out": [
+          "open Z1 10000"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "open_loan",
+            "args": [
+              "'Z1'",
+              "'cyd'",
+              "120000",
+              "0",
+              "12"
+            ],
+            "returns": "10000"
+          }
+        ]
+      },
+      {
+        "cmd": "Pay Z1",
+        "out": [
+          "pay Z1 10000 left 11"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "pay",
+            "args": [
+              "'Z1'"
+            ],
+            "returns": "10000"
+          },
+          {
+            "target": "LoanDesk",
+            "method": "installments_left",
+            "args": [
+              "'Z1'"
+            ],
+            "returns": "11"
+          }
+        ]
+      },
+      {
+        "cmd": "Prepay Z1 30000 emi",
+        "out": [
+          "prepay Z1 30000 emi 10000 left 8"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "prepay",
+            "args": [
+              "'Z1'",
+              "30000",
+              "'emi'"
+            ],
+            "returns": "30000"
+          },
+          {
+            "target": "LoanDesk",
+            "method": "emi",
+            "args": [
+              "'Z1'"
+            ],
+            "returns": "10000"
+          },
+          {
+            "target": "LoanDesk",
+            "method": "installments_left",
+            "args": [
+              "'Z1'"
+            ],
+            "returns": "8"
+          }
+        ]
+      },
+      {
+        "cmd": "Prepay Z1 20000 tenure",
+        "out": [
+          "prepay Z1 20000 emi 7500 left 8"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "prepay",
+            "args": [
+              "'Z1'",
+              "20000",
+              "'tenure'"
+            ],
+            "returns": "20000"
+          },
+          {
+            "target": "LoanDesk",
+            "method": "emi",
+            "args": [
+              "'Z1'"
+            ],
+            "returns": "7500"
+          },
+          {
+            "target": "LoanDesk",
+            "method": "installments_left",
+            "args": [
+              "'Z1'"
+            ],
+            "returns": "8"
+          }
+        ]
+      },
+      {
+        "cmd": "Pay Z1",
+        "out": [
+          "pay Z1 7500 left 7"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "pay",
+            "args": [
+              "'Z1'"
+            ],
+            "returns": "7500"
+          },
+          {
+            "target": "LoanDesk",
+            "method": "installments_left",
+            "args": [
+              "'Z1'"
+            ],
+            "returns": "7"
+          }
+        ]
+      },
+      {
+        "cmd": "Balance Z1",
+        "out": [
+          "balance Z1 52500"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "balance",
+            "args": [
+              "'Z1'"
+            ],
+            "returns": "52500"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "lo-compare-modes",
+    "level": 2,
+    "name": "The same loan twice: keeping the EMI saves more interest",
+    "sample": false,
+    "input": "New\nOpen T1 ann 2000000 1500 24\nOpen E1 bob 2000000 1500 24\nPay T1\nPay E1\nPrepay T1 500000 tenure\nPrepay E1 500000 emi\nPay T1\nPay T1\nPay T1\nPay E1\nPay E1\nPay E1\nInterest T1\nInterest E1\nBalance T1\nBalance E1",
+    "expected": "open T1 96973\nopen E1 96973\npay T1 96973 left 23\npay E1 96973 left 23\nprepay T1 500000 emi 71825 left 23\nprepay E1 500000 emi 96973 left 17\npay T1 71825 left 22\npay T1 71825 left 21\npay T1 71825 left 20\npay E1 96973 left 16\npay E1 96973 left 15\npay E1 96973 left 14\ninterest T1 76519\ninterest E1 75571\nbalance T1 1264071\nbalance E1 1187679",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Open T1 ann 2000000 1500 24",
+        "out": [
+          "open T1 96973"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "open_loan",
+            "args": [
+              "'T1'",
+              "'ann'",
+              "2000000",
+              "1500",
+              "24"
+            ],
+            "returns": "96973"
+          }
+        ]
+      },
+      {
+        "cmd": "Open E1 bob 2000000 1500 24",
+        "out": [
+          "open E1 96973"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "open_loan",
+            "args": [
+              "'E1'",
+              "'bob'",
+              "2000000",
+              "1500",
+              "24"
+            ],
+            "returns": "96973"
+          }
+        ]
+      },
+      {
+        "cmd": "Pay T1",
+        "out": [
+          "pay T1 96973 left 23"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "pay",
+            "args": [
+              "'T1'"
+            ],
+            "returns": "96973"
+          },
+          {
+            "target": "LoanDesk",
+            "method": "installments_left",
+            "args": [
+              "'T1'"
+            ],
+            "returns": "23"
+          }
+        ]
+      },
+      {
+        "cmd": "Pay E1",
+        "out": [
+          "pay E1 96973 left 23"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "pay",
+            "args": [
+              "'E1'"
+            ],
+            "returns": "96973"
+          },
+          {
+            "target": "LoanDesk",
+            "method": "installments_left",
+            "args": [
+              "'E1'"
+            ],
+            "returns": "23"
+          }
+        ]
+      },
+      {
+        "cmd": "Prepay T1 500000 tenure",
+        "out": [
+          "prepay T1 500000 emi 71825 left 23"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "prepay",
+            "args": [
+              "'T1'",
+              "500000",
+              "'tenure'"
+            ],
+            "returns": "500000"
+          },
+          {
+            "target": "LoanDesk",
+            "method": "emi",
+            "args": [
+              "'T1'"
+            ],
+            "returns": "71825"
+          },
+          {
+            "target": "LoanDesk",
+            "method": "installments_left",
+            "args": [
+              "'T1'"
+            ],
+            "returns": "23"
+          }
+        ]
+      },
+      {
+        "cmd": "Prepay E1 500000 emi",
+        "out": [
+          "prepay E1 500000 emi 96973 left 17"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "prepay",
+            "args": [
+              "'E1'",
+              "500000",
+              "'emi'"
+            ],
+            "returns": "500000"
+          },
+          {
+            "target": "LoanDesk",
+            "method": "emi",
+            "args": [
+              "'E1'"
+            ],
+            "returns": "96973"
+          },
+          {
+            "target": "LoanDesk",
+            "method": "installments_left",
+            "args": [
+              "'E1'"
+            ],
+            "returns": "17"
+          }
+        ]
+      },
+      {
+        "cmd": "Pay T1",
+        "out": [
+          "pay T1 71825 left 22"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "pay",
+            "args": [
+              "'T1'"
+            ],
+            "returns": "71825"
+          },
+          {
+            "target": "LoanDesk",
+            "method": "installments_left",
+            "args": [
+              "'T1'"
+            ],
+            "returns": "22"
+          }
+        ]
+      },
+      {
+        "cmd": "Pay T1",
+        "out": [
+          "pay T1 71825 left 21"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "pay",
+            "args": [
+              "'T1'"
+            ],
+            "returns": "71825"
+          },
+          {
+            "target": "LoanDesk",
+            "method": "installments_left",
+            "args": [
+              "'T1'"
+            ],
+            "returns": "21"
+          }
+        ]
+      },
+      {
+        "cmd": "Pay T1",
+        "out": [
+          "pay T1 71825 left 20"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "pay",
+            "args": [
+              "'T1'"
+            ],
+            "returns": "71825"
+          },
+          {
+            "target": "LoanDesk",
+            "method": "installments_left",
+            "args": [
+              "'T1'"
+            ],
+            "returns": "20"
+          }
+        ]
+      },
+      {
+        "cmd": "Pay E1",
+        "out": [
+          "pay E1 96973 left 16"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "pay",
+            "args": [
+              "'E1'"
+            ],
+            "returns": "96973"
+          },
+          {
+            "target": "LoanDesk",
+            "method": "installments_left",
+            "args": [
+              "'E1'"
+            ],
+            "returns": "16"
+          }
+        ]
+      },
+      {
+        "cmd": "Pay E1",
+        "out": [
+          "pay E1 96973 left 15"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "pay",
+            "args": [
+              "'E1'"
+            ],
+            "returns": "96973"
+          },
+          {
+            "target": "LoanDesk",
+            "method": "installments_left",
+            "args": [
+              "'E1'"
+            ],
+            "returns": "15"
+          }
+        ]
+      },
+      {
+        "cmd": "Pay E1",
+        "out": [
+          "pay E1 96973 left 14"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "pay",
+            "args": [
+              "'E1'"
+            ],
+            "returns": "96973"
+          },
+          {
+            "target": "LoanDesk",
+            "method": "installments_left",
+            "args": [
+              "'E1'"
+            ],
+            "returns": "14"
+          }
+        ]
+      },
+      {
+        "cmd": "Interest T1",
+        "out": [
+          "interest T1 76519"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "interest_paid",
+            "args": [
+              "'T1'"
+            ],
+            "returns": "76519"
+          }
+        ]
+      },
+      {
+        "cmd": "Interest E1",
+        "out": [
+          "interest E1 75571"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "interest_paid",
+            "args": [
+              "'E1'"
+            ],
+            "returns": "75571"
+          }
+        ]
+      },
+      {
+        "cmd": "Balance T1",
+        "out": [
+          "balance T1 1264071"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "balance",
+            "args": [
+              "'T1'"
+            ],
+            "returns": "1264071"
+          }
+        ]
+      },
+      {
+        "cmd": "Balance E1",
+        "out": [
+          "balance E1 1187679"
+        ],
+        "calls": [
+          {
+            "target": "LoanDesk",
+            "method": "balance",
+            "args": [
+              "'E1'"
+            ],
+            "returns": "1187679"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-001",
+    "level": 1,
+    "name": "Random loan desk run 1",
+    "sample": false,
+    "input": "New\nOpen L1 ann 10257847 2400 1\nPay L1\nOpen L2 bob 197651 350 48\nPay L2\nInterest L1\nQuote 675965 1475 3\nInterest L1\nOpen L3 bob 78935178 1475 22\nPay L2\nPay L2\nPay L3\nPay L3\nInterest L3\nTryPay L1\nInterest L3\nPay L2\nInterest L3\nPay L2\nPay L2\nLoans dev\nPay L3\nPay L2\nPay L3\nOpen L4 bob 7780815 0 5\nPay L2\nBalance L3\nQuote 139530 1800 13\nBalance L2\nOpen L5 ann 53795607 1200 1\nPay L3\nPay L2\nPay L4\nPay L4\nLoans ann\nLoans bob\nLoans cyd\nBalance L1\nBalance L2\nBalance L3\nBalance L4\nBalance L5",
+    "expected": "open L1 10463004\npay L1 10463004 left 0\nopen L2 4419\npay L2 4419 left 47\ninterest L1 205157\nquote 230883\ninterest L1 205157\nopen L3 4116796\npay L2 4419 left 46\npay L2 4419 left 45\npay L3 4116796 left 21\npay L3 4116796 left 20\ninterest L3 1901814\ntrypay error loan is closed\ninterest L3 1901814\npay L2 4419 left 44\ninterest L3 1901814\npay L2 4419 left 43\npay L2 4419 left 42\nloans dev -\npay L3 4116796 left 19\npay L2 4419 left 41\npay L3 4116796 left 18\nopen L4 1556163\npay L2 4419 left 40\nbalance L3 66115009\nquote 11894\nbalance L2 166594\nopen L5 54333563\npay L3 4116796 left 17\npay L2 4419 left 39\npay L4 1556163 left 4\npay L4 1556163 left 3\nloans ann L5\nloans bob L2,L3,L4\nloans cyd -\nbalance L1 0\nbalance L2 162661\nbalance L3 62810877\nbalance L4 4668489\nbalance L5 53795607"
+  },
+  {
+    "id": "g-002",
+    "level": 1,
+    "name": "Random loan desk run 2",
+    "sample": false,
+    "input": "New\nOpen L1 cyd 83578 2400 1\nQuote 96261 850 14\nBalance L1\nPay L1\nOpen L2 bob 194649 1800 13\nLoans bob\nQuote 16967237 1800 6\nOpen L3 ann 39860041 1475 3\nOpen L4 ann 9685590 2400 120\nInterest L4\nPay L4\nBalance L3\nOpen L5 cyd 85200 1800 2\nOpen L6 bob 91227203 1800 4\nPay L3\nInterest L5\nOpen L7 bob 64478172 650 2\nPay L3\nPay L4\nPay L5\nTryPay L1\nPay L3\nLoans bob\nPay L5\nTryPay L1\nOpen L8 ann 97680 1475 1\nPay L2\nLoans cyd\nPay L8\nQuote 3985169 2400 6\nOpen L9 ann 4697287 999 69\nLoans ann\nLoans bob\nLoans cyd\nBalance L1\nBalance L2\nBalance L3\nBalance L4\nBalance L5\nBalance L6\nBalance L7\nBalance L8\nBalance L9",
+    "expected": "open L1 85250\nquote 7247\nbalance L1 83578\npay L1 85250 left 0\nopen L2 16592\nloans bob L2\nquote 2978178\nopen L3 13614641\nopen L4 213549\ninterest L4 0\npay L4 213549 left 119\nbalance L3 39860041\nopen L5 43561\nopen L6 23668422\npay L3 13614641 left 2\ninterest L5 0\nopen L7 32501264\npay L3 13614641 left 1\npay L4 213549 left 118\npay L5 43561 left 1\ntrypay error loan is closed\npay L3 13614642 left 0\nloans bob L2,L6,L7\npay L5 43561 left 0\ntrypay error loan is closed\nopen L8 98881\npay L2 16592 left 12\nloans cyd -\npay L8 98881 left 0\nquote 711456\nopen L9 89766\nloans ann L4,L9\nloans bob L2,L6,L7\nloans cyd -\nbalance L1 0\nbalance L2 180977\nbalance L3 0\nbalance L4 9645519\nbalance L5 0\nbalance L6 91227203\nbalance L7 64478172\nbalance L8 0\nbalance L9 4697287"
+  },
+  {
+    "id": "g-003",
+    "level": 1,
+    "name": "Random loan desk run 3",
+    "sample": false,
+    "input": "New\nOpen L1 cyd 10098273 650 1\nPay L1\nOpen L2 ann 15514 350 117\nTryPay L1\nPay L2\nPay L2\nPay L2\nOpen L3 bob 4153642 2400 14\nPay L2\nPay L3\nPay L2\nPay L3\nPay L3\nPay L3\nPay L2\nPay L2\nTryPay L1\nPay L2\nInterest L3\nPay L3\nQuote 121304 650 3\nQuote 78368879 1800 29\nOpen L4 ann 162199 2400 14\nTryPay L1\nBalance L4\nPay L4\nInterest L2\nPay L2\nOpen L5 bob 80570632 1475 1\nTryOpen z5 bob -5 0 3\nBalance L4\nPay L5\nLoans ann\nLoans bob\nLoans cyd\nBalance L1\nBalance L2\nBalance L3\nBalance L4\nBalance L5",
+    "expected": "open L1 10152972\npay L1 10152972 left 0\nopen L2 157\ntrypay error loan is closed\npay L2 157 left 116\npay L2 157 left 115\npay L2 157 left 114\nopen L3 343099\npay L2 157 left 113\npay L3 343099 left 13\npay L2 157 left 112\npay L3 343099 left 12\npay L3 343099 left 11\npay L3 343099 left 10\npay L2 157 left 111\npay L2 157 left 110\ntrypay error loan is closed\npay L2 157 left 109\ninterest L3 300670\npay L3 343099 left 9\nquote 40873\nquote 3352525\nopen L4 13398\ntrypay error loan is closed\nbalance L4 162199\npay L4 13398 left 13\ninterest L2 353\npay L2 157 left 108\nopen L5 81560979\ntryopen error invalid loan terms\nbalance L4 152045\npay L5 81560979 left 0\nloans ann L2,L4\nloans bob L3\nloans cyd -\nbalance L1 0\nbalance L2 14497\nbalance L3 2800455\nbalance L4 152045\nbalance L5 0"
+  },
+  {
+    "id": "g-004",
+    "level": 1,
+    "name": "Random loan desk run 4",
+    "sample": false,
+    "input": "New\nOpen L1 bob 3268567 0 1\nOpen L2 ann 41039872 2400 1\nQuote 2878240 2400 57\nOpen L3 cyd 37109 1200 35\nBalance L2\nPay L1\nTryOpen z3 bob -5 0 3\nOpen L4 cyd 42234080 350 1\nPay L3\nPay L4\nPay L3\nPay L3\nInterest L2\nBalance L2\nBalance L3\nPay L3\nOpen L5 cyd 50432486 999 3\nQuote 94333638 650 11\nPay L5\nBalance L1\nPay L5\nBalance L3\nPay L5\nPay L2\nInterest L4\nPay L3\nPay L3\nPay L3\nPay L3\nPay L3\nPay L3\nPay L3\nBalance L1\nPay L3\nPay L3\nLoans ann\nLoans bob\nLoans cyd\nBalance L1\nBalance L2\nBalance L3\nBalance L4\nBalance L5",
+    "expected": "open L1 3268567\nopen L2 41860669\nquote 85084\nopen L3 1262\nbalance L2 41039872\npay L1 3268567 left 0\ntryopen error invalid loan terms\nopen L4 42357263\npay L3 1262 left 34\npay L4 42357263 left 0\npay L3 1262 left 33\npay L3 1262 left 32\ninterest L2 0\nbalance L2 41039872\nbalance L3 34409\npay L3 1262 left 31\nopen L5 17091502\nquote 8857008\npay L5 17091502 left 2\nbalance L1 0\npay L5 17091502 left 1\nbalance L3 33491\npay L5 17091503 left 0\npay L2 41860669 left 0\ninterest L4 123183\npay L3 1262 left 30\npay L3 1262 left 29\npay L3 1262 left 28\npay L3 1262 left 27\npay L3 1262 left 26\npay L3 1262 left 25\npay L3 1262 left 24\nbalance L1 0\npay L3 1262 left 23\npay L3 1262 left 22\nloans ann -\nloans bob -\nloans cyd L3\nbalance L1 0\nbalance L2 0\nbalance L3 24806\nbalance L4 0\nbalance L5 0"
+  },
+  {
+    "id": "g-005",
+    "level": 1,
+    "name": "Random loan desk run 5",
+    "sample": false,
+    "input": "New\nOpen L1 ann 49122076 0 1\nPay L1\nOpen L2 bob 98377 999 1\nTryOpen z2 ann 50000 850 0\nPay L2\nOpen L3 ann 3089489 999 79\nOpen L4 bob 95798 850 17\nPay L4\nPay L4\nInterest L2\nPay L3\nLoans cyd\nPay L4\nLoans ann\nInterest L2\nPay L3\nTryPay L1\nPay L4\nPay L3\nOpen L5 cyd 1003835 1475 1\nPay L4\nPay L3\nPay L5\nOpen L6 ann 51166739 1800 6\nPay L4\nLoans cyd\nLoans ann\nLoans bob\nLoans cyd\nBalance L1\nBalance L2\nBalance L3\nBalance L4\nBalance L5\nBalance L6",
+    "expected": "open L1 49122076\npay L1 49122076 left 0\nopen L2 99196\ntryopen error invalid loan terms\npay L2 99196 left 0\nopen L3 53524\nopen L4 6001\npay L4 6001 left 16\npay L4 6001 left 15\ninterest L2 819\npay L3 53524 left 78\nloans cyd -\npay L4 6001 left 14\nloans ann L3\ninterest L2 819\npay L3 53524 left 77\ntrypay error loan is closed\npay L4 6001 left 13\npay L3 53524 left 76\nopen L5 1016174\npay L4 6001 left 12\npay L3 53524 left 75\npay L5 1016174 left 0\nopen L6 8981053\npay L4 6001 left 11\nloans cyd -\nloans ann L3,L6\nloans bob L4\nloans cyd -\nbalance L1 0\nbalance L2 0\nbalance L3 2976877\nbalance L4 63293\nbalance L5 0\nbalance L6 51166739"
+  },
+  {
+    "id": "g-006",
+    "level": 1,
+    "name": "Random loan desk run 6",
+    "sample": false,
+    "input": "New\nOpen L1 ann 4872511 350 1\nQuote 1896491 0 1\nPay L1\nOpen L2 ann 60511928 1800 105\nPay L2\nLoans bob\nOpen L3 cyd 3010057 0 18\nPay L2\nInterest L3\nInterest L2\nPay L3\nInterest L1\nOpen L4 ann 3018372 999 3\nPay L4\nPay L4\nLoans cyd\nQuote 2075354 0 1\nQuote 98973842 2400 53\nPay L4\nLoans dev\nPay L2\nPay L2\nTryPay L4\nQuote 64736 1200 21\nPay L3\nPay L2\nPay L2\nPay L2\nPay L2\nPay L3\nInterest L2\nInterest L2\nBalance L3\nLoans bob\nPay L2\nBalance L1\nLoans ann\nLoans bob\nLoans cyd\nBalance L1\nBalance L2\nBalance L3\nBalance L4",
+    "expected": "open L1 4886722\nquote 1896491\npay L1 4886722 left 0\nopen L2 1148151\npay L2 1148151 left 104\nloans bob -\nopen L3 167225\npay L2 1148151 left 103\ninterest L3 0\ninterest L2 1811751\npay L3 167225 left 17\ninterest L1 14211\nopen L4 1022922\npay L4 1022922 left 2\npay L4 1022922 left 1\nloans cyd L3\nquote 2075354\nquote 3045813\npay L4 1022923 left 0\nloans dev -\npay L2 1148151 left 102\npay L2 1148151 left 101\ntrypay error loan is closed\nquote 3433\npay L3 167225 left 16\npay L2 1148151 left 100\npay L2 1148151 left 99\npay L2 1148151 left 98\npay L2 1148151 left 97\npay L3 167225 left 15\ninterest L2 7157346\ninterest L2 7157346\nbalance L3 2508382\nloans bob -\npay L2 1148151 left 96\nbalance L1 0\nloans ann L2\nloans bob -\nloans cyd L3\nbalance L1 0\nbalance L2 58213176\nbalance L3 2508382\nbalance L4 0"
+  },
+  {
+    "id": "g-007",
+    "level": 1,
+    "name": "Random loan desk run 7",
+    "sample": false,
+    "input": "New\nOpen L1 bob 39532 350 6\nOpen L2 cyd 95279 999 5\nPay L1\nPay L2\nPay L1\nPay L1\nPay L1\nPay L2\nTryOpen z2 dev 50000 850 0\nPay L1\nBalance L1\nTryOpen L1 cyd 50000 850 12\nQuote 36468344 1200 1\nBalance L2\nPay L1\nPay L2\nInterest L1\nPay L2\nPay L2\nOpen L3 ann 1256443 0 64\nOpen L4 bob 70951757 1200 1\nQuote 2198403 650 31\nPay L3\nTryPay L2\nPay L4\nPay L3\nOpen L5 cyd 39695001 999 86\nPay L5\nPay L3\nQuote 42685571 850 7\nTryOpen L3 dev 50000 850 12\nQuote 21238946 0 9\nLoans ann\nBalance L4\nLoans bob\nLoans cyd\nPay L3\nLoans ann\nLoans bob\nLoans cyd\nBalance L1\nBalance L2\nBalance L3\nBalance L4\nBalance L5",
+    "expected": "open L1 6656\nopen L2 19534\npay L1 6656 left 5\npay L2 19534 left 4\npay L1 6656 left 4\npay L1 6656 left 3\npay L1 6656 left 2\npay L2 19534 left 3\ntryopen error invalid loan terms\npay L1 6656 left 1\nbalance L1 6637\ntryopen error loan already exists\nquote 36833027\nbalance L2 57641\npay L1 6656 left 0\npay L2 19534 left 2\ninterest L1 404\npay L2 19534 left 1\npay L2 19535 left 0\nopen L3 19632\nopen L4 71661275\nquote 77228\npay L3 19632 left 63\ntrypay error loan is closed\npay L4 71661275 left 0\npay L3 19632 left 62\nopen L5 648189\npay L5 648189 left 85\npay L3 19632 left 61\nquote 6271933\ntryopen error loan already exists\nquote 2359883\nloans ann L3\nbalance L4 0\nloans bob -\nloans cyd L5\npay L3 19632 left 60\nloans ann L3\nloans bob -\nloans cyd L5\nbalance L1 0\nbalance L2 0\nbalance L3 1177915\nbalance L4 0\nbalance L5 39377273"
+  },
+  {
+    "id": "g-008",
+    "level": 1,
+    "name": "Random loan desk run 8",
+    "sample": false,
+    "input": "New\nOpen L1 bob 100225 999 6\nPay L1\nPay L1\nLoans dev\nPay L1\nPay L1\nPay L1\nPay L1\nOpen L2 cyd 24228 1475 13\nBalance L2\nOpen L3 cyd 4267216 999 16\nPay L3\nLoans dev\nOpen L4 ann 160173 999 10\nLoans ann\nLoans cyd\nPay L3\nPay L3\nPay L4\nOpen L5 bob 73165 1200 11\nOpen L6 bob 150022 0 6\nBalance L1\nPay L2\nQuote 1508198 999 3\nLoans ann\nLoans bob\nLoans cyd\nBalance L1\nBalance L2\nBalance L3\nBalance L4\nBalance L5\nBalance L6",
+    "expected": "open L1 17194\npay L1 17194 left 5\npay L1 17194 left 4\nloans dev -\npay L1 17194 left 3\npay L1 17194 left 2\npay L1 17194 left 1\npay L1 17195 left 0\nopen L2 2028\nbalance L2 24228\nopen L3 285964\npay L3 285964 left 15\nloans dev -\nopen L4 16760\nloans ann L4\nloans cyd L2,L3\npay L3 285964 left 14\npay L3 285964 left 13\npay L4 16760 left 9\nopen L5 7057\nopen L6 25004\nbalance L1 0\npay L2 2028 left 12\nquote 511126\nloans ann L4\nloans bob L5,L6\nloans cyd L2,L3\nbalance L1 0\nbalance L2 22498\nbalance L3 3509626\nbalance L4 144746\nbalance L5 73165\nbalance L6 150022"
+  },
+  {
+    "id": "g-009",
+    "level": 1,
+    "name": "Random loan desk run 9",
+    "sample": false,
+    "input": "New\nOpen L1 ann 134283 0 17\nBalance L1\nPay L1\nPay L1\nPay L1\nOpen L2 ann 4122530 999 1\nLoans cyd\nLoans dev\nPay L2\nOpen L3 ann 1822014 1800 14\nPay L3\nTryOpen L3 bob 50000 850 12\nLoans dev\nInterest L3\nInterest L3\nPay L3\nPay L1\nBalance L1\nPay L1\nPay L3\nOpen L4 bob 121753 1475 56\nBalance L3\nTryOpen L2 dev 50000 850 12\nTryPay L2\nPay L4\nLoans dev\nBalance L1\nPay L4\nOpen L5 cyd 179453 650 4\nInterest L1\nOpen L6 ann 142101 850 1\nLoans bob\nLoans ann\nLoans bob\nLoans cyd\nBalance L1\nBalance L2\nBalance L3\nBalance L4\nBalance L5\nBalance L6",
+    "expected": "open L1 7899\nbalance L1 134283\npay L1 7899 left 16\npay L1 7899 left 15\npay L1 7899 left 14\nopen L2 4156850\nloans cyd -\nloans dev -\npay L2 4156850 left 0\nopen L3 145257\npay L3 145257 left 13\ntryopen error loan already exists\nloans dev -\ninterest L3 27330\ninterest L3 27330\npay L3 145257 left 12\npay L1 7899 left 13\nbalance L1 102687\npay L1 7899 left 12\npay L3 145257 left 11\nopen L4 3020\nbalance L3 1462900\ntryopen error loan already exists\ntrypay error loan is closed\npay L4 3020 left 55\nloans dev -\nbalance L1 94788\npay L4 3020 left 54\nopen L5 45472\ninterest L1 0\nopen L6 143108\nloans bob L4\nloans ann L1,L3,L6\nloans bob L4\nloans cyd L5\nbalance L1 94788\nbalance L2 0\nbalance L3 1462900\nbalance L4 118688\nbalance L5 179453\nbalance L6 142101"
+  },
+  {
+    "id": "g-010",
+    "level": 1,
+    "name": "Random loan desk run 10",
+    "sample": false,
+    "input": "New\nOpen L1 bob 118175 1800 1\nOpen L2 bob 3740938 1475 12\nQuote 4277830 850 5\nOpen L3 ann 431792 999 13\nPay L2\nPay L2\nPay L1\nPay L3\nPay L2\nOpen L4 ann 2266314 0 1\nPay L3\nLoans dev\nTryOpen z4 bob 50000 850 0\nTryOpen L3 ann 50000 850 12\nPay L3\nInterest L4\nPay L4\nPay L2\nPay L2\nPay L3\nPay L2\nPay L2\nPay L3\nPay L2\nTryOpen z4 ann 50000 850 0\nLoans dev\nOpen L5 ann 55395 2400 67\nPay L2\nOpen L6 bob 1920361 2400 15\nTryOpen L1 cyd 50000 850 12\nPay L2\nLoans ann\nLoans bob\nLoans cyd\nBalance L1\nBalance L2\nBalance L3\nBalance L4\nBalance L5\nBalance L6",
+    "expected": "open L1 119948\nopen L2 337210\nquote 873832\nopen L3 35182\npay L2 337210 left 11\npay L2 337210 left 10\npay L1 119948 left 0\npay L3 35182 left 12\npay L2 337210 left 9\nopen L4 2266314\npay L3 35182 left 11\nloans dev -\ntryopen error invalid loan terms\ntryopen error loan already exists\npay L3 35182 left 10\ninterest L4 0\npay L4 2266314 left 0\npay L2 337210 left 8\npay L2 337210 left 7\npay L3 35182 left 9\npay L2 337210 left 6\npay L2 337210 left 5\npay L3 35182 left 8\npay L2 337210 left 4\ntryopen error invalid loan terms\nloans dev -\nopen L5 1508\npay L2 337210 left 3\nopen L6 149453\ntryopen error loan already exists\npay L2 337210 left 2\nloans ann L3,L5\nloans bob L2,L6\nloans cyd -\nbalance L1 0\nbalance L2 662181\nbalance L3 271205\nbalance L4 0\nbalance L5 55395\nbalance L6 1920361"
+  },
+  {
+    "id": "g-011",
+    "level": 1,
+    "name": "Random loan desk run with prepayments 1",
+    "sample": false,
+    "input": "New\nOpen L1 ann 2251702 2400 3\nPay L1\nOpen L2 bob 130481 650 1\nPay L1\nQuote 3915843 1475 39\nPay L1\nPay L2\nOpen L3 ann 68628 999 4\nOpen L4 bob 88167298 1200 4\nInterest L4\nOpen L5 bob 5089297 850 1\nLoans bob\nPay L4\nOpen L6 cyd 18289945 0 111\nPay L3\nPay L5\nTryPay L2\nQuote 41447214 1800 49\nPay L6\nInterest L4\nInterest L4\nOpen L7 bob 3108497 850 14\nOpen L8 bob 2272856 1800 1\nLoans ann\nLoans bob\nLoans cyd\nBalance L1\nBalance L2\nBalance L3\nBalance L4\nBalance L5\nBalance L6\nBalance L7\nBalance L8",
+    "expected": "open L1 780788\npay L1 780788 left 2\nopen L2 131188\npay L1 780788 left 1\nquote 126992\npay L1 780789 left 0\npay L2 131188 left 0\nopen L3 17516\nopen L4 22595612\ninterest L4 0\nopen L5 5125346\nloans bob L4,L5\npay L4 22595612 left 3\nopen L6 164774\npay L3 17516 left 3\npay L5 5125346 left 0\ntrypay error loan is closed\nquote 1200510\npay L6 164774 left 110\ninterest L4 881673\ninterest L4 881673\nopen L7 234011\nopen L8 2306949\nloans ann L3\nloans bob L4,L7,L8\nloans cyd L6\nbalance L1 0\nbalance L2 0\nbalance L3 51683\nbalance L4 66453359\nbalance L5 0\nbalance L6 18125171\nbalance L7 3108497\nbalance L8 2272856"
+  },
+  {
+    "id": "g-012",
+    "level": 2,
+    "name": "Random loan desk run with prepayments 2",
+    "sample": false,
+    "input": "New\nOpen L1 cyd 143271 850 1\nPay L1\nOpen L2 ann 37924784 999 70\nTryPay L1\nPrepay L2 28919123 emi\nOpen L3 bob 176529 1800 18\nPay L3\nPrepay L2 9005661 tenure\nPay L3\nPrepay L3 159169 tenure\nOpen L4 bob 178166 850 7\nPay L4\nBalance L3\nOpen L5 bob 4967492 0 16\nPay L5\nPay L4\nPrepay L4 128156 tenure\nPrepay L5 1270194 emi\nQuote 26959813 650 103\nLoans bob\nTryOpen z5 dev 0 850 12\nPay L5\nPay L5\nPay L5\nTryPay L2\nInterest L2\nPay L5\nPay L5\nInterest L5\nQuote 1706689 1200 93\nPay L5\nPay L5\nPrepay L5 591596 emi\nTryPay L1\nPay L5\nPay L5\nPay L5\nOpen L6 bob 540937 850 1\nInterest L4\nPay L6\nLoans ann\nLoans bob\nLoans cyd\nBalance L1\nBalance L2\nBalance L3\nBalance L4\nBalance L5\nBalance L6",
+    "expected": "open L1 144286\npay L1 144286 left 0\nopen L2 717080\ntrypay error loan is closed\nprepay L2 28919123 emi 717080 left 14\nopen L3 11264\npay L3 11264 left 17\nprepay L2 9005661 emi 717080 left 0\npay L3 11264 left 16\nprepay L3 159168 emi 11264 left 0\nopen L4 26179\npay L4 26179 left 6\nbalance L3 0\nopen L5 310468\npay L5 310468 left 15\npay L4 26179 left 5\nprepay L4 128156 emi 26179 left 0\nprepay L5 1270194 emi 310468 left 11\nquote 342207\nloans bob L5\ntryopen error invalid loan terms\npay L5 310468 left 10\npay L5 310468 left 9\npay L5 310468 left 8\ntrypay error loan is closed\ninterest L2 0\npay L5 310468 left 7\npay L5 310468 left 6\ninterest L5 0\nquote 28274\npay L5 310468 left 5\npay L5 310468 left 4\nprepay L5 591596 emi 310468 left 3\ntrypay error loan is closed\npay L5 310468 left 2\npay L5 310468 left 1\npay L5 1022 left 0\nopen L6 544769\ninterest L4 2348\npay L6 544769 left 0\nloans ann -\nloans bob -\nloans cyd -\nbalance L1 0\nbalance L2 0\nbalance L3 0\nbalance L4 0\nbalance L5 0\nbalance L6 0"
+  },
+  {
+    "id": "g-013",
+    "level": 2,
+    "name": "Random loan desk run with prepayments 3",
+    "sample": false,
+    "input": "New\nOpen L1 bob 77953194 650 1\nOpen L2 cyd 4851922 1800 60\nBalance L2\nOpen L3 bob 72534174 350 1\nQuote 3925654 850 1\nInterest L2\nPay L2\nBalance L1\nPay L2\nTryPrepay L2 0 tenure\nLoans cyd\nOpen L4 bob 3233340 650 4\nBalance L3\nPay L3\nPay L2\nPay L2\nOpen L5 bob 2123671 0 1\nOpen L6 ann 4758290 0 1\nQuote 172772 2400 5\nOpen L7 bob 21736186 350 2\nPay L5\nTryOpen z7 cyd -5 0 3\nOpen L8 ann 182634 650 1\nPay L2\nTryPrepay L1 0 tenure\nPay L4\nTryPay L5\nLoans bob\nPay L6\nQuote 50653292 999 37\nQuote 158553 650 12\nLoans ann\nLoans bob\nLoans cyd\nBalance L1\nBalance L2\nBalance L3\nBalance L4\nBalance L5\nBalance L6\nBalance L7\nBalance L8",
+    "expected": "open L1 78375440\nopen L2 123207\nbalance L2 4851922\nopen L3 72745732\nquote 3953461\ninterest L2 0\npay L2 123207 left 59\nbalance L1 77953194\npay L2 123207 left 58\ntryprepay error amount must be positive\nloans cyd L2\nopen L4 819311\nbalance L3 72534174\npay L3 72745732 left 0\npay L2 123207 left 57\npay L2 123207 left 56\nopen L5 2123671\nopen L6 4758290\nquote 36655\nopen L7 10915664\npay L5 2123671 left 0\ntryopen error invalid loan terms\nopen L8 183623\npay L2 123207 left 55\ntryprepay error amount must be positive\npay L4 819311 left 3\ntrypay error loan is closed\nloans bob L1,L4,L7\npay L6 4758290 left 0\nquote 1596305\nquote 13683\nloans ann L8\nloans bob L1,L4,L7\nloans cyd L2\nbalance L1 77953194\nbalance L2 4592102\nbalance L3 0\nbalance L4 2431543\nbalance L5 0\nbalance L6 0\nbalance L7 21736186\nbalance L8 182634"
+  },
+  {
+    "id": "g-014",
+    "level": 2,
+    "name": "Random loan desk run with prepayments 4",
+    "sample": false,
+    "input": "New\nOpen L1 cyd 7911372 1200 2\nBalance L1\nInterest L1\nPay L1\nPay L1\nOpen L2 cyd 84505819 850 84\nLoans cyd\nPay L2\nPay L2\nBalance L1\nPay L2\nPrepay L2 51607537 tenure\nOpen L3 bob 473226 350 2\nTryPay L1\nTryPay L1\nOpen L4 bob 2332203 650 98\nOpen L5 bob 77633131 650 1\nLoans ann\nPrepay L2 18289030 emi\nPay L2\nPrepay L5 66559635 emi\nQuote 52664 850 4\nTryOpen z5 dev 50000 -100 12\nOpen L6 bob 22356 350 1\nPay L4\nPay L4\nQuote 4469290 850 13\nBalance L4\nPay L2\nInterest L3\nPay L4\nLoans cyd\nQuote 3504002 0 1\nLoans cyd\nQuote 124169 2400 18\nOpen L7 bob 93683133 1800 11\nLoans ann\nLoans bob\nLoans cyd\nBalance L1\nBalance L2\nBalance L3\nBalance L4\nBalance L5\nBalance L6\nBalance L7",
+    "expected": "open L1 4015120\nbalance L1 7911372\ninterest L1 0\npay L1 4015120 left 1\npay L1 4015120 left 0\nopen L2 1338275\nloans cyd L2\npay L2 1338275 left 83\npay L2 1338275 left 82\nbalance L1 0\npay L2 1338275 left 81\nprepay L2 51607537 emi 498792 left 81\nopen L3 237649\ntrypay error loan is closed\ntrypay error loan is closed\nopen L4 30733\nopen L5 78053644\nloans ann -\nprepay L2 18289030 emi 498792 left 28\npay L2 498792 left 27\nprepay L5 66559635 emi 78053644 left 1\nquote 13400\ntryopen error invalid loan terms\nopen L6 22421\npay L4 30733 left 97\npay L4 30733 left 96\nquote 361078\nbalance L4 2295905\npay L2 498792 left 26\ninterest L3 0\npay L4 30733 left 95\nloans cyd L2\nquote 3504002\nloans cyd L2\nquote 8282\nopen L7 9302158\nloans ann -\nloans bob L3,L4,L5,L6,L7\nloans cyd L2\nbalance L1 0\nbalance L2 11549228\nbalance L3 473226\nbalance L4 2277608\nbalance L5 11073496\nbalance L6 22356\nbalance L7 93683133"
+  },
+  {
+    "id": "g-015",
+    "level": 2,
+    "name": "Random loan desk run with prepayments 5",
+    "sample": false,
+    "input": "New\nOpen L1 ann 4248634 650 1\nQuote 30564863 999 1\nTryPrepay L1 -250 tenure\nTryOpen z1 bob 50000 850 0\nOpen L2 ann 33348077 0 27\nOpen L3 bob 124282 1800 6\nPay L3\nLoans bob\nLoans cyd\nBalance L1\nBalance L2\nOpen L4 ann 50194 350 13\nTryOpen z4 dev 0 850 12\nOpen L5 ann 27822849 2400 1\nInterest L2\nTryPrepay L1 -250 tenure\nPay L3\nOpen L6 ann 545090 1800 12\nBalance L1\nOpen L7 bob 42140991 1200 14\nPay L4\nQuote 626779 350 2\nOpen L8 cyd 129875 650 6\nOpen L9 ann 161627 2400 67\nPrepay L2 33353077 tenure\nLoans bob\nOpen L10 cyd 2818265 650 11\nLoans ann\nLoans bob\nLoans cyd\nBalance L1\nBalance L2\nBalance L3\nBalance L4\nBalance L5\nBalance L6\nBalance L7\nBalance L8\nBalance L9\nBalance L10",
+    "expected": "open L1 4271647\nquote 30819315\ntryprepay error amount must be positive\ntryopen error invalid loan terms\nopen L2 1235114\nopen L3 21815\npay L3 21815 left 5\nloans bob L3\nloans cyd -\nbalance L1 4248634\nbalance L2 33348077\nopen L4 3940\ntryopen error invalid loan terms\nopen L5 28379306\ninterest L2 0\ntryprepay error amount must be positive\npay L3 21815 left 4\nopen L6 49974\nbalance L1 4248634\nopen L7 3240692\npay L4 3940 left 12\nquote 314761\nopen L8 22058\nopen L9 4400\nprepay L2 33348077 emi 1235114 left 0\nloans bob L3,L7\nopen L10 264608\nloans ann L1,L4,L5,L6,L9\nloans bob L3,L7\nloans cyd L8,L10\nbalance L1 4248634\nbalance L2 0\nbalance L3 84081\nbalance L4 46400\nbalance L5 27822849\nbalance L6 545090\nbalance L7 42140991\nbalance L8 129875\nbalance L9 161627\nbalance L10 2818265"
+  },
+  {
+    "id": "g-016",
+    "level": 2,
+    "name": "Random loan desk run with prepayments 6",
+    "sample": false,
+    "input": "New\nOpen L1 bob 3645858 0 1\nPay L1\nOpen L2 ann 90329409 1800 6\nPay L2\nBalance L1\nPay L2\nPrepay L2 35140021 tenure\nPay L2\nPrepay L2 19341944 tenure\nInterest L2\nInterest L1\nPay L2\nPay L2\nPrepay L2 2369 emi\nQuote 4230517 1475 12\nPay L2\nOpen L3 cyd 403536 1475 5\nPay L3\nTryPay L1\nPrepay L3 123561 tenure\nPay L3\nPay L3\nOpen L4 bob 57142798 1200 3\nOpen L5 bob 3723736 999 80\nPay L5\nBalance L4\nQuote 16630362 850 5\nOpen L6 cyd 161707 999 6\nPay L5\nLoans ann\nLoans bob\nLoans cyd\nBalance L1\nBalance L2\nBalance L3\nBalance L4\nBalance L5\nBalance L6",
+    "expected": "open L1 3645858\npay L1 3645858 left 0\nopen L2 15855089\npay L2 15855089 left 5\nbalance L1 0\npay L2 15855089 left 4\nprepay L2 35140021 emi 6738194 left 4\npay L2 6738194 left 3\nprepay L2 19341944 emi 96500 left 3\ninterest L2 2881954\ninterest L1 0\npay L2 96500 left 2\npay L2 96500 left 1\nprepay L2 2369 emi 96500 left 1\nquote 381340\npay L2 94094 left 0\nopen L3 83708\npay L3 83708 left 4\ntrypay error loan is closed\nprepay L3 123561 emi 51862 left 4\npay L3 51862 left 3\npay L3 51862 left 2\nopen L4 19429815\nopen L5 63941\npay L5 63941 left 79\nbalance L4 57142798\nquote 3397084\nopen L6 27742\npay L5 63941 left 78\nloans ann -\nloans bob L4,L5\nloans cyd L3,L6\nbalance L1 0\nbalance L2 0\nbalance L3 101842\nbalance L4 57142798\nbalance L5 3657580\nbalance L6 161707"
+  },
+  {
+    "id": "g-017",
+    "level": 2,
+    "name": "Random loan desk run with prepayments 7",
+    "sample": false,
+    "input": "New\nOpen L1 ann 44852 350 7\nPay L1\nPay L1\nBalance L1\nPay L1\nPrepay L1 25743 emi\nOpen L2 bob 98238206 2400 11\nLoans ann\nPay L2\nPay L2\nPay L2\nPay L2\nTryPay L1\nPay L2\nOpen L3 bob 86812000 850 110\nOpen L4 cyd 1666899 1200 6\nPay L2\nPay L4\nPay L2\nTryOpen z4 bob 50000 -100 12\nInterest L1\nInterest L1\nBalance L1\nTryPrepay L1 1000 emi\nPay L2\nPay L2\nOpen L5 cyd 1635774 1800 15\nLoans dev\nTryPrepay L2 -250 tenure\nOpen L6 ann 49210383 1475 5\nLoans ann\nLoans bob\nLoans cyd\nBalance L1\nBalance L2\nBalance L3\nBalance L4\nBalance L5\nBalance L6",
+    "expected": "open L1 6482\npay L1 6482 left 6\npay L1 6482 left 5\nbalance L1 32131\npay L1 6482 left 4\nprepay L1 25743 emi 6482 left 0\nopen L2 10037778\nloans ann -\npay L2 10037778 left 10\npay L2 10037778 left 9\npay L2 10037778 left 8\npay L2 10037778 left 7\ntrypay error loan is closed\npay L2 10037778 left 6\nopen L3 1138843\nopen L4 287621\npay L2 10037778 left 5\npay L4 287621 left 5\npay L2 10037778 left 4\ntryopen error invalid loan terms\ninterest L1 337\ninterest L1 337\nbalance L1 0\ntryprepay error loan is closed\npay L2 10037778 left 3\npay L2 10037778 left 2\nopen L5 122592\nloans dev -\ntryprepay error amount must be positive\nopen L6 10207959\nloans ann L6\nloans bob L2,L3\nloans cyd L4,L5\nbalance L1 0\nbalance L2 19488955\nbalance L3 86812000\nbalance L4 1395947\nbalance L5 1635774\nbalance L6 49210383"
+  },
+  {
+    "id": "g-018",
+    "level": 2,
+    "name": "Random loan desk run with prepayments 8",
+    "sample": false,
+    "input": "New\nOpen L1 bob 54509678 1200 4\nPay L1\nPay L1\nTryOpen z1 dev -5 0 3\nOpen L2 ann 30114 1800 35\nOpen L3 bob 1712342 0 5\nBalance L3\nInterest L2\nPay L2\nLoans ann\nPrepay L3 1712343 emi\nPay L2\nPrepay L1 11779983 emi\nBalance L1\nOpen L4 ann 4048463 999 4\nOpen L5 ann 98679063 999 15\nBalance L3\nOpen L6 cyd 3498228 1475 1\nPay L1\nOpen L7 bob 96262 650 10\nTryOpen L4 cyd 50000 850 12\nLoans cyd\nPrepay L4 4048463 emi\nLoans ann\nLoans bob\nLoans cyd\nBalance L1\nBalance L2\nBalance L3\nBalance L4\nBalance L5\nBalance L6\nBalance L7",
+    "expected": "open L1 13969800\npay L1 13969800 left 3\npay L1 13969800 left 2\ntryopen error invalid loan terms\nopen L2 1112\nopen L3 342468\nbalance L3 1712342\ninterest L2 0\npay L2 1112 left 34\nloans ann L2\nprepay L3 1712342 emi 342468 left 0\npay L2 1112 left 33\nprepay L1 11779983 emi 13969800 left 2\nbalance L1 15746042\nopen L4 1033268\nopen L5 7025213\nbalance L3 0\nopen L6 3541227\npay L1 13969800 left 1\nopen L7 9915\ntryopen error loan already exists\nloans cyd L6\nprepay L4 4048463 emi 1033268 left 0\nloans ann L2,L5\nloans bob L1,L7\nloans cyd L6\nbalance L1 1933702\nbalance L2 28784\nbalance L3 0\nbalance L4 0\nbalance L5 98679063\nbalance L6 3498228\nbalance L7 96262"
+  },
+  {
+    "id": "g-019",
+    "level": 2,
+    "name": "Random loan desk run with prepayments 9",
+    "sample": false,
+    "input": "New\nOpen L1 bob 99029 850 56\nPrepay L1 37719 emi\nOpen L2 cyd 547684 1475 5\nPay L1\nPay L2\nOpen L3 bob 1759974 1200 1\nQuote 140520 1475 1\nInterest L1\nOpen L4 cyd 70363443 1800 46\nPay L3\nPrepay L1 59597 emi\nInterest L3\nTryPay L3\nOpen L5 cyd 68541 350 6\nPay L5\nPrepay L2 331655 emi\nPay L4\nLoans bob\nTryOpen z5 dev 0 850 12\nPrepay L2 18597 tenure\nInterest L5\nTryPrepay L4 -250 tenure\nLoans ann\nLoans bob\nLoans cyd\nBalance L1\nBalance L2\nBalance L3\nBalance L4\nBalance L5",
+    "expected": "open L1 2148\nprepay L1 37719 emi 2148 left 32\nopen L2 113609\npay L1 2148 left 31\npay L2 113609 left 4\nopen L3 1777574\nquote 142247\ninterest L1 434\nopen L4 2128582\npay L3 1777574 left 0\nprepay L1 59596 emi 2148 left 0\ninterest L3 17600\ntrypay error loan is closed\nopen L5 11540\npay L5 11540 left 5\nprepay L2 331655 emi 113609 left 1\npay L4 2128582 left 45\nloans bob -\ntryopen error invalid loan terms\nprepay L2 18597 emi 91668 left 1\ninterest L5 200\ntryprepay error amount must be positive\nloans ann -\nloans bob -\nloans cyd L2,L4,L5\nbalance L1 0\nbalance L2 90555\nbalance L3 0\nbalance L4 69290313\nbalance L5 57201"
+  },
+  {
+    "id": "g-020",
+    "level": 2,
+    "name": "Random loan desk run with prepayments 10",
+    "sample": false,
+    "input": "New\nOpen L1 cyd 3523016 0 11\nPay L1\nOpen L2 cyd 4823856 1200 71\nQuote 75168006 1800 14\nLoans dev\nTryPrepay L2 0 tenure\nBalance L1\nPay L2\nBalance L1\nOpen L3 cyd 24210283 0 5\nPay L1\nPay L1\nOpen L4 bob 57955 350 71\nPay L1\nOpen L5 ann 187482 999 36\nPay L4\nPrepay L3 5248624 emi\nBalance L2\nPay L4\nOpen L6 cyd 61199958 1800 2\nLoans cyd\nPrepay L4 10276 emi\nBalance L1\nOpen L7 ann 172262 2400 4\nPay L4\nPay L2\nPay L5\nQuote 188304 1800 18\nQuote 79905215 1200 6\nPay L1\nLoans ann\nLoans bob\nLoans cyd\nBalance L1\nBalance L2\nBalance L3\nBalance L4\nBalance L5\nBalance L6\nBalance L7",
+    "expected": "open L1 320274\npay L1 320274 left 10\nopen L2 95217\nquote 5992643\nloans dev -\ntryprepay error amount must be positive\nbalance L1 3202742\npay L2 95217 left 70\nbalance L1 3202742\nopen L3 4842057\npay L1 320274 left 9\npay L1 320274 left 8\nopen L4 905\npay L1 320274 left 7\nopen L5 6049\npay L4 905 left 70\nprepay L3 5248624 emi 4842057 left 4\nbalance L2 4776878\npay L4 905 left 69\nopen L6 31290187\nloans cyd L1,L2,L3,L6\nprepay L4 10276 emi 905 left 56\nbalance L1 2241920\nopen L7 45240\npay L4 905 left 55\npay L2 95217 left 69\npay L5 6049 left 35\nquote 12015\nquote 13787514\npay L1 320274 left 6\nloans ann L5,L7\nloans bob L4\nloans cyd L1,L2,L3,L6\nbalance L1 1921646\nbalance L2 4729430\nbalance L3 18961659\nbalance L4 45435\nbalance L5 182994\nbalance L6 61199958\nbalance L7 172262"
+  }
+]

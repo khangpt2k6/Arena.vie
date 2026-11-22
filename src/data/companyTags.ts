@@ -395,6 +395,7 @@ export const INTERN_RANKING: Partial<Record<CompanyTag, InternPick[]>> = {
     { slug: 'concert-seat-booking', tier: 'likely', why: 'A ServiceNow technical round: design a concert booking system in OOD, coded live with a question on almost every two lines (candidate report found Nov 2026); BookMyShow LLD in an IC2 round Oct 2026' },
     { slug: 'servicenow-delivery-dispatch', tier: 'likely', why: 'Food delivery LLD (entities, status transitions, assigning partners) in an IC2 round 2026; Domino\'s delivery assignment under a 30 minute limit in an older IC1/IC2 round' },
     { slug: 'servicenow-incident-queue', tier: 'possible', why: "ServiceNow's own product: incident routing to the right team was a Staff design round Feb 2026; this is the intern sized LLD version" },
+    { slug: 'servicenow-loan-emi', tier: 'possible', why: "PracHub's ServiceNow SWE guide (Oct 2026): a candidate-reported onsite LLD, loan management with monthly EMIs and advance payment adjustments; no level or date" },
     { slug: 'parking-lot', tier: 'possible', why: 'On campus ASE round 2020 (classes and patterns explained); US interns got LLD instead of DSA in Mar and Aug 2026' },
     { slug: 'meeting-scheduler', tier: 'possible', why: 'IC2 Hyderabad 2023: meeting scheduler with participants and conflicts, tables and API contracts' },
     { slug: 'servicenow-grid-paths', tier: 'likely', why: 'Intern round in India, Aug 2025: a grid minimum path sum DP with two follow-ups; unique paths I and II in an IC3 round, Jul 2025' },
