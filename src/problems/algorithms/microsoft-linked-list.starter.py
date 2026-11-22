@@ -45,6 +45,13 @@ class LinkedList:
     def rotate(self, k: int) -> None:
         pass
 
+    # ---- level 4 ----------------------------------------------------------
+    def insertionSort(self) -> None:
+        pass
+
+    def deleteDuplicates(self) -> None:
+        pass
+
 
 # Your LinkedList object will be instantiated and called as such:
 # obj = LinkedList()
@@ -58,3 +65,5 @@ class LinkedList:
 # obj.reverseBetween(left, right)
 # param_9 = obj.middle()
 # obj.rotate(k)
+# obj.insertionSort()
+# obj.deleteDuplicates()

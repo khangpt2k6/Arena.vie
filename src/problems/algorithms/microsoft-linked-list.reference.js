@@ -112,4 +112,52 @@ class LinkedList {
     newTail.next = null
     this.#tail = newTail
   }
+
+  // ---- level 4 ----------------------------------------------------------
+  insertionSort() {
+    // Take the nodes off one by one and splice each into its place in a
+    // second, sorted chain. Equal values keep their order.
+    const sortedFront = new ListNode()
+    let node = this.#dummy.next
+    while (node) {
+      const following = node.next
+      let spot = sortedFront
+      while (spot.next && spot.next.val <= node.val) spot = spot.next
+      node.next = spot.next
+      spot.next = node
+      node = following
+    }
+    this.#relink(sortedFront.next)
+  }
+
+  deleteDuplicates() {
+    // The list is sorted, so copies sit together. Keep a node only when its
+    // run of equal values has length one.
+    const kept = new ListNode()
+    let last = kept
+    let node = this.#dummy.next
+    while (node) {
+      let runEnd = node
+      while (runEnd.next && runEnd.next.val === node.val) runEnd = runEnd.next
+      if (runEnd === node) {
+        last.next = node
+        last = node
+      }
+      node = runEnd.next
+    }
+    last.next = null
+    this.#relink(kept.next)
+  }
+
+  #relink(head) {
+    // Hang a rebuilt chain back on the sentinel, then recount the size and
+    // find the new last node.
+    this.#dummy.next = head
+    this.#tail = this.#dummy
+    this.#size = 0
+    while (this.#tail.next) {
+      this.#tail = this.#tail.next
+      this.#size += 1
+    }
+  }
 }

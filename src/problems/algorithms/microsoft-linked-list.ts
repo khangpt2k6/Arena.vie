@@ -50,7 +50,11 @@ asked to implement a linked list in February 2026
 and India intern rounds asked for a segment reversal on one (level 2 here), in August 2025
 (<a href="https://leetcode.com/discuss/post/7043950/" target="_blank" rel="noreferrer">LeetCode Discuss</a>)
 and in 2026
-(<a href="https://devbrainiac.com/blogs/144/servicenow-software-engineer-intern-interview-experience-2-rounds/" target="_blank" rel="noreferrer">DevBrainiac</a>).</p>
+(<a href="https://devbrainiac.com/blogs/144/servicenow-software-engineer-intern-interview-experience-2-rounds/" target="_blank" rel="noreferrer">DevBrainiac</a>).
+A ServiceNow SDE-1 college online assessment in India, January 2026
+(<a href="https://leetcode.com/discuss/post/7506091/" target="_blank" rel="noreferrer">LeetCode Discuss</a>),
+had Reverse Linked List II (level 2 here), then Remove Duplicates from
+Sorted List II and Insertion Sort List, which are level 4.</p>
 <p>Morgan Stanley: Glassdoor summaries for Morgan Stanley mention building a
 linked list class and reversing it (LeetCode 206), and a 2025 India hiring
 drive asked for a stack built by hand. Remove Nth Node From End (LeetCode
@@ -160,6 +164,33 @@ pass with O(1) extra memory?</p>
 node with no stored length, could you find the middle in one pass?</p>
 `,
     },
+    {
+      level: 4,
+      minutes: 15,
+      stretch: true,
+      title: 'Sorted lists',
+      goal: 'Splice nodes into place, skip runs of copies',
+      description: 'Insertion sort by moving nodes, then drop every value that repeats.',
+      statement: `
+<p>Add two methods. Both work by relinking nodes, never by copying values
+into an array. All earlier rules still apply.</p>
+<ul>
+  <li><code>void insertionSort()</code> sorts the list in ascending order the way insertion sort sorts cards: take the nodes one at a time and splice each into its place among the nodes already sorted. Equal values keep their order.</li>
+  <li><code>void deleteDuplicates()</code> is only called on a sorted list. It removes every node whose value appears more than once, so only the values that were unique stay.</li>
+</ul>
+<p>Both can change which node is last and how many nodes there are, so
+<code>addAtTail</code>, <code>get</code> and the rest must keep working
+afterward.</p>
+<!-- examples -->
+<p><strong>Constraints:</strong></p>
+<ul>
+  <li>The level 1 to 3 constraints hold.</li>
+  <li><code>deleteDuplicates</code> is only called when the list is sorted in ascending order.</li>
+</ul>
+<p><strong>Follow-up:</strong> insertion sort is O(n<sup>2</sup>). Which sort
+gets a linked list to O(n log n), and how much extra memory does it need?</p>
+`,
+    },
   ],
   hints: [
     'Start with a dummy node whose next is the real head. The node before index i is then i steps from the dummy for every i, including 0, and inserting or deleting never needs an "is this the head" branch.',
@@ -167,6 +198,7 @@ node with no stored length, could you find the middle in one pass?</p>
     'deleteAtIndex on the last node moves the tail back to the node before it. Forgetting this is the usual bug: the next addAtTail hangs the new node off a node that is no longer in the list.',
     'To reverse, walk with three pointers: prev, node and the saved next. Point node.next at prev, then step all three forward. For a range, stop the node before left first, reverse right - left + 1 nodes, and reconnect both ends.',
     'For middle, move slow one step and fast two steps until fast or fast.next is null. For rotate, reduce k modulo the length, cut after node length - k - 1, and join the old tail to the old head.',
+    'Level 4: build the result off a second dummy node. Insertion sort walks that sorted chain to find where each node goes. deleteDuplicates looks at whole runs of equal values and keeps a node only when its run has length one. Then hang the new chain back on your dummy and recount the size and the tail.',
   ],
   editorial: `
 <h3>Clarify before you write anything</h3>
@@ -283,6 +315,41 @@ def rotate(self, k):
   <li>Reduce <code>k</code> first. <code>k</code> can be two billion, and stepping that many times around a short list is the classic time limit failure.</li>
   <li>Rotation joins the list into a ring and cuts it somewhere else. Set <code>new_tail.next = None</code> last, or the list stays a ring and <code>toList</code> never ends.</li>
 </ul>
+
+<h3>Level 4: rebuild off a second dummy</h3>
+<pre><code>def insertionSort(self):
+    sorted_front = ListNode()
+    node = self.dummy.next
+    while node:
+        following = node.next
+        spot = sorted_front
+        while spot.next and spot.next.val &lt;= node.val:
+            spot = spot.next
+        node.next, spot.next = spot.next, node
+        node = following
+    self._relink(sorted_front.next)
+
+def deleteDuplicates(self):
+    kept = ListNode()
+    last = kept
+    node = self.dummy.next
+    while node:
+        run_end = node
+        while run_end.next and run_end.next.val == node.val:
+            run_end = run_end.next
+        if run_end is node:          # a run of one: the value was unique
+            last.next = node
+            last = node
+        node = run_end.next
+    last.next = None
+    self._relink(kept.next)</code></pre>
+<p>A second dummy node gives both methods a fixed place to build the new
+chain, the same trick as the first dummy. <code>&lt;=</code> in the insertion
+walk puts a node after equal values, which keeps the sort stable. Removing a
+whole run is easier than removing copies one by one: find where the run ends,
+then keep its node only if the run has length one. <code>_relink</code> hangs
+the new chain on the real dummy and recounts <code>size</code> and
+<code>tail</code>, the two fields every earlier level relies on.</p>
 
 <h3>Complexity</h3>
 <p><code>addAtHead</code> and <code>addAtTail</code> are O(1).

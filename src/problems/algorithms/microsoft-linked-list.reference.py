@@ -109,3 +109,45 @@ class LinkedList:
         self._dummy.next = new_head
         new_tail.next = None
         self._tail = new_tail
+
+    # ---- level 4 ----------------------------------------------------------
+    def insertionSort(self) -> None:
+        # Take the nodes off one by one and splice each into its place in a
+        # second, sorted chain. Equal values keep their order.
+        sorted_front = ListNode()
+        node = self._dummy.next
+        while node:
+            following = node.next
+            spot = sorted_front
+            while spot.next and spot.next.val <= node.val:
+                spot = spot.next
+            node.next, spot.next = spot.next, node
+            node = following
+        self._relink(sorted_front.next)
+
+    def deleteDuplicates(self) -> None:
+        # The list is sorted, so copies sit together. Keep a node only when
+        # its run of equal values has length one.
+        kept = ListNode()
+        last = kept
+        node = self._dummy.next
+        while node:
+            run_end = node
+            while run_end.next and run_end.next.val == node.val:
+                run_end = run_end.next
+            if run_end is node:
+                last.next = node
+                last = node
+            node = run_end.next
+        last.next = None
+        self._relink(kept.next)
+
+    def _relink(self, head: Optional[ListNode]) -> None:
+        # Hang a rebuilt chain back on the sentinel, then recount the size
+        # and find the new last node.
+        self._dummy.next = head
+        self._tail = self._dummy
+        self._size = 0
+        while self._tail.next:
+            self._tail = self._tail.next
+            self._size += 1

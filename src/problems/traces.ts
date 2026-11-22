@@ -130,6 +130,16 @@ class LinkedListModel implements Model {
         values.unshift(...values.splice(values.length - k))
         return null
       }
+      case 'insertionSort':
+        values.sort((x, y) => x - y)
+        return null
+      case 'deleteDuplicates': {
+        // Only called on a sorted list, so copies of a value sit together.
+        const counts = new Map<number, number>()
+        for (const value of values) counts.set(value, (counts.get(value) ?? 0) + 1)
+        values.splice(0, values.length, ...values.filter((value) => counts.get(value) === 1))
+        return null
+      }
     }
     return unknownCall(name)
   }

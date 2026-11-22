@@ -93,6 +93,21 @@ LinkedList.prototype.rotate = function(k) {
 
 };
 
+// ---- level 4 ----------------------------------------------------------
+/**
+ * @return {void}
+ */
+LinkedList.prototype.insertionSort = function() {
+
+};
+
+/**
+ * @return {void}
+ */
+LinkedList.prototype.deleteDuplicates = function() {
+
+};
+
 /**
  * Your LinkedList object will be instantiated and called as such:
  * var obj = new LinkedList()
@@ -106,4 +121,6 @@ LinkedList.prototype.rotate = function(k) {
  * obj.reverseBetween(left, right)
  * var param_9 = obj.middle()
  * obj.rotate(k)
+ * obj.insertionSort()
+ * obj.deleteDuplicates()
  */

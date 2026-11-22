@@ -424,7 +424,7 @@ export const INTERN_RANKING: Partial<Record<CompanyTag, InternPick[]>> = {
     { slug: 'microsoft-valid-parentheses', tier: 'possible', why: 'IC2 loop, Hyderabad, May 2025 (offer); 75% on the list' },
     { slug: 'microsoft-stock-trading', tier: 'possible', why: 'A stock trading variation in an IC2 first round, Aug 2025' },
     { slug: 'meta-valid-palindrome', tier: 'possible', why: 'Palindrome check in an ASE online assessment, Hyderabad, Nov 2024' },
-    { slug: 'microsoft-linked-list', tier: 'possible', why: 'ASE Hyderabad Feb 2026: implement a linked list; linked list questions in IC2 rounds 2025 and India intern rounds 2025 to 2026' },
+    { slug: 'microsoft-linked-list', tier: 'possible', why: 'ASE Hyderabad Feb 2026: implement a linked list; India intern rounds 2025 to 2026 reversed segments of one (level 2); an SDE-1 college OA, Jan 2026, had Reverse Linked List II, Remove Duplicates from Sorted List II and Insertion Sort List (levels 2 and 4)' },
     { slug: 'gemini-net-flow-windows', tier: 'possible', why: 'FastPrep: Subarray Sum Equals K told as a long story in round 2 of an IC3 loop, Bengaluru, last seen Nov 2026' },
     { slug: 'microsoft-external-sort', tier: 'possible', why: "PracHub's ServiceNow SWE guide (Oct 2026): merge N sorted arrays in O(K log N), a candidate-reported onsite prompt (level 1)" },
     { slug: 'quiz-event-loop-basics', tier: 'possible', why: "PracHub's SWE guide asks for the JavaScript event loop (microtasks before macrotasks); the intern 2027 article reports JavaScript questions in a later intern round" },
