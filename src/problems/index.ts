@@ -194,6 +194,7 @@ import { jsFunctionWrappers } from './javascript/js-function-wrappers'
 import { jsMemoize } from './javascript/js-memoize'
 import { jsPromiseAll } from './javascript/js-promise-all'
 import { jsTaggedLogger } from './javascript/js-tagged-logger'
+import { servicenowJsTypeCensus } from './javascript/servicenow-js-type-census'
 import {
   quizAsyncAwaitOrder,
   quizAsyncThrow,
@@ -530,6 +531,7 @@ export const problems: Problem[] = [
   jsFunctionWrappers,
   jsTaggedLogger,
   jsPromiseAll,
+  servicenowJsTypeCensus,
   quizNewConstructors,
   quizEventLoopNested,
   quizAsyncAwaitOrder,

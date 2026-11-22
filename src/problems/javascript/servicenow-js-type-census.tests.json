@@ -1,0 +1,370 @@
+[
+  {
+    "id": "l1-sample-1",
+    "level": 1,
+    "name": "Arrays inside arrays",
+    "sample": true,
+    "input": "Flatten [1, [2, [3, [4]], 5], [[6]]]",
+    "explanation": "Every array is opened, however deep, and the values keep their order.",
+    "expected": "flatten -> [1,2,3,4,5,6]"
+  },
+  {
+    "id": "l1-sample-2",
+    "level": 1,
+    "name": "Only arrays are opened",
+    "sample": true,
+    "input": "Flatten [\"ab\", [null, [undefined]], {\"list\": [1, 2]}, [[], [[]]]]",
+    "explanation": "The string stays whole, the object keeps the array inside it, and the empty arrays add nothing.",
+    "expected": "flatten -> [\"ab\",null,undefined,{\"list\":[1,2]}]"
+  },
+  {
+    "id": "l1-sample-3",
+    "level": 1,
+    "name": "An empty input",
+    "sample": true,
+    "input": "Flatten []",
+    "explanation": "Nothing in, nothing out.",
+    "expected": "flatten -> []"
+  },
+  {
+    "id": "l1-only-empties",
+    "level": 1,
+    "name": "Nothing but empty arrays",
+    "sample": false,
+    "input": "Flatten [[[]], [], [[[]]]]",
+    "expected": "flatten -> []"
+  },
+  {
+    "id": "l1-flat",
+    "level": 1,
+    "name": "Already flat",
+    "sample": false,
+    "input": "Flatten [3, 1, 2]",
+    "expected": "flatten -> [3,1,2]"
+  },
+  {
+    "id": "l1-types",
+    "level": 1,
+    "name": "Every kind of value",
+    "sample": false,
+    "input": "Flatten [0, -0, NaN, 10n, true, [Symbol.for(\"x\"), [undefined]]]",
+    "expected": "flatten -> [0,-0,NaN,10n,true,Symbol(x),undefined]"
+  },
+  {
+    "id": "l1-shared",
+    "level": 1,
+    "name": "The same array three times",
+    "sample": false,
+    "input": "Flatten (() => { const inner = [1, [2]]; return [inner, inner, [inner]] })()",
+    "expected": "flatten -> [1,2,1,2,1,2]"
+  },
+  {
+    "id": "l1-functions",
+    "level": 1,
+    "name": "Functions are values",
+    "sample": false,
+    "input": "Flatten [function named() {}, [() => 1]]",
+    "expected": "flatten -> [function named,function anonymous]"
+  },
+  {
+    "id": "l1-random-1",
+    "level": 1,
+    "name": "Random nesting 1",
+    "sample": false,
+    "input": "Flatten [[null, 0]]",
+    "expected": "flatten -> [null,0]"
+  },
+  {
+    "id": "l1-random-2",
+    "level": 1,
+    "name": "Random nesting 2",
+    "sample": false,
+    "input": "Flatten [true, \"b\", [false, [null, [[3, null, null, null], [0, false, 2], [null, 6], false], \"a\"], [[null]]]]",
+    "expected": "flatten -> [true,\"b\",false,null,3,null,null,null,0,false,2,null,6,false,\"a\",null]"
+  },
+  {
+    "id": "l1-random-3",
+    "level": 1,
+    "name": "Random nesting 3",
+    "sample": false,
+    "input": "Flatten [\"a\"]",
+    "expected": "flatten -> [\"a\"]"
+  },
+  {
+    "id": "l1-random-4",
+    "level": 1,
+    "name": "Random nesting 4",
+    "sample": false,
+    "input": "Flatten [4, null, null]",
+    "expected": "flatten -> [4,null,null]"
+  },
+  {
+    "id": "l1-random-5",
+    "level": 1,
+    "name": "Random nesting 5",
+    "sample": false,
+    "input": "Flatten [null, 3, true, \"2\"]",
+    "expected": "flatten -> [null,3,true,\"2\"]"
+  },
+  {
+    "id": "l1-deep",
+    "level": 1,
+    "name": "1,500 levels deep",
+    "sample": true,
+    "input": "FlattenStats (() => { let a = [0]; for (let i = 1; i < 1500; i++) a = [a, i]; return a })()",
+    "explanation": "Each step wraps the array so far with the next number, so 0 sits 1,500 arrays deep. For big inputs the judge prints the length, the first and last three values and the sum instead of every value.",
+    "expected": "stats -> length=1500 first=[0,1,2] last=[1497,1498,1499] sum=1124250"
+  },
+  {
+    "id": "l1-perf-wide",
+    "level": 1,
+    "name": "30,000 values in 300 groups",
+    "sample": false,
+    "input": "FlattenStats (() => Array.from({ length: 300 }, (_, i) => Array.from({ length: 100 }, (_, j) => [i * 100 + j])))()",
+    "perf": true,
+    "timeoutMs": 2000,
+    "expected": "stats -> length=30000 first=[0,1,2] last=[29997,29998,29999] sum=449985000"
+  },
+  {
+    "id": "l2-sample-1",
+    "level": 2,
+    "name": "Numbers, strings and a boolean",
+    "sample": true,
+    "input": "Count [1, [2, \"2\", [1, true]], \"a\"]",
+    "explanation": "The number 1 appears twice. The string \"2\" and the number 2 are counted apart, because typeof tells them apart.",
+    "expected": "count -> boolean{\"true\":1} number{\"1\":2,\"2\":1} string{\"2\":1,\"a\":1}"
+  },
+  {
+    "id": "l2-sample-2",
+    "level": 2,
+    "name": "null and objects",
+    "sample": true,
+    "input": "Count [null, {}, [{\"id\": 1}], undefined]",
+    "explanation": "typeof null is \"object\", so null joins the objects. Both objects turn into the same key, \"[object Object]\", so they count as one value seen twice.",
+    "expected": "count -> object{\"[object Object]\":2,\"null\":1} undefined{\"undefined\":1}"
+  },
+  {
+    "id": "l2-sample-3",
+    "level": 2,
+    "name": "Zero, minus zero and NaN",
+    "sample": true,
+    "input": "Count [0, -0, NaN, [NaN, 5n]]",
+    "explanation": "String(-0) is \"0\", so 0 and -0 share a key. NaN never equals itself, but its key \"NaN\" does, so the two count together.",
+    "expected": "count -> bigint{\"5\":1} number{\"0\":2,\"NaN\":2}"
+  },
+  {
+    "id": "l2-empty",
+    "level": 2,
+    "name": "An empty input",
+    "sample": false,
+    "input": "Count [[], [[]]]",
+    "expected": "count -> {}"
+  },
+  {
+    "id": "l2-strings",
+    "level": 2,
+    "name": "One string many times",
+    "sample": false,
+    "input": "Count [\"a\", [\"b\", [\"a\", [\"c\", \"a\"]]]]",
+    "expected": "count -> string{\"a\":3,\"b\":1,\"c\":1}"
+  },
+  {
+    "id": "l2-booleans",
+    "level": 2,
+    "name": "Booleans",
+    "sample": false,
+    "input": "Count [true, [false, [true, [true]]]]",
+    "expected": "count -> boolean{\"false\":1,\"true\":3}"
+  },
+  {
+    "id": "l2-bigint",
+    "level": 2,
+    "name": "A bigint and a number with the same digits",
+    "sample": false,
+    "input": "Count [7n, 7, [7n]]",
+    "expected": "count -> bigint{\"7\":2} number{\"7\":1}"
+  },
+  {
+    "id": "l2-several",
+    "level": 2,
+    "name": "Three inputs in a row",
+    "sample": false,
+    "input": "Count [1, [1]]\nCount [\"x\", null]\nCount [undefined, [undefined, [false]]]",
+    "expected": "count -> number{\"1\":2}\ncount -> object{\"null\":1} string{\"x\":1}\ncount -> boolean{\"false\":1} undefined{\"undefined\":2}"
+  },
+  {
+    "id": "l2-random-1",
+    "level": 2,
+    "name": "Random nesting 1",
+    "sample": false,
+    "input": "Count [[\"1\", [[[null, null, 5, 2], null, 2], [[true, true, null], 4, null, \"b\", [null]], null, 5, [3, [\"b\", 2, null, 6, true], [true, true, null]]], [[\"1\", [true, null], null, [false, 6, null, false]], null], [true, null, [null, [false, false, false, \"1\"], [true]], [3, [false]]]], [true, \"2\", 5, [null, [[\"a\"], [false, \"b\", 3, null]], [0, false, [\"a\", 6], null]]], [[true, 2, null], [[[null, \"a\"], [null, 2, false, 6], true]], [null, null, false], [1, [[true, 3, \"b\"], [null, 3], null, true]], [true, [1], \"2\", null, true]], false]",
+    "expected": "count -> boolean{\"false\":11,\"true\":15} number{\"0\":1,\"1\":2,\"2\":5,\"3\":5,\"4\":1,\"5\":3,\"6\":4} object{\"null\":26} string{\"1\":3,\"2\":2,\"a\":3,\"b\":4}"
+  },
+  {
+    "id": "l2-random-2",
+    "level": 2,
+    "name": "Random nesting 2",
+    "sample": false,
+    "input": "Count [[[6], [null, true], \"b\", [[null, \"a\", false], null, false], 6], 1, 1]",
+    "expected": "count -> boolean{\"false\":2,\"true\":1} number{\"1\":2,\"6\":2} object{\"null\":3} string{\"a\":1,\"b\":1}"
+  },
+  {
+    "id": "l2-random-3",
+    "level": 2,
+    "name": "Random nesting 3",
+    "sample": false,
+    "input": "Count [[false], null, [[\"2\", [[\"b\", \"1\", 1], 5, \"2\"], false, [[null, true, \"b\", null], 0], [[null, null, null, null, 1], [\"a\", false]]]], 6]",
+    "expected": "count -> boolean{\"false\":3,\"true\":1} number{\"0\":1,\"1\":2,\"5\":1,\"6\":1} object{\"null\":7} string{\"1\":1,\"2\":2,\"a\":1,\"b\":2}"
+  },
+  {
+    "id": "l2-random-4",
+    "level": 2,
+    "name": "Random nesting 4",
+    "sample": false,
+    "input": "Count [null, \"a\", true, 5, false]",
+    "expected": "count -> boolean{\"false\":1,\"true\":1} number{\"5\":1} object{\"null\":1} string{\"a\":1}"
+  },
+  {
+    "id": "l2-random-5",
+    "level": 2,
+    "name": "Random nesting 5",
+    "sample": false,
+    "input": "Count [[null, true, [true], [1, true, true], [\"a\"]], true, 2, [true], [[[[true, \"b\"], null, [null, \"a\"], [6], [\"1\", 3]], 2, null, \"b\", \"b\"], [[null]], null, [\"b\"]]]",
+    "expected": "count -> boolean{\"true\":7} number{\"1\":1,\"2\":2,\"3\":1,\"6\":1} object{\"null\":6} string{\"1\":1,\"a\":2,\"b\":4}"
+  },
+  {
+    "id": "l2-perf",
+    "level": 2,
+    "name": "20,000 numbers in 200 groups",
+    "sample": false,
+    "input": "Count (() => Array.from({ length: 200 }, (_, i) => Array.from({ length: 100 }, (_, j) => (i * j) % 50)))()",
+    "perf": true,
+    "timeoutMs": 2000,
+    "expected": "count -> number{\"0\":1560,\"1\":160,\"10\":960,\"11\":160,\"12\":480,\"13\":160,\"14\":480,\"15\":320,\"16\":480,\"17\":160,\"18\":480,\"19\":160,\"2\":480,\"20\":960,\"21\":160,\"22\":480,\"23\":160,\"24\":480,\"25\":520,\"26\":480,\"27\":160,\"28\":480,\"29\":160,\"3\":160,\"30\":960,\"31\":160,\"32\":480,\"33\":160,\"34\":480,\"35\":320,\"36\":480,\"37\":160,\"38\":480,\"39\":160,\"4\":480,\"40\":960,\"41\":160,\"42\":480,\"43\":160,\"44\":480,\"45\":320,\"46\":480,\"47\":160,\"48\":480,\"49\":160,\"5\":320,\"6\":480,\"7\":160,\"8\":480,\"9\":160}"
+  },
+  {
+    "id": "l3-sample-1",
+    "level": 3,
+    "name": "null on its own, NaN found again",
+    "sample": true,
+    "input": "Exact [1, \"1\", null, [null, 1, [NaN, NaN]]]",
+    "explanation": "null gets its own type now. A Map finds NaN again, so both NaNs are one entry with a count of 2.",
+    "expected": "exact -> number{1 x2, NaN x2} string{\"1\" x1} null{null x2}"
+  },
+  {
+    "id": "l3-sample-2",
+    "level": 3,
+    "name": "Two objects that look the same",
+    "sample": true,
+    "input": "Exact (() => { const a = {\"id\": 1}; return [a, [a, {\"id\": 1}]] })()",
+    "explanation": "a appears twice. The last {\"id\": 1} looks the same but is a different object, so it is a separate entry.",
+    "expected": "exact -> object{{\"id\":1} x2, {\"id\":1} x1}"
+  },
+  {
+    "id": "l3-sample-3",
+    "level": 3,
+    "name": "Symbols stay symbols",
+    "sample": true,
+    "input": "Exact (() => { const s = Symbol(\"tag\"); return [s, [s, Symbol(\"tag\")], \"Symbol(tag)\"] })()",
+    "explanation": "s is counted twice. A second Symbol(\"tag\") prints the same but is a new symbol, and \"Symbol(tag)\" is just a string.",
+    "expected": "exact -> symbol{Symbol(tag) x2, Symbol(tag) x1} string{\"Symbol(tag)\" x1}"
+  },
+  {
+    "id": "l3-empty",
+    "level": 3,
+    "name": "An empty input",
+    "sample": false,
+    "input": "Exact []",
+    "expected": "exact -> Map{}"
+  },
+  {
+    "id": "l3-zero",
+    "level": 3,
+    "name": "Zero and minus zero are one key",
+    "sample": false,
+    "input": "Exact [0, -0, [0]]",
+    "expected": "exact -> number{0 x3}"
+  },
+  {
+    "id": "l3-functions",
+    "level": 3,
+    "name": "The same function twice",
+    "sample": false,
+    "input": "Exact (() => { const f = function f() {}; return [f, [f, () => 2]] })()",
+    "expected": "exact -> function{function f x2, function anonymous x1}"
+  },
+  {
+    "id": "l3-bigint",
+    "level": 3,
+    "name": "A bigint is not a number",
+    "sample": false,
+    "input": "Exact [1n, 1, [1n]]",
+    "expected": "exact -> bigint{1n x2} number{1 x1}"
+  },
+  {
+    "id": "l3-undefined-null",
+    "level": 3,
+    "name": "undefined and null",
+    "sample": false,
+    "input": "Exact [undefined, null, [undefined]]",
+    "expected": "exact -> undefined{undefined x2} null{null x1}"
+  },
+  {
+    "id": "l3-object-with-array",
+    "level": 3,
+    "name": "An array inside an object is not opened",
+    "sample": false,
+    "input": "Exact [{\"list\": [1, 2]}, [3]]",
+    "expected": "exact -> object{{\"list\":[1,2]} x1} number{3 x1}"
+  },
+  {
+    "id": "l3-string-number",
+    "level": 3,
+    "name": "1 and \"1\"",
+    "sample": false,
+    "input": "Exact [\"1\", 1, [\"1\", [1, \"1\"]]]",
+    "expected": "exact -> string{\"1\" x3} number{1 x2}"
+  },
+  {
+    "id": "l3-random-1",
+    "level": 3,
+    "name": "Random nesting 1",
+    "sample": false,
+    "input": "Exact [[null, false], [[null, [6, false], [null, true], false, 6], [\"a\", [[\"b\", 2, \"a\", null, 4], true, true, [\"2\", true, 5, \"b\", \"a\"], [null, null, \"a\", 4]], 4], [true, [[null, \"a\", 5, false, true], 5, [2, null, \"b\"], null], [false, 0, \"1\"], 1, null], [[[6], null, 5, \"b\", null]]], false, false]",
+    "expected": "exact -> null{null x12} boolean{false x7, true x6} number{6 x3, 2 x2, 4 x3, 5 x4, 0 x1, 1 x1} string{\"a\" x5, \"b\" x4, \"2\" x1, \"1\" x1}"
+  },
+  {
+    "id": "l3-random-2",
+    "level": 3,
+    "name": "Random nesting 2",
+    "sample": false,
+    "input": "Exact [\"2\", null, [[[\"1\", null, null], \"1\", [[true, null, null], false, [\"a\", null, \"1\", \"b\", null], null], null, [[\"1\", \"2\", true], \"1\", \"2\"]], null, [[false], null, null], true], 4]",
+    "expected": "exact -> string{\"2\" x3, \"1\" x5, \"a\" x1, \"b\" x1} null{null x12} boolean{true x3, false x2} number{4 x1}"
+  },
+  {
+    "id": "l3-random-3",
+    "level": 3,
+    "name": "Random nesting 3",
+    "sample": false,
+    "input": "Exact [[0], [[true, null, [\"1\"], \"a\"]], [[[\"b\", [null, 4, true, 4, null], \"1\"]], [false], [[false, null, [0, 4, null]], 6, [null, \"2\"]], null, true]]",
+    "expected": "exact -> number{0 x2, 4 x3, 6 x1} boolean{true x3, false x2} null{null x7} string{\"1\" x2, \"a\" x1, \"b\" x1, \"2\" x1}"
+  },
+  {
+    "id": "l3-random-4",
+    "level": 3,
+    "name": "Random nesting 4",
+    "sample": false,
+    "input": "Exact [[5, 2], \"1\", \"a\", [\"b\"], [[[null, null], [null, null, \"1\", [true], \"a\"], 1, [[0, \"1\", true, null, 2], [\"a\"]], [[\"b\", true, false, 2], false, [true, false, null, \"b\"], [\"1\", 1], 0]], \"a\", [[null, 2, 0, [false, null, 5, true]], true, null, \"b\", [null, false, false, [true, \"1\", true, null, \"1\"], false]], 4, [[[0, null], \"2\", [true, null, \"1\", 4]], \"1\", [[true, true], null], 6]]]",
+    "expected": "exact -> number{5 x2, 2 x4, 1 x2, 0 x4, 4 x2, 6 x1} string{\"1\" x8, \"a\" x4, \"b\" x4, \"2\" x1} null{null x14} boolean{true x11, false x7}"
+  },
+  {
+    "id": "l3-perf",
+    "level": 3,
+    "name": "15,000 numbers in 150 groups",
+    "sample": false,
+    "input": "Exact (() => Array.from({ length: 150 }, (_, i) => Array.from({ length: 100 }, (_, j) => (i * 7 + j) % 40)))()",
+    "perf": true,
+    "timeoutMs": 2000,
+    "expected": "exact -> number{0 x375, 1 x375, 2 x375, 3 x375, 4 x376, 5 x375, 6 x376, 7 x376, 8 x376, 9 x376, 10 x375, 11 x376, 12 x375, 13 x376, 14 x376, 15 x376, 16 x376, 17 x375, 18 x376, 19 x375, 20 x375, 21 x375, 22 x375, 23 x375, 24 x374, 25 x375, 26 x374, 27 x374, 28 x374, 29 x374, 30 x375, 31 x374, 32 x375, 33 x374, 34 x374, 35 x374, 36 x374, 37 x375, 38 x374, 39 x375}"
+  }
+]
