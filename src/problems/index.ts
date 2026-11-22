@@ -103,6 +103,10 @@ import { servicenowJumpGame } from './algorithms/servicenow-jump-game'
 import { servicenowMaxSumDeletion } from './algorithms/servicenow-max-sum-deletion'
 import { servicenowMaxMinK } from './algorithms/servicenow-max-min-k'
 import { servicenowBalancedSubsequence } from './algorithms/servicenow-balanced-subsequence'
+import { servicenowSlidingWindow } from './algorithms/servicenow-sliding-window'
+import { servicenowMissingValue } from './algorithms/servicenow-missing-value'
+import { servicenowNetworkLinks } from './algorithms/servicenow-network-links'
+import { servicenowBrackets } from './algorithms/servicenow-brackets'
 import { mongodbArrayIntersection } from './algorithms/mongodb-array-intersection'
 import { mongodbUnionIterator } from './algorithms/mongodb-union-iterator'
 import { mongodbAvoidFlood } from './algorithms/mongodb-avoid-flood'
@@ -377,6 +381,9 @@ export const problems: Problem[] = [
   servicenowJumpGame,
   servicenowMaxSumDeletion,
   servicenowMaxMinK,
+  servicenowSlidingWindow,
+  servicenowMissingValue,
+  servicenowBrackets,
   stripeShippingCost,
   personaGoLinks,
   personaFileDownloader,
@@ -404,6 +411,7 @@ export const problems: Problem[] = [
   intuitLfuCache,
   adobeUniqueCost,
   servicenowTrappedZones,
+  servicenowNetworkLinks,
   servicenowMusicPlaylists,
   servicenowBalancedSubsequence,
   // Encapsulation & modelling

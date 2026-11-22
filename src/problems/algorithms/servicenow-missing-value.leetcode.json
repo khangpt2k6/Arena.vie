@@ -1,0 +1,16 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "singleNonDuplicate",
+      "params": [{ "name": "nums", "type": "integer[]" }],
+      "returns": "integer"
+    },
+    {
+      "kind": "function",
+      "name": "firstMissingPositive",
+      "params": [{ "name": "nums", "type": "integer[]" }],
+      "returns": "integer"
+    }
+  ]
+}

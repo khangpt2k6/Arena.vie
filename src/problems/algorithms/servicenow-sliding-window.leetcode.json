@@ -1,0 +1,16 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "characterReplacement",
+      "params": [{ "name": "s", "type": "string" }, { "name": "k", "type": "integer" }],
+      "returns": "integer"
+    },
+    {
+      "kind": "function",
+      "name": "subarraysWithKDistinct",
+      "params": [{ "name": "nums", "type": "integer[]" }, { "name": "k", "type": "integer" }],
+      "returns": "integer"
+    }
+  ]
+}

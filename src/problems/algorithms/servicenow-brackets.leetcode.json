@@ -1,0 +1,17 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "generateParenthesis",
+      "params": [{ "name": "n", "type": "integer" }],
+      "returns": "list<string>",
+      "unordered": "outer"
+    },
+    {
+      "kind": "function",
+      "name": "minSwaps",
+      "params": [{ "name": "s", "type": "string" }],
+      "returns": "integer"
+    }
+  ]
+}

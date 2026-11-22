@@ -1,0 +1,30 @@
+{
+  "levels": [
+    {
+      "kind": "design",
+      "className": "NetworkLinks",
+      "constructorParams": [{ "name": "n", "type": "integer" }],
+      "methods": [
+        {
+          "name": "connect",
+          "params": [{ "name": "a", "type": "integer" }, { "name": "b", "type": "integer" }],
+          "returns": "boolean"
+        },
+        {
+          "name": "isConnected",
+          "params": [{ "name": "a", "type": "integer" }, { "name": "b", "type": "integer" }],
+          "returns": "boolean"
+        },
+        { "name": "components", "params": [], "returns": "integer" }
+      ]
+    },
+    {
+      "kind": "function",
+      "diagram": { "kind": "graph", "nodes": "n", "edges": "connections" },
+      "name": "criticalConnections",
+      "params": [{ "name": "n", "type": "integer" }, { "name": "connections", "type": "integer[][]" }],
+      "returns": "list<list<integer>>",
+      "unordered": "deep"
+    }
+  ]
+}
