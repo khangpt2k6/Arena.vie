@@ -1,0 +1,18 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "diagram": { "kind": "tree", "root": "root" },
+      "name": "pathSum",
+      "params": [{ "name": "root", "type": "integer[]" }, { "name": "targetSum", "type": "integer" }],
+      "returns": "integer"
+    },
+    {
+      "kind": "function",
+      "diagram": { "kind": "tree", "root": "root" },
+      "name": "amountOfTime",
+      "params": [{ "name": "root", "type": "integer[]" }, { "name": "start", "type": "integer" }],
+      "returns": "integer"
+    }
+  ]
+}

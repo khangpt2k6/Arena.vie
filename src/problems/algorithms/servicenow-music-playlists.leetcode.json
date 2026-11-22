@@ -1,0 +1,16 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "numPlaylists",
+      "params": [{ "name": "n", "type": "integer" }, { "name": "goal", "type": "integer" }],
+      "returns": "integer"
+    },
+    {
+      "kind": "function",
+      "name": "numMusicPlaylists",
+      "params": [{ "name": "n", "type": "integer" }, { "name": "goal", "type": "integer" }, { "name": "k", "type": "integer" }],
+      "returns": "integer"
+    }
+  ]
+}

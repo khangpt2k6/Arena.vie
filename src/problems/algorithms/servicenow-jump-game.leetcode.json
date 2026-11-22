@@ -1,0 +1,16 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "canJump",
+      "params": [{ "name": "nums", "type": "integer[]" }],
+      "returns": "boolean"
+    },
+    {
+      "kind": "function",
+      "name": "jump",
+      "params": [{ "name": "nums", "type": "integer[]" }],
+      "returns": "integer"
+    }
+  ]
+}

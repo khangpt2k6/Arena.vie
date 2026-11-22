@@ -1,0 +1,384 @@
+[
+  {
+    "id": "l1-sample-1",
+    "level": 1,
+    "name": "Four songs, five plays",
+    "input": "4\n5",
+    "sample": true,
+    "explanation": "Five plays and four songs, so exactly one song plays twice. Pick that song (4 ways), then order the five plays (5! / 2 = 60 ways, since swapping its two plays changes nothing). 4 * 60 = 240.",
+    "expected": "240"
+  },
+  {
+    "id": "l1-sample-2",
+    "level": 1,
+    "name": "One song, four plays",
+    "input": "1\n4",
+    "sample": true,
+    "explanation": "With one song, the only playlist plays it four times.",
+    "expected": "1"
+  },
+  {
+    "id": "l1-sample-3",
+    "level": 1,
+    "name": "Thirteen songs, thirteen plays",
+    "input": "13\n13",
+    "sample": true,
+    "explanation": "Every song plays exactly once, so each order of the 13 songs counts: 13! = 6,227,020,800. That is more than 10^9 + 7, so return 6,227,020,800 mod (10^9 + 7) = 227,020,758.",
+    "expected": "227020758"
+  },
+  {
+    "id": "l1-one-one",
+    "level": 1,
+    "name": "One song, one play",
+    "input": "1\n1",
+    "sample": false,
+    "expected": "1"
+  },
+  {
+    "id": "l1-two-two",
+    "level": 1,
+    "name": "Two songs, two plays",
+    "input": "2\n2",
+    "sample": false,
+    "expected": "2"
+  },
+  {
+    "id": "l1-two-seven",
+    "level": 1,
+    "name": "Two songs, seven plays",
+    "input": "2\n7",
+    "sample": false,
+    "expected": "126"
+  },
+  {
+    "id": "l1-three-three",
+    "level": 1,
+    "name": "Three songs, three plays",
+    "input": "3\n3",
+    "sample": false,
+    "expected": "6"
+  },
+  {
+    "id": "l1-three-seven",
+    "level": 1,
+    "name": "Three songs, seven plays",
+    "input": "3\n7",
+    "sample": false,
+    "expected": "1806"
+  },
+  {
+    "id": "l1-five-seven",
+    "level": 1,
+    "name": "Five songs, seven plays",
+    "input": "5\n7",
+    "sample": false,
+    "expected": "16800"
+  },
+  {
+    "id": "l1-four-nine",
+    "level": 1,
+    "name": "Four songs, nine plays",
+    "input": "4\n9",
+    "sample": false,
+    "expected": "186480"
+  },
+  {
+    "id": "l1-one-hundred-plays",
+    "level": 1,
+    "name": "One song, 100 plays",
+    "input": "1\n100",
+    "sample": false,
+    "expected": "1"
+  },
+  {
+    "id": "l1-two-hundred-plays",
+    "level": 1,
+    "name": "Two songs, 100 plays, wraps the modulus",
+    "input": "2\n100",
+    "sample": false,
+    "expected": "976371283"
+  },
+  {
+    "id": "l1-random-1",
+    "level": 1,
+    "name": "6 songs, 10 plays",
+    "input": "6\n10",
+    "sample": false,
+    "expected": "16435440"
+  },
+  {
+    "id": "l1-random-2",
+    "level": 1,
+    "name": "7 songs, 9 plays",
+    "input": "7\n9",
+    "sample": false,
+    "expected": "2328480"
+  },
+  {
+    "id": "l1-random-3",
+    "level": 1,
+    "name": "10 songs, 37 plays",
+    "input": "10\n37",
+    "sample": false,
+    "expected": "733015676"
+  },
+  {
+    "id": "l1-random-4",
+    "level": 1,
+    "name": "25 songs, 60 plays",
+    "input": "25\n60",
+    "sample": false,
+    "expected": "218632673"
+  },
+  {
+    "id": "l1-random-5",
+    "level": 1,
+    "name": "73 songs, 88 plays",
+    "input": "73\n88",
+    "sample": false,
+    "expected": "765965718"
+  },
+  {
+    "id": "l1-random-6",
+    "level": 1,
+    "name": "99 songs, 100 plays",
+    "input": "99\n100",
+    "sample": false,
+    "expected": "676947288"
+  },
+  {
+    "id": "l1-perf-all-once",
+    "level": 1,
+    "name": "100 songs, 100 plays",
+    "input": "100\n100",
+    "sample": false,
+    "perf": true,
+    "timeoutMs": 2000,
+    "expected": "437918130"
+  },
+  {
+    "id": "l1-perf-half",
+    "level": 1,
+    "name": "50 songs, 100 plays",
+    "input": "50\n100",
+    "sample": false,
+    "perf": true,
+    "timeoutMs": 2000,
+    "expected": "522986130"
+  },
+  {
+    "id": "l2-sample-1",
+    "level": 2,
+    "name": "Four songs, six plays, gap 2",
+    "input": "4\n6\n2",
+    "sample": true,
+    "explanation": "Each play must differ from the two before it. The first two plays have 4 and 3 choices and every later play has 2, so 4 * 3 * 2^4 = 192 playlists keep the gap. 24 of them never play one of the songs (4 songs to leave out, 6 playlists each), which leaves 168.",
+    "expected": "168"
+  },
+  {
+    "id": "l2-sample-2",
+    "level": 2,
+    "name": "Three songs, six plays, gap 2",
+    "input": "3\n6\n2",
+    "sample": true,
+    "explanation": "Each play must differ from the two before it, and with three songs only one is left each time. So the first three plays decide the whole playlist: 3! = 6 playlists.",
+    "expected": "6"
+  },
+  {
+    "id": "l2-sample-3",
+    "level": 2,
+    "name": "A gap of 0",
+    "input": "4\n5\n0",
+    "sample": true,
+    "explanation": "A gap of 0 adds no rule, so this is the level 1 count for four songs and five plays.",
+    "expected": "240"
+  },
+  {
+    "id": "l2-one-song",
+    "level": 2,
+    "name": "One song, one play",
+    "input": "1\n1\n0",
+    "sample": false,
+    "expected": "1"
+  },
+  {
+    "id": "l2-one-song-repeats",
+    "level": 2,
+    "name": "One song, nine plays, gap 0",
+    "input": "1\n9\n0",
+    "sample": false,
+    "expected": "1"
+  },
+  {
+    "id": "l2-two-alternate",
+    "level": 2,
+    "name": "Two songs, eight plays, gap 1",
+    "input": "2\n8\n1",
+    "sample": false,
+    "expected": "2"
+  },
+  {
+    "id": "l2-two-two",
+    "level": 2,
+    "name": "Two songs, two plays, gap 1",
+    "input": "2\n2\n1",
+    "sample": false,
+    "expected": "2"
+  },
+  {
+    "id": "l2-all-once",
+    "level": 2,
+    "name": "Five songs, five plays, gap 4",
+    "input": "5\n5\n4",
+    "sample": false,
+    "expected": "120"
+  },
+  {
+    "id": "l2-forced-cycle",
+    "level": 2,
+    "name": "Four songs, nine plays, gap 3",
+    "input": "4\n9\n3",
+    "sample": false,
+    "expected": "24"
+  },
+  {
+    "id": "l2-no-neighbours",
+    "level": 2,
+    "name": "Three songs, seven plays, gap 1",
+    "input": "3\n7\n1",
+    "sample": false,
+    "expected": "186"
+  },
+  {
+    "id": "l2-small-a",
+    "level": 2,
+    "name": "Five songs, eight plays, gap 1",
+    "input": "5\n8\n1",
+    "sample": false,
+    "expected": "42000"
+  },
+  {
+    "id": "l2-small-b",
+    "level": 2,
+    "name": "Five songs, seven plays, gap 2",
+    "input": "5\n7\n2",
+    "sample": false,
+    "expected": "3000"
+  },
+  {
+    "id": "l2-small-c",
+    "level": 2,
+    "name": "Six songs, seven plays, gap 3",
+    "input": "6\n7\n3",
+    "sample": false,
+    "expected": "4320"
+  },
+  {
+    "id": "l2-small-d",
+    "level": 2,
+    "name": "Four songs, nine plays, gap 1",
+    "input": "4\n9\n1",
+    "sample": false,
+    "expected": "23184"
+  },
+  {
+    "id": "l2-small-e",
+    "level": 2,
+    "name": "Three songs, eleven plays, gap 1",
+    "input": "3\n11\n1",
+    "sample": false,
+    "expected": "3066"
+  },
+  {
+    "id": "l2-gap-zero-large",
+    "level": 2,
+    "name": "100 songs, 100 plays, gap 0",
+    "input": "100\n100\n0",
+    "sample": false,
+    "expected": "437918130"
+  },
+  {
+    "id": "l2-largest-gap",
+    "level": 2,
+    "name": "100 songs, 100 plays, gap 99",
+    "input": "100\n100\n99",
+    "sample": false,
+    "expected": "437918130"
+  },
+  {
+    "id": "l2-long-cycle",
+    "level": 2,
+    "name": "20 songs, 100 plays, gap 19",
+    "input": "20\n100\n19",
+    "sample": false,
+    "expected": "146326063"
+  },
+  {
+    "id": "l2-random-1",
+    "level": 2,
+    "name": "6 songs, 9 plays, gap 2",
+    "input": "6\n9\n2",
+    "sample": false,
+    "expected": "252000"
+  },
+  {
+    "id": "l2-random-2",
+    "level": 2,
+    "name": "7 songs, 9 plays, gap 3",
+    "input": "7\n9\n3",
+    "sample": false,
+    "expected": "327600"
+  },
+  {
+    "id": "l2-random-3",
+    "level": 2,
+    "name": "10 songs, 100 plays, gap 3",
+    "input": "10\n100\n3",
+    "sample": false,
+    "expected": "969156304"
+  },
+  {
+    "id": "l2-random-4",
+    "level": 2,
+    "name": "37 songs, 64 plays, gap 0",
+    "input": "37\n64\n0",
+    "sample": false,
+    "expected": "54761924"
+  },
+  {
+    "id": "l2-random-5",
+    "level": 2,
+    "name": "50 songs, 100 plays, gap 25",
+    "input": "50\n100\n25",
+    "sample": false,
+    "expected": "393678983"
+  },
+  {
+    "id": "l2-random-6",
+    "level": 2,
+    "name": "99 songs, 100 plays, gap 50",
+    "input": "99\n100\n50",
+    "sample": false,
+    "expected": "864497061"
+  },
+  {
+    "id": "l2-perf-wide",
+    "level": 2,
+    "name": "90 songs, 100 plays, gap 20",
+    "input": "90\n100\n20",
+    "sample": false,
+    "perf": true,
+    "timeoutMs": 2000,
+    "expected": "917527987"
+  },
+  {
+    "id": "l2-perf-small-gap",
+    "level": 2,
+    "name": "40 songs, 100 plays, gap 5",
+    "input": "40\n100\n5",
+    "sample": false,
+    "perf": true,
+    "timeoutMs": 2000,
+    "expected": "563268241"
+  }
+]

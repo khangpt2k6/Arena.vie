@@ -96,6 +96,10 @@ import { servicenowGridPaths } from './algorithms/servicenow-grid-paths'
 import { servicenowPacificAtlantic } from './algorithms/servicenow-pacific-atlantic'
 import { servicenowTrappedZones } from './algorithms/servicenow-trapped-zones'
 import { servicenowAseRound } from './algorithms/servicenow-ase-round'
+import { servicenowMusicPlaylists } from './algorithms/servicenow-music-playlists'
+import { servicenowBinaryTree } from './algorithms/servicenow-binary-tree'
+import { servicenowWaterBars } from './algorithms/servicenow-water-bars'
+import { servicenowJumpGame } from './algorithms/servicenow-jump-game'
 import { servicenowMaxSumDeletion } from './algorithms/servicenow-max-sum-deletion'
 import { servicenowMaxMinK } from './algorithms/servicenow-max-min-k'
 import { servicenowBalancedSubsequence } from './algorithms/servicenow-balanced-subsequence'
@@ -368,6 +372,9 @@ export const problems: Problem[] = [
   servicenowGridPaths,
   servicenowPacificAtlantic,
   servicenowAseRound,
+  servicenowBinaryTree,
+  servicenowWaterBars,
+  servicenowJumpGame,
   servicenowMaxSumDeletion,
   servicenowMaxMinK,
   stripeShippingCost,
@@ -397,6 +404,7 @@ export const problems: Problem[] = [
   intuitLfuCache,
   adobeUniqueCost,
   servicenowTrappedZones,
+  servicenowMusicPlaylists,
   servicenowBalancedSubsequence,
   // Encapsulation & modelling
   tutorialAttendanceRegister,

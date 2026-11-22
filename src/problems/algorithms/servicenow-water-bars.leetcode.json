@@ -1,0 +1,16 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "maxArea",
+      "params": [{ "name": "height", "type": "integer[]" }],
+      "returns": "integer"
+    },
+    {
+      "kind": "function",
+      "name": "trap",
+      "params": [{ "name": "height", "type": "integer[]" }],
+      "returns": "integer"
+    }
+  ]
+}
