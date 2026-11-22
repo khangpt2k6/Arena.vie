@@ -1,0 +1,6 @@
+{
+  "levels": [
+    { "kind": "function", "name": "maxSubArray", "params": [{ "name": "arr", "type": "integer[]" }], "returns": "integer" },
+    { "kind": "function", "name": "maximumSum", "params": [{ "name": "arr", "type": "integer[]" }], "returns": "integer" }
+  ]
+}

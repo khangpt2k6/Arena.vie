@@ -95,6 +95,9 @@ import { servicenowCoinChange } from './algorithms/servicenow-coin-change'
 import { servicenowGridPaths } from './algorithms/servicenow-grid-paths'
 import { servicenowPacificAtlantic } from './algorithms/servicenow-pacific-atlantic'
 import { servicenowTrappedZones } from './algorithms/servicenow-trapped-zones'
+import { servicenowMaxSumDeletion } from './algorithms/servicenow-max-sum-deletion'
+import { servicenowMaxMinK } from './algorithms/servicenow-max-min-k'
+import { servicenowBalancedSubsequence } from './algorithms/servicenow-balanced-subsequence'
 import { mongodbArrayIntersection } from './algorithms/mongodb-array-intersection'
 import { mongodbUnionIterator } from './algorithms/mongodb-union-iterator'
 import { mongodbAvoidFlood } from './algorithms/mongodb-avoid-flood'
@@ -363,6 +366,8 @@ export const problems: Problem[] = [
   servicenowCoinChange,
   servicenowGridPaths,
   servicenowPacificAtlantic,
+  servicenowMaxSumDeletion,
+  servicenowMaxMinK,
   stripeShippingCost,
   personaGoLinks,
   personaFileDownloader,
@@ -390,6 +395,7 @@ export const problems: Problem[] = [
   intuitLfuCache,
   adobeUniqueCost,
   servicenowTrappedZones,
+  servicenowBalancedSubsequence,
   // Encapsulation & modelling
   tutorialAttendanceRegister,
   shoppingCart,

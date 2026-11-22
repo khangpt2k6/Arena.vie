@@ -1,0 +1,14 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "findMaxMinValueUsingKElements",
+      "params": [
+        { "name": "shop1", "type": "integer[]" },
+        { "name": "shop2", "type": "integer[]" },
+        { "name": "k", "type": "integer" }
+      ],
+      "returns": "integer"
+    }
+  ]
+}

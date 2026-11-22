@@ -1,0 +1,16 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "maxSumOfBalancedSubsequence",
+      "params": [{ "name": "nums", "type": "integer[]" }],
+      "returns": "integer"
+    },
+    {
+      "kind": "function",
+      "name": "maxBalancedSubsequenceSum",
+      "params": [{ "name": "nums", "type": "integer[]" }],
+      "returns": "long"
+    }
+  ]
+}
