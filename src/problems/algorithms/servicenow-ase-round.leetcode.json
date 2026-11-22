@@ -1,0 +1,20 @@
+{
+  "levels": [
+    { "kind": "function", "name": "singleNumber", "params": [{ "name": "nums", "type": "integer[]" }], "returns": "integer" },
+    { "kind": "function", "name": "findDuplicate", "params": [{ "name": "nums", "type": "integer[]" }], "returns": "integer" },
+    {
+      "kind": "function",
+      "diagram": { "kind": "graph", "parents": "nxt", "directed": true, "highlight": { "head": "brand" } },
+      "name": "detectCycle",
+      "params": [{ "name": "head", "type": "integer" }, { "name": "nxt", "type": "integer[]" }],
+      "returns": "integer"
+    },
+    {
+      "kind": "function",
+      "diagram": { "kind": "grid", "grid": "grid", "shade": { "0": "dark", "2": "hot" } },
+      "name": "zombiesWin",
+      "params": [{ "name": "grid", "type": "integer[][]" }, { "name": "k", "type": "integer" }],
+      "returns": "boolean"
+    }
+  ]
+}

@@ -95,6 +95,7 @@ import { servicenowCoinChange } from './algorithms/servicenow-coin-change'
 import { servicenowGridPaths } from './algorithms/servicenow-grid-paths'
 import { servicenowPacificAtlantic } from './algorithms/servicenow-pacific-atlantic'
 import { servicenowTrappedZones } from './algorithms/servicenow-trapped-zones'
+import { servicenowAseRound } from './algorithms/servicenow-ase-round'
 import { servicenowMaxSumDeletion } from './algorithms/servicenow-max-sum-deletion'
 import { servicenowMaxMinK } from './algorithms/servicenow-max-min-k'
 import { servicenowBalancedSubsequence } from './algorithms/servicenow-balanced-subsequence'
@@ -366,6 +367,7 @@ export const problems: Problem[] = [
   servicenowCoinChange,
   servicenowGridPaths,
   servicenowPacificAtlantic,
+  servicenowAseRound,
   servicenowMaxSumDeletion,
   servicenowMaxMinK,
   stripeShippingCost,

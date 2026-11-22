@@ -401,6 +401,7 @@ export const INTERN_RANKING: Partial<Record<CompanyTag, InternPick[]>> = {
     { slug: 'meeting-scheduler', tier: 'possible', why: 'IC2 Hyderabad 2023: meeting scheduler with participants and conflicts, tables and API contracts' },
     { slug: 'servicenow-grid-paths', tier: 'likely', why: 'Intern round in India, Aug 2025: a grid minimum path sum DP with two follow-ups; unique paths I and II in an IC3 round, Jul 2025' },
     { slug: 'servicenow-max-sum-deletion', tier: 'likely', why: 'ASE intern loop, India, Aug 2025: a "modified Kadane" round (LeetCode Discuss, same report as the grid DP); FastPrep: the one-deletion version in an IC3 phone screen, Bengaluru, last seen Nov 2026' },
+    { slug: 'servicenow-ase-round', tier: 'likely', why: 'All four questions of one ASE technical round (Reddit, Oct 2025): Single Number, Find the Duplicate Number with Floyd, cycle start, zombie grid within k years; Find the Duplicate Number also in an Associate ML Engineer intern round 1, Jan 2026' },
     { slug: 'microsoft-longest-substring', tier: 'possible', why: 'A US intern round Nov 2024 was one sliding window medium (unnamed); LC 3 named in a Hyderabad SWE loop Nov 2024 and #1 on the ServiceNow LeetCode list' },
     { slug: 'meta-kth-largest', tier: 'possible', why: 'Santa Clara intern Nov 2024 (offer): a min heap and sorting question, problem not named' },
     { slug: 'gemini-group-anagrams', tier: 'possible', why: 'A US intern medium on strings and hash maps Nov 2024 (unnamed); anagrams in an ASE OA Nov 2024 and an IC2 round Mar 2025' },
