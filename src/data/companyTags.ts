@@ -403,6 +403,7 @@ export const INTERN_RANKING: Partial<Record<CompanyTag, InternPick[]>> = {
     { slug: 'gemini-group-anagrams', tier: 'possible', why: 'A US intern medium on strings and hash maps Nov 2024 (unnamed); anagrams in an ASE OA Nov 2024 and an IC2 round Mar 2025' },
     { slug: 'servicenow-coin-change', tier: 'possible', why: 'Hyderabad SWE loop Nov 2024 (offer); two intern reports mention dynamic programming without naming a problem' },
     { slug: 'servicenow-next-greater', tier: 'possible', why: 'Two IC2 first rounds, Mar and Jun 2025; LC 503 and 739 on the ServiceNow LeetCode list' },
+    { slug: 'servicenow-trapped-zones', tier: 'possible', why: 'FastPrep: IC2 first round phone screen, last seen Nov 2026 (all groups that reach each other, then the ones you can enter but never leave); Hard for an intern' },
     { slug: 'servicenow-reverse-words', tier: 'possible', why: 'Entry level SWE, Santa Clara, Mar 2025: edit a character array in place in a 45 minute HackerRank round; statement reconstructed' },
     { slug: 'gemini-string-compression', tier: 'possible', why: 'The other in-place character array question for that Mar 2025 report; 87.5% on the ServiceNow list; a String Compression III variant in an IC2 round Jul 2025' },
     { slug: 'microsoft-lru-ttl-cache', tier: 'possible', why: 'Santa Clara SWE Jul 2025 (LRU with a doubly linked list) and an IC2 round Oct 2026; LC 146 is 100% on the list' },
