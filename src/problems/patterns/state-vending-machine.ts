@@ -169,7 +169,6 @@ export const stateVendingMachine: Problem = {
   title: 'State: Vending Machine',
   difficulty: 'Medium',
   budgetMinutes: 45,
-  companies: ['servicenow'],
   category: 'pattern',
   group: 'state',
   topics: ['State', 'State machine', 'Delegation'],
@@ -181,19 +180,6 @@ export const stateVendingMachine: Problem = {
   summary:
     'Build a vending machine with the State pattern. The same call behaves differently per state, and each state is its own class.',
   description,
-  source: `
-<p>ServiceNow: a vending machine is the object oriented design prompt that
-<a href="https://prachub.com/resources/servicenow-swe-intern-interview-2027-coding-technical-screen-and-timeline" target="_blank" rel="noreferrer">PracHub's ServiceNow SWE intern 2027 article</a>
-(August 2026) reports from a recent internship loop, and
-<a href="https://prachub.com/interview-guide/servicenow-software-engineer-interview-questions-guide-2026" target="_blank" rel="noreferrer">PracHub's ServiceNow Software Engineer guide</a>
-(October 2026) lists a candidate-reported prompt to design the classes of a
-vending machine with inventory, payment handling and error states.
-<a href="https://www.glassdoor.co.in/Interview/ServiceNow-Software-Engineer-Internship-Interview-Questions-EI_IE403326.0,10_KO11,39.htm" target="_blank" rel="noreferrer">Glassdoor's ServiceNow internship questions</a>
-include "How would you design a vending machine?" as well.</p>
-<p>No report gives the exact methods. The intern article says the round had
-no visible test cases, so trace exact payment, too little money, an empty
-slot and a refund by hand as you go.</p>
-`,
   levels: [],
   hints: [
     'Put the refusal behaviour on the base State class as the default. Child states only override what they actually allow.',

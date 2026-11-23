@@ -1,0 +1,8602 @@
+[
+  {
+    "id": "ex-buy",
+    "level": 1,
+    "name": "Pay, get change, sell out",
+    "sample": true,
+    "input": "New\nRestock cola 2 125\nRestock chips 1 50\nInsert 100\nBuy cola\nInsert 25\nInsert 10\nBuy cola\nInsert 25\nInsert 25\nBuy chips\nInsert 100\nBuy chips\nRefund",
+    "explanation": "100 is 25 short of cola. After 25 and 10 more the balance is 135, so cola sells with 10 change and the balance goes back to 0. Chips sells for exactly 50. The only chips are gone, so the next buy fails and the 100 is refunded.",
+    "expected": "new\nrestock cola\nrestock chips\ninsert 100\nbuy cola error need 25 more\ninsert 125\ninsert 135\nbuy cola 10\ninsert 25\ninsert 50\nbuy chips 0\ninsert 100\nbuy chips error sold out\nrefund 100",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [
+          "new"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock cola 2 125",
+        "out": [
+          "restock cola"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'cola'",
+              "2",
+              "125"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock chips 1 50",
+        "out": [
+          "restock chips"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'chips'",
+              "1",
+              "50"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 100",
+        "out": [
+          "insert 100"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "100"
+            ],
+            "returns": "100"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy cola",
+        "out": [
+          "buy cola error need 25 more"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Insert 25",
+        "out": [
+          "insert 125"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "25"
+            ],
+            "returns": "125"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 10",
+        "out": [
+          "insert 135"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "10"
+            ],
+            "returns": "135"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy cola",
+        "out": [
+          "buy cola 10"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "buy",
+            "args": [
+              "'cola'"
+            ],
+            "returns": "10"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 25",
+        "out": [
+          "insert 25"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "25"
+            ],
+            "returns": "25"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 25",
+        "out": [
+          "insert 50"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "25"
+            ],
+            "returns": "50"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy chips",
+        "out": [
+          "buy chips 0"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "buy",
+            "args": [
+              "'chips'"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 100",
+        "out": [
+          "insert 100"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "100"
+            ],
+            "returns": "100"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy chips",
+        "out": [
+          "buy chips error sold out"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 100"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "100"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ex-errors",
+    "level": 1,
+    "name": "Bad coins, never stocked, a new price",
+    "sample": true,
+    "input": "New\nInsert 3\nInsert 0\nBuy water\nRestock water 0 80\nInsert 100\nBuy water\nRestock water 1 90\nBuy water\nRefund",
+    "explanation": "3 and 0 are not coins. Water was never stocked, then stocked with 0 units, so both buys say sold out. Restocking 1 unit at 90 also changes the price, so 100 gets 10 back.",
+    "expected": "new\ninsert error invalid coin\ninsert error invalid coin\nbuy water error sold out\nrestock water\ninsert 100\nbuy water error sold out\nrestock water\nbuy water 10\nrefund 0",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [
+          "new"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 3",
+        "out": [
+          "insert error invalid coin"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Insert 0",
+        "out": [
+          "insert error invalid coin"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Buy water",
+        "out": [
+          "buy water error sold out"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Restock water 0 80",
+        "out": [
+          "restock water"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'water'",
+              "0",
+              "80"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 100",
+        "out": [
+          "insert 100"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "100"
+            ],
+            "returns": "100"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy water",
+        "out": [
+          "buy water error sold out"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Restock water 1 90",
+        "out": [
+          "restock water"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'water'",
+              "1",
+              "90"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Buy water",
+        "out": [
+          "buy water 10"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "buy",
+            "args": [
+              "'water'"
+            ],
+            "returns": "10"
+          }
+        ]
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 0"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "vm-refund",
+    "level": 1,
+    "name": "Refund in the middle, then buy again",
+    "sample": false,
+    "input": "New\nRestock gum 3 35\nInsert 25\nRefund\nRefund\nInsert 10\nInsert 25\nBuy gum\nBuy gum\nInsert 5\nInsert 5\nInsert 25\nBuy gum",
+    "expected": "new\nrestock gum\ninsert 25\nrefund 25\nrefund 0\ninsert 10\ninsert 35\nbuy gum 0\nbuy gum error need 35 more\ninsert 5\ninsert 10\ninsert 35\nbuy gum 0",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [
+          "new"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock gum 3 35",
+        "out": [
+          "restock gum"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'gum'",
+              "3",
+              "35"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 25",
+        "out": [
+          "insert 25"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "25"
+            ],
+            "returns": "25"
+          }
+        ]
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 25"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "25"
+          }
+        ]
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 0"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 10",
+        "out": [
+          "insert 10"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "10"
+            ],
+            "returns": "10"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 25",
+        "out": [
+          "insert 35"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "25"
+            ],
+            "returns": "35"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy gum",
+        "out": [
+          "buy gum 0"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "buy",
+            "args": [
+              "'gum'"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy gum",
+        "out": [
+          "buy gum error need 35 more"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Insert 5",
+        "out": [
+          "insert 5"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "5"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 5",
+        "out": [
+          "insert 10"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "5"
+            ],
+            "returns": "10"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 25",
+        "out": [
+          "insert 35"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "25"
+            ],
+            "returns": "35"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy gum",
+        "out": [
+          "buy gum 0"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "buy",
+            "args": [
+              "'gum'"
+            ],
+            "returns": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ex-change",
+    "level": 2,
+    "name": "The box decides whether change can be paid",
+    "sample": true,
+    "input": "New 25:0 10:1 5:1\nRestock tea 3 60\nInsert 100\nBuy tea\nRefund\nInsert 25\nInsert 25\nInsert 10\nBuy tea\nInsert 100\nBuy tea",
+    "explanation": "The box has one 10 and one 5. Change of 40 from 100 needs 25s it does not have, so the sale fails and the 100 is refunded. Paying 60 exactly puts two 25s and a 10 in the box. Now 40 is paid as 25 + 10 + 5.",
+    "expected": "new\nrestock tea\ninsert 100\nbuy tea error exact change only\nrefund 100\ninsert 25\ninsert 50\ninsert 60\nbuy tea 0\ninsert 100\nbuy tea 40",
+    "steps": [
+      {
+        "cmd": "New 25:0 10:1 5:1",
+        "out": [
+          "new"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "__init__",
+            "args": [
+              "{25: 0, 10: 1, 5: 1}"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock tea 3 60",
+        "out": [
+          "restock tea"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'tea'",
+              "3",
+              "60"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 100",
+        "out": [
+          "insert 100"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "100"
+            ],
+            "returns": "100"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy tea",
+        "out": [
+          "buy tea error exact change only"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 100"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "100"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 25",
+        "out": [
+          "insert 25"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "25"
+            ],
+            "returns": "25"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 25",
+        "out": [
+          "insert 50"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "25"
+            ],
+            "returns": "50"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 10",
+        "out": [
+          "insert 60"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "10"
+            ],
+            "returns": "60"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy tea",
+        "out": [
+          "buy tea 0"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "buy",
+            "args": [
+              "'tea'"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 100",
+        "out": [
+          "insert 100"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "100"
+            ],
+            "returns": "100"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy tea",
+        "out": [
+          "buy tea 40"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "buy",
+            "args": [
+              "'tea'"
+            ],
+            "returns": "40"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ex-greedy",
+    "level": 2,
+    "name": "Largest coin first, even when another way exists",
+    "sample": true,
+    "input": "New 25:1 10:3 5:0\nRestock pen 2 70\nInsert 100\nBuy pen\nRefund\nInsert 25\nInsert 25\nInsert 10\nInsert 10\nBuy pen",
+    "explanation": "Change is 30. Largest first takes the 25, then needs a 5 the box does not have, so the sale fails, even though three 10s would have worked. Paying exactly 70 needs no change.",
+    "expected": "new\nrestock pen\ninsert 100\nbuy pen error exact change only\nrefund 100\ninsert 25\ninsert 50\ninsert 60\ninsert 70\nbuy pen 0",
+    "steps": [
+      {
+        "cmd": "New 25:1 10:3 5:0",
+        "out": [
+          "new"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "__init__",
+            "args": [
+              "{25: 1, 10: 3, 5: 0}"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock pen 2 70",
+        "out": [
+          "restock pen"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'pen'",
+              "2",
+              "70"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 100",
+        "out": [
+          "insert 100"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "100"
+            ],
+            "returns": "100"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy pen",
+        "out": [
+          "buy pen error exact change only"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 100"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "100"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 25",
+        "out": [
+          "insert 25"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "25"
+            ],
+            "returns": "25"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 25",
+        "out": [
+          "insert 50"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "25"
+            ],
+            "returns": "50"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 10",
+        "out": [
+          "insert 60"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "10"
+            ],
+            "returns": "60"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 10",
+        "out": [
+          "insert 70"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "10"
+            ],
+            "returns": "70"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy pen",
+        "out": [
+          "buy pen 0"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "buy",
+            "args": [
+              "'pen'"
+            ],
+            "returns": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "vm-box-grows",
+    "level": 2,
+    "name": "Coins from a sale pay later change",
+    "sample": false,
+    "input": "New 100:0 25:0 10:0 5:0\nRestock gum 5 40\nInsert 25\nInsert 10\nInsert 5\nBuy gum\nInsert 25\nInsert 25\nBuy gum\nInsert 25\nInsert 25\nBuy gum",
+    "expected": "new\nrestock gum\ninsert 25\ninsert 35\ninsert 40\nbuy gum 0\ninsert 25\ninsert 50\nbuy gum 10\ninsert 25\ninsert 50\nbuy gum error exact change only",
+    "steps": [
+      {
+        "cmd": "New 100:0 25:0 10:0 5:0",
+        "out": [
+          "new"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "__init__",
+            "args": [
+              "{100: 0, 25: 0, 10: 0, 5: 0}"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock gum 5 40",
+        "out": [
+          "restock gum"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'gum'",
+              "5",
+              "40"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 25",
+        "out": [
+          "insert 25"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "25"
+            ],
+            "returns": "25"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 10",
+        "out": [
+          "insert 35"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "10"
+            ],
+            "returns": "35"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 5",
+        "out": [
+          "insert 40"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "5"
+            ],
+            "returns": "40"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy gum",
+        "out": [
+          "buy gum 0"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "buy",
+            "args": [
+              "'gum'"
+            ],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 25",
+        "out": [
+          "insert 25"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "25"
+            ],
+            "returns": "25"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 25",
+        "out": [
+          "insert 50"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "25"
+            ],
+            "returns": "50"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy gum",
+        "out": [
+          "buy gum 10"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "buy",
+            "args": [
+              "'gum'"
+            ],
+            "returns": "10"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 25",
+        "out": [
+          "insert 25"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "25"
+            ],
+            "returns": "25"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 25",
+        "out": [
+          "insert 50"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "25"
+            ],
+            "returns": "50"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy gum",
+        "out": [
+          "buy gum error exact change only"
+        ],
+        "calls": []
+      }
+    ]
+  },
+  {
+    "id": "g-001",
+    "level": 1,
+    "name": "Random machine run 1",
+    "sample": false,
+    "input": "New\nRestock cola 2 65\nRestock chips 3 90\nRestock gum 0 35\nBuy cola\nRestock cola 0 60\nRestock gum 0 40\nInsert 10\nInsert 10\nInsert 100\nInsert 5\nBuy water\nInsert 10\nBuy chips\nInsert 5\nBuy water\nBuy cola\nBuy gum\nInsert 100\nRefund\nRestock gum 2 80\nBuy chips\nRestock cola 2 40\nBuy water\nBuy cola\nBuy gum\nInsert 5\nRefund",
+    "expected": "new\nrestock cola\nrestock chips\nrestock gum\nbuy cola error need 65 more\nrestock cola\nrestock gum\ninsert 10\ninsert 20\ninsert 120\ninsert 125\nbuy water error sold out\ninsert 135\nbuy chips 45\ninsert 5\nbuy water error sold out\nbuy cola error need 55 more\nbuy gum error sold out\ninsert 105\nrefund 105\nrestock gum\nbuy chips error need 90 more\nrestock cola\nbuy water error sold out\nbuy cola error need 40 more\nbuy gum error need 80 more\ninsert 5\nrefund 5",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [
+          "new"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock cola 2 65",
+        "out": [
+          "restock cola"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'cola'",
+              "2",
+              "65"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock chips 3 90",
+        "out": [
+          "restock chips"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'chips'",
+              "3",
+              "90"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock gum 0 35",
+        "out": [
+          "restock gum"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'gum'",
+              "0",
+              "35"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Buy cola",
+        "out": [
+          "buy cola error need 65 more"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Restock cola 0 60",
+        "out": [
+          "restock cola"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'cola'",
+              "0",
+              "60"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock gum 0 40",
+        "out": [
+          "restock gum"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'gum'",
+              "0",
+              "40"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 10",
+        "out": [
+          "insert 10"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "10"
+            ],
+            "returns": "10"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 10",
+        "out": [
+          "insert 20"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "10"
+            ],
+            "returns": "20"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 100",
+        "out": [
+          "insert 120"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "100"
+            ],
+            "returns": "120"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 5",
+        "out": [
+          "insert 125"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "5"
+            ],
+            "returns": "125"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy water",
+        "out": [
+          "buy water error sold out"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Insert 10",
+        "out": [
+          "insert 135"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "10"
+            ],
+            "returns": "135"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy chips",
+        "out": [
+          "buy chips 45"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "buy",
+            "args": [
+              "'chips'"
+            ],
+            "returns": "45"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 5",
+        "out": [
+          "insert 5"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "5"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy water",
+        "out": [
+          "buy water error sold out"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Buy cola",
+        "out": [
+          "buy cola error need 55 more"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Buy gum",
+        "out": [
+          "buy gum error sold out"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Insert 100",
+        "out": [
+          "insert 105"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "100"
+            ],
+            "returns": "105"
+          }
+        ]
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 105"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "105"
+          }
+        ]
+      },
+      {
+        "cmd": "Restock gum 2 80",
+        "out": [
+          "restock gum"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'gum'",
+              "2",
+              "80"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Buy chips",
+        "out": [
+          "buy chips error need 90 more"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Restock cola 2 40",
+        "out": [
+          "restock cola"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'cola'",
+              "2",
+              "40"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Buy water",
+        "out": [
+          "buy water error sold out"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Buy cola",
+        "out": [
+          "buy cola error need 40 more"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Buy gum",
+        "out": [
+          "buy gum error need 80 more"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Insert 5",
+        "out": [
+          "insert 5"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "5"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 5"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "5"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-002",
+    "level": 1,
+    "name": "Random machine run 2",
+    "sample": false,
+    "input": "New\nRestock cola 0 125\nRestock chips 3 50\nRestock gum 3 65\nRestock chips 0 80\nRefund\nBuy water\nInsert 5\nBuy cola\nRestock cola 2 55\nBuy chips\nInsert 100\nRestock cola 2 40\nInsert 50\nInsert 10\nInsert -5\nInsert 100\nInsert 1\nInsert 25\nRefund\nBuy gum\nInsert 10\nInsert 10\nInsert 25\nInsert 100\nInsert 25\nInsert 100\nRefund\nRefund\nRefund",
+    "expected": "new\nrestock cola\nrestock chips\nrestock gum\nrestock chips\nrefund 0\nbuy water error sold out\ninsert 5\nbuy cola error sold out\nrestock cola\nbuy chips error need 75 more\ninsert 105\nrestock cola\ninsert error invalid coin\ninsert 115\ninsert error invalid coin\ninsert 215\ninsert error invalid coin\ninsert 240\nrefund 240\nbuy gum error need 65 more\ninsert 10\ninsert 20\ninsert 45\ninsert 145\ninsert 170\ninsert 270\nrefund 270\nrefund 0\nrefund 0",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [
+          "new"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock cola 0 125",
+        "out": [
+          "restock cola"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'cola'",
+              "0",
+              "125"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock chips 3 50",
+        "out": [
+          "restock chips"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'chips'",
+              "3",
+              "50"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock gum 3 65",
+        "out": [
+          "restock gum"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'gum'",
+              "3",
+              "65"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock chips 0 80",
+        "out": [
+          "restock chips"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'chips'",
+              "0",
+              "80"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 0"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy water",
+        "out": [
+          "buy water error sold out"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Insert 5",
+        "out": [
+          "insert 5"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "5"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy cola",
+        "out": [
+          "buy cola error sold out"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Restock cola 2 55",
+        "out": [
+          "restock cola"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'cola'",
+              "2",
+              "55"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Buy chips",
+        "out": [
+          "buy chips error need 75 more"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Insert 100",
+        "out": [
+          "insert 105"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "100"
+            ],
+            "returns": "105"
+          }
+        ]
+      },
+      {
+        "cmd": "Restock cola 2 40",
+        "out": [
+          "restock cola"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'cola'",
+              "2",
+              "40"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 50",
+        "out": [
+          "insert error invalid coin"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Insert 10",
+        "out": [
+          "insert 115"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "10"
+            ],
+            "returns": "115"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert -5",
+        "out": [
+          "insert error invalid coin"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Insert 100",
+        "out": [
+          "insert 215"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "100"
+            ],
+            "returns": "215"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 1",
+        "out": [
+          "insert error invalid coin"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Insert 25",
+        "out": [
+          "insert 240"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "25"
+            ],
+            "returns": "240"
+          }
+        ]
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 240"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "240"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy gum",
+        "out": [
+          "buy gum error need 65 more"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Insert 10",
+        "out": [
+          "insert 10"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "10"
+            ],
+            "returns": "10"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 10",
+        "out": [
+          "insert 20"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "10"
+            ],
+            "returns": "20"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 25",
+        "out": [
+          "insert 45"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "25"
+            ],
+            "returns": "45"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 100",
+        "out": [
+          "insert 145"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "100"
+            ],
+            "returns": "145"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 25",
+        "out": [
+          "insert 170"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "25"
+            ],
+            "returns": "170"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 100",
+        "out": [
+          "insert 270"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "100"
+            ],
+            "returns": "270"
+          }
+        ]
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 270"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "270"
+          }
+        ]
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 0"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 0"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-003",
+    "level": 1,
+    "name": "Random machine run 3",
+    "sample": false,
+    "input": "New\nRestock cola 2 75\nRestock chips 0 50\nRestock gum 2 90\nBuy water\nRestock chips 1 55\nBuy chips\nInsert 25\nRefund\nRefund\nRefund\nInsert 100\nInsert 100\nBuy gum\nBuy chips\nInsert 25\nBuy water\nRestock chips 1 60\nInsert 100\nInsert 100\nBuy water\nInsert 100\nBuy cola\nInsert 10\nInsert 25\nBuy cola\nInsert 100\nRefund",
+    "expected": "new\nrestock cola\nrestock chips\nrestock gum\nbuy water error sold out\nrestock chips\nbuy chips error need 55 more\ninsert 25\nrefund 25\nrefund 0\nrefund 0\ninsert 100\ninsert 200\nbuy gum 110\nbuy chips error need 55 more\ninsert 25\nbuy water error sold out\nrestock chips\ninsert 125\ninsert 225\nbuy water error sold out\ninsert 325\nbuy cola 250\ninsert 10\ninsert 35\nbuy cola error need 40 more\ninsert 135\nrefund 135",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [
+          "new"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock cola 2 75",
+        "out": [
+          "restock cola"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'cola'",
+              "2",
+              "75"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock chips 0 50",
+        "out": [
+          "restock chips"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'chips'",
+              "0",
+              "50"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock gum 2 90",
+        "out": [
+          "restock gum"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'gum'",
+              "2",
+              "90"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Buy water",
+        "out": [
+          "buy water error sold out"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Restock chips 1 55",
+        "out": [
+          "restock chips"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'chips'",
+              "1",
+              "55"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Buy chips",
+        "out": [
+          "buy chips error need 55 more"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Insert 25",
+        "out": [
+          "insert 25"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "25"
+            ],
+            "returns": "25"
+          }
+        ]
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 25"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "25"
+          }
+        ]
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 0"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 0"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 100",
+        "out": [
+          "insert 100"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "100"
+            ],
+            "returns": "100"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 100",
+        "out": [
+          "insert 200"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "100"
+            ],
+            "returns": "200"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy gum",
+        "out": [
+          "buy gum 110"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "buy",
+            "args": [
+              "'gum'"
+            ],
+            "returns": "110"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy chips",
+        "out": [
+          "buy chips error need 55 more"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Insert 25",
+        "out": [
+          "insert 25"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "25"
+            ],
+            "returns": "25"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy water",
+        "out": [
+          "buy water error sold out"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Restock chips 1 60",
+        "out": [
+          "restock chips"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'chips'",
+              "1",
+              "60"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 100",
+        "out": [
+          "insert 125"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "100"
+            ],
+            "returns": "125"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 100",
+        "out": [
+          "insert 225"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "100"
+            ],
+            "returns": "225"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy water",
+        "out": [
+          "buy water error sold out"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Insert 100",
+        "out": [
+          "insert 325"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "100"
+            ],
+            "returns": "325"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy cola",
+        "out": [
+          "buy cola 250"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "buy",
+            "args": [
+              "'cola'"
+            ],
+            "returns": "250"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 10",
+        "out": [
+          "insert 10"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "10"
+            ],
+            "returns": "10"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 25",
+        "out": [
+          "insert 35"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "25"
+            ],
+            "returns": "35"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy cola",
+        "out": [
+          "buy cola error need 40 more"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Insert 100",
+        "out": [
+          "insert 135"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "100"
+            ],
+            "returns": "135"
+          }
+        ]
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 135"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "135"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-004",
+    "level": 1,
+    "name": "Random machine run 4",
+    "sample": false,
+    "input": "New\nRestock cola 2 75\nRestock chips 1 75\nRestock gum 1 90\nBuy water\nBuy chips\nBuy water\nRefund\nInsert 5\nRefund\nRestock chips 1 60\nBuy chips\nRefund\nInsert 100\nBuy chips\nRefund\nBuy gum\nBuy chips\nInsert 5\nRestock water 1 100\nBuy cola\nInsert 25\nInsert 100\nInsert 25\nRestock gum 0 55\nRefund\nRefund\nRestock chips 1 60\nRefund",
+    "expected": "new\nrestock cola\nrestock chips\nrestock gum\nbuy water error sold out\nbuy chips error need 75 more\nbuy water error sold out\nrefund 0\ninsert 5\nrefund 5\nrestock chips\nbuy chips error need 60 more\nrefund 0\ninsert 100\nbuy chips 40\nrefund 0\nbuy gum error need 90 more\nbuy chips error need 60 more\ninsert 5\nrestock water\nbuy cola error need 70 more\ninsert 30\ninsert 130\ninsert 155\nrestock gum\nrefund 155\nrefund 0\nrestock chips\nrefund 0",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [
+          "new"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock cola 2 75",
+        "out": [
+          "restock cola"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'cola'",
+              "2",
+              "75"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock chips 1 75",
+        "out": [
+          "restock chips"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'chips'",
+              "1",
+              "75"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock gum 1 90",
+        "out": [
+          "restock gum"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'gum'",
+              "1",
+              "90"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Buy water",
+        "out": [
+          "buy water error sold out"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Buy chips",
+        "out": [
+          "buy chips error need 75 more"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Buy water",
+        "out": [
+          "buy water error sold out"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 0"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 5",
+        "out": [
+          "insert 5"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "5"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 5"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Restock chips 1 60",
+        "out": [
+          "restock chips"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'chips'",
+              "1",
+              "60"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Buy chips",
+        "out": [
+          "buy chips error need 60 more"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 0"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 100",
+        "out": [
+          "insert 100"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "100"
+            ],
+            "returns": "100"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy chips",
+        "out": [
+          "buy chips 40"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "buy",
+            "args": [
+              "'chips'"
+            ],
+            "returns": "40"
+          }
+        ]
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 0"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy gum",
+        "out": [
+          "buy gum error need 90 more"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Buy chips",
+        "out": [
+          "buy chips error need 60 more"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Insert 5",
+        "out": [
+          "insert 5"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "5"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Restock water 1 100",
+        "out": [
+          "restock water"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'water'",
+              "1",
+              "100"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Buy cola",
+        "out": [
+          "buy cola error need 70 more"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Insert 25",
+        "out": [
+          "insert 30"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "25"
+            ],
+            "returns": "30"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 100",
+        "out": [
+          "insert 130"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "100"
+            ],
+            "returns": "130"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 25",
+        "out": [
+          "insert 155"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "25"
+            ],
+            "returns": "155"
+          }
+        ]
+      },
+      {
+        "cmd": "Restock gum 0 55",
+        "out": [
+          "restock gum"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'gum'",
+              "0",
+              "55"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 155"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "155"
+          }
+        ]
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 0"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Restock chips 1 60",
+        "out": [
+          "restock chips"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'chips'",
+              "1",
+              "60"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 0"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-005",
+    "level": 1,
+    "name": "Random machine run 5",
+    "sample": false,
+    "input": "New\nRestock cola 3 90\nRestock chips 3 90\nRestock gum 3 35\nInsert 5\nBuy chips\nInsert 0\nInsert 5\nBuy chips\nInsert 10\nRefund\nRestock cola 2 60\nInsert 25\nInsert 100\nInsert 50\nBuy chips\nBuy gum\nInsert 10\nInsert 10\nInsert 100\nRestock gum 0 80\nRefund\nRefund\nRefund",
+    "expected": "new\nrestock cola\nrestock chips\nrestock gum\ninsert 5\nbuy chips error need 85 more\ninsert error invalid coin\ninsert 10\nbuy chips error need 80 more\ninsert 20\nrefund 20\nrestock cola\ninsert 25\ninsert 125\ninsert error invalid coin\nbuy chips 35\nbuy gum error need 35 more\ninsert 10\ninsert 20\ninsert 120\nrestock gum\nrefund 120\nrefund 0\nrefund 0",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [
+          "new"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock cola 3 90",
+        "out": [
+          "restock cola"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'cola'",
+              "3",
+              "90"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock chips 3 90",
+        "out": [
+          "restock chips"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'chips'",
+              "3",
+              "90"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock gum 3 35",
+        "out": [
+          "restock gum"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'gum'",
+              "3",
+              "35"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 5",
+        "out": [
+          "insert 5"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "5"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy chips",
+        "out": [
+          "buy chips error need 85 more"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Insert 0",
+        "out": [
+          "insert error invalid coin"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Insert 5",
+        "out": [
+          "insert 10"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "5"
+            ],
+            "returns": "10"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy chips",
+        "out": [
+          "buy chips error need 80 more"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Insert 10",
+        "out": [
+          "insert 20"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "10"
+            ],
+            "returns": "20"
+          }
+        ]
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 20"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "20"
+          }
+        ]
+      },
+      {
+        "cmd": "Restock cola 2 60",
+        "out": [
+          "restock cola"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'cola'",
+              "2",
+              "60"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 25",
+        "out": [
+          "insert 25"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "25"
+            ],
+            "returns": "25"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 100",
+        "out": [
+          "insert 125"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "100"
+            ],
+            "returns": "125"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 50",
+        "out": [
+          "insert error invalid coin"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Buy chips",
+        "out": [
+          "buy chips 35"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "buy",
+            "args": [
+              "'chips'"
+            ],
+            "returns": "35"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy gum",
+        "out": [
+          "buy gum error need 35 more"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Insert 10",
+        "out": [
+          "insert 10"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "10"
+            ],
+            "returns": "10"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 10",
+        "out": [
+          "insert 20"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "10"
+            ],
+            "returns": "20"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 100",
+        "out": [
+          "insert 120"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "100"
+            ],
+            "returns": "120"
+          }
+        ]
+      },
+      {
+        "cmd": "Restock gum 0 80",
+        "out": [
+          "restock gum"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'gum'",
+              "0",
+              "80"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 120"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "120"
+          }
+        ]
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 0"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 0"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-006",
+    "level": 1,
+    "name": "Random machine run 6",
+    "sample": false,
+    "input": "New\nRestock cola 2 50\nRestock chips 1 90\nRestock gum 3 65\nRestock water 2 80\nBuy water\nRestock chips 0 55\nInsert 100\nInsert 100\nBuy cola\nInsert 25\nInsert 25\nInsert 100\nInsert 10\nRefund\nInsert 5\nInsert 100\nRestock cola 1 100\nRestock chips 1 55\nBuy water\nInsert 100\nBuy gum\nRefund",
+    "expected": "new\nrestock cola\nrestock chips\nrestock gum\nrestock water\nbuy water error need 80 more\nrestock chips\ninsert 100\ninsert 200\nbuy cola 150\ninsert 25\ninsert 50\ninsert 150\ninsert 160\nrefund 160\ninsert 5\ninsert 105\nrestock cola\nrestock chips\nbuy water 25\ninsert 100\nbuy gum 35\nrefund 0",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [
+          "new"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock cola 2 50",
+        "out": [
+          "restock cola"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'cola'",
+              "2",
+              "50"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock chips 1 90",
+        "out": [
+          "restock chips"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'chips'",
+              "1",
+              "90"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock gum 3 65",
+        "out": [
+          "restock gum"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'gum'",
+              "3",
+              "65"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock water 2 80",
+        "out": [
+          "restock water"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'water'",
+              "2",
+              "80"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Buy water",
+        "out": [
+          "buy water error need 80 more"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Restock chips 0 55",
+        "out": [
+          "restock chips"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'chips'",
+              "0",
+              "55"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 100",
+        "out": [
+          "insert 100"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "100"
+            ],
+            "returns": "100"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 100",
+        "out": [
+          "insert 200"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "100"
+            ],
+            "returns": "200"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy cola",
+        "out": [
+          "buy cola 150"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "buy",
+            "args": [
+              "'cola'"
+            ],
+            "returns": "150"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 25",
+        "out": [
+          "insert 25"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "25"
+            ],
+            "returns": "25"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 25",
+        "out": [
+          "insert 50"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "25"
+            ],
+            "returns": "50"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 100",
+        "out": [
+          "insert 150"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "100"
+            ],
+            "returns": "150"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 10",
+        "out": [
+          "insert 160"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "10"
+            ],
+            "returns": "160"
+          }
+        ]
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 160"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "160"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 5",
+        "out": [
+          "insert 5"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "5"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 100",
+        "out": [
+          "insert 105"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "100"
+            ],
+            "returns": "105"
+          }
+        ]
+      },
+      {
+        "cmd": "Restock cola 1 100",
+        "out": [
+          "restock cola"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'cola'",
+              "1",
+              "100"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock chips 1 55",
+        "out": [
+          "restock chips"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'chips'",
+              "1",
+              "55"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Buy water",
+        "out": [
+          "buy water 25"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "buy",
+            "args": [
+              "'water'"
+            ],
+            "returns": "25"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 100",
+        "out": [
+          "insert 100"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "100"
+            ],
+            "returns": "100"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy gum",
+        "out": [
+          "buy gum 35"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "buy",
+            "args": [
+              "'gum'"
+            ],
+            "returns": "35"
+          }
+        ]
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 0"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-007",
+    "level": 1,
+    "name": "Random machine run 7",
+    "sample": false,
+    "input": "New\nRestock cola 1 75\nRestock chips 3 35\nRestock gum 0 35\nBuy cola\nRefund\nInsert 5\nBuy cola\nInsert 10\nInsert 10\nBuy cola\nBuy gum\nRestock water 2 55\nRestock gum 1 40\nRefund\nRestock chips 1 40\nInsert 10\nBuy water\nBuy chips\nRestock chips 2 40\nBuy water\nBuy water\nInsert 100\nInsert 5\nRefund\nInsert 50\nInsert 100\nInsert 5\nBuy chips\nRefund",
+    "expected": "new\nrestock cola\nrestock chips\nrestock gum\nbuy cola error need 75 more\nrefund 0\ninsert 5\nbuy cola error need 70 more\ninsert 15\ninsert 25\nbuy cola error need 50 more\nbuy gum error sold out\nrestock water\nrestock gum\nrefund 25\nrestock chips\ninsert 10\nbuy water error need 45 more\nbuy chips error need 30 more\nrestock chips\nbuy water error need 45 more\nbuy water error need 45 more\ninsert 110\ninsert 115\nrefund 115\ninsert error invalid coin\ninsert 100\ninsert 105\nbuy chips 65\nrefund 0",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [
+          "new"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock cola 1 75",
+        "out": [
+          "restock cola"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'cola'",
+              "1",
+              "75"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock chips 3 35",
+        "out": [
+          "restock chips"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'chips'",
+              "3",
+              "35"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock gum 0 35",
+        "out": [
+          "restock gum"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'gum'",
+              "0",
+              "35"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Buy cola",
+        "out": [
+          "buy cola error need 75 more"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 0"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 5",
+        "out": [
+          "insert 5"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "5"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy cola",
+        "out": [
+          "buy cola error need 70 more"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Insert 10",
+        "out": [
+          "insert 15"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "10"
+            ],
+            "returns": "15"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 10",
+        "out": [
+          "insert 25"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "10"
+            ],
+            "returns": "25"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy cola",
+        "out": [
+          "buy cola error need 50 more"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Buy gum",
+        "out": [
+          "buy gum error sold out"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Restock water 2 55",
+        "out": [
+          "restock water"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'water'",
+              "2",
+              "55"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock gum 1 40",
+        "out": [
+          "restock gum"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'gum'",
+              "1",
+              "40"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 25"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "25"
+          }
+        ]
+      },
+      {
+        "cmd": "Restock chips 1 40",
+        "out": [
+          "restock chips"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'chips'",
+              "1",
+              "40"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 10",
+        "out": [
+          "insert 10"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "10"
+            ],
+            "returns": "10"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy water",
+        "out": [
+          "buy water error need 45 more"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Buy chips",
+        "out": [
+          "buy chips error need 30 more"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Restock chips 2 40",
+        "out": [
+          "restock chips"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'chips'",
+              "2",
+              "40"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Buy water",
+        "out": [
+          "buy water error need 45 more"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Buy water",
+        "out": [
+          "buy water error need 45 more"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Insert 100",
+        "out": [
+          "insert 110"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "100"
+            ],
+            "returns": "110"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 5",
+        "out": [
+          "insert 115"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "5"
+            ],
+            "returns": "115"
+          }
+        ]
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 115"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "115"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 50",
+        "out": [
+          "insert error invalid coin"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Insert 100",
+        "out": [
+          "insert 100"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "100"
+            ],
+            "returns": "100"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 5",
+        "out": [
+          "insert 105"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "5"
+            ],
+            "returns": "105"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy chips",
+        "out": [
+          "buy chips 65"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "buy",
+            "args": [
+              "'chips'"
+            ],
+            "returns": "65"
+          }
+        ]
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 0"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-008",
+    "level": 1,
+    "name": "Random machine run 8",
+    "sample": false,
+    "input": "New\nRestock cola 0 90\nRestock chips 1 90\nRestock gum 1 65\nInsert 5\nInsert 25\nInsert 3\nRefund\nBuy cola\nInsert 10\nInsert 25\nInsert 5\nRestock gum 2 100\nInsert 25\nInsert -5\nBuy water\nInsert 100\nBuy gum\nInsert 10\nInsert 25\nBuy cola\nInsert 25\nInsert 5\nRefund",
+    "expected": "new\nrestock cola\nrestock chips\nrestock gum\ninsert 5\ninsert 30\ninsert error invalid coin\nrefund 30\nbuy cola error sold out\ninsert 10\ninsert 35\ninsert 40\nrestock gum\ninsert 65\ninsert error invalid coin\nbuy water error sold out\ninsert 165\nbuy gum 65\ninsert 10\ninsert 35\nbuy cola error sold out\ninsert 60\ninsert 65\nrefund 65",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [
+          "new"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock cola 0 90",
+        "out": [
+          "restock cola"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'cola'",
+              "0",
+              "90"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock chips 1 90",
+        "out": [
+          "restock chips"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'chips'",
+              "1",
+              "90"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock gum 1 65",
+        "out": [
+          "restock gum"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'gum'",
+              "1",
+              "65"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 5",
+        "out": [
+          "insert 5"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "5"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 25",
+        "out": [
+          "insert 30"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "25"
+            ],
+            "returns": "30"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 3",
+        "out": [
+          "insert error invalid coin"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 30"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "30"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy cola",
+        "out": [
+          "buy cola error sold out"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Insert 10",
+        "out": [
+          "insert 10"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "10"
+            ],
+            "returns": "10"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 25",
+        "out": [
+          "insert 35"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "25"
+            ],
+            "returns": "35"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 5",
+        "out": [
+          "insert 40"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "5"
+            ],
+            "returns": "40"
+          }
+        ]
+      },
+      {
+        "cmd": "Restock gum 2 100",
+        "out": [
+          "restock gum"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'gum'",
+              "2",
+              "100"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 25",
+        "out": [
+          "insert 65"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "25"
+            ],
+            "returns": "65"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert -5",
+        "out": [
+          "insert error invalid coin"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Buy water",
+        "out": [
+          "buy water error sold out"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Insert 100",
+        "out": [
+          "insert 165"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "100"
+            ],
+            "returns": "165"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy gum",
+        "out": [
+          "buy gum 65"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "buy",
+            "args": [
+              "'gum'"
+            ],
+            "returns": "65"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 10",
+        "out": [
+          "insert 10"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "10"
+            ],
+            "returns": "10"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 25",
+        "out": [
+          "insert 35"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "25"
+            ],
+            "returns": "35"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy cola",
+        "out": [
+          "buy cola error sold out"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Insert 25",
+        "out": [
+          "insert 60"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "25"
+            ],
+            "returns": "60"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 5",
+        "out": [
+          "insert 65"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "5"
+            ],
+            "returns": "65"
+          }
+        ]
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 65"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "65"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-009",
+    "level": 1,
+    "name": "Random machine run 9",
+    "sample": false,
+    "input": "New\nRestock cola 1 125\nRestock chips 1 35\nRestock gum 0 35\nBuy gum\nRefund\nBuy cola\nBuy cola\nInsert 5\nBuy water\nRefund\nBuy gum\nInsert 100\nBuy chips\nRestock gum 2 100\nInsert 10\nBuy water\nBuy gum\nBuy chips\nRestock water 0 40\nBuy water\nBuy chips\nRefund",
+    "expected": "new\nrestock cola\nrestock chips\nrestock gum\nbuy gum error sold out\nrefund 0\nbuy cola error need 125 more\nbuy cola error need 125 more\ninsert 5\nbuy water error sold out\nrefund 5\nbuy gum error sold out\ninsert 100\nbuy chips 65\nrestock gum\ninsert 10\nbuy water error sold out\nbuy gum error need 90 more\nbuy chips error sold out\nrestock water\nbuy water error sold out\nbuy chips error sold out\nrefund 10",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [
+          "new"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock cola 1 125",
+        "out": [
+          "restock cola"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'cola'",
+              "1",
+              "125"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock chips 1 35",
+        "out": [
+          "restock chips"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'chips'",
+              "1",
+              "35"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock gum 0 35",
+        "out": [
+          "restock gum"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'gum'",
+              "0",
+              "35"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Buy gum",
+        "out": [
+          "buy gum error sold out"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 0"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy cola",
+        "out": [
+          "buy cola error need 125 more"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Buy cola",
+        "out": [
+          "buy cola error need 125 more"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Insert 5",
+        "out": [
+          "insert 5"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "5"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy water",
+        "out": [
+          "buy water error sold out"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 5"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy gum",
+        "out": [
+          "buy gum error sold out"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Insert 100",
+        "out": [
+          "insert 100"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "100"
+            ],
+            "returns": "100"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy chips",
+        "out": [
+          "buy chips 65"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "buy",
+            "args": [
+              "'chips'"
+            ],
+            "returns": "65"
+          }
+        ]
+      },
+      {
+        "cmd": "Restock gum 2 100",
+        "out": [
+          "restock gum"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'gum'",
+              "2",
+              "100"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 10",
+        "out": [
+          "insert 10"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "10"
+            ],
+            "returns": "10"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy water",
+        "out": [
+          "buy water error sold out"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Buy gum",
+        "out": [
+          "buy gum error need 90 more"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Buy chips",
+        "out": [
+          "buy chips error sold out"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Restock water 0 40",
+        "out": [
+          "restock water"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'water'",
+              "0",
+              "40"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Buy water",
+        "out": [
+          "buy water error sold out"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Buy chips",
+        "out": [
+          "buy chips error sold out"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 10"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "10"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-010",
+    "level": 1,
+    "name": "Random machine run 10",
+    "sample": false,
+    "input": "New\nRestock cola 2 75\nRestock chips 2 75\nRestock gum 3 35\nBuy water\nInsert 100\nRestock gum 1 55\nBuy water\nBuy cola\nBuy chips\nInsert 25\nInsert 100\nInsert 25\nInsert 100\nInsert 100\nRefund\nBuy chips\nBuy cola\nBuy chips\nInsert 100\nBuy gum\nRestock cola 1 60\nRefund\nBuy gum\nBuy gum\nInsert 5\nInsert 5\nInsert 10\nRefund",
+    "expected": "new\nrestock cola\nrestock chips\nrestock gum\nbuy water error sold out\ninsert 100\nrestock gum\nbuy water error sold out\nbuy cola 25\nbuy chips error need 75 more\ninsert 25\ninsert 125\ninsert 150\ninsert 250\ninsert 350\nrefund 350\nbuy chips error need 75 more\nbuy cola error need 75 more\nbuy chips error need 75 more\ninsert 100\nbuy gum 45\nrestock cola\nrefund 0\nbuy gum error need 55 more\nbuy gum error need 55 more\ninsert 5\ninsert 10\ninsert 20\nrefund 20",
+    "steps": [
+      {
+        "cmd": "New",
+        "out": [
+          "new"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "__init__",
+            "args": [],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock cola 2 75",
+        "out": [
+          "restock cola"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'cola'",
+              "2",
+              "75"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock chips 2 75",
+        "out": [
+          "restock chips"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'chips'",
+              "2",
+              "75"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock gum 3 35",
+        "out": [
+          "restock gum"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'gum'",
+              "3",
+              "35"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Buy water",
+        "out": [
+          "buy water error sold out"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Insert 100",
+        "out": [
+          "insert 100"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "100"
+            ],
+            "returns": "100"
+          }
+        ]
+      },
+      {
+        "cmd": "Restock gum 1 55",
+        "out": [
+          "restock gum"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'gum'",
+              "1",
+              "55"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Buy water",
+        "out": [
+          "buy water error sold out"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Buy cola",
+        "out": [
+          "buy cola 25"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "buy",
+            "args": [
+              "'cola'"
+            ],
+            "returns": "25"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy chips",
+        "out": [
+          "buy chips error need 75 more"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Insert 25",
+        "out": [
+          "insert 25"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "25"
+            ],
+            "returns": "25"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 100",
+        "out": [
+          "insert 125"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "100"
+            ],
+            "returns": "125"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 25",
+        "out": [
+          "insert 150"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "25"
+            ],
+            "returns": "150"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 100",
+        "out": [
+          "insert 250"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "100"
+            ],
+            "returns": "250"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 100",
+        "out": [
+          "insert 350"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "100"
+            ],
+            "returns": "350"
+          }
+        ]
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 350"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "350"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy chips",
+        "out": [
+          "buy chips error need 75 more"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Buy cola",
+        "out": [
+          "buy cola error need 75 more"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Buy chips",
+        "out": [
+          "buy chips error need 75 more"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Insert 100",
+        "out": [
+          "insert 100"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "100"
+            ],
+            "returns": "100"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy gum",
+        "out": [
+          "buy gum 45"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "buy",
+            "args": [
+              "'gum'"
+            ],
+            "returns": "45"
+          }
+        ]
+      },
+      {
+        "cmd": "Restock cola 1 60",
+        "out": [
+          "restock cola"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'cola'",
+              "1",
+              "60"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 0"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy gum",
+        "out": [
+          "buy gum error need 55 more"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Buy gum",
+        "out": [
+          "buy gum error need 55 more"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Insert 5",
+        "out": [
+          "insert 5"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "5"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 5",
+        "out": [
+          "insert 10"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "5"
+            ],
+            "returns": "10"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 10",
+        "out": [
+          "insert 20"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "10"
+            ],
+            "returns": "20"
+          }
+        ]
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 20"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "20"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-011",
+    "level": 2,
+    "name": "Random machine run with a coin box 1",
+    "sample": false,
+    "input": "New 100:0 25:2 10:0 5:2\nRestock cola 1 65\nRestock chips 0 50\nRestock gum 3 90\nBuy water\nBuy water\nInsert 10\nRestock cola 0 55\nInsert 5\nInsert 25\nBuy gum\nRefund\nInsert 100\nInsert 5\nRestock water 2 40\nBuy gum\nRestock gum 2 55\nInsert 25\nRestock chips 1 60\nRefund\nInsert 10\nInsert 100\nRestock gum 2 60\nRefund\nBuy chips\nBuy cola\nInsert 5\nBuy cola\nRefund",
+    "expected": "new\nrestock cola\nrestock chips\nrestock gum\nbuy water error sold out\nbuy water error sold out\ninsert 10\nrestock cola\ninsert 15\ninsert 40\nbuy gum error need 50 more\nrefund 40\ninsert 100\ninsert 105\nrestock water\nbuy gum 15\nrestock gum\ninsert 25\nrestock chips\nrefund 25\ninsert 10\ninsert 110\nrestock gum\nrefund 110\nbuy chips error need 60 more\nbuy cola error need 55 more\ninsert 5\nbuy cola error need 50 more\nrefund 5",
+    "steps": [
+      {
+        "cmd": "New 100:0 25:2 10:0 5:2",
+        "out": [
+          "new"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "__init__",
+            "args": [
+              "{100: 0, 25: 2, 10: 0, 5: 2}"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock cola 1 65",
+        "out": [
+          "restock cola"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'cola'",
+              "1",
+              "65"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock chips 0 50",
+        "out": [
+          "restock chips"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'chips'",
+              "0",
+              "50"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock gum 3 90",
+        "out": [
+          "restock gum"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'gum'",
+              "3",
+              "90"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Buy water",
+        "out": [
+          "buy water error sold out"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Buy water",
+        "out": [
+          "buy water error sold out"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Insert 10",
+        "out": [
+          "insert 10"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "10"
+            ],
+            "returns": "10"
+          }
+        ]
+      },
+      {
+        "cmd": "Restock cola 0 55",
+        "out": [
+          "restock cola"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'cola'",
+              "0",
+              "55"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 5",
+        "out": [
+          "insert 15"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "5"
+            ],
+            "returns": "15"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 25",
+        "out": [
+          "insert 40"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "25"
+            ],
+            "returns": "40"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy gum",
+        "out": [
+          "buy gum error need 50 more"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 40"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "40"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 100",
+        "out": [
+          "insert 100"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "100"
+            ],
+            "returns": "100"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 5",
+        "out": [
+          "insert 105"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "5"
+            ],
+            "returns": "105"
+          }
+        ]
+      },
+      {
+        "cmd": "Restock water 2 40",
+        "out": [
+          "restock water"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'water'",
+              "2",
+              "40"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Buy gum",
+        "out": [
+          "buy gum 15"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "buy",
+            "args": [
+              "'gum'"
+            ],
+            "returns": "15"
+          }
+        ]
+      },
+      {
+        "cmd": "Restock gum 2 55",
+        "out": [
+          "restock gum"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'gum'",
+              "2",
+              "55"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 25",
+        "out": [
+          "insert 25"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "25"
+            ],
+            "returns": "25"
+          }
+        ]
+      },
+      {
+        "cmd": "Restock chips 1 60",
+        "out": [
+          "restock chips"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'chips'",
+              "1",
+              "60"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 25"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "25"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 10",
+        "out": [
+          "insert 10"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "10"
+            ],
+            "returns": "10"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 100",
+        "out": [
+          "insert 110"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "100"
+            ],
+            "returns": "110"
+          }
+        ]
+      },
+      {
+        "cmd": "Restock gum 2 60",
+        "out": [
+          "restock gum"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'gum'",
+              "2",
+              "60"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 110"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "110"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy chips",
+        "out": [
+          "buy chips error need 60 more"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Buy cola",
+        "out": [
+          "buy cola error need 55 more"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Insert 5",
+        "out": [
+          "insert 5"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "5"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy cola",
+        "out": [
+          "buy cola error need 50 more"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 5"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "5"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-012",
+    "level": 2,
+    "name": "Random machine run with a coin box 2",
+    "sample": false,
+    "input": "New 100:0 25:0 10:2 5:3\nRestock cola 1 125\nRestock chips 1 75\nRestock gum 0 50\nRefund\nBuy chips\nBuy water\nBuy chips\nInsert 10\nInsert 5\nBuy gum\nInsert 25\nBuy cola\nInsert 5\nRefund\nInsert 10\nBuy chips\nBuy gum\nRefund\nInsert 10\nInsert 5\nRestock chips 0 40\nRefund\nInsert 25\nInsert 5\nInsert 25\nInsert 10\nBuy gum\nRefund",
+    "expected": "new\nrestock cola\nrestock chips\nrestock gum\nrefund 0\nbuy chips error need 75 more\nbuy water error sold out\nbuy chips error need 75 more\ninsert 10\ninsert 15\nbuy gum error sold out\ninsert 40\nbuy cola error need 85 more\ninsert 45\nrefund 45\ninsert 10\nbuy chips error need 65 more\nbuy gum error sold out\nrefund 10\ninsert 10\ninsert 15\nrestock chips\nrefund 15\ninsert 25\ninsert 30\ninsert 55\ninsert 65\nbuy gum error sold out\nrefund 65",
+    "steps": [
+      {
+        "cmd": "New 100:0 25:0 10:2 5:3",
+        "out": [
+          "new"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "__init__",
+            "args": [
+              "{100: 0, 25: 0, 10: 2, 5: 3}"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock cola 1 125",
+        "out": [
+          "restock cola"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'cola'",
+              "1",
+              "125"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock chips 1 75",
+        "out": [
+          "restock chips"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'chips'",
+              "1",
+              "75"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock gum 0 50",
+        "out": [
+          "restock gum"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'gum'",
+              "0",
+              "50"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 0"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy chips",
+        "out": [
+          "buy chips error need 75 more"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Buy water",
+        "out": [
+          "buy water error sold out"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Buy chips",
+        "out": [
+          "buy chips error need 75 more"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Insert 10",
+        "out": [
+          "insert 10"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "10"
+            ],
+            "returns": "10"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 5",
+        "out": [
+          "insert 15"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "5"
+            ],
+            "returns": "15"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy gum",
+        "out": [
+          "buy gum error sold out"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Insert 25",
+        "out": [
+          "insert 40"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "25"
+            ],
+            "returns": "40"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy cola",
+        "out": [
+          "buy cola error need 85 more"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Insert 5",
+        "out": [
+          "insert 45"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "5"
+            ],
+            "returns": "45"
+          }
+        ]
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 45"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "45"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 10",
+        "out": [
+          "insert 10"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "10"
+            ],
+            "returns": "10"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy chips",
+        "out": [
+          "buy chips error need 65 more"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Buy gum",
+        "out": [
+          "buy gum error sold out"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 10"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "10"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 10",
+        "out": [
+          "insert 10"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "10"
+            ],
+            "returns": "10"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 5",
+        "out": [
+          "insert 15"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "5"
+            ],
+            "returns": "15"
+          }
+        ]
+      },
+      {
+        "cmd": "Restock chips 0 40",
+        "out": [
+          "restock chips"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'chips'",
+              "0",
+              "40"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 15"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "15"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 25",
+        "out": [
+          "insert 25"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "25"
+            ],
+            "returns": "25"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 5",
+        "out": [
+          "insert 30"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "5"
+            ],
+            "returns": "30"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 25",
+        "out": [
+          "insert 55"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "25"
+            ],
+            "returns": "55"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 10",
+        "out": [
+          "insert 65"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "10"
+            ],
+            "returns": "65"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy gum",
+        "out": [
+          "buy gum error sold out"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 65"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "65"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-013",
+    "level": 2,
+    "name": "Random machine run with a coin box 3",
+    "sample": false,
+    "input": "New 100:1 25:1 10:2 5:1\nRestock cola 1 65\nRestock chips 0 35\nRestock gum 3 35\nInsert 25\nRefund\nInsert 10\nRestock cola 2 60\nInsert 25\nBuy cola\nInsert 10\nInsert 1\nBuy water\nInsert 5\nRestock chips 2 80\nInsert 100\nInsert 10\nBuy water\nInsert 25\nRestock water 0 40\nBuy chips\nBuy gum\nRestock cola 0 40\nRefund",
+    "expected": "new\nrestock cola\nrestock chips\nrestock gum\ninsert 25\nrefund 25\ninsert 10\nrestock cola\ninsert 35\nbuy cola error need 25 more\ninsert 45\ninsert error invalid coin\nbuy water error sold out\ninsert 50\nrestock chips\ninsert 150\ninsert 160\nbuy water error sold out\ninsert 185\nrestock water\nbuy chips 105\nbuy gum error need 35 more\nrestock cola\nrefund 0",
+    "steps": [
+      {
+        "cmd": "New 100:1 25:1 10:2 5:1",
+        "out": [
+          "new"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "__init__",
+            "args": [
+              "{100: 1, 25: 1, 10: 2, 5: 1}"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock cola 1 65",
+        "out": [
+          "restock cola"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'cola'",
+              "1",
+              "65"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock chips 0 35",
+        "out": [
+          "restock chips"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'chips'",
+              "0",
+              "35"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock gum 3 35",
+        "out": [
+          "restock gum"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'gum'",
+              "3",
+              "35"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 25",
+        "out": [
+          "insert 25"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "25"
+            ],
+            "returns": "25"
+          }
+        ]
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 25"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "25"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 10",
+        "out": [
+          "insert 10"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "10"
+            ],
+            "returns": "10"
+          }
+        ]
+      },
+      {
+        "cmd": "Restock cola 2 60",
+        "out": [
+          "restock cola"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'cola'",
+              "2",
+              "60"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 25",
+        "out": [
+          "insert 35"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "25"
+            ],
+            "returns": "35"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy cola",
+        "out": [
+          "buy cola error need 25 more"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Insert 10",
+        "out": [
+          "insert 45"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "10"
+            ],
+            "returns": "45"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 1",
+        "out": [
+          "insert error invalid coin"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Buy water",
+        "out": [
+          "buy water error sold out"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Insert 5",
+        "out": [
+          "insert 50"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "5"
+            ],
+            "returns": "50"
+          }
+        ]
+      },
+      {
+        "cmd": "Restock chips 2 80",
+        "out": [
+          "restock chips"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'chips'",
+              "2",
+              "80"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 100",
+        "out": [
+          "insert 150"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "100"
+            ],
+            "returns": "150"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 10",
+        "out": [
+          "insert 160"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "10"
+            ],
+            "returns": "160"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy water",
+        "out": [
+          "buy water error sold out"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Insert 25",
+        "out": [
+          "insert 185"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "25"
+            ],
+            "returns": "185"
+          }
+        ]
+      },
+      {
+        "cmd": "Restock water 0 40",
+        "out": [
+          "restock water"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'water'",
+              "0",
+              "40"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Buy chips",
+        "out": [
+          "buy chips 105"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "buy",
+            "args": [
+              "'chips'"
+            ],
+            "returns": "105"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy gum",
+        "out": [
+          "buy gum error need 35 more"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Restock cola 0 40",
+        "out": [
+          "restock cola"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'cola'",
+              "0",
+              "40"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 0"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-014",
+    "level": 2,
+    "name": "Random machine run with a coin box 4",
+    "sample": false,
+    "input": "New 100:2 25:3 10:1 5:0\nRestock cola 3 50\nRestock chips 3 50\nRestock gum 0 125\nInsert 5\nBuy water\nRestock water 0 55\nInsert 50\nBuy gum\nBuy water\nRefund\nRefund\nInsert 100\nInsert 25\nRestock water 1 55\nInsert 25\nBuy gum\nInsert 10\nInsert 10\nInsert 5\nBuy water\nRefund\nInsert 25\nInsert 5\nInsert 5\nInsert 25\nRefund",
+    "expected": "new\nrestock cola\nrestock chips\nrestock gum\ninsert 5\nbuy water error sold out\nrestock water\ninsert error invalid coin\nbuy gum error sold out\nbuy water error sold out\nrefund 5\nrefund 0\ninsert 100\ninsert 125\nrestock water\ninsert 150\nbuy gum error sold out\ninsert 160\ninsert 170\ninsert 175\nbuy water 120\nrefund 0\ninsert 25\ninsert 30\ninsert 35\ninsert 60\nrefund 60",
+    "steps": [
+      {
+        "cmd": "New 100:2 25:3 10:1 5:0",
+        "out": [
+          "new"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "__init__",
+            "args": [
+              "{100: 2, 25: 3, 10: 1, 5: 0}"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock cola 3 50",
+        "out": [
+          "restock cola"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'cola'",
+              "3",
+              "50"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock chips 3 50",
+        "out": [
+          "restock chips"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'chips'",
+              "3",
+              "50"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock gum 0 125",
+        "out": [
+          "restock gum"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'gum'",
+              "0",
+              "125"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 5",
+        "out": [
+          "insert 5"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "5"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy water",
+        "out": [
+          "buy water error sold out"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Restock water 0 55",
+        "out": [
+          "restock water"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'water'",
+              "0",
+              "55"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 50",
+        "out": [
+          "insert error invalid coin"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Buy gum",
+        "out": [
+          "buy gum error sold out"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Buy water",
+        "out": [
+          "buy water error sold out"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 5"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 0"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 100",
+        "out": [
+          "insert 100"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "100"
+            ],
+            "returns": "100"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 25",
+        "out": [
+          "insert 125"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "25"
+            ],
+            "returns": "125"
+          }
+        ]
+      },
+      {
+        "cmd": "Restock water 1 55",
+        "out": [
+          "restock water"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'water'",
+              "1",
+              "55"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 25",
+        "out": [
+          "insert 150"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "25"
+            ],
+            "returns": "150"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy gum",
+        "out": [
+          "buy gum error sold out"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Insert 10",
+        "out": [
+          "insert 160"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "10"
+            ],
+            "returns": "160"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 10",
+        "out": [
+          "insert 170"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "10"
+            ],
+            "returns": "170"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 5",
+        "out": [
+          "insert 175"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "5"
+            ],
+            "returns": "175"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy water",
+        "out": [
+          "buy water 120"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "buy",
+            "args": [
+              "'water'"
+            ],
+            "returns": "120"
+          }
+        ]
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 0"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 25",
+        "out": [
+          "insert 25"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "25"
+            ],
+            "returns": "25"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 5",
+        "out": [
+          "insert 30"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "5"
+            ],
+            "returns": "30"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 5",
+        "out": [
+          "insert 35"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "5"
+            ],
+            "returns": "35"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 25",
+        "out": [
+          "insert 60"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "25"
+            ],
+            "returns": "60"
+          }
+        ]
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 60"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "60"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-015",
+    "level": 2,
+    "name": "Random machine run with a coin box 5",
+    "sample": false,
+    "input": "New 100:1 25:0 10:0 5:2\nRestock cola 2 35\nRestock chips 3 50\nRestock gum 1 35\nRestock gum 0 55\nRefund\nRestock water 1 60\nInsert 5\nInsert 100\nRefund\nInsert 100\nInsert 25\nInsert 10\nBuy gum\nBuy chips\nInsert 5\nRefund\nInsert 25\nRestock gum 1 100\nBuy cola\nRefund\nInsert 25\nInsert 50\nInsert 5\nInsert 10\nRefund",
+    "expected": "new\nrestock cola\nrestock chips\nrestock gum\nrestock gum\nrefund 0\nrestock water\ninsert 5\ninsert 105\nrefund 105\ninsert 100\ninsert 125\ninsert 135\nbuy gum error exact change only\nbuy chips error exact change only\ninsert 140\nrefund 140\ninsert 25\nrestock gum\nbuy cola error need 10 more\nrefund 25\ninsert 25\ninsert error invalid coin\ninsert 30\ninsert 40\nrefund 40",
+    "steps": [
+      {
+        "cmd": "New 100:1 25:0 10:0 5:2",
+        "out": [
+          "new"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "__init__",
+            "args": [
+              "{100: 1, 25: 0, 10: 0, 5: 2}"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock cola 2 35",
+        "out": [
+          "restock cola"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'cola'",
+              "2",
+              "35"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock chips 3 50",
+        "out": [
+          "restock chips"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'chips'",
+              "3",
+              "50"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock gum 1 35",
+        "out": [
+          "restock gum"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'gum'",
+              "1",
+              "35"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock gum 0 55",
+        "out": [
+          "restock gum"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'gum'",
+              "0",
+              "55"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 0"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Restock water 1 60",
+        "out": [
+          "restock water"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'water'",
+              "1",
+              "60"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 5",
+        "out": [
+          "insert 5"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "5"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 100",
+        "out": [
+          "insert 105"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "100"
+            ],
+            "returns": "105"
+          }
+        ]
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 105"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "105"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 100",
+        "out": [
+          "insert 100"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "100"
+            ],
+            "returns": "100"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 25",
+        "out": [
+          "insert 125"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "25"
+            ],
+            "returns": "125"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 10",
+        "out": [
+          "insert 135"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "10"
+            ],
+            "returns": "135"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy gum",
+        "out": [
+          "buy gum error exact change only"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Buy chips",
+        "out": [
+          "buy chips error exact change only"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Insert 5",
+        "out": [
+          "insert 140"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "5"
+            ],
+            "returns": "140"
+          }
+        ]
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 140"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "140"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 25",
+        "out": [
+          "insert 25"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "25"
+            ],
+            "returns": "25"
+          }
+        ]
+      },
+      {
+        "cmd": "Restock gum 1 100",
+        "out": [
+          "restock gum"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'gum'",
+              "1",
+              "100"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Buy cola",
+        "out": [
+          "buy cola error need 10 more"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 25"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "25"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 25",
+        "out": [
+          "insert 25"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "25"
+            ],
+            "returns": "25"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 50",
+        "out": [
+          "insert error invalid coin"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Insert 5",
+        "out": [
+          "insert 30"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "5"
+            ],
+            "returns": "30"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 10",
+        "out": [
+          "insert 40"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "10"
+            ],
+            "returns": "40"
+          }
+        ]
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 40"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "40"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-016",
+    "level": 2,
+    "name": "Random machine run with a coin box 6",
+    "sample": false,
+    "input": "New 100:2 25:1 10:2 5:1\nRestock cola 2 65\nRestock chips 0 65\nRestock gum 0 35\nInsert 1\nInsert 20\nRestock cola 0 55\nInsert 100\nRestock chips 2 80\nInsert 25\nRefund\nInsert 5\nInsert 100\nBuy gum\nInsert 5\nInsert -5\nBuy cola\nRestock chips 0 100\nRefund\nRestock gum 1 60\nRefund",
+    "expected": "new\nrestock cola\nrestock chips\nrestock gum\ninsert error invalid coin\ninsert error invalid coin\nrestock cola\ninsert 100\nrestock chips\ninsert 125\nrefund 125\ninsert 5\ninsert 105\nbuy gum error sold out\ninsert 110\ninsert error invalid coin\nbuy cola 55\nrestock chips\nrefund 0\nrestock gum\nrefund 0",
+    "steps": [
+      {
+        "cmd": "New 100:2 25:1 10:2 5:1",
+        "out": [
+          "new"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "__init__",
+            "args": [
+              "{100: 2, 25: 1, 10: 2, 5: 1}"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock cola 2 65",
+        "out": [
+          "restock cola"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'cola'",
+              "2",
+              "65"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock chips 0 65",
+        "out": [
+          "restock chips"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'chips'",
+              "0",
+              "65"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock gum 0 35",
+        "out": [
+          "restock gum"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'gum'",
+              "0",
+              "35"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 1",
+        "out": [
+          "insert error invalid coin"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Insert 20",
+        "out": [
+          "insert error invalid coin"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Restock cola 0 55",
+        "out": [
+          "restock cola"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'cola'",
+              "0",
+              "55"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 100",
+        "out": [
+          "insert 100"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "100"
+            ],
+            "returns": "100"
+          }
+        ]
+      },
+      {
+        "cmd": "Restock chips 2 80",
+        "out": [
+          "restock chips"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'chips'",
+              "2",
+              "80"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 25",
+        "out": [
+          "insert 125"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "25"
+            ],
+            "returns": "125"
+          }
+        ]
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 125"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "125"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 5",
+        "out": [
+          "insert 5"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "5"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 100",
+        "out": [
+          "insert 105"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "100"
+            ],
+            "returns": "105"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy gum",
+        "out": [
+          "buy gum error sold out"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Insert 5",
+        "out": [
+          "insert 110"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "5"
+            ],
+            "returns": "110"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert -5",
+        "out": [
+          "insert error invalid coin"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Buy cola",
+        "out": [
+          "buy cola 55"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "buy",
+            "args": [
+              "'cola'"
+            ],
+            "returns": "55"
+          }
+        ]
+      },
+      {
+        "cmd": "Restock chips 0 100",
+        "out": [
+          "restock chips"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'chips'",
+              "0",
+              "100"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 0"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Restock gum 1 60",
+        "out": [
+          "restock gum"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'gum'",
+              "1",
+              "60"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 0"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-017",
+    "level": 2,
+    "name": "Random machine run with a coin box 7",
+    "sample": false,
+    "input": "New 100:0 25:3 10:0 5:0\nRestock cola 0 125\nRestock chips 2 125\nRestock gum 1 90\nBuy cola\nInsert 100\nInsert 100\nBuy cola\nBuy gum\nInsert 50\nBuy cola\nInsert 100\nBuy chips\nBuy water\nInsert 5\nRefund\nRefund\nBuy gum\nInsert 100\nInsert 100\nRefund\nInsert 10\nInsert 25\nInsert 100\nRestock water 1 40\nRestock cola 2 55\nInsert 25\nBuy chips\nRefund",
+    "expected": "new\nrestock cola\nrestock chips\nrestock gum\nbuy cola error sold out\ninsert 100\ninsert 200\nbuy cola error sold out\nbuy gum error exact change only\ninsert error invalid coin\nbuy cola error sold out\ninsert 300\nbuy chips 175\nbuy water error sold out\ninsert 5\nrefund 5\nrefund 0\nbuy gum error need 90 more\ninsert 100\ninsert 200\nrefund 200\ninsert 10\ninsert 35\ninsert 135\nrestock water\nrestock cola\ninsert 160\nbuy chips 35\nrefund 0",
+    "steps": [
+      {
+        "cmd": "New 100:0 25:3 10:0 5:0",
+        "out": [
+          "new"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "__init__",
+            "args": [
+              "{100: 0, 25: 3, 10: 0, 5: 0}"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock cola 0 125",
+        "out": [
+          "restock cola"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'cola'",
+              "0",
+              "125"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock chips 2 125",
+        "out": [
+          "restock chips"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'chips'",
+              "2",
+              "125"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock gum 1 90",
+        "out": [
+          "restock gum"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'gum'",
+              "1",
+              "90"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Buy cola",
+        "out": [
+          "buy cola error sold out"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Insert 100",
+        "out": [
+          "insert 100"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "100"
+            ],
+            "returns": "100"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 100",
+        "out": [
+          "insert 200"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "100"
+            ],
+            "returns": "200"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy cola",
+        "out": [
+          "buy cola error sold out"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Buy gum",
+        "out": [
+          "buy gum error exact change only"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Insert 50",
+        "out": [
+          "insert error invalid coin"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Buy cola",
+        "out": [
+          "buy cola error sold out"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Insert 100",
+        "out": [
+          "insert 300"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "100"
+            ],
+            "returns": "300"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy chips",
+        "out": [
+          "buy chips 175"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "buy",
+            "args": [
+              "'chips'"
+            ],
+            "returns": "175"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy water",
+        "out": [
+          "buy water error sold out"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Insert 5",
+        "out": [
+          "insert 5"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "5"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 5"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 0"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy gum",
+        "out": [
+          "buy gum error need 90 more"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Insert 100",
+        "out": [
+          "insert 100"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "100"
+            ],
+            "returns": "100"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 100",
+        "out": [
+          "insert 200"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "100"
+            ],
+            "returns": "200"
+          }
+        ]
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 200"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "200"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 10",
+        "out": [
+          "insert 10"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "10"
+            ],
+            "returns": "10"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 25",
+        "out": [
+          "insert 35"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "25"
+            ],
+            "returns": "35"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 100",
+        "out": [
+          "insert 135"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "100"
+            ],
+            "returns": "135"
+          }
+        ]
+      },
+      {
+        "cmd": "Restock water 1 40",
+        "out": [
+          "restock water"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'water'",
+              "1",
+              "40"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock cola 2 55",
+        "out": [
+          "restock cola"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'cola'",
+              "2",
+              "55"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 25",
+        "out": [
+          "insert 160"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "25"
+            ],
+            "returns": "160"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy chips",
+        "out": [
+          "buy chips 35"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "buy",
+            "args": [
+              "'chips'"
+            ],
+            "returns": "35"
+          }
+        ]
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 0"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-018",
+    "level": 2,
+    "name": "Random machine run with a coin box 8",
+    "sample": false,
+    "input": "New 100:0 25:0 10:3 5:0\nRestock cola 1 90\nRestock chips 1 125\nRestock gum 0 35\nInsert -5\nBuy chips\nInsert 100\nRestock chips 1 100\nInsert 5\nInsert 100\nBuy water\nInsert 100\nInsert 25\nBuy gum\nBuy chips\nInsert 20\nBuy cola\nInsert 100\nInsert 10\nRefund",
+    "expected": "new\nrestock cola\nrestock chips\nrestock gum\ninsert error invalid coin\nbuy chips error need 125 more\ninsert 100\nrestock chips\ninsert 105\ninsert 205\nbuy water error sold out\ninsert 305\ninsert 330\nbuy gum error sold out\nbuy chips 230\ninsert error invalid coin\nbuy cola error need 90 more\ninsert 100\ninsert 110\nrefund 110",
+    "steps": [
+      {
+        "cmd": "New 100:0 25:0 10:3 5:0",
+        "out": [
+          "new"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "__init__",
+            "args": [
+              "{100: 0, 25: 0, 10: 3, 5: 0}"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock cola 1 90",
+        "out": [
+          "restock cola"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'cola'",
+              "1",
+              "90"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock chips 1 125",
+        "out": [
+          "restock chips"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'chips'",
+              "1",
+              "125"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock gum 0 35",
+        "out": [
+          "restock gum"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'gum'",
+              "0",
+              "35"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Insert -5",
+        "out": [
+          "insert error invalid coin"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Buy chips",
+        "out": [
+          "buy chips error need 125 more"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Insert 100",
+        "out": [
+          "insert 100"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "100"
+            ],
+            "returns": "100"
+          }
+        ]
+      },
+      {
+        "cmd": "Restock chips 1 100",
+        "out": [
+          "restock chips"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'chips'",
+              "1",
+              "100"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 5",
+        "out": [
+          "insert 105"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "5"
+            ],
+            "returns": "105"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 100",
+        "out": [
+          "insert 205"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "100"
+            ],
+            "returns": "205"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy water",
+        "out": [
+          "buy water error sold out"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Insert 100",
+        "out": [
+          "insert 305"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "100"
+            ],
+            "returns": "305"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 25",
+        "out": [
+          "insert 330"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "25"
+            ],
+            "returns": "330"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy gum",
+        "out": [
+          "buy gum error sold out"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Buy chips",
+        "out": [
+          "buy chips 230"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "buy",
+            "args": [
+              "'chips'"
+            ],
+            "returns": "230"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 20",
+        "out": [
+          "insert error invalid coin"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Buy cola",
+        "out": [
+          "buy cola error need 90 more"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Insert 100",
+        "out": [
+          "insert 100"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "100"
+            ],
+            "returns": "100"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 10",
+        "out": [
+          "insert 110"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "10"
+            ],
+            "returns": "110"
+          }
+        ]
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 110"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "110"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-019",
+    "level": 2,
+    "name": "Random machine run with a coin box 9",
+    "sample": false,
+    "input": "New 100:2 25:0 10:2 5:2\nRestock cola 2 65\nRestock chips 0 75\nRestock gum 3 75\nRefund\nInsert 25\nInsert 5\nInsert 10\nInsert 100\nBuy water\nBuy chips\nBuy cola\nBuy gum\nInsert 5\nBuy gum\nInsert 10\nInsert 25\nInsert 25\nRefund",
+    "expected": "new\nrestock cola\nrestock chips\nrestock gum\nrefund 0\ninsert 25\ninsert 30\ninsert 40\ninsert 140\nbuy water error sold out\nbuy chips error sold out\nbuy cola error exact change only\nbuy gum 65\ninsert 5\nbuy gum error need 70 more\ninsert 15\ninsert 40\ninsert 65\nrefund 65",
+    "steps": [
+      {
+        "cmd": "New 100:2 25:0 10:2 5:2",
+        "out": [
+          "new"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "__init__",
+            "args": [
+              "{100: 2, 25: 0, 10: 2, 5: 2}"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock cola 2 65",
+        "out": [
+          "restock cola"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'cola'",
+              "2",
+              "65"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock chips 0 75",
+        "out": [
+          "restock chips"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'chips'",
+              "0",
+              "75"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock gum 3 75",
+        "out": [
+          "restock gum"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'gum'",
+              "3",
+              "75"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 0"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 25",
+        "out": [
+          "insert 25"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "25"
+            ],
+            "returns": "25"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 5",
+        "out": [
+          "insert 30"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "5"
+            ],
+            "returns": "30"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 10",
+        "out": [
+          "insert 40"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "10"
+            ],
+            "returns": "40"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 100",
+        "out": [
+          "insert 140"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "100"
+            ],
+            "returns": "140"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy water",
+        "out": [
+          "buy water error sold out"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Buy chips",
+        "out": [
+          "buy chips error sold out"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Buy cola",
+        "out": [
+          "buy cola error exact change only"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Buy gum",
+        "out": [
+          "buy gum 65"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "buy",
+            "args": [
+              "'gum'"
+            ],
+            "returns": "65"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 5",
+        "out": [
+          "insert 5"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "5"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy gum",
+        "out": [
+          "buy gum error need 70 more"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Insert 10",
+        "out": [
+          "insert 15"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "10"
+            ],
+            "returns": "15"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 25",
+        "out": [
+          "insert 40"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "25"
+            ],
+            "returns": "40"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 25",
+        "out": [
+          "insert 65"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "25"
+            ],
+            "returns": "65"
+          }
+        ]
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 65"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "65"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "g-020",
+    "level": 2,
+    "name": "Random machine run with a coin box 10",
+    "sample": false,
+    "input": "New 100:2 25:3 10:0 5:3\nRestock cola 2 125\nRestock chips 0 125\nRestock gum 3 50\nRefund\nBuy chips\nRestock cola 2 100\nRestock water 2 100\nRefund\nInsert 5\nInsert 10\nInsert 100\nBuy water\nBuy gum\nInsert 5\nRefund\nRestock cola 0 40\nRefund\nInsert 10\nInsert 10\nInsert 100\nInsert 10\nInsert 5\nRestock chips 2 40\nBuy chips\nInsert 100\nRefund",
+    "expected": "new\nrestock cola\nrestock chips\nrestock gum\nrefund 0\nbuy chips error sold out\nrestock cola\nrestock water\nrefund 0\ninsert 5\ninsert 15\ninsert 115\nbuy water 15\nbuy gum error need 50 more\ninsert 5\nrefund 5\nrestock cola\nrefund 0\ninsert 10\ninsert 20\ninsert 120\ninsert 130\ninsert 135\nrestock chips\nbuy chips 95\ninsert 100\nrefund 100",
+    "steps": [
+      {
+        "cmd": "New 100:2 25:3 10:0 5:3",
+        "out": [
+          "new"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "__init__",
+            "args": [
+              "{100: 2, 25: 3, 10: 0, 5: 3}"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock cola 2 125",
+        "out": [
+          "restock cola"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'cola'",
+              "2",
+              "125"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock chips 0 125",
+        "out": [
+          "restock chips"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'chips'",
+              "0",
+              "125"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock gum 3 50",
+        "out": [
+          "restock gum"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'gum'",
+              "3",
+              "50"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 0"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy chips",
+        "out": [
+          "buy chips error sold out"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Restock cola 2 100",
+        "out": [
+          "restock cola"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'cola'",
+              "2",
+              "100"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Restock water 2 100",
+        "out": [
+          "restock water"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'water'",
+              "2",
+              "100"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 0"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 5",
+        "out": [
+          "insert 5"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "5"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 10",
+        "out": [
+          "insert 15"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "10"
+            ],
+            "returns": "15"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 100",
+        "out": [
+          "insert 115"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "100"
+            ],
+            "returns": "115"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy water",
+        "out": [
+          "buy water 15"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "buy",
+            "args": [
+              "'water'"
+            ],
+            "returns": "15"
+          }
+        ]
+      },
+      {
+        "cmd": "Buy gum",
+        "out": [
+          "buy gum error need 50 more"
+        ],
+        "calls": []
+      },
+      {
+        "cmd": "Insert 5",
+        "out": [
+          "insert 5"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "5"
+            ],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 5"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "5"
+          }
+        ]
+      },
+      {
+        "cmd": "Restock cola 0 40",
+        "out": [
+          "restock cola"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'cola'",
+              "0",
+              "40"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 0"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "0"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 10",
+        "out": [
+          "insert 10"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "10"
+            ],
+            "returns": "10"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 10",
+        "out": [
+          "insert 20"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "10"
+            ],
+            "returns": "20"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 100",
+        "out": [
+          "insert 120"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "100"
+            ],
+            "returns": "120"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 10",
+        "out": [
+          "insert 130"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "10"
+            ],
+            "returns": "130"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 5",
+        "out": [
+          "insert 135"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "5"
+            ],
+            "returns": "135"
+          }
+        ]
+      },
+      {
+        "cmd": "Restock chips 2 40",
+        "out": [
+          "restock chips"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "restock",
+            "args": [
+              "'chips'",
+              "2",
+              "40"
+            ],
+            "returns": null
+          }
+        ]
+      },
+      {
+        "cmd": "Buy chips",
+        "out": [
+          "buy chips 95"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "buy",
+            "args": [
+              "'chips'"
+            ],
+            "returns": "95"
+          }
+        ]
+      },
+      {
+        "cmd": "Insert 100",
+        "out": [
+          "insert 100"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "insert",
+            "args": [
+              "100"
+            ],
+            "returns": "100"
+          }
+        ]
+      },
+      {
+        "cmd": "Refund",
+        "out": [
+          "refund 100"
+        ],
+        "calls": [
+          {
+            "target": "VendingMachine",
+            "method": "refund",
+            "args": [],
+            "returns": "100"
+          }
+        ]
+      }
+    ]
+  }
+]

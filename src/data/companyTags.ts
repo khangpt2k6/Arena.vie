@@ -393,7 +393,7 @@ export const INTERN_RANKING: Partial<Record<CompanyTag, InternPick[]>> = {
   ],
   servicenow: [
     { slug: 'concert-seat-booking', tier: 'likely', why: 'A ServiceNow technical round: design a concert booking system in OOD, coded live with a question on almost every two lines (candidate report found Nov 2026); BookMyShow LLD in an IC2 round Oct 2026; FastPrep tags a movie ticket booking LLD (seat holds that expire, then confirm) for ServiceNow, Oct and Nov 2026' },
-    { slug: 'state-vending-machine', tier: 'likely', why: "PracHub's ServiceNow SWE intern 2027 article (Aug 2026): a vending machine OOD prompt in a recent intern loop, no visible test cases; also in PracHub's SWE guide and Glassdoor's internship questions" },
+    { slug: 'vending-machine', tier: 'likely', why: "PracHub's ServiceNow SWE intern 2027 article (Aug 2026): a vending machine design prompt in a recent intern loop, no visible test cases; also in Glassdoor's internship questions" },
     { slug: 'servicenow-delivery-dispatch', tier: 'likely', why: 'Food delivery LLD (entities, status transitions, assigning partners) in an IC2 round 2026; Domino\'s delivery assignment under a 30 minute limit in an older IC1/IC2 round' },
     { slug: 'servicenow-ase-round', tier: 'likely', why: 'All four questions of one ASE technical round (Reddit, Oct 2025): Single Number, Find the Duplicate Number with Floyd, cycle start, zombie grid within k years; Find the Duplicate Number also in an Associate ML Engineer intern round 1, Jan 2026' },
     { slug: 'servicenow-grid-paths', tier: 'likely', why: 'Intern round in India, Aug 2025: a grid minimum path sum DP with two follow-ups; unique paths I and II in an IC3 round, Jul 2025' },

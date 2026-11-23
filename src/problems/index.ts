@@ -155,6 +155,7 @@ import { parkingLot } from './classic/parking-lot'
 import { rateLimiter } from './classic/rate-limiter'
 import { shoppingCart } from './classic/shopping-cart'
 import { ticTacToe } from './classic/tic-tac-toe'
+import { vendingMachine } from './classic/vending-machine'
 import { debugCartTotals } from './codebase/debug-cart-totals/meta'
 import { debugLruEviction } from './codebase/debug-lru-eviction/meta'
 import { debugSnapshotLedger } from './codebase/debug-snapshot-ledger/meta'
@@ -421,6 +422,7 @@ export const problems: Problem[] = [
   hitCounter,
   leaderboard,
   ticTacToe,
+  vendingMachine,
   lruCache,
   timeBasedKvStore,
   undergroundSystem,
