@@ -138,6 +138,7 @@ import { servicenowLoanEmi } from './classic/servicenow-loan-emi'
 import { aiRideFares } from './codebase/ai-ride-fares/meta'
 import { aiRipplingExpensePolicy } from './codebase/ai-rippling-expense-policy/meta'
 import { aiMicrosoftBlobService } from './codebase/ai-microsoft-blob-service/meta'
+import { aiServicenowCasePortal } from './codebase/ai-servicenow-case-portal/meta'
 import { aiWarehouseReservations } from './codebase/ai-warehouse-reservations/meta'
 import { apiIdempotentRefunds } from './codebase/api-idempotent-refunds/meta'
 import { apiOrdersSync } from './codebase/api-orders-sync/meta'
@@ -506,6 +507,7 @@ export const problems: Problem[] = [
   aiWarehouseReservations,
   aiRipplingExpensePolicy,
   aiMicrosoftBlobService,
+  aiServicenowCasePortal,
   // Parsing & data wrangling
   logAggregator,
   acceptLanguage,

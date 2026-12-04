@@ -145,7 +145,7 @@ export const COMPANY_TAGS: Record<CompanyTag, CompanyTagInfo> = {
     logo: '/logos/company/servicenow.png',
     mark: 'S',
     tone: 2,
-    rounds: 'Recruiter screen, then one to three 30 to 60 minute rounds (often live on HackerRank) with a resume deep dive; 2026 US intern rounds lean to live object oriented design (booking, vending machine, parking lot) with questions on every few lines, next to LeetCode easy/medium; India loops add a HackerRank OA with DSA, SQL and a prompt engineering task; no AI tools in any round unless ServiceNow says so',
+    rounds: "Summer 2027 US intern final, from the recruiter's prep guide (Dec 2026): three rounds back to back, a 30 minute manager round (behavioral, a 2 minute intro, your questions), a 45 minute AI-enabled exercise judged on how you check AI output (errors, security risks, hallucinations), and 45 minutes of coding without AI where you explain aloud and write tests; rated on applied problem solving with AI, systems and customer thinking, collaboration and adaptability, ethical judgement and learning ability; earlier 2026 reports: one to three 30 to 60 minute rounds (often live on HackerRank) with a resume deep dive and live object oriented design (booking, vending machine, parking lot) with questions on every few lines, next to LeetCode easy/medium, and one HackerRank code review of a prepopulated refactoring kata (Oct 2026); India loops add a HackerRank OA with DSA, SQL and a prompt engineering task; AI tools only in the round where ServiceNow says to use them",
   },
   stripe: {
     id: 'stripe',
@@ -392,6 +392,7 @@ export const INTERN_RANKING: Partial<Record<CompanyTag, InternPick[]>> = {
     { slug: 'microsoft-merge-intervals', tier: 'possible', why: 'Adobe all time LeetCode list #6, no level' },
   ],
   servicenow: [
+    { slug: 'ai-servicenow-case-portal', tier: 'likely', why: "The recruiter's prep guide for a Summer 2027 intern final (Dec 2026): technical round 1 is a 45 minute AI-enabled exercise on how you check AI output, with advice to look for errors, security risks and hallucinations; the Summer 2027 intern posting asks for the same skill; the guide names no task, so the repository here is this site's own" },
     { slug: 'concert-seat-booking', tier: 'likely', why: 'A ServiceNow technical round: design a concert booking system in OOD, coded live with a question on almost every two lines (candidate report found Nov 2026); BookMyShow LLD in an IC2 round Oct 2026; FastPrep tags a movie ticket booking LLD (seat holds that expire, then confirm) for ServiceNow, Oct and Nov 2026' },
     { slug: 'vending-machine', tier: 'likely', why: "PracHub's ServiceNow SWE intern 2027 article (Aug 2026): a vending machine design prompt in a recent intern loop, no visible test cases; also in Glassdoor's internship questions" },
     { slug: 'servicenow-delivery-dispatch', tier: 'likely', why: 'Food delivery LLD (entities, status transitions, assigning partners) in an IC2 round 2026; Domino\'s delivery assignment under a 30 minute limit in an older IC1/IC2 round' },

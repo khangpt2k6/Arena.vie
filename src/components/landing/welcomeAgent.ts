@@ -74,6 +74,7 @@ const AI_ROUND_LINKS = [
   '- [Ride Fares](/problem/ai-ride-fares): Medium, 50 min. The best first one.',
   '- [Expense Policy](/problem/ai-rippling-expense-policy): Medium, 50 min, in the shape of Rippling reports.',
   '- [Blob Storage Service](/problem/ai-microsoft-blob-service): Medium, 45 min, in the shape of Microsoft reports.',
+  "- [Support Case Portal](/problem/ai-servicenow-case-portal): Medium, 45 min, in the shape of ServiceNow's prep guide. You review what another assistant wrote.",
   '- [Warehouse Reservations](/problem/ai-warehouse-reservations): Hard, 60 min.',
 ].join('\n')
 
@@ -81,6 +82,7 @@ const AI_ROUND_LINKS = [
 const COMPANY_ROUND: Partial<Record<CompanyTag, string>> = {
   rippling: '[Expense Policy](/problem/ai-rippling-expense-policy)',
   microsoft: '[Blob Storage Service](/problem/ai-microsoft-blob-service)',
+  servicenow: '[Support Case Portal](/problem/ai-servicenow-case-portal)',
 }
 
 /** The first company named in the message, matched on its tag or its name. */

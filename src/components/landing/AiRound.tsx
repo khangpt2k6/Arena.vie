@@ -17,6 +17,7 @@ const AI_ROUNDS: { slug: string; company?: string; fallback: SampleFacts }[] = [
   { slug: 'ai-ride-fares', fallback: { title: 'AI Round: Ride Fares', difficulty: 'Medium', budgetMinutes: 50 } },
   { slug: 'ai-rippling-expense-policy', company: 'Rippling style', fallback: { title: 'AI Round: Expense Policy', difficulty: 'Medium', budgetMinutes: 50 } },
   { slug: 'ai-microsoft-blob-service', company: 'Microsoft style', fallback: { title: 'AI Round: Blob Storage Service', difficulty: 'Medium', budgetMinutes: 45 } },
+  { slug: 'ai-servicenow-case-portal', company: 'ServiceNow style', fallback: { title: 'AI Round: Support Case Portal', difficulty: 'Medium', budgetMinutes: 45 } },
   { slug: 'ai-warehouse-reservations', fallback: { title: 'AI Round: Warehouse Reservations', difficulty: 'Hard', budgetMinutes: 60 } },
 ]
 
@@ -145,7 +146,7 @@ export function AiRound() {
 
         <div ref={reveal} data-reveal className="mt-14">
           <h3 className="font-display text-[22px] font-bold tracking-[-0.02em] text-ink">Pick a repo to start</h3>
-          <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
             {AI_ROUNDS.map((round, index) => {
               const facts = stats?.samples[round.slug] ?? round.fallback
               return (
@@ -157,7 +158,7 @@ export function AiRound() {
                   >
                     <span className="text-[15.5px] font-bold leading-snug text-ink">{facts.title.replace(/^AI Round:\s*/, '')}</span>
                     <span className="mt-1 text-[12.5px] text-muted">{round.company ?? 'Original repo'}</span>
-                    <span className="mt-4 flex items-center gap-2 text-[12px]">
+                    <span className="mt-auto flex items-center gap-2 pt-4 text-[12px]">
                       <span className="rounded-full bg-surface px-2 py-0.5 font-semibold text-ink-soft ring-1 ring-inset ring-line">
                         {facts.difficulty}
                       </span>

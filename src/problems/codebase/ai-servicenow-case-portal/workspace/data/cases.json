@@ -1,0 +1,72 @@
+[
+  {
+    "account": "Harbor Coffee",
+    "opened_by": "maya",
+    "title": "Card reader offline at the pier store",
+    "description": "The reader says no network since we opened. The wifi works for everything else.",
+    "priority": 2,
+    "opened_minutes_ago": 300,
+    "comments": [
+      { "author": "sam", "minutes_ago": 280, "text": "We restarted the reader from our side. Can you try one sale?" },
+      { "author": "maya", "minutes_ago": 270, "text": "Still offline after the restart." },
+      { "author": "sam", "minutes_ago": 260, "internal": true, "text": "Account has two unpaid invoices. Finance says no free replacement until they are settled." },
+      { "author": "sam", "minutes_ago": 255, "text": "We are shipping you a loaner reader today." }
+    ]
+  },
+  {
+    "account": "Harbor Coffee",
+    "opened_by": "leo",
+    "title": "=SUM(B2:B9) shows 0 in the exported sales sheet",
+    "description": "The daily sales export opens fine, but the total row at the bottom shows 0.",
+    "priority": 3,
+    "opened_minutes_ago": 200,
+    "comments": [
+      { "author": "priya", "minutes_ago": 180, "text": "Thanks, we can reproduce it. A fix is planned for Thursday." }
+    ]
+  },
+  {
+    "account": "Harbor Coffee",
+    "opened_by": "maya",
+    "title": "Flat white shows $4.50 on the menu (should be $4.05)",
+    "description": "The price on the customer display does not match the till.",
+    "priority": 4,
+    "opened_minutes_ago": 2000,
+    "state": "closed",
+    "comments": [
+      { "author": "priya", "minutes_ago": 1900, "text": "Fixed. The display was reading an old price list." }
+    ]
+  },
+  {
+    "account": "Pine Street Dental",
+    "opened_by": "nadia",
+    "title": "Booking page is down",
+    "description": "Patients get an error when they pick a time slot.",
+    "priority": 1,
+    "opened_minutes_ago": 90,
+    "comments": [
+      { "author": "priya", "minutes_ago": 80, "internal": true, "text": "Caused by our deploy at 09:10. Do not confirm that to the customer before the incident review." },
+      { "author": "priya", "minutes_ago": 75, "text": "We are looking into it now and will update you within the hour." }
+    ]
+  },
+  {
+    "account": "Pine Street Dental",
+    "opened_by": "nadia",
+    "title": "Refund for a double charge on invoice 2291",
+    "description": "We were charged twice for the August plan.",
+    "priority": 3,
+    "opened_minutes_ago": 400,
+    "state": "pending",
+    "comments": [
+      { "author": "sam", "minutes_ago": 350, "internal": true, "text": "Refund approved up to $180. Waiting for the bank details." },
+      { "author": "sam", "minutes_ago": 340, "text": "Could you send the last four digits of the card that was charged?" }
+    ]
+  },
+  {
+    "account": "Lumen Bikes",
+    "opened_by": "tomas",
+    "title": "Tap to pay fails on refunds over $100",
+    "description": "Refunds over $100 are declined by the reader. Smaller refunds work.",
+    "priority": 2,
+    "opened_minutes_ago": 30
+  }
+]
