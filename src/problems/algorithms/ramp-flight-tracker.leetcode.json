@@ -1,0 +1,22 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "mostFlights",
+      "params": [{ "name": "flights", "type": "list<list<string>>" }],
+      "returns": "string"
+    },
+    {
+      "kind": "design",
+      "className": "FlightTracker",
+      "constructorParams": [{ "name": "flights", "type": "list<list<string>>" }],
+      "methods": [
+        {
+          "name": "locationAt",
+          "params": [{ "name": "userId", "type": "string" }, { "name": "time", "type": "string" }],
+          "returns": "string"
+        }
+      ]
+    }
+  ]
+}

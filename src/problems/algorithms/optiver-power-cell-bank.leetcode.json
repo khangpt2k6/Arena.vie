@@ -1,0 +1,28 @@
+{
+  "levels": [
+    {
+      "kind": "design",
+      "className": "PowerCellBank",
+      "constructorParams": [{ "name": "numRacks", "type": "integer" }],
+      "methods": [
+        {
+          "name": "loadCell",
+          "params": [
+            { "name": "timestamp", "type": "double" },
+            { "name": "cellId", "type": "string" },
+            { "name": "ratedDuration", "type": "double" }
+          ],
+          "returns": "boolean"
+        },
+        {
+          "name": "discharge",
+          "params": [
+            { "name": "timestamp", "type": "double" },
+            { "name": "maxDispatch", "type": "integer" }
+          ],
+          "returns": "list<string>"
+        }
+      ]
+    }
+  ]
+}

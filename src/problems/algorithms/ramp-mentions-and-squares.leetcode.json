@@ -1,0 +1,16 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "countMentions",
+      "params": [{ "name": "messages", "type": "list<string>" }],
+      "returns": "list<string>"
+    },
+    {
+      "kind": "function",
+      "name": "countOverlappingPairs",
+      "params": [{ "name": "centers", "type": "list<list<integer>>" }],
+      "returns": "integer"
+    }
+  ]
+}

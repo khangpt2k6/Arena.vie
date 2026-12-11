@@ -1,0 +1,13 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "drainagePartition",
+      "params": [
+        { "name": "parent", "type": "integer[]" },
+        { "name": "inflow", "type": "integer[]" }
+      ],
+      "returns": "integer"
+    }
+  ]
+}

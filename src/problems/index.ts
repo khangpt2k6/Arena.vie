@@ -123,6 +123,22 @@ import { morganstanleyTwoSum } from './algorithms/morganstanley-two-sum'
 import { morganstanleyDeleteAndEarn } from './algorithms/morganstanley-delete-and-earn'
 import { morganstanleyBestTeam } from './algorithms/morganstanley-best-team'
 import { morganstanleyQuickEasies } from './algorithms/morganstanley-quick-easies'
+import { janestreetPushUpConnect } from './algorithms/janestreet-push-up-connect'
+import { citadelCoreTeam } from './algorithms/citadel-core-team'
+import { citadelFileDedup } from './algorithms/citadel-file-dedup'
+import { citadelProcessSlots } from './algorithms/citadel-process-slots'
+import { twosigmaSewerSplit } from './algorithms/twosigma-sewer-split'
+import { twosigmaBalancedSplits } from './algorithms/twosigma-balanced-splits'
+import { twosigmaIpoAllocation } from './algorithms/twosigma-ipo-allocation'
+import { twosigmaWordSearch } from './algorithms/twosigma-word-search'
+import { optiverPowerCellBank } from './algorithms/optiver-power-cell-bank'
+import { rampFlightTracker } from './algorithms/ramp-flight-tracker'
+import { rampMentionsAndSquares } from './algorithms/ramp-mentions-and-squares'
+import { rampUrlMaze } from './integration/ramp-url-maze'
+import { openaiGpuCredits } from './algorithms/openai-gpu-credits'
+import { openaiNewGradOa } from './algorithms/openai-new-grad-oa'
+import { palantirCouponDiscounts } from './algorithms/palantir-coupon-discounts'
+import { palantirStockDailyTotals } from './algorithms/palantir-stock-daily-totals'
 import { atmCashDispenser } from './classic/atm-cash-dispenser'
 import { browserHistory } from './classic/browser-history'
 import { hitCounter } from './classic/hit-counter'
@@ -403,6 +419,22 @@ export const problems: Problem[] = [
   morganstanleyTwoSum,
   morganstanleyDeleteAndEarn,
   morganstanleyBestTeam,
+  janestreetPushUpConnect,
+  citadelCoreTeam,
+  citadelFileDedup,
+  citadelProcessSlots,
+  twosigmaSewerSplit,
+  twosigmaBalancedSplits,
+  twosigmaIpoAllocation,
+  twosigmaWordSearch,
+  optiverPowerCellBank,
+  rampFlightTracker,
+  rampMentionsAndSquares,
+  rampUrlMaze,
+  openaiGpuCredits,
+  openaiNewGradOa,
+  palantirCouponDiscounts,
+  palantirStockDailyTotals,
   geminiBatchSettlements,
   ripplingMedianSalary,
   ripplingAlienDictionary,

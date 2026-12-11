@@ -1,0 +1,25 @@
+{
+  "levels": [
+    {
+      "kind": "design",
+      "className": "FileSystem",
+      "constructorParams": [],
+      "methods": [
+        { "name": "writeFile", "params": [{ "name": "path", "type": "string" }, { "name": "data", "type": "string" }], "returns": "void" },
+        { "name": "readFile", "params": [{ "name": "path", "type": "string" }], "returns": "string" },
+        { "name": "storedBytes", "params": [], "returns": "integer" }
+      ]
+    },
+    {
+      "kind": "design",
+      "className": "FileSystem",
+      "constructorParams": [],
+      "methods": [
+        { "name": "writeFile", "params": [{ "name": "path", "type": "string" }, { "name": "data", "type": "string" }], "returns": "void" },
+        { "name": "readFile", "params": [{ "name": "path", "type": "string" }], "returns": "string" },
+        { "name": "storedBytes", "params": [], "returns": "integer" },
+        { "name": "deleteFile", "params": [{ "name": "path", "type": "string" }], "returns": "boolean" }
+      ]
+    }
+  ]
+}

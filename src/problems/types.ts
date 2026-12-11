@@ -584,6 +584,13 @@ export type CompanyTag =
   | 'tesla'
   | 'ziprecruiter'
   | 'morganstanley'
+  | 'janestreet'
+  | 'citadel'
+  | 'twosigma'
+  | 'optiver'
+  | 'ramp'
+  | 'openai'
+  | 'palantir'
 
 export interface Problem {
   slug: string

@@ -1,0 +1,22 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "applyDiscounts",
+      "params": [{ "name": "items", "type": "object[]" }, { "name": "discounts", "type": "object[]" }],
+      "returns": "long[]"
+    },
+    {
+      "kind": "function",
+      "name": "applyStackedDiscounts",
+      "params": [{ "name": "items", "type": "object[]" }, { "name": "discounts", "type": "object[]" }],
+      "returns": "long[]"
+    },
+    {
+      "kind": "function",
+      "name": "optimizeDiscounts",
+      "params": [{ "name": "items", "type": "object[]" }, { "name": "discounts", "type": "object[]" }],
+      "returns": "long[]"
+    }
+  ]
+}

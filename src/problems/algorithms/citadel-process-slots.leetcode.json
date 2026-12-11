@@ -1,0 +1,10 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "countSchedules",
+      "params": [{ "name": "nProcesses", "type": "integer" }, { "name": "nIntervals", "type": "integer" }],
+      "returns": "integer"
+    }
+  ]
+}

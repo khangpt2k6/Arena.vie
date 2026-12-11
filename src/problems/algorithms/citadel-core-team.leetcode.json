@@ -1,0 +1,10 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "maxTeamSize",
+      "params": [{ "name": "startTime", "type": "integer[]" }, { "name": "endTime", "type": "integer[]" }],
+      "returns": "integer"
+    }
+  ]
+}

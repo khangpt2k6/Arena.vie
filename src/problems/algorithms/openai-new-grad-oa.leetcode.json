@@ -1,0 +1,26 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "followLinks",
+      "params": [
+        { "name": "n", "type": "integer" },
+        { "name": "links", "type": "integer[][]" },
+        { "name": "start", "type": "integer" }
+      ],
+      "returns": "integer"
+    },
+    {
+      "kind": "function",
+      "name": "shirtColors",
+      "params": [{ "name": "prices", "type": "integer[][]" }],
+      "returns": "string"
+    },
+    {
+      "kind": "function",
+      "name": "countShopRoutes",
+      "params": [{ "name": "types", "type": "integer[]" }, { "name": "roads", "type": "integer[][]" }],
+      "returns": "integer"
+    }
+  ]
+}

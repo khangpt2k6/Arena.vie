@@ -1,0 +1,27 @@
+{
+  "levels": [
+    {
+      "kind": "design",
+      "className": "GPUCredits",
+      "constructorParams": [],
+      "methods": [
+        {
+          "name": "addCredit",
+          "params": [
+            { "name": "creditId", "type": "string" },
+            { "name": "amount", "type": "integer" },
+            { "name": "timestamp", "type": "integer" },
+            { "name": "expiration", "type": "integer" }
+          ],
+          "returns": "void"
+        },
+        {
+          "name": "charge",
+          "params": [{ "name": "amount", "type": "integer" }, { "name": "timestamp", "type": "integer" }],
+          "returns": "void"
+        },
+        { "name": "getBalance", "params": [{ "name": "timestamp", "type": "integer" }], "returns": "integer" }
+      ]
+    }
+  ]
+}

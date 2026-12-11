@@ -1,0 +1,17 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "exist",
+      "params": [{ "name": "board", "type": "character[][]" }, { "name": "word", "type": "string" }],
+      "returns": "boolean"
+    },
+    {
+      "kind": "function",
+      "name": "findWords",
+      "params": [{ "name": "board", "type": "character[][]" }, { "name": "words", "type": "string[]" }],
+      "returns": "list<string>",
+      "unordered": "outer"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "levels": [
+    {
+      "kind": "function",
+      "name": "dailyTotals",
+      "params": [{ "name": "priceLists", "type": "list<list<list<string|integer>>>" }],
+      "returns": "list<list<string|integer>>"
+    }
+  ]
+}

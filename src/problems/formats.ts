@@ -55,6 +55,13 @@ export const COMPANY_FORMAT: Record<CompanyTag, RoundFormat> = {
   tesla: 'coderpad',
   ziprecruiter: 'leetcode',
   morganstanley: 'hackerrank',
+  janestreet: 'coderpad',
+  citadel: 'hackerrank',
+  twosigma: 'hackerrank',
+  optiver: 'hackerrank',
+  ramp: 'coderpad',
+  openai: 'coderpad',
+  palantir: 'hackerrank',
 }
 
 export const FORMAT_LABEL: Record<RoundFormat, string> = {

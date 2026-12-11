@@ -1,0 +1,980 @@
+[
+  {
+    "id": "l1-two-doors",
+    "level": 1,
+    "name": "Two doors, the exit is two rooms in",
+    "sample": true,
+    "input": "Room /lobby 200 {\"is_exit\":false,\"neighbors\":[\"/hall\",\"/vault\"]}\nRoom /hall 200 {\"is_exit\":false,\"neighbors\":[\"/exit\"]}\nRoom /vault 200 {\"is_exit\":false,\"neighbors\":[]}\nRoom /exit 200 {\"is_exit\":true,\"neighbors\":[]}\nRun /lobby",
+    "expected": "exit /exit\ncalls 4",
+    "steps": [
+      {
+        "cmd": "Room /lobby 200 {\"is_exit\":false,\"neighbors\":[\"/hall\",\"/vault\"]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Room /hall 200 {\"is_exit\":false,\"neighbors\":[\"/exit\"]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Room /vault 200 {\"is_exit\":false,\"neighbors\":[]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Room /exit 200 {\"is_exit\":true,\"neighbors\":[]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Run /lobby",
+        "out": [
+          "exit /exit",
+          "calls 4"
+        ],
+        "calls": [
+          {
+            "target": "MazeRunner",
+            "method": "__init__",
+            "args": [
+              "<MazeClient>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "MazeRunner",
+            "method": "find_exit",
+            "args": [
+              "'/lobby'"
+            ],
+            "returns": "'/exit'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l1-loop",
+    "level": 1,
+    "name": "A loop back to the start",
+    "sample": true,
+    "input": "Room /a 200 {\"is_exit\":false,\"neighbors\":[\"/b\"]}\nRoom /b 200 {\"is_exit\":false,\"neighbors\":[\"/c\",\"/a\"]}\nRoom /c 200 {\"is_exit\":false,\"neighbors\":[\"/a\",\"/b\",\"/d\"]}\nRoom /d 200 {\"is_exit\":true,\"neighbors\":[\"/a\"]}\nRun /a",
+    "expected": "exit /d\ncalls 4",
+    "steps": [
+      {
+        "cmd": "Room /a 200 {\"is_exit\":false,\"neighbors\":[\"/b\"]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Room /b 200 {\"is_exit\":false,\"neighbors\":[\"/c\",\"/a\"]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Room /c 200 {\"is_exit\":false,\"neighbors\":[\"/a\",\"/b\",\"/d\"]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Room /d 200 {\"is_exit\":true,\"neighbors\":[\"/a\"]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Run /a",
+        "out": [
+          "exit /d",
+          "calls 4"
+        ],
+        "calls": [
+          {
+            "target": "MazeRunner",
+            "method": "__init__",
+            "args": [
+              "<MazeClient>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "MazeRunner",
+            "method": "find_exit",
+            "args": [
+              "'/a'"
+            ],
+            "returns": "'/d'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l1-no-exit",
+    "level": 1,
+    "name": "A maze with no exit",
+    "sample": true,
+    "input": "Room /a 200 {\"is_exit\":false,\"neighbors\":[\"/b\",\"/c\"]}\nRoom /b 200 {\"is_exit\":false,\"neighbors\":[\"/c\"]}\nRoom /c 200 {\"is_exit\":false,\"neighbors\":[\"/a\"]}\nRun /a",
+    "expected": "exit none\ncalls 3",
+    "steps": [
+      {
+        "cmd": "Room /a 200 {\"is_exit\":false,\"neighbors\":[\"/b\",\"/c\"]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Room /b 200 {\"is_exit\":false,\"neighbors\":[\"/c\"]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Room /c 200 {\"is_exit\":false,\"neighbors\":[\"/a\"]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Run /a",
+        "out": [
+          "exit none",
+          "calls 3"
+        ],
+        "calls": [
+          {
+            "target": "MazeRunner",
+            "method": "__init__",
+            "args": [
+              "<MazeClient>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "MazeRunner",
+            "method": "find_exit",
+            "args": [
+              "'/a'"
+            ],
+            "returns": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l1-start-is-exit",
+    "level": 1,
+    "name": "The start room is the exit",
+    "sample": false,
+    "input": "Room /only 200 {\"is_exit\":true,\"neighbors\":[\"/other\"]}\nRoom /other 200 {\"is_exit\":true,\"neighbors\":[]}\nRun /only",
+    "expected": "exit /only\ncalls 1",
+    "steps": [
+      {
+        "cmd": "Room /only 200 {\"is_exit\":true,\"neighbors\":[\"/other\"]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Room /other 200 {\"is_exit\":true,\"neighbors\":[]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Run /only",
+        "out": [
+          "exit /only",
+          "calls 1"
+        ],
+        "calls": [
+          {
+            "target": "MazeRunner",
+            "method": "__init__",
+            "args": [
+              "<MazeClient>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "MazeRunner",
+            "method": "find_exit",
+            "args": [
+              "'/only'"
+            ],
+            "returns": "'/only'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l1-nearest",
+    "level": 1,
+    "name": "Two exits, the nearer one wins",
+    "sample": false,
+    "input": "Room /s 200 {\"is_exit\":false,\"neighbors\":[\"/long1\",\"/short\"]}\nRoom /long1 200 {\"is_exit\":false,\"neighbors\":[\"/long2\"]}\nRoom /short 200 {\"is_exit\":false,\"neighbors\":[\"/near\"]}\nRoom /long2 200 {\"is_exit\":false,\"neighbors\":[\"/far\"]}\nRoom /near 200 {\"is_exit\":true,\"neighbors\":[]}\nRoom /far 200 {\"is_exit\":true,\"neighbors\":[]}\nRun /s",
+    "expected": "exit /near\ncalls 5",
+    "steps": [
+      {
+        "cmd": "Room /s 200 {\"is_exit\":false,\"neighbors\":[\"/long1\",\"/short\"]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Room /long1 200 {\"is_exit\":false,\"neighbors\":[\"/long2\"]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Room /short 200 {\"is_exit\":false,\"neighbors\":[\"/near\"]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Room /long2 200 {\"is_exit\":false,\"neighbors\":[\"/far\"]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Room /near 200 {\"is_exit\":true,\"neighbors\":[]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Room /far 200 {\"is_exit\":true,\"neighbors\":[]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Run /s",
+        "out": [
+          "exit /near",
+          "calls 5"
+        ],
+        "calls": [
+          {
+            "target": "MazeRunner",
+            "method": "__init__",
+            "args": [
+              "<MazeClient>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "MazeRunner",
+            "method": "find_exit",
+            "args": [
+              "'/s'"
+            ],
+            "returns": "'/near'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l1-order",
+    "level": 1,
+    "name": "Two exits at the same distance, door order decides",
+    "sample": false,
+    "input": "Room /s 200 {\"is_exit\":false,\"neighbors\":[\"/p\",\"/q\"]}\nRoom /p 200 {\"is_exit\":false,\"neighbors\":[\"/x2\"]}\nRoom /q 200 {\"is_exit\":false,\"neighbors\":[\"/x1\"]}\nRoom /x2 200 {\"is_exit\":true,\"neighbors\":[]}\nRoom /x1 200 {\"is_exit\":true,\"neighbors\":[]}\nRun /s",
+    "expected": "exit /x2\ncalls 4",
+    "steps": [
+      {
+        "cmd": "Room /s 200 {\"is_exit\":false,\"neighbors\":[\"/p\",\"/q\"]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Room /p 200 {\"is_exit\":false,\"neighbors\":[\"/x2\"]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Room /q 200 {\"is_exit\":false,\"neighbors\":[\"/x1\"]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Room /x2 200 {\"is_exit\":true,\"neighbors\":[]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Room /x1 200 {\"is_exit\":true,\"neighbors\":[]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Run /s",
+        "out": [
+          "exit /x2",
+          "calls 4"
+        ],
+        "calls": [
+          {
+            "target": "MazeRunner",
+            "method": "__init__",
+            "args": [
+              "<MazeClient>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "MazeRunner",
+            "method": "find_exit",
+            "args": [
+              "'/s'"
+            ],
+            "returns": "'/x2'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l1-shared-neighbor",
+    "level": 1,
+    "name": "Many rooms point at the same room",
+    "sample": false,
+    "input": "Room /s 200 {\"is_exit\":false,\"neighbors\":[\"/a\",\"/b\",\"/c\"]}\nRoom /a 200 {\"is_exit\":false,\"neighbors\":[\"/hub\",\"/s\"]}\nRoom /b 200 {\"is_exit\":false,\"neighbors\":[\"/hub\",\"/a\"]}\nRoom /c 200 {\"is_exit\":false,\"neighbors\":[\"/hub\",\"/hub\"]}\nRoom /hub 200 {\"is_exit\":false,\"neighbors\":[\"/s\",\"/a\",\"/b\",\"/c\"]}\nRun /s",
+    "expected": "exit none\ncalls 5",
+    "steps": [
+      {
+        "cmd": "Room /s 200 {\"is_exit\":false,\"neighbors\":[\"/a\",\"/b\",\"/c\"]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Room /a 200 {\"is_exit\":false,\"neighbors\":[\"/hub\",\"/s\"]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Room /b 200 {\"is_exit\":false,\"neighbors\":[\"/hub\",\"/a\"]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Room /c 200 {\"is_exit\":false,\"neighbors\":[\"/hub\",\"/hub\"]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Room /hub 200 {\"is_exit\":false,\"neighbors\":[\"/s\",\"/a\",\"/b\",\"/c\"]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Run /s",
+        "out": [
+          "exit none",
+          "calls 5"
+        ],
+        "calls": [
+          {
+            "target": "MazeRunner",
+            "method": "__init__",
+            "args": [
+              "<MazeClient>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "MazeRunner",
+            "method": "find_exit",
+            "args": [
+              "'/s'"
+            ],
+            "returns": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l1-self-loop",
+    "level": 1,
+    "name": "A room that lists itself",
+    "sample": false,
+    "input": "Room /s 200 {\"is_exit\":false,\"neighbors\":[\"/s\",\"/t\"]}\nRoom /t 200 {\"is_exit\":false,\"neighbors\":[\"/t\",\"/s\",\"/u\"]}\nRoom /u 200 {\"is_exit\":true,\"neighbors\":[\"/u\"]}\nRun /s",
+    "expected": "exit /u\ncalls 3",
+    "steps": [
+      {
+        "cmd": "Room /s 200 {\"is_exit\":false,\"neighbors\":[\"/s\",\"/t\"]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Room /t 200 {\"is_exit\":false,\"neighbors\":[\"/t\",\"/s\",\"/u\"]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Room /u 200 {\"is_exit\":true,\"neighbors\":[\"/u\"]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Run /s",
+        "out": [
+          "exit /u",
+          "calls 3"
+        ],
+        "calls": [
+          {
+            "target": "MazeRunner",
+            "method": "__init__",
+            "args": [
+              "<MazeClient>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "MazeRunner",
+            "method": "find_exit",
+            "args": [
+              "'/s'"
+            ],
+            "returns": "'/u'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l1-random-60",
+    "level": 1,
+    "name": "60 rooms, random doors",
+    "sample": false,
+    "input": "Room /r0 200 {\"is_exit\":false,\"neighbors\":[\"/r26\",\"/r44\"]}\nRoom /r1 200 {\"is_exit\":false,\"neighbors\":[\"/r40\",\"/r18\",\"/r30\",\"/r53\"]}\nRoom /r2 200 {\"is_exit\":false,\"neighbors\":[\"/r50\",\"/r30\"]}\nRoom /r3 200 {\"is_exit\":false,\"neighbors\":[\"/r32\",\"/r33\"]}\nRoom /r4 200 {\"is_exit\":false,\"neighbors\":[\"/r50\",\"/r0\"]}\nRoom /r5 200 {\"is_exit\":false,\"neighbors\":[\"/r23\"]}\nRoom /r6 200 {\"is_exit\":false,\"neighbors\":[\"/r4\",\"/r9\",\"/r50\",\"/r48\"]}\nRoom /r7 200 {\"is_exit\":false,\"neighbors\":[\"/r58\",\"/r14\"]}\nRoom /r8 200 {\"is_exit\":false,\"neighbors\":[\"/r27\"]}\nRoom /r9 200 {\"is_exit\":false,\"neighbors\":[\"/r39\",\"/r28\",\"/r2\",\"/r21\"]}\nRoom /r10 200 {\"is_exit\":false,\"neighbors\":[\"/r44\",\"/r7\",\"/r41\",\"/r23\"]}\nRoom /r11 200 {\"is_exit\":false,\"neighbors\":[\"/r9\"]}\nRoom /r12 200 {\"is_exit\":false,\"neighbors\":[\"/r7\"]}\nRoom /r13 200 {\"is_exit\":false,\"neighbors\":[\"/r29\"]}\nRoom /r14 200 {\"is_exit\":false,\"neighbors\":[\"/r35\",\"/r46\"]}\nRoom /r15 200 {\"is_exit\":false,\"neighbors\":[\"/r25\",\"/r31\",\"/r9\"]}\nRoom /r16 200 {\"is_exit\":false,\"neighbors\":[\"/r42\",\"/r2\"]}\nRoom /r17 200 {\"is_exit\":false,\"neighbors\":[\"/r55\",\"/r52\",\"/r15\",\"/r4\"]}\nRoom /r18 200 {\"is_exit\":false,\"neighbors\":[\"/r13\",\"/r43\"]}\nRoom /r19 200 {\"is_exit\":false,\"neighbors\":[\"/r7\"]}\nRoom /r20 200 {\"is_exit\":false,\"neighbors\":[\"/r35\",\"/r52\",\"/r24\",\"/r12\"]}\nRoom /r21 200 {\"is_exit\":false,\"neighbors\":[\"/r59\",\"/r9\",\"/r56\"]}\nRoom /r22 200 {\"is_exit\":false,\"neighbors\":[\"/r18\",\"/r23\",\"/r28\",\"/r32\"]}\nRoom /r23 200 {\"is_exit\":false,\"neighbors\":[\"/r20\",\"/r31\",\"/r24\",\"/r17\"]}\nRoom /r24 200 {\"is_exit\":false,\"neighbors\":[\"/r53\"]}\nRoom /r25 200 {\"is_exit\":false,\"neighbors\":[\"/r10\"]}\nRoom /r26 200 {\"is_exit\":false,\"neighbors\":[\"/r0\",\"/r31\",\"/r4\",\"/r35\"]}\nRoom /r27 200 {\"is_exit\":false,\"neighbors\":[\"/r36\",\"/r38\"]}\nRoom /r28 200 {\"is_exit\":false,\"neighbors\":[\"/r35\",\"/r39\",\"/r7\"]}\nRoom /r29 200 {\"is_exit\":false,\"neighbors\":[\"/r42\",\"/r10\"]}\nRoom /r30 200 {\"is_exit\":false,\"neighbors\":[\"/r53\",\"/r59\",\"/r21\"]}\nRoom /r31 200 {\"is_exit\":false,\"neighbors\":[\"/r48\",\"/r38\",\"/r59\"]}\nRoom /r32 200 {\"is_exit\":false,\"neighbors\":[\"/r15\",\"/r6\",\"/r10\"]}\nRoom /r33 200 {\"is_exit\":false,\"neighbors\":[\"/r59\"]}\nRoom /r34 200 {\"is_exit\":false,\"neighbors\":[\"/r49\",\"/r27\"]}\nRoom /r35 200 {\"is_exit\":false,\"neighbors\":[\"/r10\",\"/r43\",\"/r2\"]}\nRoom /r36 200 {\"is_exit\":false,\"neighbors\":[\"/r26\",\"/r58\"]}\nRoom /r37 200 {\"is_exit\":false,\"neighbors\":[\"/r47\",\"/r37\"]}\nRoom /r38 200 {\"is_exit\":false,\"neighbors\":[\"/r56\"]}\nRoom /r39 200 {\"is_exit\":false,\"neighbors\":[\"/r31\",\"/r32\",\"/r24\"]}\nRoom /r40 200 {\"is_exit\":false,\"neighbors\":[\"/r59\",\"/r56\"]}\nRoom /r41 200 {\"is_exit\":false,\"neighbors\":[\"/r10\",\"/r35\"]}\nRoom /r42 200 {\"is_exit\":false,\"neighbors\":[\"/r28\"]}\nRoom /r43 200 {\"is_exit\":false,\"neighbors\":[\"/r49\",\"/r47\",\"/r30\",\"/r3\"]}\nRoom /r44 200 {\"is_exit\":false,\"neighbors\":[\"/r3\",\"/r54\",\"/r16\"]}\nRoom /r45 200 {\"is_exit\":false,\"neighbors\":[\"/r2\",\"/r26\",\"/r15\"]}\nRoom /r46 200 {\"is_exit\":false,\"neighbors\":[\"/r25\",\"/r4\"]}\nRoom /r47 200 {\"is_exit\":true,\"neighbors\":[\"/r41\",\"/r57\",\"/r9\"]}\nRoom /r48 200 {\"is_exit\":false,\"neighbors\":[\"/r47\",\"/r46\"]}\nRoom /r49 200 {\"is_exit\":false,\"neighbors\":[\"/r3\",\"/r16\",\"/r8\",\"/r41\"]}\nRoom /r50 200 {\"is_exit\":false,\"neighbors\":[\"/r1\",\"/r13\",\"/r57\",\"/r53\"]}\nRoom /r51 200 {\"is_exit\":false,\"neighbors\":[\"/r50\",\"/r9\",\"/r56\"]}\nRoom /r52 200 {\"is_exit\":false,\"neighbors\":[\"/r38\",\"/r49\",\"/r27\"]}\nRoom /r53 200 {\"is_exit\":false,\"neighbors\":[\"/r37\",\"/r57\",\"/r54\",\"/r30\"]}\nRoom /r54 200 {\"is_exit\":false,\"neighbors\":[\"/r8\",\"/r34\",\"/r37\"]}\nRoom /r55 200 {\"is_exit\":false,\"neighbors\":[\"/r8\",\"/r49\",\"/r46\"]}\nRoom /r56 200 {\"is_exit\":false,\"neighbors\":[\"/r24\"]}\nRoom /r57 200 {\"is_exit\":false,\"neighbors\":[\"/r45\",\"/r1\"]}\nRoom /r58 200 {\"is_exit\":true,\"neighbors\":[\"/r37\",\"/r20\",\"/r41\"]}\nRoom /r59 200 {\"is_exit\":false,\"neighbors\":[\"/r54\",\"/r37\"]}\nRun /r0",
+    "expected": "exit /r47\ncalls 23"
+  },
+  {
+    "id": "l2-flaky-room",
+    "level": 2,
+    "name": "A room that fails twice, then answers",
+    "sample": true,
+    "input": "Room /lobby 200 {\"is_exit\":false,\"neighbors\":[\"/lift\",\"/stairs\"]}\nRoom /lift 503\nRoom /lift 503\nRoom /lift 200 {\"is_exit\":false,\"neighbors\":[\"/roof\"]}\nRoom /stairs 200 {\"is_exit\":false,\"neighbors\":[]}\nRoom /roof 200 {\"is_exit\":true,\"neighbors\":[]}\nRun /lobby",
+    "expected": "exit /roof\ncalls 6\nerrors 2",
+    "steps": [
+      {
+        "cmd": "Room /lobby 200 {\"is_exit\":false,\"neighbors\":[\"/lift\",\"/stairs\"]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Room /lift 503",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Room /lift 503",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Room /lift 200 {\"is_exit\":false,\"neighbors\":[\"/roof\"]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Room /stairs 200 {\"is_exit\":false,\"neighbors\":[]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Room /roof 200 {\"is_exit\":true,\"neighbors\":[]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Run /lobby",
+        "out": [
+          "exit /roof",
+          "calls 6",
+          "errors 2"
+        ],
+        "calls": [
+          {
+            "target": "MazeRunner",
+            "method": "__init__",
+            "args": [
+              "<MazeClient>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "MazeRunner",
+            "method": "find_exit",
+            "args": [
+              "'/lobby'"
+            ],
+            "returns": "'/roof'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l2-dead-rooms",
+    "level": 2,
+    "name": "A missing room and a room that never recovers",
+    "sample": true,
+    "input": "Room /a 200 {\"is_exit\":false,\"neighbors\":[\"/gone\",\"/down\",\"/b\"]}\nRoom /gone 404\nRoom /down 500\nRoom /down 502\nRoom /down 503\nRoom /b 200 {\"is_exit\":false,\"neighbors\":[\"/gone\",\"/down\",\"/out\"]}\nRoom /out 200 {\"is_exit\":true,\"neighbors\":[]}\nRun /a",
+    "expected": "exit /out\ncalls 7\nerrors 4",
+    "steps": [
+      {
+        "cmd": "Room /a 200 {\"is_exit\":false,\"neighbors\":[\"/gone\",\"/down\",\"/b\"]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Room /gone 404",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Room /down 500",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Room /down 502",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Room /down 503",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Room /b 200 {\"is_exit\":false,\"neighbors\":[\"/gone\",\"/down\",\"/out\"]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Room /out 200 {\"is_exit\":true,\"neighbors\":[]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Run /a",
+        "out": [
+          "exit /out",
+          "calls 7",
+          "errors 4"
+        ],
+        "calls": [
+          {
+            "target": "MazeRunner",
+            "method": "__init__",
+            "args": [
+              "<MazeClient>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "MazeRunner",
+            "method": "find_exit",
+            "args": [
+              "'/a'"
+            ],
+            "returns": "'/out'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l2-garbled",
+    "level": 2,
+    "name": "A 200 whose body is not an object",
+    "sample": true,
+    "input": "Room /a 200 {\"is_exit\":false,\"neighbors\":[\"/b\",\"/c\"]}\nRoom /b 200 !garbled\nRoom /c 200 {\"is_exit\":false,\"neighbors\":[\"/b\",\"/d\"]}\nRoom /d 200 {\"is_exit\":false,\"neighbors\":[\"/a\"]}\nRun /a",
+    "expected": "exit none\ncalls 4",
+    "steps": [
+      {
+        "cmd": "Room /a 200 {\"is_exit\":false,\"neighbors\":[\"/b\",\"/c\"]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Room /b 200 !garbled",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Room /c 200 {\"is_exit\":false,\"neighbors\":[\"/b\",\"/d\"]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Room /d 200 {\"is_exit\":false,\"neighbors\":[\"/a\"]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Run /a",
+        "out": [
+          "exit none",
+          "calls 4"
+        ],
+        "calls": [
+          {
+            "target": "MazeRunner",
+            "method": "__init__",
+            "args": [
+              "<MazeClient>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "MazeRunner",
+            "method": "find_exit",
+            "args": [
+              "'/a'"
+            ],
+            "returns": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l2-start-down",
+    "level": 2,
+    "name": "The start room never answers",
+    "sample": false,
+    "input": "Room /a 503\nRoom /a 503\nRoom /a 503\nRun /a",
+    "expected": "exit none\ncalls 3\nerrors 3",
+    "steps": [
+      {
+        "cmd": "Room /a 503",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Room /a 503",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Room /a 503",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Run /a",
+        "out": [
+          "exit none",
+          "calls 3",
+          "errors 3"
+        ],
+        "calls": [
+          {
+            "target": "MazeRunner",
+            "method": "__init__",
+            "args": [
+              "<MazeClient>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "MazeRunner",
+            "method": "find_exit",
+            "args": [
+              "'/a'"
+            ],
+            "returns": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l2-third-try",
+    "level": 2,
+    "name": "The third attempt succeeds",
+    "sample": false,
+    "input": "Room /a 500\nRoom /a 500\nRoom /a 200 {\"is_exit\":false,\"neighbors\":[\"/b\"]}\nRoom /b 503\nRoom /b 200 {\"is_exit\":true,\"neighbors\":[]}\nRun /a",
+    "expected": "exit /b\ncalls 5\nerrors 3",
+    "steps": [
+      {
+        "cmd": "Room /a 500",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Room /a 500",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Room /a 200 {\"is_exit\":false,\"neighbors\":[\"/b\"]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Room /b 503",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Room /b 200 {\"is_exit\":true,\"neighbors\":[]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Run /a",
+        "out": [
+          "exit /b",
+          "calls 5",
+          "errors 3"
+        ],
+        "calls": [
+          {
+            "target": "MazeRunner",
+            "method": "__init__",
+            "args": [
+              "<MazeClient>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "MazeRunner",
+            "method": "find_exit",
+            "args": [
+              "'/a'"
+            ],
+            "returns": "'/b'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l2-forbidden",
+    "level": 2,
+    "name": "401 and 403 are final",
+    "sample": false,
+    "input": "Room /a 200 {\"is_exit\":false,\"neighbors\":[\"/locked\",\"/private\",\"/open\"]}\nRoom /locked 401\nRoom /private 403\nRoom /open 200 {\"is_exit\":false,\"neighbors\":[\"/locked\",\"/x\"]}\nRoom /x 200 {\"is_exit\":true,\"neighbors\":[]}\nRun /a",
+    "expected": "exit /x\ncalls 5\nerrors 2",
+    "steps": [
+      {
+        "cmd": "Room /a 200 {\"is_exit\":false,\"neighbors\":[\"/locked\",\"/private\",\"/open\"]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Room /locked 401",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Room /private 403",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Room /open 200 {\"is_exit\":false,\"neighbors\":[\"/locked\",\"/x\"]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Room /x 200 {\"is_exit\":true,\"neighbors\":[]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Run /a",
+        "out": [
+          "exit /x",
+          "calls 5",
+          "errors 2"
+        ],
+        "calls": [
+          {
+            "target": "MazeRunner",
+            "method": "__init__",
+            "args": [
+              "<MazeClient>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "MazeRunner",
+            "method": "find_exit",
+            "args": [
+              "'/a'"
+            ],
+            "returns": "'/x'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l2-exit-behind-failure",
+    "level": 2,
+    "name": "The only exit is past a dead room",
+    "sample": false,
+    "input": "Room /a 200 {\"is_exit\":false,\"neighbors\":[\"/b\",\"/c\"]}\nRoom /b 404\nRoom /c 200 {\"is_exit\":false,\"neighbors\":[\"/a\",\"/b\"]}\nRun /a",
+    "expected": "exit none\ncalls 3\nerrors 1",
+    "steps": [
+      {
+        "cmd": "Room /a 200 {\"is_exit\":false,\"neighbors\":[\"/b\",\"/c\"]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Room /b 404",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Room /c 200 {\"is_exit\":false,\"neighbors\":[\"/a\",\"/b\"]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Run /a",
+        "out": [
+          "exit none",
+          "calls 3",
+          "errors 1"
+        ],
+        "calls": [
+          {
+            "target": "MazeRunner",
+            "method": "__init__",
+            "args": [
+              "<MazeClient>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "MazeRunner",
+            "method": "find_exit",
+            "args": [
+              "'/a'"
+            ],
+            "returns": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l2-missing-fields",
+    "level": 2,
+    "name": "Bodies with a field left out",
+    "sample": false,
+    "input": "Room /a 200 {\"neighbors\":[\"/b\",\"/c\"]}\nRoom /b 200 {\"is_exit\":false}\nRoom /c 200 {\"is_exit\":false,\"neighbors\":null}\nRun /a",
+    "expected": "exit none\ncalls 3",
+    "steps": [
+      {
+        "cmd": "Room /a 200 {\"neighbors\":[\"/b\",\"/c\"]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Room /b 200 {\"is_exit\":false}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Room /c 200 {\"is_exit\":false,\"neighbors\":null}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Run /a",
+        "out": [
+          "exit none",
+          "calls 3"
+        ],
+        "calls": [
+          {
+            "target": "MazeRunner",
+            "method": "__init__",
+            "args": [
+              "<MazeClient>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "MazeRunner",
+            "method": "find_exit",
+            "args": [
+              "'/a'"
+            ],
+            "returns": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l2-list-body",
+    "level": 2,
+    "name": "A 200 whose body is a list",
+    "sample": false,
+    "input": "Room /a 200 {\"is_exit\":false,\"neighbors\":[\"/b\",\"/c\"]}\nRoom /b 200 [\"/c\"]\nRoom /c 503\nRoom /c 200 {\"is_exit\":true,\"neighbors\":[]}\nRun /a",
+    "expected": "exit /c\ncalls 4\nerrors 1",
+    "steps": [
+      {
+        "cmd": "Room /a 200 {\"is_exit\":false,\"neighbors\":[\"/b\",\"/c\"]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Room /b 200 [\"/c\"]",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Room /c 503",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Room /c 200 {\"is_exit\":true,\"neighbors\":[]}",
+        "out": [],
+        "calls": []
+      },
+      {
+        "cmd": "Run /a",
+        "out": [
+          "exit /c",
+          "calls 4",
+          "errors 1"
+        ],
+        "calls": [
+          {
+            "target": "MazeRunner",
+            "method": "__init__",
+            "args": [
+              "<MazeClient>"
+            ],
+            "returns": null
+          },
+          {
+            "target": "MazeRunner",
+            "method": "find_exit",
+            "args": [
+              "'/a'"
+            ],
+            "returns": "'/c'"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l2-random-50",
+    "level": 2,
+    "name": "50 rooms, some flaky, some gone",
+    "sample": false,
+    "input": "Room /m0 500\nRoom /m0 200 {\"is_exit\":false,\"neighbors\":[\"/m15\",\"/m1\"]}\nRoom /m1 200 {\"is_exit\":false,\"neighbors\":[\"/m47\"]}\nRoom /m2 200 {\"is_exit\":false,\"neighbors\":[\"/m14\"]}\nRoom /m3 503\nRoom /m3 200 {\"is_exit\":false,\"neighbors\":[\"/m38\",\"/m11\",\"/m35\"]}\nRoom /m4 502\nRoom /m4 502\nRoom /m4 200 {\"is_exit\":false,\"neighbors\":[\"/m36\"]}\nRoom /m5 500\nRoom /m5 503\nRoom /m5 200 {\"is_exit\":false,\"neighbors\":[\"/m12\",\"/m11\",\"/m7\",\"/m37\"]}\nRoom /m6 503\nRoom /m6 500\nRoom /m6 503\nRoom /m7 404\nRoom /m8 200 {\"is_exit\":false,\"neighbors\":[\"/m42\",\"/m44\",\"/m11\"]}\nRoom /m9 502\nRoom /m9 503\nRoom /m9 200 {\"is_exit\":false,\"neighbors\":[\"/m26\"]}\nRoom /m10 503\nRoom /m10 200 {\"is_exit\":false,\"neighbors\":[\"/m25\",\"/m42\",\"/m11\",\"/m19\"]}\nRoom /m11 503\nRoom /m11 503\nRoom /m11 200 {\"is_exit\":false,\"neighbors\":[\"/m19\"]}\nRoom /m12 404\nRoom /m13 200 {\"is_exit\":false,\"neighbors\":[\"/m22\",\"/m6\",\"/m27\",\"/m49\"]}\nRoom /m14 404\nRoom /m15 200 {\"is_exit\":false,\"neighbors\":[\"/m10\",\"/m1\"]}\nRoom /m16 500\nRoom /m16 200 {\"is_exit\":false,\"neighbors\":[\"/m21\",\"/m22\"]}\nRoom /m17 404\nRoom /m18 404\nRoom /m19 502\nRoom /m19 500\nRoom /m19 200 {\"is_exit\":false,\"neighbors\":[\"/m26\",\"/m7\"]}\nRoom /m20 200 {\"is_exit\":false,\"neighbors\":[\"/m31\"]}\nRoom /m21 200 {\"is_exit\":false,\"neighbors\":[\"/m43\",\"/m47\",\"/m30\"]}\nRoom /m22 200 {\"is_exit\":false,\"neighbors\":[\"/m7\",\"/m38\",\"/m16\"]}\nRoom /m23 200 {\"is_exit\":false,\"neighbors\":[\"/m32\",\"/m22\"]}\nRoom /m24 502\nRoom /m24 503\nRoom /m24 200 {\"is_exit\":false,\"neighbors\":[\"/m10\"]}\nRoom /m25 200 {\"is_exit\":false,\"neighbors\":[\"/m11\",\"/m2\",\"/m4\"]}\nRoom /m26 500\nRoom /m26 200 {\"is_exit\":false,\"neighbors\":[\"/m13\"]}\nRoom /m27 502\nRoom /m27 503\nRoom /m27 200 {\"is_exit\":false,\"neighbors\":[\"/m1\",\"/m17\"]}\nRoom /m28 404\nRoom /m29 500\nRoom /m29 500\nRoom /m29 200 {\"is_exit\":false,\"neighbors\":[\"/m2\",\"/m15\"]}\nRoom /m30 200 {\"is_exit\":false,\"neighbors\":[\"/m48\",\"/m31\"]}\nRoom /m31 404\nRoom /m32 200 {\"is_exit\":false,\"neighbors\":[\"/m42\"]}\nRoom /m33 503\nRoom /m33 500\nRoom /m33 503\nRoom /m34 404\nRoom /m35 503\nRoom /m35 200 {\"is_exit\":false,\"neighbors\":[\"/m13\"]}\nRoom /m36 200 {\"is_exit\":false,\"neighbors\":[\"/m28\",\"/m34\"]}\nRoom /m37 503\nRoom /m37 500\nRoom /m37 200 {\"is_exit\":false,\"neighbors\":[\"/m16\",\"/m44\",\"/m0\"]}\nRoom /m38 200 {\"is_exit\":false,\"neighbors\":[\"/m39\",\"/m35\"]}\nRoom /m39 200 {\"is_exit\":false,\"neighbors\":[\"/m12\",\"/m16\",\"/m17\"]}\nRoom /m40 503\nRoom /m40 500\nRoom /m40 503\nRoom /m41 500\nRoom /m41 503\nRoom /m41 200 {\"is_exit\":false,\"neighbors\":[\"/m21\",\"/m48\",\"/m4\",\"/m24\"]}\nRoom /m42 200 {\"is_exit\":false,\"neighbors\":[\"/m5\",\"/m3\"]}\nRoom /m43 200 {\"is_exit\":false,\"neighbors\":[\"/m3\",\"/m33\"]}\nRoom /m44 500\nRoom /m44 503\nRoom /m44 200 {\"is_exit\":true,\"neighbors\":[\"/m35\",\"/m23\"]}\nRoom /m45 200 {\"is_exit\":false,\"neighbors\":[\"/m49\",\"/m1\",\"/m7\"]}\nRoom /m46 200 {\"is_exit\":false,\"neighbors\":[\"/m6\"]}\nRoom /m47 503\nRoom /m47 200 {\"is_exit\":false,\"neighbors\":[\"/m32\",\"/m19\",\"/m20\"]}\nRoom /m48 404\nRoom /m49 200 {\"is_exit\":true,\"neighbors\":[\"/m32\",\"/m41\"]}\nRun /m0",
+    "expected": "exit /m44\ncalls 48\nerrors 25"
+  }
+]
