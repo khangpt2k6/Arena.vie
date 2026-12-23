@@ -1,292 +1,195 @@
 /*
- * The landing page: an arena under stage lights.
+ * The landing page: a plain corporate product page.
  *
- * The logo is an owl perched over a stadium bowl, so the page is the arena
- * and each interview round is a bout. Each theme is one ground from the hero
- * to the footer: lavender paper in light, night in dark. A page that went
- * dark, then white, then dark again read as two sites stitched together.
+ * White ground from the header to the footer, navy ink, one solid violet
+ * accent and a lot of whitespace. Few words, large type, large visuals: the
+ * hero's 3D scene, product captures and two photographs. Two sections
+ * (.l-band) sit on a pale neutral band and two visuals on a pale violet
+ * panel (.l-showcase, .l-panel); everything else is separated by space.
  *
- * One palette for the whole page. The ground is night or lavender, the light
- * on it is an aurora that runs cyan to violet to fuchsia, and violet is the
- * one accent colour (eyebrows, links, numbers, the call to action). Gold is
- * kept for VIP. Sections never paint their own background: they sit on one
- * fixed aurora layer (.l-aurora) under a fine film grain, so there is never
- * a band edge between them.
+ * Three colour roles and nothing else: ink (headings, body, secondary text,
+ * lines), the accent (the primary button, links, active states, numerals),
+ * and the verdict colours inside product captures, where they mean pass or
+ * fail. No gradients, no glow, no blur.
  *
- * Every loop below stops at the reduced motion blocks here and in index.css.
+ * Depth comes from layering and scroll, not from light: a capture tips back
+ * as it enters the screen and straightens as it arrives (.l-tilt), and small
+ * cards float over a capture's corners (.l-float, .l-duo-over). Besides that,
+ * motion is a short fade and rise the first time a block scrolls into view,
+ * the demo's own playback, the FAQ opening, and colour changes on hover.
+ * Nothing follows the cursor. All of it stops under prefers-reduced-motion.
+ *
+ * This file is unlayered, so a property set here beats a Tailwind utility on
+ * the same element. Classes below set only what they own.
  */
 
 html:has(.landing) {
   scroll-behavior: smooth;
-  /* The sticky header is 64px; anchors land just under it. */
-  scroll-padding-top: 5rem;
+  /* The sticky header is 68px; anchors land just under it. */
+  scroll-padding-top: 5.25rem;
 }
 
-/* The page is one ground per theme, never bands of both. Sections were
-   written against two palettes: the night tokens for the hero and pricing
-   bands, the paper tokens for the rest. Both are pointed at the same ground
-   here, so a light page is light from the hero to the footer and a dark page
-   is dark the whole way. --l-glass is the colour of glass and hairlines: white
-   on the night, violet ink on paper. :root in front so these win over the
-   theme blocks in index.css whichever stylesheet the bundler puts first. */
+/* The landing's own values for the app's tokens, so app components used here
+   (theme toggle, account menu, the Owl chat) follow the page. :root in front
+   so these win over the theme blocks in index.css whichever stylesheet the
+   bundler puts first. */
 :root .landing {
-  --color-night: #faf9ff;
-  --color-night-2: #efe9ff;
-  --color-night-raised: #ffffff;
-  --color-night-ink: var(--color-ink);
-  --color-night-muted: var(--color-muted);
-  --color-night-line: rgb(60 40 120 / 0.12);
-  --color-sky: #0891b2;
-  --l-glass: 60 40 120;
-  --l-mark-2: #7c3aed;
-  --l-mark-3: #c026d3;
+  --color-surface: #ffffff;
+  --color-surface-alt: #f6f7f9;
+  --color-ink: #0d0d24;
+  --color-ink-soft: #3d3f4f;
+  --color-muted: #6b6e7d;
+  --color-line: #e5e7ec;
+  --color-line-strong: #d2d5dd;
 
-  --color-surface: var(--color-night);
-  --color-surface-alt: #f4f1fc;
-
-  /* The accent family. Amber is the app's name for the hot accent; on the
-     landing it is violet, so the call to action, the links and the numbers
-     are one colour rather than pink next to violet. Pass ticks take the
-     aurora's cyan instead of the app's teal. */
-  --color-amber: #7c3aed;
-  --color-amber-hover: #6d28d9;
-  --color-on-amber: #ffffff;
-  --color-amber-text: #6d28d9;
-  --color-easy: #0e7490;
-  --color-grade-pass: #0e7490;
-  --l-accent: #6d28d9;
-  --l-accent-soft: rgb(124 58 237 / 0.1);
-  /* The hero phrase: two close violets, never a rainbow. */
-  --l-phrase-1: #5b21b6;
-  --l-phrase-2: #9333ea;
-  --l-phrase-sheen: #c084fc;
-  --l-cta-1: #6d28d9;
-  --l-cta-2: #7c3aed;
-  --l-cta-3: #9333ea;
-  --l-cta-glow: rgb(124 58 237 / 0.42);
-
-  /* Light on the ground: pastel blooms on paper. */
-  --l-aurora-1: rgb(167 139 250 / 0.34);
-  --l-aurora-2: rgb(103 232 249 / 0.24);
-  --l-aurora-3: rgb(240 171 252 / 0.26);
-  --l-hot-1: #22d3ee;
-  --l-hot-2: #8b5cf6;
-  --l-hot-3: #d946ef;
-  --l-card: rgb(255 255 255 / 0.6);
-  --l-card-solid: #ffffff;
-  --l-card-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 1px 2px rgb(60 40 120 / 0.06), 0 24px 48px -30px rgb(60 40 120 / 0.42);
-  --l-glow: rgb(124 58 237 / 0.26);
-  --l-follow: rgb(139 92 246 / 0.12);
-  --l-cursor: rgb(167 139 250 / 0.32);
-  --l-grain-opacity: 0.06;
-  --l-grain-blend: multiply;
-  --l-veil-o: 0.26;
-  --l-halo-o: 0.3;
-  --owl-shadow: rgb(76 29 149 / 0.24);
+  --l-accent: #6d3cf5;
+  --l-accent-hover: #5320d6;
+  --l-on-accent: #ffffff;
+  /* The accent as a tint: a selected chip, an icon's disc, a soft panel. */
+  --l-accent-soft: #f3effe;
+  --l-card: #ffffff;
+  --l-shadow: 0 1px 2px rgb(13 13 36 / 0.04), 0 8px 24px -12px rgb(13 13 36 / 0.12);
+  /* For the few things that float over something else. Neutral, never tinted. */
+  --l-shadow-float: 0 2px 4px rgb(13 13 36 / 0.05), 0 24px 48px -20px rgb(13 13 36 / 0.22);
+  --owl-shadow: rgb(13 13 36 / 0.14);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .landing {
-    --color-night: #0a0812;
-    --color-night-2: #1b1433;
-    --color-night-raised: #151024;
-    --color-night-ink: #f5f3ff;
-    --color-night-muted: #b7b0cc;
-    --color-night-line: rgb(183 176 204 / 0.18);
-    --color-sky: #67e8f9;
-    --l-glass: 255 255 255;
-    --l-mark-2: #a78bfa;
-    --l-mark-3: #f0abfc;
-    --l-accent: #c4b5fd;
-    --l-accent-soft: rgb(167 139 250 / 0.12);
-    --l-phrase-1: #b4a0fb;
-    --l-phrase-2: #dcc8ff;
-    --l-phrase-sheen: #f5efff;
-    --l-cta-1: #ddd6fe;
-    --l-cta-2: #d8b4fe;
-    --l-cta-3: #f0abfc;
-    --l-cta-glow: rgb(192 132 252 / 0.5);
-    --l-aurora-1: rgb(124 58 237 / 0.3);
-    --l-aurora-2: rgb(34 211 238 / 0.1);
-    --l-aurora-3: rgb(217 70 239 / 0.13);
-    --l-hot-1: #67e8f9;
-    --l-hot-2: #a78bfa;
-    --l-hot-3: #f0abfc;
-    --l-card: rgb(22 16 40 / 0.6);
-    --l-card-solid: #151024;
-    --l-card-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 30px 60px -36px rgb(0 0 0 / 0.9);
-    --l-glow: rgb(139 92 246 / 0.42);
-    --l-follow: rgb(167 139 250 / 0.13);
-    --l-cursor: rgb(124 58 237 / 0.26);
-    --l-grain-opacity: 0.05;
-    --l-grain-blend: normal;
-    --l-veil-o: 0.2;
-    --l-halo-o: 0.36;
+    --color-surface: #0b0b10;
+    --color-surface-alt: #111118;
+    --color-ink: #ececf1;
+    --color-ink-soft: #c3c3cf;
+    --color-muted: #9494a3;
+    --color-line: #26262f;
+    --color-line-strong: #383844;
 
-    --color-brand: #a78bfa;
-    --color-brand-dark: #8b5cf6;
-    --color-brand-soft: #1e1638;
-    --color-brand-ring: #4c3a8a;
-    --color-on-brand: #0d0820;
-    --color-amber: #d8b4fe;
-    --color-amber-hover: #e9d5ff;
-    --color-on-amber: #0d0820;
-    --color-amber-text: #c4b5fd;
-
-    --color-ink: var(--color-night-ink);
-    --color-ink-soft: #d6d0ea;
-    --color-muted: var(--color-night-muted);
-    --color-line: rgb(183 176 204 / 0.12);
-    --color-line-strong: rgb(183 176 204 / 0.22);
-    --color-surface: var(--color-night);
-    --color-surface-alt: #110d1d;
-    --owl-shadow: rgb(0 0 0 / 0.55);
-
-    --color-easy: #67e8f9;
-    --color-medium: #fbbf24;
-    --color-hard: #f87171;
-    --color-grade-pass: #67e8f9;
-    --color-grade-part: #fbbf24;
-    --color-grade-fail: #f87171;
-
-    --shadow-card: 0 1px 0 rgb(0 0 0 / 0.3), 0 10px 30px -18px rgb(0 0 0 / 0.7);
-    --shadow-pop: 0 1px 0 rgb(0 0 0 / 0.35), 0 18px 36px -16px rgb(0 0 0 / 0.8);
-    --shadow-float: 0 2px 6px rgb(0 0 0 / 0.35), 0 18px 44px -12px rgb(0 0 0 / 0.75);
-    --glow-brand: 0 0 0 4px rgb(109 60 245 / 0.22);
+    --l-accent: #a78bfa;
+    --l-accent-hover: #c4b5fd;
+    --l-on-accent: #0d0820;
+    --l-accent-soft: #1a162b;
+    --l-card: #15151c;
+    --l-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px -12px rgb(0 0 0 / 0.7);
+    --l-shadow-float: 0 2px 4px rgb(0 0 0 / 0.4), 0 24px 48px -20px rgb(0 0 0 / 0.85);
+    --owl-shadow: rgb(0 0 0 / 0.5);
 
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] .landing {
-  --color-night: #0a0812;
-  --color-night-2: #1b1433;
-  --color-night-raised: #151024;
-  --color-night-ink: #f5f3ff;
-  --color-night-muted: #b7b0cc;
-  --color-night-line: rgb(183 176 204 / 0.18);
-  --color-sky: #67e8f9;
-  --l-glass: 255 255 255;
-  --l-mark-2: #a78bfa;
-  --l-mark-3: #f0abfc;
-  --l-accent: #c4b5fd;
-  --l-accent-soft: rgb(167 139 250 / 0.12);
-  --l-phrase-1: #b4a0fb;
-  --l-phrase-2: #dcc8ff;
-  --l-phrase-sheen: #f5efff;
-  --l-cta-1: #ddd6fe;
-  --l-cta-2: #d8b4fe;
-  --l-cta-3: #f0abfc;
-  --l-cta-glow: rgb(192 132 252 / 0.5);
-  --l-aurora-1: rgb(124 58 237 / 0.3);
-  --l-aurora-2: rgb(34 211 238 / 0.1);
-  --l-aurora-3: rgb(217 70 239 / 0.13);
-  --l-hot-1: #67e8f9;
-  --l-hot-2: #a78bfa;
-  --l-hot-3: #f0abfc;
-  --l-card: rgb(22 16 40 / 0.6);
-  --l-card-solid: #151024;
-  --l-card-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 30px 60px -36px rgb(0 0 0 / 0.9);
-  --l-glow: rgb(139 92 246 / 0.42);
-  --l-follow: rgb(167 139 250 / 0.13);
-  --l-cursor: rgb(124 58 237 / 0.26);
-  --l-grain-opacity: 0.05;
-  --l-grain-blend: normal;
-  --l-veil-o: 0.2;
-  --l-halo-o: 0.36;
+  --color-surface: #0b0b10;
+  --color-surface-alt: #111118;
+  --color-ink: #ececf1;
+  --color-ink-soft: #c3c3cf;
+  --color-muted: #9494a3;
+  --color-line: #26262f;
+  --color-line-strong: #383844;
 
-  --color-brand: #a78bfa;
-  --color-brand-dark: #8b5cf6;
-  --color-brand-soft: #1e1638;
-  --color-brand-ring: #4c3a8a;
-  --color-on-brand: #0d0820;
-  --color-amber: #d8b4fe;
-  --color-amber-hover: #e9d5ff;
-  --color-on-amber: #0d0820;
-  --color-amber-text: #c4b5fd;
-
-  --color-ink: var(--color-night-ink);
-  --color-ink-soft: #d6d0ea;
-  --color-muted: var(--color-night-muted);
-  --color-line: rgb(183 176 204 / 0.12);
-  --color-line-strong: rgb(183 176 204 / 0.22);
-  --color-surface: var(--color-night);
-  --color-surface-alt: #110d1d;
-  --owl-shadow: rgb(0 0 0 / 0.55);
-
-  --color-easy: #67e8f9;
-  --color-medium: #fbbf24;
-  --color-hard: #f87171;
-  --color-grade-pass: #67e8f9;
-  --color-grade-part: #fbbf24;
-  --color-grade-fail: #f87171;
-
-  --shadow-card: 0 1px 0 rgb(0 0 0 / 0.3), 0 10px 30px -18px rgb(0 0 0 / 0.7);
-  --shadow-pop: 0 1px 0 rgb(0 0 0 / 0.35), 0 18px 36px -16px rgb(0 0 0 / 0.8);
-  --shadow-float: 0 2px 6px rgb(0 0 0 / 0.35), 0 18px 44px -12px rgb(0 0 0 / 0.75);
-  --glow-brand: 0 0 0 4px rgb(109 60 245 / 0.22);
+  --l-accent: #a78bfa;
+  --l-accent-hover: #c4b5fd;
+  --l-on-accent: #0d0820;
+  --l-accent-soft: #1a162b;
+  --l-card: #15151c;
+  --l-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px -12px rgb(0 0 0 / 0.7);
+  --l-shadow-float: 0 2px 4px rgb(0 0 0 / 0.4), 0 24px 48px -20px rgb(0 0 0 / 0.85);
+  --owl-shadow: rgb(0 0 0 / 0.5);
 
   color-scheme: dark;
 }
 
 .landing {
   position: relative;
-  isolation: isolate;
   min-height: 100%;
   overflow-x: clip;
   background: var(--color-surface);
   color: var(--color-ink);
 }
-.landing ::selection { background: color-mix(in srgb, var(--l-hot-2) 30%, transparent); }
+.landing ::selection { background: color-mix(in srgb, var(--l-accent) 22%, transparent); }
+
+/* One focus ring for everything a keyboard can reach. */
+.landing :is(a, button, summary):focus-visible {
+  outline: 2px solid var(--l-accent);
+  outline-offset: 3px;
+}
+
+/* ---------- layout ---------- */
+
+.l-wrap {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 1200px;
+  padding-inline: 1.25rem;
+}
+.l-section { padding-block: 4rem; }
+@media (min-width: 640px) {
+  .l-wrap { padding-inline: 1.5rem; }
+  .l-section { padding-block: 6rem; }
+}
+@media (min-width: 1024px) {
+  .l-section { padding-block: 7rem; }
+}
+
+/* A full bleed pale band. Used twice on the page, never back to back. */
+.l-band { background: var(--color-surface-alt); }
 
 /* ---------- type ---------- */
 
-.l-display {
+.l-h1,
+.l-h2,
+.l-h3 {
   font-family: var(--font-display);
-  font-weight: 800;
-  letter-spacing: -0.035em;
-  line-height: 0.98;
-  font-optical-sizing: auto;
-}
-
-.l-eyebrow {
-  font-family: var(--font-mono);
-  font-size: 11.5px;
   font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  color: var(--color-ink);
+  text-wrap: balance;
+}
+.l-h1 {
+  font-size: clamp(42px, 5.6vw, 84px);
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+}
+.l-h2 {
+  font-size: clamp(32px, 3.8vw, 52px);
+  letter-spacing: -0.03em;
+  line-height: 1.06;
+}
+/* The closing heading, a step up from a section's. */
+.l-h2-xl { font-size: clamp(36px, 4.6vw, 64px); }
+.l-h3 {
+  font-size: 20px;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+}
+/* A round's name in the interview stages list: between an h2 and a card title. */
+.l-h3-lg {
+  font-size: clamp(24px, 2.2vw, 28px);
+  letter-spacing: -0.025em;
+  line-height: 1.15;
 }
 
-/* A section's eyebrow: the accent violet, led in by a short line of light. */
-.l-kicker {
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  color: var(--l-accent);
+.l-lede {
+  max-width: 52ch;
+  font-size: 18px;
+  line-height: 1.55;
+  color: var(--color-ink-soft);
+  text-wrap: balance;
 }
-.l-kicker::before {
-  content: "";
-  height: 1px;
-  width: 1.75rem;
-  flex: none;
-  background: linear-gradient(90deg, transparent, var(--l-hot-2), var(--l-hot-3));
+@media (min-width: 640px) {
+  .l-lede { font-size: 20px; }
 }
 
-/* The hero's last words: two close violets, and once in a while a soft band
-   of light passes through them. Calm on purpose, no colour cycling. */
-.l-mark .l-word {
-  background-image: linear-gradient(100deg, var(--l-phrase-1) 0%, var(--l-phrase-2) 38%, var(--l-phrase-sheen) 50%, var(--l-phrase-2) 62%, var(--l-phrase-1) 100%);
-  background-size: 300% 100%;
-  background-position: 100% 0;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  /* Room for the descenders, which the clip would otherwise cut at 0.98 leading. */
-  padding-bottom: 0.12em;
-  margin-bottom: -0.12em;
+/* The small label over a heading. Colour comes from .l-kicker (the accent)
+   or from a utility, so a quieter label can reuse the type. */
+.l-eyebrow {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
 }
+.l-kicker { color: var(--l-accent); }
 
-@keyframes l-mark-sheen {
-  0%, 62% { background-position: 100% 0; }
-  100%    { background-position: 0% 0; }
+/* The small print under a pair of buttons. */
+.l-fineprint {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--color-muted);
 }
 
 /* ---------- lockup ---------- */
@@ -295,369 +198,197 @@ html:has(.landing) {
   display: inline-flex;
   align-items: center;
   gap: 0.45em;
-  font-size: 22px;
+  font-size: 21px;
   line-height: 1;
 }
-.l-lockup[data-size="lg"] { font-size: 30px; }
-
+.l-lockup[data-size="lg"] { font-size: 26px; }
 .l-lockup-owl {
-  height: 1.45em;
-  width: 1.45em;
+  height: 1.5em;
+  width: 1.5em;
   flex: none;
   object-fit: contain;
-  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-/* The logo's own outline is navy, which goes missing on the night bands. A
-   faint sky halo hands it back its silhouette. */
-.l-lockup[data-tone="night"] .l-lockup-owl {
-  height: 1.6em;
-  width: 1.6em;
-  /* A light disc behind it: the logo's outline is the same navy as the bar. */
-  border-radius: 9999px;
-  background: radial-gradient(closest-side, rgb(var(--l-glass) / 0.14), rgb(var(--l-glass) / 0.04) 70%, transparent);
-  filter: drop-shadow(0 0 0.6px rgb(var(--l-glass) / 0.6)) drop-shadow(0 0 8px var(--l-glow));
-}
-a:hover > .l-lockup .l-lockup-owl,
-a:focus-visible > .l-lockup .l-lockup-owl { transform: rotate(-6deg) translateY(-1px); }
-
 .l-wordmark {
   font-family: var(--font-display);
-  font-weight: 800;
-  letter-spacing: -0.04em;
+  font-weight: 700;
+  letter-spacing: -0.03em;
   white-space: nowrap;
   color: var(--color-ink);
 }
 .l-wordmark-vie { color: var(--l-accent); }
-.l-wordmark-dot { color: var(--l-hot-3); }
-.l-lockup[data-tone="night"] .l-wordmark { color: var(--color-night-ink); }
-.l-lockup[data-tone="night"] .l-wordmark-vie { color: var(--l-accent); }
 
 /* ---------- buttons ---------- */
 
-/* The primary call to action: the accent violet, lit. It has a hairline of
-   light round its edge, glows into the ground, and a sheen crosses it now
-   and then (.l-shine). Used once per band, never twice in one view. */
+/* Two buttons on the whole page: the solid accent pill and the outline pill.
+   Hover changes the fill and nothing else. */
 .l-cta,
-.l-ghost,
 .l-outline {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
   border: 1px solid transparent;
-  border-radius: 0.8rem;
-  padding: 0.8rem 1.25rem;
-  font-size: 15px;
-  font-weight: 700;
+  border-radius: 9999px;
+  padding: 0.85rem 1.6rem;
+  font-size: 16px;
+  font-weight: 600;
   line-height: 1.25rem;
   white-space: nowrap;
-  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, box-shadow 200ms ease,
-    transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
 }
-.l-cta:active,
-.l-ghost:active,
-.l-outline:active { transform: scale(0.98); }
-
 .l-cta {
-  position: relative;
-  isolation: isolate;
-  border-color: rgb(255 255 255 / 0.28);
-  background: linear-gradient(135deg, var(--l-cta-1), var(--l-cta-2) 55%, var(--l-cta-3));
-  color: var(--color-on-amber);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.4),
-    0 0 0 1px color-mix(in srgb, var(--l-cta-2) 40%, transparent),
-    0 10px 30px -10px var(--l-cta-glow),
-    0 0 44px -12px var(--l-cta-glow);
+  background: var(--l-accent);
+  color: var(--l-on-accent);
 }
-.l-cta:hover {
-  transform: translateY(-1px);
-  filter: brightness(1.06);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.5),
-    0 0 0 1px color-mix(in srgb, var(--l-cta-2) 60%, transparent),
-    0 14px 36px -10px var(--l-cta-glow),
-    0 0 64px -10px var(--l-cta-glow);
-}
-.l-cta-lg {
-  padding: 0.95rem 1.5rem;
-  font-size: 16px;
-  border-radius: 0.95rem;
-}
-.l-cta:focus-visible {
-  outline: 2px solid var(--color-amber);
-  outline-offset: 3px;
-}
-.l-cta:disabled {
-  cursor: not-allowed;
-  opacity: 0.6;
-  transform: none;
-}
-.l-cta-sm {
-  padding: 0.5rem 0.9rem;
-  font-size: 13.5px;
-  border-radius: 0.7rem;
-}
-
-/* The second action: glass. */
-.l-ghost {
-  border-color: rgb(var(--l-glass) / 0.16);
-  background: rgb(var(--l-glass) / 0.05);
-  color: var(--color-night-ink);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
-}
-.l-ghost:hover {
-  border-color: color-mix(in srgb, var(--l-hot-2) 55%, transparent);
-  background: rgb(var(--l-glass) / 0.09);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 0 24px -8px var(--l-glow);
-}
-.l-ghost:focus-visible {
-  outline: 2px solid var(--color-sky);
-  outline-offset: 3px;
-}
-
-/* The second action inside a section: glass, with an accent edge on hover. */
+.l-cta:hover { background: var(--l-accent-hover); }
 .l-outline {
-  border-color: rgb(var(--l-glass) / 0.16);
-  background: rgb(var(--l-glass) / 0.04);
+  border-color: color-mix(in srgb, var(--color-ink) 24%, transparent);
+  background: var(--l-card);
   color: var(--color-ink);
 }
-.l-outline:hover {
-  border-color: color-mix(in srgb, var(--l-hot-2) 60%, transparent);
-  color: var(--l-accent);
-  box-shadow: 0 0 22px -8px var(--l-glow);
-}
-.l-outline:focus-visible {
-  outline: 2px solid var(--l-accent);
-  outline-offset: 3px;
+.l-outline:hover { background: var(--color-surface-alt); }
+.l-band .l-outline:hover { background: var(--color-surface); }
+.l-cta-sm {
+  padding: 0.55rem 1.15rem;
+  font-size: 14.5px;
 }
 
-.l-arrow { transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1); }
-:is(.l-cta, .l-ghost, .l-outline, .l-link):hover .l-arrow { transform: translateX(3px); }
-
-/* An inline link on paper, with a little more weight than body text. */
+/* An inline link, with a little more weight than body text. */
 .l-link {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  font-weight: 700;
-  color: var(--l-accent);
   border-radius: 4px;
+  font-weight: 600;
+  color: var(--l-accent);
 }
 .l-link:hover { text-decoration: underline; text-underline-offset: 4px; }
-.l-link:focus-visible {
-  outline: 2px solid var(--l-accent);
-  outline-offset: 3px;
-}
 
 /* ---------- header ---------- */
 
-/* Transparent while it sits on the hero, a frosted bar of the page's own
-   ground once the page moves, with a hairline of light along its foot. */
+/* Solid, and it never overlaps the hero. The hairline under it appears once
+   the page has moved (LandingHeader.tsx flips data-solid). */
 .landing-header {
   position: sticky;
   top: 0;
   z-index: 40;
-  color: var(--color-night-ink);
   border-bottom: 1px solid transparent;
-  transition: background-color 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
+  background: var(--color-surface);
+  transition: border-color 160ms ease;
 }
-.landing-header[data-solid="true"] {
-  background: color-mix(in srgb, var(--color-night) 80%, transparent);
-  -webkit-backdrop-filter: blur(16px) saturate(1.4);
-  backdrop-filter: blur(16px) saturate(1.4);
-  border-bottom-color: rgb(var(--l-glass) / 0.06);
-  box-shadow: 0 12px 32px -24px rgb(0 0 0 / 0.5);
-}
-.landing-header::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 -1px;
-  height: 1px;
-  pointer-events: none;
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--l-hot-2) 55%, transparent) 30%, color-mix(in srgb, var(--l-hot-3) 40%, transparent) 70%, transparent);
-  opacity: 0;
-  transition: opacity 300ms ease;
-}
-.landing-header[data-solid="true"]::after { opacity: 1; }
+.landing-header[data-solid="true"] { border-bottom-color: var(--color-line); }
 
 .l-navlink {
-  border-radius: 0.6rem;
-  padding: 0.45rem 0.7rem;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--color-night-muted);
-  transition: color 150ms ease, background-color 150ms ease;
+  border-radius: 6px;
+  padding: 0.4rem 0.75rem;
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--color-ink);
+  transition: color 150ms ease;
 }
-.l-navlink:hover {
-  color: var(--color-night-ink);
-  background: rgb(var(--l-glass) / 0.06);
+.l-navlink:hover { color: var(--l-accent); }
+/* Five links, the account button and the call to action only just fit a
+   1024px bar, so the links close up until there is room. */
+@media (max-width: 1179px) {
+  .l-navlink { padding-inline: 0.45rem; font-size: 14px; }
 }
-.l-navlink:focus-visible {
-  outline: 2px solid var(--color-sky);
-  outline-offset: 2px;
-}
-
-/* The app's round controls (theme, sign in), redrawn as glass on night.
-   Their dropdowns keep the app's paper look, which is why this names the
-   control and not the tokens. */
-.landing-header .btn-icon {
-  border-color: var(--color-night-line);
-  background: rgb(var(--l-glass) / 0.05);
-  color: var(--color-night-ink);
-}
-.landing-header .btn-icon:hover:not(:disabled) {
-  border-color: rgb(var(--l-glass) / 0.3);
-  background: rgb(var(--l-glass) / 0.12);
-  color: var(--color-night-ink);
-}
-.landing-header .btn-icon:focus-visible { outline-color: var(--color-sky); }
 
 .l-skip {
   position: absolute;
   left: 1rem;
   top: -4rem;
   z-index: 60;
-  border-radius: 0.6rem;
-  background: var(--color-amber);
-  color: var(--color-on-amber);
-  padding: 0.5rem 0.9rem;
-  font-weight: 700;
+  border-radius: 9999px;
+  background: var(--l-accent);
+  color: var(--l-on-accent);
+  padding: 0.5rem 1rem;
+  font-weight: 600;
   transition: top 160ms ease;
 }
 .l-skip:focus { top: 0.75rem; }
 
-/* ---------- the night bands ---------- */
+/* ---------- hero ---------- */
 
-/* A lit band paints no ground of its own, only a pool of stage light on the
-   page's aurora. The pool fades out at both edges, so the band never has a
-   line where it starts or ends. */
-.l-night {
+/* On a desktop the hero fills the first screen (up to a cap for tall
+   monitors), so the figures after it start below the fold whole instead of
+   being cut in half by it. The header is 68px. */
+@media (min-width: 1024px) {
+  .l-hero-grid { min-height: min(calc(100svh - 68px), 52rem); }
+}
+
+/* The box the 3D scene fills: a short strip under the copy on a phone, close
+   to a square beside it on a desktop, where it may run a little past the
+   column. The scene is transparent, so the box draws nothing itself. */
+.l-hero-scene {
   position: relative;
-  isolation: isolate;
-  color: var(--color-night-ink);
+  height: 320px;
 }
-.l-night::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(55% 45% at var(--pool-x, 70%) 32%, color-mix(in srgb, var(--l-hot-2) 22%, transparent), transparent 75%),
-    radial-gradient(40% 35% at calc(var(--pool-x, 70%) - 40%) 70%, color-mix(in srgb, var(--l-hot-1) 9%, transparent), transparent 75%);
-  -webkit-mask-image: linear-gradient(180deg, transparent, #000 18%, #000 75%, transparent);
-  mask-image: linear-gradient(180deg, transparent, #000 18%, #000 75%, transparent);
+@media (min-width: 640px) {
+  .l-hero-scene { height: 420px; }
 }
-
-/* The spotlight: a narrow cone from above that sways a few degrees. Conic
-   from a point at the top edge, blurred, so it reads as light in haze. */
-.l-spot {
-  position: absolute;
-  top: -6rem;
-  left: var(--spot-x, 64%);
-  z-index: -1;
-  width: 90rem;
-  height: 62rem;
-  translate: -50% 0;
-  transform-origin: 50% 0;
-  pointer-events: none;
-  background: conic-gradient(
-    from 180deg at 50% 0%,
-    transparent 158deg,
-    color-mix(in srgb, var(--l-hot-2) 14%, transparent) 172deg,
-    color-mix(in srgb, var(--l-hot-1) 16%, transparent) 180deg,
-    color-mix(in srgb, var(--l-hot-2) 14%, transparent) 188deg,
-    transparent 202deg
-  );
-  filter: blur(26px);
-  animation: l-spot-drift 16s ease-in-out infinite alternate;
+@media (min-width: 1024px) {
+  .l-hero-scene {
+    justify-self: end;
+    height: auto;
+    width: 100%;
+    max-width: 620px;
+    aspect-ratio: 1 / 1;
+  }
+}
+@media (min-width: 1280px) {
+  .l-hero-scene { margin-right: -2.5rem; }
 }
 
-@keyframes l-spot-drift {
-  from { rotate: -5deg; }
-  to   { rotate: 5deg; }
+/* ---------- cards, frames, photos ---------- */
+
+.l-card {
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+  background: var(--l-card);
+  box-shadow: var(--l-shadow);
 }
 
-/* The arena floor: a grid in perspective that fades out before the middle
-   of the band, so it is ground and never texture behind the words. */
-.l-floor {
-  position: absolute;
-  inset: auto -20% 0 -20%;
-  z-index: -1;
-  height: 46%;
-  pointer-events: none;
-  background-image:
-    linear-gradient(color-mix(in srgb, var(--l-hot-2) 16%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in srgb, var(--l-hot-2) 16%, transparent) 1px, transparent 1px);
-  background-size: 56px 56px;
-  transform: perspective(520px) rotateX(62deg);
-  transform-origin: 50% 100%;
-  -webkit-mask-image: linear-gradient(to top, #000 0%, rgb(0 0 0 / 0.5) 45%, transparent 85%);
-  mask-image: linear-gradient(to top, #000 0%, rgb(0 0 0 / 0.5) 45%, transparent 85%);
+/* A card that is a link: the border answers the pointer and its arrow
+   leans toward where it goes. */
+.l-round-card {
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 160ms ease;
+}
+.l-round-card:hover { border-color: var(--l-accent); }
+.l-arrow { transition: translate 200ms ease; }
+.l-round-card:hover .l-arrow { translate: 3px 0; }
+
+/* The two photographs. Shown as they are: no overlay, no filter, no shadow.
+   The hairline is for the interview photo, whose white room would otherwise
+   run into the white page. */
+.l-photo {
+  display: block;
+  border: 1px solid var(--color-line);
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  border-radius: 20px;
+  object-fit: cover;
 }
 
-/* ---------- the hero stage ---------- */
-
-.l-stage {
-  position: relative;
-  /* Room under the frame for the bowl it stands in. */
-  padding-bottom: 9%;
-}
-
-.l-bowl {
-  position: absolute;
-  left: -8%;
-  right: -8%;
-  bottom: -4%;
-  z-index: 0;
-  pointer-events: none;
-}
-
-.l-bowl-ring { fill: none; stroke: var(--l-hot-2); }
-
-/* The frame leans into the light a little on wide screens and squares up
-   under the pointer. */
-.l-stage-frame {
-  position: relative;
-  z-index: 1;
-  transform: perspective(1800px) rotateY(-7deg) rotateX(3deg);
-  transform-origin: 40% 60%;
-  transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.l-stage:hover .l-stage-frame { transform: perspective(1800px) rotateY(-2deg) rotateX(1deg); }
-
-@media (max-width: 1023px) {
-  .l-stage-frame,
-  .l-stage:hover .l-stage-frame { transform: none; }
-}
-
-.l-stage-owl {
-  position: absolute;
-  z-index: 2;
-  left: -4%;
-  bottom: 2%;
-}
-
-/* ---------- browser frame ---------- */
-
+/* A capture dressed as a browser window: flat chrome, a hairline, the same
+   neutral shadow as a card. */
 .l-frame {
   overflow: hidden;
-  border-radius: 14px;
   border: 1px solid var(--color-line);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-float);
+  border-radius: 14px;
+  background: var(--l-card);
+  box-shadow: var(--l-shadow);
 }
 .l-frame-bar {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  height: 34px;
-  padding: 0 0.85rem;
+  height: 36px;
+  padding: 0 0.9rem;
   border-bottom: 1px solid var(--color-line);
-  background: var(--color-surface-alt);
 }
 .l-frame-dots {
   display: flex;
@@ -677,8 +408,7 @@ a:focus-visible > .l-lockup .l-lockup-owl { transform: rotate(-6deg) translateY(
   text-overflow: ellipsis;
   white-space: nowrap;
   text-align: center;
-  font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--color-muted);
   /* Optically centred: the dots on the left would pull it off otherwise. */
   padding-right: 3.2rem;
@@ -696,1381 +426,196 @@ a:focus-visible > .l-lockup .l-lockup-owl { transform: rotate(-6deg) translateY(
   object-fit: cover;
   object-position: top left;
 }
-
-/* On a lit band the chrome is the raised ground, edged with a hairline of
-   light (a gradient border box behind an opaque fill), so the capture sits in
-   a glass case on the stage. */
-.l-frame[data-tone="night"] {
-  border-color: transparent;
-  background:
-    linear-gradient(var(--color-night-raised), var(--color-night-raised)) padding-box,
-    linear-gradient(140deg, color-mix(in srgb, var(--l-hot-1) 70%, transparent), rgb(var(--l-glass) / 0.12) 30%, rgb(var(--l-glass) / 0.08) 60%, color-mix(in srgb, var(--l-hot-3) 60%, transparent)) border-box;
-  box-shadow:
-    0 40px 90px -40px rgb(0 0 0 / 0.6),
-    0 0 90px -20px var(--l-glow);
-}
-.l-frame[data-tone="night"] .l-frame-bar {
-  border-bottom-color: rgb(var(--l-glass) / 0.08);
-  background: var(--color-night-raised);
-}
-.l-frame[data-tone="night"] .l-frame-dots > span { background: rgb(var(--l-glass) / 0.18); }
-.l-frame[data-tone="night"] .l-frame-title { color: var(--color-night-muted); }
-
-/* ---------- scoreboard ---------- */
-
-/* A broadcast scoreboard: glass, the numbers lit from inside, and light
-   lines between the tiles that fade out at their ends. */
-.l-scoreboard {
-  position: relative;
-  z-index: 2;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  border-radius: 22px;
-  color: var(--color-night-ink);
-}
-@media (min-width: 1024px) {
-  .l-scoreboard { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
-.l-score {
-  position: relative;
-  padding: 1.25rem 1.25rem 1.3rem;
-}
-.l-score::before {
-  content: "";
-  position: absolute;
-  pointer-events: none;
-}
-.l-score:nth-child(even)::before {
-  left: 0;
-  top: 18%;
-  bottom: 18%;
-  width: 1px;
-  background: linear-gradient(180deg, transparent, rgb(var(--l-glass) / 0.22), transparent);
-}
-.l-score:nth-child(n + 3)::after {
-  content: "";
-  position: absolute;
-  left: 10%;
-  right: 10%;
-  top: 0;
-  height: 1px;
-  pointer-events: none;
-  background: linear-gradient(90deg, transparent, rgb(var(--l-glass) / 0.22), transparent);
-}
-@media (min-width: 1024px) {
-  .l-score { padding: 1.7rem 1.9rem 1.75rem; }
-  .l-score:nth-child(n + 2)::before {
-    left: 0;
-    top: 18%;
-    bottom: 18%;
-    width: 1px;
-    background: linear-gradient(180deg, transparent, rgb(var(--l-glass) / 0.22), transparent);
-  }
-  .l-score:nth-child(n + 3)::after { display: none; }
-}
-.l-score-pending {
-  display: inline-block;
-  height: 0.8em;
-  width: 2.4ch;
-  border-radius: 6px;
-  vertical-align: -0.02em;
-  background-color: rgb(var(--l-glass) / 0.08);
-  background-image: linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--color-amber) 35%, transparent) 50%, transparent 100%);
-  background-size: 220% 100%;
-  background-repeat: no-repeat;
-  animation: shimmer 1.3s linear infinite;
-}
-.l-score-value {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  font-size: clamp(34px, 4.4vw, 54px);
-  font-weight: 700;
-  letter-spacing: -0.04em;
-  line-height: 1;
-  color: var(--l-accent);
-}
-/* The number itself: lit from the top, in the accent's two violets. A drop
-   shadow filter, not text-shadow, because the fill is a clipped gradient. */
-.l-score-value > span[aria-hidden="true"]:not(.l-score-pending) {
-  background-image: linear-gradient(180deg, var(--l-phrase-sheen) -10%, var(--l-phrase-2) 45%, var(--l-phrase-1) 110%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 0 18px var(--l-glow));
-}
-
-/* ---------- fight card ---------- */
-
-.l-round-tab {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  flex: none;
-  border-radius: 9999px;
-  border: 1px solid rgb(var(--l-glass) / 0.12);
-  background: rgb(var(--l-glass) / 0.04);
-  padding: 0.45rem 0.9rem 0.45rem 0.5rem;
-  text-align: left;
-  color: var(--color-ink-soft);
-  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, box-shadow 220ms ease;
-}
-.l-round-tab:hover {
-  border-color: rgb(var(--l-glass) / 0.24);
-  color: var(--color-ink);
-}
-.l-round-tab:focus-visible {
-  outline: 2px solid var(--l-accent);
-  outline-offset: 2px;
-}
-.l-round-tab[aria-selected="true"] {
-  border-color: color-mix(in srgb, var(--l-hot-2) 60%, transparent);
-  background: var(--l-accent-soft);
-  color: var(--color-ink);
-  box-shadow: 0 0 22px -8px var(--l-glow);
-}
-
-/* From lg up the chips stand up into a card: one row per bout. */
-@media (min-width: 1024px) {
-  .l-round-tab {
-    width: 100%;
-    border-radius: 14px;
-    border-color: transparent;
-    background: transparent;
-    padding: 0.8rem 1rem 0.8rem 0.8rem;
-  }
-  .l-round-tab:hover { background: var(--color-surface-alt); border-color: transparent; }
-  .l-round-tab[aria-selected="true"] {
-    border-color: var(--color-brand-ring);
-    box-shadow: 0 14px 30px -18px color-mix(in srgb, var(--color-royal) 60%, transparent);
-  }
-  .l-round-tab[aria-selected="true"]::after {
-    content: "";
-    position: absolute;
-    right: -0.6rem;
-    top: 50%;
-    height: 0.9rem;
-    width: 0.9rem;
-    translate: 0 -50%;
-    rotate: 45deg;
-    border-radius: 3px;
-    background: var(--color-night-2);
-    box-shadow: 1px -1px 0 var(--color-brand-ring);
-  }
-}
-
-.l-round-num {
-  display: grid;
-  place-items: center;
-  flex: none;
-  height: 1.75rem;
-  min-width: 2.1rem;
-  border-radius: 9999px;
-  background: rgb(var(--l-glass) / 0.07);
-  padding: 0 0.45rem;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--color-muted);
-  transition: background-color 180ms ease, color 180ms ease;
-}
-.l-round-tab[aria-selected="true"] .l-round-num {
-  background: linear-gradient(135deg, var(--l-cta-1), var(--l-cta-3));
-  color: var(--color-on-amber);
-}
-.l-round-meta { color: var(--color-muted); }
-.l-round-tab[aria-selected="true"] .l-round-meta { color: var(--color-night-muted); }
-
-/* The screenshots stack: every one visited stays mounted underneath, and the
-   current one fades in on top, so a switch never flashes an empty frame. */
-.l-shot {
-  opacity: 0;
-  z-index: 0;
-}
-.l-shot[data-state="under"] { opacity: 1; z-index: 1; }
-.l-shot[data-state="active"] {
-  opacity: 1;
-  z-index: 2;
-  animation: l-shot-in 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-@keyframes l-shot-in {
-  from { opacity: 0; transform: scale(1.012); }
-}
-
-.l-round-copy { animation: fade-up 300ms cubic-bezier(0.22, 1, 0.36, 1) both; }
-
-/* The owl that reacts peeks over the frame's top edge, its lower half behind
-   the frame's bar. */
-.l-peek {
-  position: absolute;
-  z-index: 0;
-  pointer-events: none;
-}
-.l-peek-over { position: relative; z-index: 1; }
-
-/* An owl perched on a frame's corner, drawn over it like the hero's, so the
-   whole sticker shows and its prop (laptop, magnifier, bulb) reads. */
-.l-perch {
-  position: absolute;
-  z-index: 3;
-  pointer-events: none;
-}
-
-/* The jump index under the round stage on wide screens. */
-.l-jump {
-  display: inline-grid;
-  place-items: center;
-  height: 1.9rem;
-  min-width: 2.4rem;
-  border-radius: 9999px;
-  border: 1px solid rgb(var(--l-glass) / 0.12);
-  background: rgb(var(--l-glass) / 0.04);
-  padding: 0 0.55rem;
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  font-weight: 700;
-  color: var(--color-muted);
-  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
-}
-.l-jump:hover { border-color: rgb(var(--l-glass) / 0.26); color: var(--color-ink); }
-.l-jump[aria-current="step"] {
-  border-color: color-mix(in srgb, var(--l-hot-2) 65%, transparent);
-  background: var(--l-accent-soft);
-  color: var(--l-accent);
-}
-.l-jump:focus-visible {
-  outline: 2px solid var(--l-accent);
-  outline-offset: 2px;
-}
-.l-step:focus { outline: none; }
-
-/* A paper frame gets a bezel in the page's raised colour, and on the dark
-   page the picture is dimmed a step, so a white app screen is no longer the brightest
-   thing in view. Night frames already sit in the dark. */
-.l-frame:not([data-tone="night"]) {
-  border-color: var(--color-night-line);
-  background: var(--color-night-raised);
-  padding: 0 6px 6px;
-}
-.l-frame:not([data-tone="night"]) .l-frame-bar {
-  border-bottom: 0;
-  background: var(--color-night-raised);
-}
-.l-frame:not([data-tone="night"]) .l-frame-title { color: var(--color-night-muted); }
-.l-frame:not([data-tone="night"]) .l-frame-screen {
-  overflow: hidden;
-  border-radius: 8px;
-}
+/* On the dark page a capture is dimmed a step, so a white app screen is not
+   the brightest thing in view. Photographs are left alone. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .l-frame .l-frame-screen > :is(img, video) { filter: brightness(0.8) saturate(0.95); }
 }
 :root[data-theme="dark"] .l-frame .l-frame-screen > :is(img, video) { filter: brightness(0.8) saturate(0.95); }
 
-/* ---------- how it works ---------- */
+/* ---------- proof row ---------- */
 
-.l-steps { position: relative; }
+/* Four figures in a row between two hairlines, divided by hairlines, the
+   numerals set very large: the page's one loud piece of type. Two by two on
+   a phone. */
+.l-proof {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-block: 1px solid var(--color-line);
+}
+/* The item is a reversed column (label first in the markup, numeral on top),
+   so flex-end keeps the numerals level when one label runs to two lines. */
+.l-proof-item {
+  justify-content: flex-end;
+  padding: 1.5rem 1rem 1.5rem 0;
+}
+.l-proof-item:nth-child(even) {
+  border-left: 1px solid var(--color-line);
+  padding-left: 1.25rem;
+}
+.l-proof-item:nth-child(n + 3) { border-top: 1px solid var(--color-line); }
+@media (min-width: 1024px) {
+  .l-proof { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .l-proof-item,
+  .l-proof-item:nth-child(even) { padding: 2.5rem 2rem 2.25rem; }
+  .l-proof-item:nth-child(n + 3) { border-top: 0; }
+  .l-proof-item:nth-child(n + 2) { border-left: 1px solid var(--color-line); }
+  .l-proof-item:first-child { padding-left: 0; }
+}
+.l-proof-value {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(56px, 8.4vw, 120px);
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  line-height: 0.9;
+  color: var(--color-ink);
+}
+.l-proof-label {
+  margin-top: 1rem;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--color-muted);
+}
+/* A number that has not loaded yet: a still block its width, never a zero. */
+.l-proof-pending {
+  display: inline-block;
+  height: 0.8em;
+  width: 2.4ch;
+  border-radius: 6px;
+  vertical-align: -0.02em;
+  background: var(--color-line);
+}
 
+/* ---------- the assessment ---------- */
+
+/* A short numbered list: a large accent numeral, a title and one line, with
+   a hairline over each row. */
+.l-steplist > li {
+  display: grid;
+  grid-template-columns: 4.25rem minmax(0, 1fr);
+  align-items: start;
+  border-top: 1px solid var(--color-line);
+  padding-block: 1.25rem;
+}
+.l-steplist > li:last-child { padding-bottom: 0; }
+.l-stepnum {
+  font-family: var(--font-display);
+  font-size: 40px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: var(--l-accent);
+}
+
+/* A soft violet panel behind a visual. .l-showcase holds the demo with room
+   round it for the floating cards; .l-panel is the closing block. */
+.l-showcase,
+.l-panel {
+  border-radius: 28px;
+  background: var(--l-accent-soft);
+}
+.l-showcase {
+  position: relative;
+  padding: 1.25rem;
+}
+.l-panel { padding: 1.5rem; }
+@media (min-width: 640px) {
+  .l-showcase { padding: 3.25rem 2.5rem; }
+  .l-panel { padding: 3rem; }
+}
+@media (min-width: 1024px) {
+  .l-showcase,
+  .l-panel { border-radius: 36px; }
+  .l-panel { padding: 4rem; }
+}
+
+/* A capture that tips back as it enters the screen and straightens as it
+   arrives, driven by scroll alone. Where the browser has no scroll timelines
+   it simply sits flat. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .l-tilt {
+      transform-origin: 50% 100%;
+      animation: l-tilt linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 42%;
+    }
+    .l-float {
+      animation: l-float-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 55%;
+    }
+  }
+}
+@keyframes l-tilt {
+  from { transform: perspective(1400px) rotateX(22deg) scale(0.92); }
+  to { transform: perspective(1400px) rotateX(0deg) scale(1); }
+}
+@keyframes l-float-in {
+  from { translate: 0 var(--float-from, 48px); }
+  to { translate: 0 0; }
+}
+
+/* Small cards over the corners of the showcase, each arriving from its own
+   distance so they read as nearer than the capture. Wide screens only. */
+.l-float { display: none; }
+@media (min-width: 640px) {
+  .l-float {
+    position: absolute;
+    z-index: 2;
+    display: block;
+    border-color: var(--color-line);
+    background: var(--l-card);
+    box-shadow: var(--l-shadow-float);
+  }
+  .l-float-a {
+    --float-from: 70px;
+    left: -1.25rem;
+    top: -2.25rem;
+    width: 11.5rem;
+  }
+  .l-float-b {
+    --float-from: 120px;
+    right: -1.25rem;
+    bottom: -3rem;
+    width: 13rem;
+  }
+}
+@media (min-width: 640px) and (max-width: 1279px) {
+  .l-float-a { left: 0.75rem; }
+  .l-float-b { right: 0.75rem; }
+}
+
+/* A scrap of the product on a floating card: a file tree, a scorecard. */
 .l-snippet {
-  border-radius: 12px;
-  border: 1px solid rgb(var(--l-glass) / 0.1);
-  background: rgb(var(--l-glass) / 0.04);
-  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  background: var(--color-surface-alt);
+  padding: 0.7rem 0.85rem;
   font-family: var(--font-mono);
   font-size: 12px;
   line-height: 1.6;
   color: var(--color-ink-soft);
 }
 
-/* ---------- waitlist ---------- */
-
-.l-field {
-  height: 3rem;
-  width: 100%;
-  border: 1px solid var(--color-night-line);
-  border-radius: 0.8rem;
-  background: rgb(var(--l-glass) / 0.06);
-  color: var(--color-night-ink);
-  padding: 0 1rem;
-  font-size: 15px;
-  transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
-}
-.l-field::placeholder { color: var(--color-night-muted); opacity: 0.8; }
-.l-field:hover { border-color: rgb(var(--l-glass) / 0.3); }
-.l-field:focus {
-  outline: none;
-  border-color: var(--l-hot-2);
-  background: rgb(var(--l-glass) / 0.09);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--l-hot-2) 30%, transparent);
-}
-.l-field[aria-invalid="true"] { border-color: var(--color-hard); }
-
-.l-check {
-  display: grid;
-  place-items: center;
-  flex: none;
-  height: 1.25rem;
-  width: 1.25rem;
-  margin-top: 0.1rem;
-  border-radius: 9999px;
-}
-
-/* ---------- faq ---------- */
-
-/* Each question is a glass card; the open one stays lit. */
-.l-faq { display: grid; gap: 0.75rem; }
-.l-faq > details { border-radius: 16px; }
-.l-faq > details[open] { --l-lit: 0.7; }
-.l-faq summary {
-  display: flex;
+/* A plain pill for a fact on a card (difficulty, a price note). */
+.l-tag {
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  cursor: pointer;
-  list-style: none;
-  padding: 1.1rem 1.15rem 1.1rem 1.35rem;
-  font-size: 17px;
-  font-weight: 700;
-  color: var(--color-ink);
-  border-radius: 16px;
-  transition: color 160ms ease;
-}
-.l-faq summary::-webkit-details-marker { display: none; }
-.l-faq summary:hover { color: var(--l-accent); }
-.l-faq summary:focus-visible {
-  outline: 2px solid var(--l-accent);
-  outline-offset: 2px;
-}
-.l-faq-icon {
-  flex: none;
-  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.l-faq details[open] .l-faq-icon {
-  transform: rotate(45deg);
-  border-color: color-mix(in srgb, var(--l-hot-2) 60%, transparent);
-  color: var(--l-accent);
-}
-.l-faq details[open] > div { animation: fade-up 260ms cubic-bezier(0.22, 1, 0.36, 1) both; }
-
-/* ---------- footer ---------- */
-
-.l-footlink {
-  border-radius: 4px;
-  font-size: 14px;
+  border: 1px solid var(--color-line);
+  border-radius: 9999px;
+  padding: 0.1rem 0.6rem;
+  font-size: 12px;
   font-weight: 600;
   color: var(--color-ink-soft);
 }
-.l-footlink:hover { color: var(--l-accent); }
-.l-footlink:focus-visible {
-  outline: 2px solid var(--l-accent);
-  outline-offset: 3px;
-}
 
-@media (prefers-reduced-motion: reduce) {
-  html:has(.landing) { scroll-behavior: auto; }
-  .l-spot { animation: none; }
-  .l-stage-frame,
-  .l-stage:hover .l-stage-frame { transition: none; }
-  .l-cta:hover { transform: none; }
-}
+/* ---------- agent demo ---------- */
 
-/* ---------- scroll motion ---------- */
-
-/* Reveals: anything with data-reveal fades and rises in the first time it
-   scrolls into view (motion.ts flips data-shown). --i staggers siblings that
-   arrive together. The individual translate property, not transform, so an
-   element's own transform is left alone. */
-[data-reveal] {
-  opacity: 0;
-  translate: 0 26px;
-  filter: blur(6px);
-  transition:
-    opacity 800ms cubic-bezier(0.22, 1, 0.36, 1),
-    translate 800ms cubic-bezier(0.22, 1, 0.36, 1),
-    filter 700ms cubic-bezier(0.22, 1, 0.36, 1);
-  transition-delay: calc(var(--i, 0) * 90ms);
-}
-/* Rests at filter none, not blur(0), so a revealed block is not left as a
-   containing block for anything fixed or sticky inside it. */
-[data-reveal][data-shown="true"] {
-  opacity: 1;
-  translate: 0 0;
-  filter: none;
-}
-
-/* Hero parallax. Hero.tsx writes --hero-p, 0 at the top of the page and 1
-   once the hero has scrolled away; each layer moves at its own rate. Unset
-   (reduced motion) means 0, the resting layout. */
-.l-night .l-spot { transform: translate3d(0, calc(var(--hero-p, 0) * 160px), 0); }
-.l-night .l-floor { translate: 0 calc(var(--hero-p, 0) * 90px); }
-.l-bowl {
-  transform: translate3d(0, calc(var(--hero-p, 0) * -40px), 0) scale(calc(1 + var(--hero-p, 0) * 0.08));
-  will-change: transform;
-}
-.l-stage-owl {
-  translate: 0 calc(var(--hero-p, 0) * -120px);
-  will-change: translate;
-}
-.l-hero-copy {
-  translate: 0 calc(var(--hero-p, 0) * 70px);
-  opacity: calc(1 - var(--hero-p, 0) * 0.6);
-  will-change: translate, opacity;
-}
-
-/* The round story on wide screens: a rail that fills as the rounds scroll
-   past, a dot per round, and a stage that holds still beside them. */
-.l-rail {
-  position: absolute;
-  left: 11px;
-  top: 0;
-  bottom: 0;
-  width: 2px;
-  border-radius: 2px;
-  background: linear-gradient(180deg, transparent, rgb(var(--l-glass) / 0.12) 4%, rgb(var(--l-glass) / 0.12) 96%, transparent);
-}
-.l-rail-fill {
-  position: absolute;
-  inset: 0;
-  border-radius: 2px;
-  background: linear-gradient(180deg, var(--l-hot-1), var(--l-hot-2) 50%, var(--l-hot-3));
-  box-shadow: 0 0 10px 0 var(--l-glow);
-  transform: scaleY(var(--rail, 0));
-  transform-origin: top;
-  will-change: transform;
-}
-/* The head of the light: a box as tall as the rail, moved down by the same
-   fraction the fill has grown, with a glowing bead at its top. */
-.l-rail-head {
-  position: absolute;
-  left: 12px;
-  top: 0;
-  bottom: 0;
-  width: 0;
-  pointer-events: none;
-  transform: translateY(calc(var(--rail, 0) * 100%));
-  will-change: transform;
-}
-.l-rail-head::before {
-  content: "";
-  position: absolute;
-  left: -5px;
-  top: -5px;
-  height: 10px;
-  width: 10px;
-  border-radius: 9999px;
-  background: var(--l-card-solid);
-  box-shadow: 0 0 0 2px var(--l-hot-2), 0 0 16px 4px var(--l-glow);
-}
-
-/* Each round is a card. The one crossing the middle of the screen is lit
-   (glass fill and a turning edge of light); the rest stay readable, a step
-   back, with no card around them. */
-.l-step {
-  display: flex;
-  min-height: 46vh;
-  flex-direction: column;
-  justify-content: center;
-  padding: 1.25rem 0;
-}
-.l-step-body {
-  position: relative;
-  padding: 1.6rem 1.75rem 1.75rem;
-  opacity: 0.62;
-  transition: opacity 450ms ease, background-color 450ms ease, box-shadow 450ms ease;
-}
-.l-step .l-step-body.l-card:not(:hover) { background-color: transparent; box-shadow: none; }
-.l-step .l-step-body.l-card::before { opacity: 0; transition: opacity 450ms ease; }
-.l-step[data-active="true"] .l-step-body { opacity: 1; --l-lit: 1; }
-.l-step[data-active="true"] .l-step-body.l-card {
-  background-color: var(--l-card);
-  box-shadow: var(--l-card-shadow), 0 0 70px -30px var(--l-glow);
-}
-.l-step[data-active="true"] .l-step-body.l-card::before { opacity: 1; }
-.l-step:focus-within .l-step-body { opacity: 1; }
-
-.l-step-dot {
-  position: absolute;
-  left: -42px;
-  top: 1.85rem;
-  height: 12px;
-  width: 12px;
-  border-radius: 9999px;
-  border: 2px solid rgb(var(--l-glass) / 0.24);
-  background: var(--color-surface);
-  transition: background-color 300ms ease, border-color 300ms ease, box-shadow 300ms ease;
-}
-.l-step[data-passed="true"] .l-step-dot {
-  border-color: var(--l-hot-2);
-  background: var(--l-hot-2);
-}
-.l-step[data-active="true"] .l-step-dot {
-  box-shadow: 0 0 0 5px color-mix(in srgb, var(--l-hot-2) 22%, transparent), 0 0 14px 2px var(--l-glow);
-}
-
-.l-stage-sticky {
-  position: sticky;
-  /* Centred in the viewport: the stage (owl, frame and jump index) is about
-     38rem tall. */
-  top: max(4.5rem, calc(50vh - 19rem));
-}
-
-/* Pause and play on a frame of clips. */
-.l-play {
-  position: absolute;
-  right: 12px;
-  bottom: 12px;
-  z-index: 3;
-  display: grid;
-  place-items: center;
-  height: 34px;
-  width: 34px;
-  border-radius: 9999px;
-  background: color-mix(in srgb, var(--color-night) 82%, transparent);
-  color: var(--color-night-ink);
-  box-shadow: 0 6px 16px -6px rgb(0 0 0 / 0.5);
-  opacity: 0.85;
-  transition: opacity 150ms ease, transform 150ms ease;
-}
-.l-play:hover { opacity: 1; }
-.l-play:active { transform: scale(0.94); }
-.l-play:focus-visible {
-  outline: 2px solid var(--l-accent);
-  outline-offset: 2px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  [data-reveal] {
-    opacity: 1;
-    translate: none;
-    transition: none;
-  }
-  .l-step-body { transition: none; }
-}
-
-/* Three owls on one rope would bob in step and look wound up. Offset them. */
-.l-steps > li:nth-child(2) .owl { animation-delay: -1.2s; }
-.l-steps > li:nth-child(3) .owl { animation-delay: -2.4s; }
-
-/* The bowl's step lines as a texture: concentric ellipses in the line
-   colour, fading out from the middle. Behind the FAQ heading and the footer,
-   so the paper sections keep a trace of the arena. */
-.l-rings {
-  position: absolute;
-  height: 300px;
-  width: 760px;
-  pointer-events: none;
-  background: repeating-radial-gradient(closest-side, transparent 0 34px, var(--color-line-strong) 34px 35px);
-  -webkit-mask-image: radial-gradient(closest-side, #000 20%, transparent 100%);
-  mask-image: radial-gradient(closest-side, #000 20%, transparent 100%);
-  opacity: 0.7;
-}
-
-/* ---------- company marquee ---------- */
-
-/* Two copies of the chip list side by side; each slides left by its own width
-   plus the gap, so the second copy lands exactly where the first began. */
-.l-marquee {
-  --marquee-gap: 10px;
-  display: flex;
-  gap: var(--marquee-gap);
-  overflow: hidden;
-  mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
-}
-.l-marquee-track {
-  display: flex;
-  flex-shrink: 0;
-  gap: var(--marquee-gap);
-  min-width: 100%;
-  padding: 3px 0;
-  animation: l-marquee var(--marquee-s, 48s) linear infinite;
-}
-.l-marquee[data-reverse] .l-marquee-track { animation-direction: reverse; }
-.l-marquee:hover .l-marquee-track,
-.l-marquee:focus-within .l-marquee-track { animation-play-state: paused; }
-
-@keyframes l-marquee {
-  to { transform: translateX(calc(-100% - var(--marquee-gap))); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .l-marquee { mask-image: none; -webkit-mask-image: none; padding: 0 24px; }
-  .l-marquee-track { animation: none; flex-wrap: wrap; min-width: 0; flex-shrink: 1; }
-  .l-marquee-track[aria-hidden='true'] { display: none; }
-}
-
-/* ---------- more motion ---------- */
-
-/* Everything below is transform and opacity (plus one SVG stroke draw), and
-   all of it is switched off in the reduced motion block at the end. */
-
-.l-word { display: inline-block; }
-
-/* The hero headline rises in word by word on load, and its last words keep
-   a slow colour flow running through them. */
-.l-hero-title .l-word {
-  animation: l-word-rise 760ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: calc(140ms + var(--w, 0) * 75ms);
-}
-.l-hero-title .l-mark .l-word {
-  animation:
-    l-word-rise 760ms cubic-bezier(0.22, 1, 0.36, 1) both,
-    l-mark-sheen 9s cubic-bezier(0.45, 0, 0.25, 1) infinite;
-  animation-delay: calc(140ms + var(--w, 0) * 75ms), calc(1.6s + var(--w, 0) * 0.12s);
-}
-
-@keyframes l-word-rise {
-  from { opacity: 0; transform: translateY(0.45em) rotate(2deg); }
-}
-
-/* Section headings: the same rise, on reveal, after their eyebrow slides in. */
-[data-reveal] .l-word {
-  opacity: 0;
-  translate: 0 0.5em;
-  transition:
-    opacity 600ms ease,
-    translate 700ms cubic-bezier(0.22, 1, 0.36, 1);
-  transition-delay: calc(var(--i, 0) * 80ms + 140ms + var(--w, 0) * 60ms);
-}
-[data-reveal][data-shown="true"] .l-word {
-  opacity: 1;
-  translate: 0 0;
-}
-[data-reveal] .l-eyebrow {
-  opacity: 0;
-  translate: -14px 0;
-  transition:
-    opacity 500ms ease,
-    translate 600ms cubic-bezier(0.22, 1, 0.36, 1);
-  transition-delay: calc(var(--i, 0) * 80ms);
-}
-[data-reveal][data-shown="true"] .l-eyebrow {
-  opacity: 1;
-  translate: 0 0;
-}
-
-/* Stars over the arena: each one breathes on its own clock. */
-.l-sparks {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-}
-.l-spark {
-  position: absolute;
-  border-radius: 9999px;
-  background: color-mix(in srgb, var(--l-hot-2) 50%, rgb(var(--l-glass)));
-  box-shadow: 0 0 6px color-mix(in srgb, var(--l-hot-2) 70%, transparent);
-  opacity: 0.15;
-  animation: l-spark 4.8s ease-in-out infinite;
-}
-@keyframes l-spark {
-  0%, 100% { opacity: 0.12; transform: translateY(0) scale(0.8); }
-  50%      { opacity: 0.75; transform: translateY(-6px) scale(1.15); }
-}
-
-/* Two rings leave the arena floor and spread past the stands. */
-.l-bowl-pulse {
-  opacity: 0;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: l-bowl-pulse 7s cubic-bezier(0.3, 0.6, 0.4, 1) infinite;
-}
-.l-bowl-pulse-late { animation-delay: 3.5s; }
-@keyframes l-bowl-pulse {
-  0%   { opacity: 0; transform: scale(0.7); }
-  15%  { opacity: 0.5; }
-  100% { opacity: 0; transform: scale(1.85); }
-}
-
-/* The scoreboard's tiles flip down into place, one after another. */
-.l-scoreboard { perspective: 1000px; }
-[data-flip] {
-  opacity: 0;
-  transform: rotateX(-80deg);
-  transform-origin: 50% 0;
-  transition:
-    opacity 500ms ease,
-    transform 850ms cubic-bezier(0.22, 1, 0.36, 1);
-  transition-delay: calc(var(--i, 0) * 110ms);
-}
-[data-flip][data-shown="true"] {
-  opacity: 1;
-  transform: none;
-}
-
-/* The round in front: its dot on the rail sends out a ring, and a new clip
-   comes in with a small settle in scale as well as the fade. */
-.l-step[data-active="true"] .l-step-dot::after {
-  content: "";
-  position: absolute;
-  inset: -2px;
-  border-radius: inherit;
-  border: 2px solid var(--l-hot-2);
-  animation: l-dot-pulse 2.2s ease-out infinite;
-}
-@keyframes l-dot-pulse {
-  from { opacity: 0.7; transform: scale(1); }
-  to   { opacity: 0; transform: scale(2.6); }
-}
-.l-shot[data-state="active"] {
-  animation-name: l-shot-swap;
-  animation-duration: 480ms;
-}
-@keyframes l-shot-swap {
-  from { opacity: 0; transform: scale(1.04); }
-}
-.l-jump[aria-current="step"] { box-shadow: 0 0 16px -4px var(--l-glow); }
-
-/* How it works: each passing case pops in and its tick draws itself. */
-.l-pass {
-  --pd: calc(var(--i, 0) * 80ms + 650ms + var(--p, 0) * 280ms);
-  opacity: 0;
-  transform: translateX(-6px);
-}
-.l-pass:nth-child(3) { --p: 1; }
-[data-shown="true"] .l-pass { animation: l-pass-in 420ms cubic-bezier(0.22, 1, 0.36, 1) var(--pd) forwards; }
-@keyframes l-pass-in {
-  to { opacity: 1; transform: none; }
-}
-.l-tick path {
-  stroke-dasharray: 16;
-  stroke-dashoffset: 16;
-}
-[data-shown="true"] .l-tick path { animation: l-tick 380ms ease-out calc(var(--pd) + 160ms) forwards; }
-@keyframes l-tick {
-  to { stroke-dashoffset: 0; }
-}
-
-/* Mock interviews: a room in miniature, one bubble at a time on a loop. */
-.l-chat {
-  position: relative;
-  z-index: 3;
-  display: grid;
-  gap: 0.4rem;
-  max-width: 21rem;
-  margin-top: 0.85rem;
-}
-@media (min-width: 640px) {
-  .l-chat {
-    position: absolute;
-    left: -0.75rem;
-    bottom: -2.5rem;
-    margin: 0;
-  }
-}
-.l-bubble {
-  display: flex;
-  width: max-content;
-  max-width: 100%;
-  align-items: center;
-  gap: 0.5rem;
-  border: 1px solid rgb(var(--l-glass) / 0.14);
-  border-radius: 14px 14px 14px 4px;
-  background: color-mix(in srgb, var(--l-card-solid) 88%, transparent);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-  color: var(--color-night-ink);
-  padding: 0.45rem 0.8rem 0.45rem 0.45rem;
-  font-size: 13px;
-  line-height: 1.3;
-  box-shadow: 0 16px 30px -16px rgb(0 0 0 / 0.6);
-  opacity: 0;
-}
-.l-bubble-you {
-  margin-left: 1.75rem;
-  border-radius: 14px 14px 4px 14px;
-}
-.l-bubble-sys {
-  border-radius: 9999px;
-  padding: 0.35rem 0.75rem;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--color-night-muted);
-}
-.l-avatar {
-  display: grid;
-  height: 1.5rem;
-  width: 1.5rem;
-  flex: none;
-  place-items: center;
-  border-radius: 9999px;
-  font-size: 11px;
-  font-weight: 800;
-}
-.l-live {
-  height: 0.45rem;
-  width: 0.45rem;
-  flex: none;
-  border-radius: 9999px;
-  background: var(--l-hot-3);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--l-hot-3) 25%, transparent);
-}
-[data-shown="true"] .l-bubble {
-  animation: l-bubble 10s cubic-bezier(0.22, 1, 0.36, 1) calc(600ms + var(--b, 0) * 1.1s) infinite both;
-}
-@keyframes l-bubble {
-  0%        { opacity: 0; transform: translateY(10px) scale(0.96); }
-  6%, 78%   { opacity: 1; transform: none; }
-  88%, 100% { opacity: 0; transform: translateY(-4px); }
-}
-
-/* Pro: the plans are cards that turn a little toward the cursor (motion.ts
-   writes --tilt-x and --tilt-y), and the main buttons catch a passing glint. */
-.l-plan { padding: 1.5rem; }
-[data-tilt] {
-  transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
-  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.l-shine {
-  position: relative;
-  overflow: hidden;
-}
-.l-shine::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  border-radius: inherit;
-  background: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / 0.42) 50%, transparent 62%);
-  transform: translateX(-120%);
-  animation: l-shine 6s cubic-bezier(0.45, 0, 0.25, 1) 1.4s infinite;
-}
-@keyframes l-shine {
-  0%, 70%   { transform: translateX(-120%); }
-  92%, 100% { transform: translateX(120%); }
-}
-
-/* Buttons that lean toward the cursor (motion.ts magnet). */
-.l-magnet {
-  transition-property: background-color, border-color, color, box-shadow, transform, translate;
-}
-
-/* FAQ answers open and close with a height animation where the browser can
-   animate to auto; elsewhere they snap, as before. */
-@supports (interpolate-size: allow-keywords) {
-  .l-faq { interpolate-size: allow-keywords; }
-  .l-faq details::details-content {
-    block-size: 0;
-    overflow: hidden;
-    transition:
-      block-size 340ms cubic-bezier(0.22, 1, 0.36, 1),
-      content-visibility 340ms allow-discrete;
-  }
-  .l-faq details[open]::details-content { block-size: auto; }
-}
-
-/* The footer's step rings turn, very slowly. */
-footer .l-rings { animation: l-rings-turn 200s linear infinite; }
-@keyframes l-rings-turn {
-  to { transform: rotate(360deg); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .l-hero-title .l-word,
-  [data-reveal] .l-word,
-  [data-reveal] .l-eyebrow,
-  [data-flip],
-  .l-pass,
-  .l-bubble {
-    opacity: 1 !important;
-    transform: none !important;
-    translate: none !important;
-    animation: none !important;
-    transition: none !important;
-  }
-  .l-tick path {
-    stroke-dashoffset: 0;
-    animation: none !important;
-  }
-  .l-spark,
-  .l-shine::after,
-  footer .l-rings,
-  .l-step[data-active="true"] .l-step-dot::after {
-    animation: none !important;
-  }
-  .l-bowl-pulse,
-  .l-shine::after { display: none; }
-  [data-reveal] { filter: none !important; }
-  .l-mark .l-word { background-position: 100% 0; }
-  [data-tilt] { transform: none !important; }
-  .l-faq details::details-content { transition: none; }
-}
-
-/* ---------- stage lights ---------- */
-
-/* Registered so they can be animated and transitioned: the angle turns the
-   light around a card's edge, and --l-lit fades a card's light in and out. */
-@property --l-angle {
-  syntax: "<angle>";
-  inherits: false;
-  initial-value: 0deg;
-}
-@property --l-lit {
-  syntax: "<number>";
-  inherits: true;
-  initial-value: 0;
-}
-
-/* The aurora: three soft blooms fixed behind the whole page, drifting on
-   long, out of step clocks. Radial gradients moved by transform only, so the
-   drift costs the compositor and never a repaint. The grain over them keeps
-   the dark gradients from banding. */
-.l-aurora {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  overflow: hidden;
-  pointer-events: none;
-}
-.l-aurora > span {
-  position: absolute;
-  border-radius: 9999px;
-  will-change: transform;
-}
-.l-aurora > span:nth-child(1) {
-  left: -20vmax;
-  top: -32vmax;
-  height: 72vmax;
-  width: 72vmax;
-  background: radial-gradient(closest-side, var(--l-aurora-1), transparent);
-  animation: l-drift-a 34s ease-in-out infinite alternate;
-}
-.l-aurora > span:nth-child(2) {
-  right: -24vmax;
-  top: 8vh;
-  height: 62vmax;
-  width: 62vmax;
-  background: radial-gradient(closest-side, var(--l-aurora-2), transparent);
-  animation: l-drift-b 41s ease-in-out infinite alternate;
-}
-.l-aurora > span:nth-child(3) {
-  left: 18vw;
-  bottom: -40vmax;
-  height: 66vmax;
-  width: 66vmax;
-  background: radial-gradient(closest-side, var(--l-aurora-3), transparent);
-  animation: l-drift-c 47s ease-in-out infinite alternate;
-}
-@keyframes l-drift-a { to { transform: translate3d(16vw, 12vh, 0) scale(1.14); } }
-@keyframes l-drift-b { to { transform: translate3d(-14vw, 20vh, 0) scale(0.88); } }
-@keyframes l-drift-c { to { transform: translate3d(-12vw, -16vh, 0) scale(1.1); } }
-
-.l-aurora::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  opacity: var(--l-grain-opacity);
-  mix-blend-mode: var(--l-grain-blend);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 180px 180px;
-}
-
-/* ---------- glass cards ---------- */
-
-/* A card of glass on the aurora. Two hairlines sit on its edge: a still one
-   (light catching the top left), and a band of aurora light that turns
-   round the edge while the card is lit (hover, focus, the round in front).
-   Inside, a soft light follows the pointer; the page writes --gx and --gy
-   (motion.ts, cardLight). Both rings are masks of a 1px padding box, so they
-   never cover the content. */
-.l-card {
-  position: relative;
-  border-radius: var(--l-radius, 20px);
-  background-color: var(--l-card);
-  background-image: radial-gradient(24rem circle at var(--gx, 50%) var(--gy, -30%), color-mix(in srgb, var(--l-follow) calc(var(--l-lit) * 100%), transparent), transparent 70%);
-  box-shadow: var(--l-card-shadow);
-  transition:
-    --l-lit 420ms ease,
-    box-shadow 320ms ease,
-    transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.l-card[data-reveal] {
-  transition:
-    opacity 800ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i, 0) * 90ms),
-    translate 800ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i, 0) * 90ms),
-    filter 700ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i, 0) * 90ms),
-    --l-lit 420ms ease,
-    box-shadow 320ms ease,
-    transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.l-card::before,
-.l-card::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  border-radius: inherit;
-  padding: 1px;
-  pointer-events: none;
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-}
-.l-card::before {
-  background: linear-gradient(160deg, rgb(var(--l-glass) / 0.22), rgb(var(--l-glass) / 0.07) 32%, rgb(var(--l-glass) / 0.05) 68%, rgb(var(--l-glass) / 0.14));
-}
-.l-card::after {
-  background: conic-gradient(
-    from var(--l-angle),
-    transparent 0deg,
-    var(--l-hot-1) 70deg,
-    var(--l-hot-2) 130deg,
-    var(--l-hot-3) 190deg,
-    transparent 260deg,
-    transparent 360deg
-  );
-  opacity: var(--l-lit);
-}
-.l-card:hover,
-.l-card:focus-within { --l-lit: 1; }
-.l-card:hover::after,
-.l-card:focus-within::after,
-.l-card[data-live]::after,
-.l-step[data-active="true"] .l-card::after,
-.l-faq > details[open]::after { animation: l-turn 7s linear infinite; }
-@keyframes l-turn {
-  to { --l-angle: 360deg; }
-}
-.l-lift:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--l-card-shadow), 0 30px 70px -36px var(--l-glow);
-}
-
-/* ---------- hero ---------- */
-
-/* The live chip over the headline. */
-.l-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  max-width: 100%;
-  border: 1px solid rgb(var(--l-glass) / 0.14);
-  border-radius: 9999px;
-  background: rgb(var(--l-glass) / 0.05);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-  padding: 0.4rem 0.9rem 0.4rem 0.7rem;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 0 30px -14px var(--l-glow);
-  color: var(--color-ink-soft);
-}
-@media (max-width: 639px) {
-  .l-chip { font-size: 10px; letter-spacing: 0.1em; }
-}
-.l-pulse {
-  position: relative;
-  height: 7px;
-  width: 7px;
-  flex: none;
-  border-radius: 9999px;
-  background: var(--l-hot-3);
-  box-shadow: 0 0 10px 1px color-mix(in srgb, var(--l-hot-3) 70%, transparent);
-}
-.l-pulse::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  border: 1.5px solid var(--l-hot-3);
-  animation: l-dot-pulse 2.4s ease-out infinite;
-}
-
-/* Two ribbons of aurora across the top of the hero, blurred into light and
-   swaying slowly. Faded out before the middle of the hero. */
-.l-veil {
-  position: absolute;
-  inset: -12% -10% auto;
-  z-index: -1;
-  height: 82%;
-  pointer-events: none;
-  -webkit-mask-image: linear-gradient(180deg, #000 35%, transparent);
-  mask-image: linear-gradient(180deg, #000 35%, transparent);
-}
-.l-veil > span {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(54px);
-  opacity: var(--l-veil-o, 0.3);
-  will-change: transform;
-}
-.l-veil > span:nth-child(1) {
-  left: 24%;
-  top: 8%;
-  height: 34%;
-  width: 82%;
-  background: linear-gradient(90deg, transparent, var(--l-hot-1) 28%, var(--l-hot-2) 62%, transparent);
-  animation: l-veil-a 19s ease-in-out infinite alternate;
-}
-.l-veil > span:nth-child(2) {
-  left: 36%;
-  top: 30%;
-  height: 28%;
-  width: 70%;
-  background: linear-gradient(90deg, transparent, var(--l-hot-2) 30%, var(--l-hot-3) 70%, transparent);
-  animation: l-veil-b 23s ease-in-out infinite alternate;
-}
-@keyframes l-veil-a {
-  from { transform: translate3d(-6%, 0, 0) rotate(-10deg) scaleY(0.8); }
-  to   { transform: translate3d(5%, 8%, 0) rotate(-6deg) scaleY(1.15); }
-}
-@keyframes l-veil-b {
-  from { transform: translate3d(6%, 4%, 0) rotate(-3deg) scaleY(1.1); }
-  to   { transform: translate3d(-6%, -4%, 0) rotate(-7deg) scaleY(0.85); }
-}
-
-/* The cursor's own light: one soft disc that the pointer carries across the
-   hero (Hero.tsx writes --mx and --my). Moved by transform, never repainted. */
-.l-cursor {
-  position: absolute;
-  left: 0;
-  top: 0;
-  z-index: -1;
-  height: 46rem;
-  width: 46rem;
-  margin: -23rem 0 0 -23rem;
-  border-radius: 9999px;
-  pointer-events: none;
-  background: radial-gradient(closest-side, var(--l-cursor), transparent);
-  opacity: 0;
-  transform: translate3d(var(--mx, 0px), var(--my, 0px), 0);
-  transition: opacity 600ms ease;
-  will-change: transform;
-}
-[data-lit="true"] > .l-cursor { opacity: 1; }
-
-/* The light ring behind the stage: a disc of aurora colours, blurred into a
-   halo and squashed into an ellipse. The disc turns inside the squash, so the
-   colours swirl while the halo keeps its shape. */
-.l-halo {
-  position: absolute;
-  left: 52%;
-  top: 44%;
-  z-index: 0;
-  width: 96%;
-  aspect-ratio: 1;
-  translate: -50% -50%;
-  scale: 1 0.62;
-  border-radius: 9999px;
-  pointer-events: none;
-  background: conic-gradient(var(--l-hot-1), var(--l-hot-2), var(--l-hot-3), var(--l-hot-2), var(--l-hot-1));
-  filter: blur(72px);
-  opacity: var(--l-halo-o, 0.34);
-  animation: l-halo-turn 26s linear infinite;
-  will-change: transform;
-}
-@keyframes l-halo-turn {
-  to { transform: rotate(360deg); }
-}
-
-/* The capture stands on a glass floor: a faint reflection under it. */
-@media (min-width: 1024px) {
-  .l-stage .l-stage-frame {
-    -webkit-box-reflect: below 14px linear-gradient(transparent 80%, rgb(0 0 0 / 0.1));
-  }
-}
-
-/* ---------- framed captures ---------- */
-
-/* Every capture in a section sits in the same lit case as the hero's. */
-.l-frame.l-frame-lit {
-  border-color: transparent;
-  background:
-    linear-gradient(var(--color-night-raised), var(--color-night-raised)) padding-box,
-    linear-gradient(140deg, color-mix(in srgb, var(--l-hot-1) 60%, transparent), rgb(var(--l-glass) / 0.12) 30%, rgb(var(--l-glass) / 0.08) 62%, color-mix(in srgb, var(--l-hot-3) 55%, transparent)) border-box;
-  box-shadow:
-    0 40px 90px -44px rgb(0 0 0 / 0.55),
-    0 0 80px -26px var(--l-glow);
-}
-
-/* A step number in a ring of light. */
-.l-badge-num {
-  display: grid;
-  height: 2rem;
-  width: 2rem;
-  flex: none;
-  place-items: center;
-  border: 1px solid transparent;
-  border-radius: 9999px;
-  background:
-    linear-gradient(var(--l-card-solid), var(--l-card-solid)) padding-box,
-    linear-gradient(135deg, var(--l-hot-1), var(--l-hot-2), var(--l-hot-3)) border-box;
-  box-shadow: 0 0 18px -6px var(--l-glow);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--l-accent);
-}
-
-/* ---------- how it works ---------- */
-
-/* The step's number as a big outlined numeral in the card's corner. It lights
-   up with the card. */
-.l-numeral {
-  position: absolute;
-  right: 1.25rem;
-  top: 0.5rem;
-  font-family: var(--font-display);
-  font-size: clamp(76px, 8vw, 124px);
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.06em;
-  color: transparent;
-  -webkit-text-stroke: 1.25px rgb(var(--l-glass) / 0.16);
-  pointer-events: none;
-  user-select: none;
-  transition: -webkit-text-stroke-color 400ms ease;
-}
-.l-card:hover .l-numeral { -webkit-text-stroke-color: color-mix(in srgb, var(--l-hot-2) 75%, transparent); }
-
-/* ---------- companies ---------- */
-
-.l-co {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  white-space: nowrap;
-  border: 1px solid rgb(var(--l-glass) / 0.13);
-  border-radius: 9999px;
-  background: rgb(var(--l-glass) / 0.05);
-  padding: 0.375rem 1rem 0.375rem 0.375rem;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--color-ink);
-  transition: border-color 180ms ease, color 180ms ease, box-shadow 220ms ease, background-color 180ms ease;
-}
-.l-co:hover {
-  border-color: color-mix(in srgb, var(--l-hot-2) 60%, transparent);
-  background: var(--l-accent-soft);
-  color: var(--l-accent);
-  box-shadow: 0 0 22px -6px var(--l-glow);
-}
-.l-co:focus-visible {
-  outline: 2px solid var(--l-accent);
-  outline-offset: 2px;
-}
-.l-marquee {
-  mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
-}
-
-/* ---------- pricing ---------- */
-
-/* VIP is the hero of the band: a gold and aurora edge that turns on its own,
-   a gold glow under it and a gold ribbon. Gold appears nowhere else on the
-   page. */
-.l-vip {
-  --l-radius: 26px;
-  background-color: color-mix(in srgb, var(--l-card-solid) 82%, transparent);
-  box-shadow: var(--l-card-shadow), 0 0 100px -34px var(--vip-glow);
-}
-.l-vip::after {
-  padding: 1.5px;
-  background: conic-gradient(
-    from var(--l-angle),
-    var(--vip-spark),
-    var(--l-hot-2) 22%,
-    transparent 38%,
-    transparent 58%,
-    var(--l-hot-3) 74%,
-    var(--vip-spark)
-  );
-  opacity: 1;
-  animation: l-turn 9s linear infinite;
-}
-.l-ribbon {
-  position: absolute;
-  top: -0.8rem;
-  left: 1.5rem;
-  z-index: 2;
-  border-radius: 9999px;
-  background: linear-gradient(135deg, #ffe48f, #ffbe3d 55%, #ffae1a);
-  padding: 0.3rem 0.75rem;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: #4a2c00;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6), 0 8px 22px -8px var(--vip-glow);
-}
-.l-price {
-  font-family: var(--font-display);
-  font-size: clamp(48px, 6vw, 64px);
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.045em;
-  background-image: linear-gradient(180deg, var(--vip-text-from), var(--vip-text-to));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  padding-bottom: 0.06em;
-}
-.l-check-vip {
-  background: linear-gradient(135deg, #ffe48f, #ffae1a);
-  color: #4a2c00;
-}
-
-/* ---------- the last call ---------- */
-
-/* One more stage before the footer: a lit panel with the spotlight, the
-   arena floor and the owl, and the main call to action. */
-.l-finale {
-  --l-radius: 32px;
-  overflow: hidden;
-  isolation: isolate;
-  text-align: center;
-}
-.l-finale .l-spot { top: -10rem; }
-.l-finale .l-floor { height: 55%; }
-.l-finale-glow {
-  position: absolute;
-  left: 50%;
-  bottom: -40%;
-  z-index: -1;
-  height: 80%;
-  width: 90%;
-  translate: -50% 0;
-  border-radius: 9999px;
-  pointer-events: none;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--l-hot-2) 34%, transparent), transparent);
-}
-
-/* ---------- footer ---------- */
-
-.l-foot { position: relative; }
-.l-foot::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgb(var(--l-glass) / 0.16) 20%, color-mix(in srgb, var(--l-hot-2) 45%, transparent) 50%, rgb(var(--l-glass) / 0.16) 80%, transparent);
-}
-
-/* The owls on the landing cast a little violet light, not only a shadow. */
-.landing .owl { filter: drop-shadow(0 3px 5px var(--owl-shadow)) drop-shadow(0 0 22px color-mix(in srgb, var(--l-hot-2) 22%, transparent)); }
-
-@media (prefers-reduced-motion: reduce) {
-  .l-aurora > span,
-  .l-veil > span,
-  .l-halo,
-  .l-pulse::after,
-  .l-card::after,
-  .l-vip::after {
-    animation: none !important;
-  }
-  .l-cursor { display: none; }
-  .l-lift:hover { transform: none; }
-}
-
-/* The two voices in the miniature room: the interviewer in the aurora's
-   cyan, you in the accent. */
-.l-avatar-them { background: linear-gradient(135deg, #a5f3fc, #67e8f9); color: #0a0812; }
-.l-avatar-you { background: linear-gradient(135deg, var(--l-cta-1), var(--l-cta-3)); color: var(--color-on-amber); }
-
-/* ---------- agent demo (hero) ---------- */
-
-/* An AI round in motion inside the hero frame: a log that fills from the top
-   and, once it overflows, follows the newest line like a terminal, older
+/* An assessment in motion inside the showcase frame: a log that fills from the
+   top and, once it overflows, follows the newest line like a terminal, older
    lines fading out under the top edge. */
 .l-agent {
   position: absolute;
@@ -2078,27 +623,25 @@ footer .l-rings { animation: l-rings-turn 200s linear infinite; }
   display: flex;
   flex-direction: column;
   gap: 0.7rem;
-  padding: 0.85rem 0.95rem 0.95rem;
+  padding: 0.9rem 1rem 1rem;
   font-size: 12.5px;
   line-height: 1.5;
-  color: var(--color-night-ink);
-  background:
-    radial-gradient(70% 60% at 100% 0%, color-mix(in srgb, var(--l-hot-2) 10%, transparent), transparent 70%),
-    var(--color-night-raised);
+  color: var(--color-ink);
+  background: var(--l-card);
 }
 .l-agent-bar { display: flex; align-items: center; gap: 0.4rem; }
 .l-agent-chip {
+  border: 1px solid var(--color-line-strong);
   border-radius: 9999px;
-  border: 1px solid rgb(var(--l-glass) / 0.14);
   padding: 0.1rem 0.55rem;
   font-family: var(--font-mono);
   font-size: 10.5px;
-  color: var(--color-night-muted);
+  color: var(--color-muted);
 }
 .l-agent-chip-on {
-  border-color: color-mix(in srgb, var(--l-hot-2) 55%, transparent);
-  color: var(--l-accent);
+  border-color: var(--l-accent);
   background: var(--l-accent-soft);
+  color: var(--l-accent);
 }
 .l-agent-log {
   flex: 1;
@@ -2124,10 +667,10 @@ footer .l-rings { animation: l-rings-turn 200s linear infinite; }
   margin-right: 0.5rem;
   font-family: var(--font-mono);
   font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  font-weight: 600;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--color-night-muted);
+  color: var(--color-muted);
 }
 .l-agent-you,
 .l-agent-think {
@@ -2138,17 +681,15 @@ footer .l-rings { animation: l-rings-turn 200s linear infinite; }
   align-self: flex-end;
   max-width: 88%;
   background: var(--l-accent-soft);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--l-hot-2) 30%, transparent);
 }
 .l-agent-think {
   max-width: 94%;
-  background: rgb(var(--l-glass) / 0.05);
-  box-shadow: inset 0 0 0 1px rgb(var(--l-glass) / 0.1);
+  background: var(--color-surface-alt);
 }
 .l-agent-think code,
 .l-owl-bot code {
   border-radius: 4px;
-  background: rgb(var(--l-glass) / 0.08);
+  background: color-mix(in srgb, var(--color-ink) 8%, transparent);
   padding: 0 0.25rem;
   font-family: var(--font-mono);
   font-size: 0.92em;
@@ -2162,19 +703,18 @@ footer .l-rings { animation: l-rings-turn 200s linear infinite; }
   font-family: var(--font-mono);
   font-size: 11.5px;
 }
-.l-agent-fn { font-weight: 700; color: var(--l-hot-1); }
-.l-agent-arg { color: var(--color-night-ink); }
-.l-agent-note { color: var(--color-night-muted); }
+.l-agent-fn { font-weight: 600; color: var(--l-accent); }
+.l-agent-arg { color: var(--color-ink); }
+.l-agent-note { color: var(--color-muted); }
 .l-agent-note::before { content: "// "; }
-.l-agent-pass { font-weight: 700; color: var(--color-grade-pass); }
+.l-agent-pass { font-weight: 600; color: var(--color-grade-pass); }
 .l-agent-pass::before { content: "\2713  "; }
 .l-agent-diff {
   display: grid;
   gap: 0.15rem;
+  border: 1px solid var(--color-line);
   border-radius: 0.75rem;
-  border: 1px solid rgb(var(--l-glass) / 0.1);
   padding: 0.5rem 0.6rem;
-  background: rgb(var(--l-glass) / 0.03);
 }
 .l-agent-diff-head { margin-bottom: 0.25rem; }
 .l-agent-minus,
@@ -2188,17 +728,24 @@ footer .l-rings { animation: l-rings-turn 200s linear infinite; }
   font-family: var(--font-mono);
   font-size: 11px;
 }
-.l-agent-minus { background: color-mix(in srgb, var(--color-hard) 14%, transparent); color: color-mix(in srgb, var(--color-hard) 70%, var(--color-night-ink)); }
-.l-agent-plus { background: color-mix(in srgb, var(--color-grade-pass) 16%, transparent); color: color-mix(in srgb, var(--color-grade-pass) 65%, var(--color-night-ink)); }
-.l-agent-accept {
+.l-agent-minus { background: color-mix(in srgb, var(--color-grade-fail) 10%, transparent); color: var(--color-grade-fail); }
+.l-agent-plus { background: color-mix(in srgb, var(--color-grade-pass) 12%, transparent); color: var(--color-grade-pass); }
+.l-agent-accept,
+.l-agent-proposed {
   margin-left: auto;
   border-radius: 9999px;
   padding: 0.05rem 0.55rem;
   font-family: var(--font-mono);
   font-size: 10.5px;
-  font-weight: 700;
-  color: var(--color-on-amber);
-  background: linear-gradient(135deg, var(--l-cta-1), var(--l-cta-3));
+  font-weight: 600;
+}
+.l-agent-accept {
+  background: var(--l-accent);
+  color: var(--l-on-accent);
+}
+.l-agent-proposed {
+  box-shadow: inset 0 0 0 1px var(--l-accent);
+  color: var(--l-accent);
 }
 .l-agent-score {
   display: flex;
@@ -2207,68 +754,98 @@ footer .l-rings { animation: l-rings-turn 200s linear infinite; }
   gap: 0.45rem 0.9rem;
   border-radius: 0.75rem;
   padding: 0.5rem 0.7rem;
-  background: color-mix(in srgb, var(--color-grade-pass) 9%, transparent);
+  background: color-mix(in srgb, var(--color-grade-pass) 8%, transparent);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-grade-pass) 30%, transparent);
   font-size: 11.5px;
 }
-.l-agent-verdict { font-weight: 700; color: var(--color-grade-pass); }
-.l-agent-dim { display: inline-flex; align-items: center; gap: 0.35rem; color: var(--color-night-muted); }
+.l-agent-verdict { font-weight: 600; color: var(--color-grade-pass); }
+.l-agent-dim { display: inline-flex; align-items: center; gap: 0.35rem; color: var(--color-muted); }
 .l-agent-pips { display: inline-flex; gap: 3px; }
 .l-agent-pips > i {
   height: 7px;
   width: 7px;
   border-radius: 2px;
-  background: rgb(var(--l-glass) / 0.16);
+  background: var(--color-line-strong);
 }
 .l-agent-pips > i[data-on="true"] { background: var(--color-grade-pass); }
 .l-agent-working { padding-left: 0.2rem; }
 
-/* The demo's newest lines are at the bottom, so the owl perches on the top
-   right corner of the frame instead, over the empty end of the title bar. */
-.l-stage-owl.l-stage-owl-top {
-  left: auto;
-  bottom: auto;
-  right: -3%;
-  top: -13%;
+.l-caret {
+  display: inline-block;
+  height: 1em;
+  width: 0.45em;
+  margin-left: 2px;
+  vertical-align: -0.15em;
+  border-radius: 1px;
+  background: currentColor;
+  opacity: 0.75;
+  animation: l-caret 0.9s steps(1) infinite;
 }
+@keyframes l-caret { 50% { opacity: 0; } }
 
 @media (max-width: 639px) {
   .l-agent { font-size: 11.5px; padding: 0.7rem; }
   .l-agent-tool .l-agent-note { display: none; }
 }
 
-/* ---------- the AI round ---------- */
+/* ---------- prep assistant ---------- */
 
-.l-tool-chip {
-  border-radius: 6px;
-  border: 1px solid rgb(var(--l-glass) / 0.14);
-  padding: 0 0.4rem;
-  font-size: 11px;
+.l-online {
+  height: 7px;
+  width: 7px;
+  flex: none;
+  border-radius: 9999px;
+  background: var(--color-grade-pass);
+}
+.l-owl-you,
+.l-owl-bot {
+  max-width: 88%;
+  border-radius: 0.9rem;
+  padding: 0.5rem 0.75rem;
+}
+.l-owl-you {
+  justify-self: end;
+  border-bottom-right-radius: 0.3rem;
+  background: var(--l-accent);
+  color: var(--l-on-accent);
+}
+.l-owl-bot {
+  justify-self: start;
+  border-bottom-left-radius: 0.3rem;
+  background: var(--color-surface-alt);
   color: var(--color-ink-soft);
 }
-.l-snippet .l-agent-accept { margin-left: 0; }
-.l-round-card { color: inherit; text-decoration: none; }
-.l-round-card:focus-visible { outline: 2px solid var(--l-accent); outline-offset: 3px; }
 
-/* ---------- under the hood ---------- */
-
-/* A bento of small diagrams. Labels only; the drawing carries the meaning. */
-.l-hood-tile { padding: 1.35rem 1.4rem 1.5rem; }
-.l-hood-title {
-  margin-bottom: 1.1rem;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+/* A tick in a tinted disc, for a list of abilities, guards or plan items. */
+.l-check {
+  display: grid;
+  place-items: center;
+  flex: none;
+  height: 1.375rem;
+  width: 1.375rem;
+  margin-top: 0.1rem;
+  border-radius: 9999px;
+  background: var(--l-accent-soft);
   color: var(--l-accent);
+}
+
+/* ---------- our technology ---------- */
+
+/* A bento of small diagrams, drawn in ink on white tiles. */
+.l-hood-tile { padding: 1.5rem; }
+.l-hood-title {
+  margin-bottom: 1.15rem;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--color-ink);
 }
 .l-path-chip {
   display: inline-flex;
   align-items: center;
+  border: 1px solid var(--color-line);
   border-radius: 9999px;
-  border: 1px solid rgb(var(--l-glass) / 0.14);
-  background: rgb(var(--l-glass) / 0.05);
+  background: var(--color-surface-alt);
   padding: 0.15rem 0.6rem;
   font-family: var(--font-mono);
   font-size: 11.5px;
@@ -2276,8 +853,8 @@ footer .l-rings { animation: l-rings-turn 200s linear infinite; }
   color: var(--color-ink-soft);
 }
 
-/* Request path: three nodes and two wires, a request running out along the
-   top rail and the stream running back along the bottom one. */
+/* Request path: three nodes and two wires between each pair, the request on
+   one and the reply on the other, each with an arrowhead for its direction. */
 .l-path { display: grid; gap: 0; }
 @media (min-width: 900px) {
   .l-path {
@@ -2288,23 +865,19 @@ footer .l-rings { animation: l-rings-turn 200s linear infinite; }
 .l-path-node {
   display: flex;
   flex-direction: column;
-  border-radius: 14px;
-  border: 1px solid rgb(var(--l-glass) / 0.12);
-  background: rgb(var(--l-glass) / 0.04);
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
   padding: 1rem 1.1rem 1.1rem;
 }
 .l-path-tag {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 12.5px;
   color: var(--color-muted);
 }
 .l-path-name {
-  margin-top: 0.15rem;
+  margin-top: 0.1rem;
   font-family: var(--font-display);
-  font-size: 20px;
-  font-weight: 800;
+  font-size: 19px;
+  font-weight: 600;
   letter-spacing: -0.02em;
   color: var(--color-ink);
 }
@@ -2317,12 +890,10 @@ footer .l-rings { animation: l-rings-turn 200s linear infinite; }
 }
 .l-wire-rail {
   position: relative;
-  width: 2px;
+  width: 1px;
   height: 100%;
-  border-radius: 2px;
-  background: linear-gradient(180deg, var(--l-hot-1), var(--l-hot-2));
+  background: var(--color-muted);
 }
-.l-wire-rail[data-dir="back"] { background: linear-gradient(180deg, var(--l-hot-2), var(--l-hot-3)); }
 .l-wire-label {
   position: absolute;
   top: 50%;
@@ -2334,27 +905,16 @@ footer .l-rings { animation: l-rings-turn 200s linear infinite; }
 }
 .l-wire-rail[data-dir="out"] .l-wire-label { right: 0.6rem; }
 .l-wire-rail[data-dir="back"] .l-wire-label { left: 0.6rem; }
+/* Stacked: the request points down, the reply points up. */
 .l-wire-rail::after {
   content: "";
   position: absolute;
   left: 50%;
-  top: 0;
-  height: 8px;
-  width: 8px;
-  translate: -50% -50%;
-  border-radius: 9999px;
-  background: var(--l-hot-1);
-  box-shadow: 0 0 10px 2px color-mix(in srgb, var(--l-hot-1) 70%, transparent);
-  animation: l-wire-y 1.7s linear infinite;
+  translate: -50% 0;
+  border-inline: 4px solid transparent;
 }
-.l-wire-rail[data-dir="back"]::after {
-  background: var(--l-hot-3);
-  box-shadow: 0 0 10px 2px color-mix(in srgb, var(--l-hot-3) 70%, transparent);
-  animation-direction: reverse;
-  animation-delay: -0.6s;
-}
-@keyframes l-wire-y { from { top: 0%; } to { top: 100%; } }
-@keyframes l-wire-x { from { left: 0%; } to { left: 100%; } }
+.l-wire-rail[data-dir="out"]::after { bottom: 0; border-top: 6px solid var(--color-muted); }
+.l-wire-rail[data-dir="back"]::after { top: 0; border-bottom: 6px solid var(--color-muted); }
 
 @media (min-width: 900px) {
   .l-wire {
@@ -2362,31 +922,38 @@ footer .l-rings { animation: l-rings-turn 200s linear infinite; }
     justify-content: center;
     gap: 2.6rem;
     height: auto;
-    padding: 0 0.4rem;
+    padding: 0 0.5rem;
   }
-  .l-wire-rail { width: 100%; height: 2px; background: linear-gradient(90deg, var(--l-hot-1), var(--l-hot-2)); }
-  .l-wire-rail[data-dir="back"] { background: linear-gradient(90deg, var(--l-hot-2), var(--l-hot-3)); }
+  .l-wire-rail { width: 100%; height: 1px; }
   .l-wire-label { left: 50%; translate: -50% 0; top: auto; }
   .l-wire-rail[data-dir="out"] .l-wire-label { right: auto; bottom: 0.5rem; }
   .l-wire-rail[data-dir="back"] .l-wire-label { left: 50%; top: 0.5rem; }
-  .l-wire-rail::after { top: 50%; left: 0; animation-name: l-wire-x; }
+  /* Side by side: the request points right, the reply points left. */
+  .l-wire-rail::after {
+    left: auto;
+    top: 50%;
+    bottom: auto;
+    translate: 0 -50%;
+    border-inline: 0;
+    border-block: 4px solid transparent;
+  }
+  .l-wire-rail[data-dir="out"]::after { right: 0; border-top: 4px solid transparent; border-left: 6px solid var(--color-muted); }
+  .l-wire-rail[data-dir="back"]::after { left: 0; top: 50%; border-bottom: 4px solid transparent; border-right: 6px solid var(--color-muted); }
 }
 
-/* Agent loop: a ring with a lit packet running round it. */
+/* Agent loop: four nodes on a ring, read clockwise. */
 .l-loop { display: block; width: 100%; max-width: 400px; margin: 0 auto; overflow: visible; }
 .l-loop-ring {
   fill: none;
-  stroke: color-mix(in srgb, var(--l-hot-2) 55%, transparent);
-  stroke-width: 2;
-  stroke-dasharray: 3 6;
+  stroke: var(--color-line-strong);
+  stroke-width: 1.5;
 }
-.l-loop-arrow { fill: var(--l-hot-2); }
-.l-loop-dot { fill: var(--l-hot-1); filter: drop-shadow(0 0 6px var(--l-hot-1)); }
-.l-loop-node { fill: var(--l-card-solid); stroke: rgb(var(--l-glass) / 0.2); }
-.l-loop-label { font-family: var(--font-sans); font-size: 12.5px; font-weight: 700; fill: var(--color-ink); }
-.l-loop-sub { font-family: var(--font-mono); font-size: 9.5px; fill: var(--color-muted); }
-.l-loop-big { font-family: var(--font-display); font-size: 40px; font-weight: 800; letter-spacing: -0.04em; fill: var(--l-accent); }
-.l-loop-small { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; fill: var(--color-muted); }
+.l-loop-arrow { fill: var(--color-muted); }
+.l-loop-node { fill: var(--l-card); stroke: var(--color-line-strong); }
+.l-loop-label { font-family: var(--font-sans); font-size: 12.5px; font-weight: 600; fill: var(--color-ink); }
+.l-loop-sub { font-family: var(--font-sans); font-size: 10px; fill: var(--color-muted); }
+.l-loop-big { font-family: var(--font-display); font-size: 40px; font-weight: 600; letter-spacing: -0.04em; fill: var(--l-accent); }
+.l-loop-small { font-family: var(--font-sans); font-size: 11.5px; fill: var(--color-muted); }
 
 /* Routing: request kinds into their first model, with the fallback under it. */
 .l-route {
@@ -2399,31 +966,35 @@ footer .l-rings { animation: l-rings-turn 200s linear infinite; }
   align-items: center;
   column-gap: 0.6rem;
   row-gap: 0.15rem;
-  border-radius: 14px;
-  border: 1px solid rgb(var(--l-glass) / 0.12);
-  background: rgb(var(--l-glass) / 0.04);
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
   padding: 0.85rem 1rem;
+}
+/* On a phone the model column takes its own width, so a model name is never
+   broken across two lines. */
+@media (max-width: 639px) {
+  .l-route { grid-template-columns: minmax(0, 1fr) 1.75rem max-content; }
 }
 .l-route > :first-child { grid-area: kinds; }
 .l-route-arrow {
   grid-area: arrow;
   position: relative;
-  height: 2px;
-  background: linear-gradient(90deg, var(--l-hot-1), var(--l-hot-3));
+  height: 1px;
+  background: var(--color-muted);
 }
 .l-route-arrow::after {
   content: "";
   position: absolute;
-  right: -1px;
+  right: 0;
   top: 50%;
   translate: 0 -50%;
-  border-left: 7px solid var(--l-hot-3);
-  border-top: 5px solid transparent;
-  border-bottom: 5px solid transparent;
+  border-left: 6px solid var(--color-muted);
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
 }
-.l-route-model { grid-area: model; font-family: var(--font-mono); font-size: 13.5px; font-weight: 700; color: var(--l-accent); }
+.l-route-model { grid-area: model; font-family: var(--font-mono); font-size: 13.5px; font-weight: 600; color: var(--color-ink); }
 .l-route-fallback { grid-area: fallback; font-family: var(--font-mono); font-size: 12px; color: var(--color-ink-soft); }
-.l-route-effort { grid-area: effort; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-muted); }
+.l-route-effort { grid-area: effort; font-size: 12px; color: var(--color-muted); }
 
 /* Judge: evidence in, one JSON scorecard out. */
 .l-judge { display: grid; gap: 0.9rem; align-items: center; }
@@ -2443,101 +1014,354 @@ footer .l-rings { animation: l-rings-turn 200s linear infinite; }
   left: 50%;
   top: 0;
   bottom: 0;
-  width: 2px;
+  width: 1px;
   translate: -50% 0;
-  background: linear-gradient(180deg, var(--l-hot-1), var(--l-hot-3));
+  background: var(--color-muted);
 }
 @media (min-width: 640px) {
-  .l-judge-funnel::before { left: 0; right: 0; top: 50%; bottom: auto; width: auto; height: 2px; translate: 0 -50%; background: linear-gradient(90deg, var(--l-hot-1), var(--l-hot-3)); }
+  .l-judge-funnel::before { left: 0; right: 0; top: 50%; bottom: auto; width: auto; height: 1px; translate: 0 -50%; }
 }
 .l-judge-funnel > span {
   position: relative;
+  border: 1px solid var(--color-line-strong);
   border-radius: 9999px;
-  padding: 0.3rem 0.65rem;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
+  background: var(--l-card);
+  padding: 0.3rem 0.7rem;
+  font-size: 12px;
+  font-weight: 600;
   white-space: nowrap;
-  color: var(--color-on-amber);
-  background: linear-gradient(135deg, var(--l-cta-1), var(--l-cta-3));
-  box-shadow: 0 0 24px -6px var(--l-cta-glow);
+  color: var(--color-ink);
+}
+.l-judge-json,
+.l-evals {
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  background: var(--color-surface-alt);
+  font-family: var(--font-mono);
+  font-size: 12px;
 }
 .l-judge-json {
   overflow-x: auto;
-  border-radius: 12px;
-  border: 1px solid rgb(var(--l-glass) / 0.12);
-  background: rgb(var(--l-glass) / 0.04);
   padding: 0.8rem 1rem;
-  font-family: var(--font-mono);
-  font-size: 12px;
   line-height: 1.65;
   white-space: pre;
   color: var(--color-ink-soft);
 }
-.l-j-key { color: var(--l-hot-1); }
+.l-j-key { color: var(--color-ink); }
 .l-j-str { color: var(--l-accent); }
-.l-j-num { color: var(--color-grade-pass); font-weight: 700; }
+.l-j-num { color: var(--color-grade-pass); font-weight: 600; }
 
-/* Guardrails and the live eval run. */
-.l-guard-icon {
-  display: grid;
-  place-items: center;
-  height: 1.4rem;
-  width: 1.4rem;
-  flex: none;
-  border-radius: 9999px;
-  background: var(--l-accent-soft);
-  color: var(--l-accent);
-}
+/* The live eval run under the guardrails. */
 .l-evals {
   display: grid;
   gap: 0.3rem;
-  border-radius: 12px;
-  border: 1px solid rgb(var(--l-glass) / 0.12);
-  background: rgb(var(--l-glass) / 0.04);
   padding: 0.75rem 1rem;
-  font-family: var(--font-mono);
-  font-size: 12px;
 }
-.l-evals-cmd { font-weight: 700; color: var(--color-ink); }
+.l-evals-cmd { font-weight: 600; color: var(--color-ink); }
 .l-evals-row { display: flex; align-items: center; gap: 0.45rem; color: var(--color-grade-pass); }
 
-@media (prefers-reduced-motion: reduce) {
-  .l-wire-rail::after { display: none; }
+/* ---------- interview stages ---------- */
+
+/* The stages as tabs. Phones and tablets: a row of chips that scrolls
+   sideways over the panel. */
+.l-stage-tabs {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  margin-inline: -1.25rem;
+  padding: 0 1.25rem 0.25rem;
 }
-
-/* ---------- prep agent ---------- */
-
-.l-online {
-  position: relative;
-  height: 7px;
-  width: 7px;
+@media (min-width: 640px) {
+  .l-stage-tabs { margin-inline: -1.5rem; padding-inline: 1.5rem; }
+}
+.l-round-tab {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
   flex: none;
+  border: 1px solid var(--color-line-strong);
   border-radius: 9999px;
-  background: #22c55e;
-  box-shadow: 0 0 8px 1px rgb(34 197 94 / 0.55);
+  background: var(--l-card);
+  padding: 0.4rem 0.95rem 0.4rem 0.45rem;
+  text-align: left;
+  color: var(--color-ink);
+  transition: background-color 160ms ease, border-color 160ms ease;
 }
-.l-owl-you,
-.l-owl-bot {
-  max-width: 88%;
-  border-radius: 0.9rem;
-  padding: 0.5rem 0.75rem;
+.l-round-tab:hover { background: var(--color-surface-alt); }
+.l-round-tab[aria-selected="true"] {
+  border-color: var(--l-accent);
+  background: var(--l-accent-soft);
 }
-.l-owl-you {
-  justify-self: end;
-  border-bottom-right-radius: 0.3rem;
-  background: var(--color-brand);
-  color: var(--color-on-brand);
+.l-round-num {
+  display: grid;
+  place-items: center;
+  flex: none;
+  height: 1.75rem;
+  min-width: 2.1rem;
+  border-radius: 9999px;
+  background: var(--color-surface-alt);
+  padding: 0 0.45rem;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-muted);
+  transition: background-color 160ms ease, color 160ms ease;
 }
-.l-owl-bot {
-  justify-self: start;
-  border-bottom-left-radius: 0.3rem;
-  background: rgb(var(--l-glass) / 0.06);
-  box-shadow: inset 0 0 0 1px rgb(var(--l-glass) / 0.1);
+.l-round-tab[aria-selected="true"] .l-round-num {
+  background: var(--l-accent);
+  color: var(--l-on-accent);
+}
+.l-round-name {
+  white-space: nowrap;
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+/* Wide screens: the same tabs as a column of rows beside the panel, a
+   hairline between them, the chosen one on the tint. */
+@media (min-width: 1024px) {
+  .l-stage-tabs {
+    display: grid;
+    gap: 0;
+    overflow: visible;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--color-line);
+  }
+  .l-round-tab {
+    gap: 1rem;
+    border: 0;
+    border-bottom: 1px solid var(--color-line);
+    border-radius: 0;
+    background: transparent;
+    padding: 0.95rem 0.75rem;
+  }
+  .l-round-tab[aria-selected="true"] {
+    border-color: var(--color-line);
+    background: var(--l-accent-soft);
+  }
+  .l-round-name { font-size: 18px; letter-spacing: -0.01em; }
+}
+
+/* The captures stack: every one visited stays mounted underneath, and the
+   current one fades in on top, so a switch never flashes an empty frame. */
+.l-shot {
+  opacity: 0;
+  z-index: 0;
+}
+.l-shot[data-state="under"] { opacity: 1; z-index: 1; }
+.l-shot[data-state="active"] {
+  opacity: 1;
+  z-index: 2;
+  animation: l-fade-in 300ms ease both;
+}
+@keyframes l-fade-in {
+  from { opacity: 0; }
+}
+.l-round-copy { animation: l-fade-in 300ms ease both; }
+
+/* Pause and play on a frame of clips. */
+.l-play {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  height: 34px;
+  width: 34px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 9999px;
+  background: var(--l-card);
+  color: var(--color-ink);
+  transition: background-color 150ms ease;
+}
+.l-play:hover { background: var(--color-surface-alt); }
+
+/* ---------- mock interviews ---------- */
+
+/* A photograph with a capture floating over its lower corner. */
+.l-duo {
+  position: relative;
+  padding: 0 0 12% 0;
+}
+.l-duo-over {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 68%;
+}
+.l-duo-over .l-frame { box-shadow: var(--l-shadow-float); }
+@media (min-width: 640px) {
+  .l-duo { padding: 0 7% 13% 0; }
+  .l-duo-over { width: 62%; }
+}
+
+/* ---------- companies ---------- */
+
+.l-co {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+  border: 1px solid var(--color-line);
+  border-radius: 9999px;
+  background: var(--l-card);
+  padding: 0.375rem 1rem 0.375rem 0.375rem;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-ink);
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+.l-co:hover {
+  border-color: var(--color-line-strong);
+  background: var(--color-surface-alt);
+}
+.l-co-count {
+  font-size: 12.5px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-muted);
+}
+
+/* ---------- pricing ---------- */
+
+.l-plan { padding: 1.5rem; }
+@media (min-width: 640px) {
+  .l-plan { padding: 2rem; }
+}
+/* The paid plan: the same card with the accent as its edge. */
+.l-plan-featured {
+  position: relative;
+  border-color: var(--l-accent);
+  box-shadow: 0 0 0 1px var(--l-accent), var(--l-shadow);
+}
+.l-ribbon {
+  position: absolute;
+  top: -0.8rem;
+  left: 1.5rem;
+  border-radius: 9999px;
+  background: var(--l-accent);
+  padding: 0.25rem 0.8rem;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.2rem;
+  color: var(--l-on-accent);
+}
+@media (min-width: 640px) {
+  .l-ribbon { left: 2rem; }
+}
+.l-price {
+  font-family: var(--font-display);
+  font-size: clamp(56px, 6.4vw, 88px);
+  font-weight: 600;
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+  color: var(--color-ink);
+}
+
+/* ---------- faq ---------- */
+
+/* Rows between hairlines, not cards. */
+.l-faq { border-top: 1px solid var(--color-line); }
+.l-faq > details { border-bottom: 1px solid var(--color-line); }
+.l-faq summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  cursor: pointer;
+  list-style: none;
+  border-radius: 6px;
+  padding: 1.35rem 0;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+  color: var(--color-ink);
+  transition: color 160ms ease;
+}
+.l-faq summary::-webkit-details-marker { display: none; }
+.l-faq summary:hover { color: var(--l-accent); }
+.l-faq-icon {
+  flex: none;
+  color: var(--color-ink-soft);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), color 160ms ease;
+}
+.l-faq details[open] .l-faq-icon {
+  transform: rotate(45deg);
+  color: var(--l-accent);
+}
+.l-faq-answer {
+  max-width: 62ch;
+  padding: 0 3rem 1.6rem 0;
+  font-size: 16px;
+  line-height: 1.65;
   color: var(--color-ink-soft);
 }
 
-/* ---------- welcome chat ---------- */
+/* Answers open and close with a height animation where the browser can
+   animate to auto; elsewhere they snap. */
+@supports (interpolate-size: allow-keywords) {
+  .l-faq { interpolate-size: allow-keywords; }
+  .l-faq details::details-content {
+    block-size: 0;
+    overflow: hidden;
+    transition:
+      block-size 300ms cubic-bezier(0.22, 1, 0.36, 1),
+      content-visibility 300ms allow-discrete;
+  }
+  .l-faq details[open]::details-content { block-size: auto; }
+}
+
+/* ---------- footer ---------- */
+
+.l-foot { border-top: 1px solid var(--color-line); }
+.l-footlink {
+  border-radius: 4px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--color-ink);
+  transition: color 150ms ease;
+}
+.l-footlink:hover { color: var(--l-accent); }
+
+/* ---------- scroll reveal ---------- */
+
+/* Anything with data-reveal fades, rises 16px and settles from a hair small
+   the first time it scrolls into view (motion.ts flips data-shown). --i
+   staggers siblings that arrive together. The individual translate and scale
+   properties, not transform, so an element's own transform is left alone. */
+.landing [data-reveal] {
+  opacity: 0;
+  translate: 0 16px;
+  scale: 0.985;
+  transition:
+    opacity 600ms cubic-bezier(0.22, 1, 0.36, 1),
+    translate 600ms cubic-bezier(0.22, 1, 0.36, 1),
+    scale 600ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(var(--i, 0) * 80ms);
+}
+.landing [data-reveal][data-shown="true"] {
+  opacity: 1;
+  translate: 0 0;
+  scale: 1;
+}
+
+/* ---------- app components on this page ---------- */
+
+/* The Owl chat, its launcher and its prompt buttons are the app's (index.css).
+   On this page they lose their violet halo and their hover movement, so they
+   sit on the white ground like everything else. */
+.landing .coach-launcher,
+.landing .coach-launcher:hover {
+  border-color: var(--color-line-strong);
+  background: var(--l-card);
+  box-shadow: var(--l-shadow);
+  transform: none;
+}
+.landing .coach-panel { box-shadow: var(--l-shadow); }
+.landing .coach-head { background: var(--l-card); }
+.landing .coach-starter:hover { transform: none; }
 
 /* The hello from Owl, a speech bubble over the launcher. */
 .l-teaser {
@@ -2549,8 +1373,8 @@ footer .l-rings { animation: l-rings-turn 200s linear infinite; }
   transform-origin: bottom right;
   border: 1px solid var(--color-line);
   border-radius: 1rem 1rem 0.3rem 1rem;
-  background: var(--color-surface);
-  box-shadow: var(--shadow-float), 0 20px 50px -30px color-mix(in srgb, var(--color-brand) 60%, transparent);
+  background: var(--l-card);
+  box-shadow: var(--l-shadow);
 }
 @media (max-width: 640px) {
   .l-teaser { right: 1rem; bottom: 5.25rem; }
@@ -2562,23 +1386,21 @@ footer .l-rings { animation: l-rings-turn 200s linear infinite; }
   text-align: left;
   border-radius: inherit;
 }
-.l-teaser-body:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
 
 .l-bot-action {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
+  border: 1px solid var(--color-line-strong);
   border-radius: 9999px;
-  border: 1px solid var(--color-brand-ring);
-  background: var(--color-brand-soft);
+  background: var(--l-card);
   padding: 0.25rem 0.7rem;
   font-size: 12px;
   font-weight: 600;
-  color: var(--color-brand-dark);
-  transition: background-color 150ms ease, transform 150ms ease;
+  color: var(--l-accent);
+  transition: background-color 150ms ease;
 }
-.l-bot-action:hover { transform: translateY(-1px); background: color-mix(in srgb, var(--color-brand) 18%, var(--color-brand-soft)); }
-.l-bot-action:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+.l-bot-action:hover { background: var(--l-accent-soft); }
 .l-bot-via {
   padding-left: 0.4rem;
   font-family: var(--font-mono);
@@ -2591,49 +1413,16 @@ footer .l-rings { animation: l-rings-turn 200s linear infinite; }
   gap: 0.4rem;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .l-agent-line { animation: none; }
-  .l-agent-log { scroll-behavior: auto; }
-}
-
-/* ---------- typing ---------- */
-
-.l-caret {
-  display: inline-block;
-  height: 1em;
-  width: 0.45em;
-  margin-left: 2px;
-  vertical-align: -0.15em;
-  border-radius: 1px;
-  background: currentColor;
-  opacity: 0.75;
-  animation: l-caret 0.9s steps(1) infinite;
-}
-@keyframes l-caret { 50% { opacity: 0; } }
-.l-agent-proposed {
-  margin-left: auto;
-  border-radius: 9999px;
-  padding: 0.05rem 0.55rem;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  font-weight: 700;
-  color: var(--l-accent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--l-hot-2) 50%, transparent);
-}
-
 /* ---------- made things in the welcome chat ---------- */
 
 .l-gen { margin-top: 0.7rem; display: grid; gap: 0.45rem; }
 .l-gen-head { display: flex; align-items: center; gap: 0.5rem; font-size: 12px; font-weight: 600; }
-.l-shimmer {
-  background: linear-gradient(90deg, var(--color-muted) 0%, var(--color-ink) 45%, var(--color-muted) 90%);
-  background-size: 200% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: l-shimmer 1.5s linear infinite;
+/* The label while something is being made. */
+.l-working {
+  color: var(--color-muted);
+  animation: l-wait 1.1s ease-in-out infinite alternate;
 }
-@keyframes l-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@keyframes l-wait { from { opacity: 0.45; } to { opacity: 1; } }
 .l-gen-btn {
   border-radius: 9999px;
   border: 1px solid var(--color-line);
@@ -2645,8 +1434,7 @@ footer .l-rings { animation: l-rings-turn 200s linear infinite; }
   text-decoration: none;
   transition: border-color 150ms ease, color 150ms ease;
 }
-.l-gen-btn:hover { border-color: var(--color-brand-ring); color: var(--color-ink); }
-.l-gen-btn:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+.l-gen-btn:hover { border-color: var(--color-line-strong); color: var(--color-ink); }
 .l-gen-frame {
   position: relative;
   display: block;
@@ -2661,33 +1449,19 @@ footer .l-rings { animation: l-rings-turn 200s linear infinite; }
 .l-gen-frame video { display: block; width: 100%; height: auto; }
 .l-gen-square { aspect-ratio: 1; cursor: zoom-in; }
 .l-gen-square:disabled { cursor: progress; }
-.l-gen-square:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
 .l-gen-wide { aspect-ratio: 16 / 10; }
 .l-gen-wide video { height: 100%; object-fit: cover; background: #000; }
 .l-gen-diagram { padding: 0.75rem 0.5rem; background: var(--color-surface); }
 
-/* The colour cloud a picture or clip forms out of. */
+/* The blank a picture or clip forms out of: a still tinted plate. */
 .l-gen-cloud {
   position: absolute;
   inset: 0;
-  overflow: hidden;
-  background: color-mix(in srgb, var(--color-brand) 10%, var(--color-surface-alt));
+  background: var(--color-surface-alt);
+  animation: l-wait 1.1s ease-in-out infinite alternate;
 }
-.l-gen-cloud > span {
-  position: absolute;
-  width: 70%;
-  aspect-ratio: 1;
-  border-radius: 9999px;
-  filter: blur(28px);
-  opacity: 0.6;
-  animation: l-cloud 3.2s ease-in-out infinite alternate;
-}
-.l-gen-cloud > span:nth-child(1) { background: var(--l-hot-1); left: -15%; top: -10%; }
-.l-gen-cloud > span:nth-child(2) { background: var(--l-hot-2); right: -20%; top: 20%; animation-delay: -1.1s; }
-.l-gen-cloud > span:nth-child(3) { background: var(--l-hot-3); left: 10%; bottom: -30%; animation-delay: -2.2s; }
-@keyframes l-cloud { to { transform: translate(14%, 10%) scale(1.18); } }
 
-/* A picture sharpens in from the top, the way an image model's preview does. */
+/* A picture comes in from the top, the way an image model's preview does. */
 @property --l-reveal {
   syntax: "<percentage>";
   inherits: false;
@@ -2696,12 +1470,11 @@ footer .l-rings { animation: l-rings-turn 200s linear infinite; }
 .l-gen-reveal {
   -webkit-mask-image: linear-gradient(180deg, #000 calc(var(--l-reveal) - 18%), transparent calc(var(--l-reveal) + 6%));
   mask-image: linear-gradient(180deg, #000 calc(var(--l-reveal) - 18%), transparent calc(var(--l-reveal) + 6%));
-  animation: l-gen-reveal 2.6s cubic-bezier(0.3, 0.6, 0.3, 1) both;
+  animation: l-gen-reveal 2.2s cubic-bezier(0.3, 0.6, 0.3, 1) both;
 }
 @keyframes l-gen-reveal {
-  from { --l-reveal: -10%; filter: blur(18px) saturate(1.4); }
-  60% { filter: blur(5px) saturate(1.15); }
-  to { --l-reveal: 130%; filter: blur(0) saturate(1); }
+  from { --l-reveal: -10%; }
+  to { --l-reveal: 130%; }
 }
 
 .l-gen-render {
@@ -2720,7 +1493,7 @@ footer .l-rings { animation: l-rings-turn 200s linear infinite; }
   font-family: var(--font-mono);
   font-size: 11.5px;
   color: var(--color-ink);
-  background: color-mix(in srgb, var(--color-surface) 75%, transparent);
+  background: var(--l-card);
 }
 .l-gen-bar {
   position: relative;
@@ -2728,34 +1501,32 @@ footer .l-rings { animation: l-rings-turn 200s linear infinite; }
   height: 4px;
   overflow: hidden;
   border-radius: 9999px;
-  background: color-mix(in srgb, var(--color-ink) 14%, transparent);
+  background: var(--color-line-strong);
 }
 .l-gen-bar > span {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--l-hot-1), var(--l-hot-3));
+  background: var(--l-accent);
   transition: width 90ms linear;
 }
-.l-gen-caption { font-size: 11.5px; line-height: 1.5; color: var(--color-muted); }
 .l-gen-dots {
   display: block;
   width: 100%;
   background-image: radial-gradient(circle, color-mix(in srgb, var(--color-ink) 22%, transparent) 1px, transparent 1.6px);
   background-size: 14px 14px;
-  animation: l-dots 1.1s ease-in-out infinite alternate;
+  animation: l-wait 1.1s ease-in-out infinite alternate;
 }
-@keyframes l-dots { from { opacity: 0.35; } to { opacity: 1; } }
 
 /* Diagrams follow the theme; nodes pop in and edges draw themselves once. */
 .l-dg { display: block; width: 100%; height: auto; overflow: visible; }
 .l-dg-node rect { fill: var(--color-surface-alt); stroke: var(--color-line-strong); stroke-width: 1.2; }
-.l-dg-node[data-tone="accent"] rect { fill: color-mix(in srgb, var(--color-brand) 16%, var(--color-surface)); stroke: var(--color-brand-ring); }
+.l-dg-node[data-tone="accent"] rect { fill: var(--l-accent-soft); stroke: var(--l-accent); }
 .l-dg-node[data-tone="soft"] rect { fill: var(--color-surface); stroke-dasharray: 4 3; }
-.l-dg-label { font-family: var(--font-sans); font-size: 13px; font-weight: 700; fill: var(--color-ink); }
+.l-dg-label { font-family: var(--font-sans); font-size: 13px; font-weight: 600; fill: var(--color-ink); }
 .l-dg-sub { font-family: var(--font-mono); font-size: 9.5px; fill: var(--color-muted); }
-.l-dg-edge { fill: none; stroke: color-mix(in srgb, var(--color-brand) 70%, var(--color-ink)); stroke-width: 1.6; }
-.l-dg-head { fill: color-mix(in srgb, var(--color-brand) 70%, var(--color-ink)); }
+.l-dg-edge { fill: none; stroke: var(--color-ink-soft); stroke-width: 1.4; }
+.l-dg-head { fill: var(--color-ink-soft); }
 .l-dg-elabel {
   font-family: var(--font-mono);
   font-size: 9.5px;
@@ -2782,8 +1553,7 @@ footer .l-rings { animation: l-rings-turn 200s linear infinite; }
   15% { opacity: 1; }
   to { stroke-dashoffset: 0; opacity: 1; }
 }
-.l-dg[data-draw="true"] .l-dg-elabel { animation: l-gen-fade 300ms both; animation-delay: var(--d); }
-@keyframes l-gen-fade { from { opacity: 0; } }
+.l-dg[data-draw="true"] .l-dg-elabel { animation: l-fade-in 300ms both; animation-delay: var(--d); }
 
 /* A picture full size. Portalled to the body, so its colours are its own. */
 .l-lightbox {
@@ -2793,23 +1563,35 @@ footer .l-rings { animation: l-rings-turn 200s linear infinite; }
   display: grid;
   place-items: center;
   padding: 1.5rem;
-  background: rgb(6 4 14 / 0.82);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
+  background: rgb(11 11 16 / 0.86);
   cursor: zoom-out;
-  animation: l-gen-fade 200ms both;
+  animation: l-fade-in 200ms both;
 }
 .l-lightbox-img {
   width: min(88vmin, 820px);
   overflow: hidden;
   border-radius: 16px;
-  box-shadow: 0 40px 120px -30px rgb(0 0 0 / 0.8);
 }
 .l-lightbox-img svg { display: block; width: 100%; height: auto; }
 
+/* ---------- reduced motion ---------- */
+
 @media (prefers-reduced-motion: reduce) {
+  html:has(.landing) { scroll-behavior: auto; }
+  .landing [data-reveal] {
+    opacity: 1;
+    translate: none;
+    scale: none;
+    transition: none;
+  }
+  .l-faq details::details-content { transition: none; }
+  .l-agent-line,
+  .l-shot[data-state="active"],
+  .l-round-copy,
   .l-caret,
-  .l-shimmer,
-  .l-gen-cloud > span,
-  .l-gen-dots { animation: none !important; }
+  .l-working,
+  .l-gen-cloud,
+  .l-gen-dots,
+  .l-gen-reveal { animation: none !important; }
+  .l-agent-log { scroll-behavior: auto; }
 }

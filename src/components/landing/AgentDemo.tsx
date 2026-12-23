@@ -144,7 +144,7 @@ function Line({ step, index, typed }: { step: Step; index: number; typed?: numbe
 }
 
 /**
- * The hero's right side: an AI-assisted round in motion. The candidate gives
+ * The Assessment section's main visual: an AI-assisted round in motion. The candidate gives
  * the agent a scoped task, the agent reads before it writes, the write waits
  * for the candidate's Accept, the tests run, and the round ends on a
  * scorecard. The prompt, the agent's reasoning and the line it writes type
@@ -192,17 +192,17 @@ export function AgentDemo() {
   }, [count, working, typed])
 
   return (
-    <BrowserFrame tone="night" title="AI Round: Ride Fares" ratio="16 / 11" className="l-stage-frame">
+    <BrowserFrame title="AI Round: Ride Fares" ratio="16 / 11">
       <div ref={box} className="l-agent">
         <div className="l-agent-bar">
           <span className="l-agent-chip">Stage 1 of 3</span>
           <span className="l-agent-chip l-agent-chip-on">Agent mode</span>
-          <span className="font-mono text-[11px] text-night-muted">41:20 left</span>
+          <span className="font-mono text-[11px] text-muted">41:20 left</span>
         </div>
         <p className="sr-only">
-          An example AI-assisted round: the candidate asks the agent for the root cause of a fare bug, the agent
+          An example AI-assisted assessment: the candidate asks the agent for the root cause of a fare bug, the agent
           reads the README, pricing.py and money.py, proposes a one line fix the candidate accepts, runs the stage 1
-          tests, and the round ends on a scorecard.
+          tests, and the assessment ends with a scorecard.
         </p>
         <ol ref={log} className="l-agent-log" aria-hidden="true">
           {SCRIPT.slice(0, count).map((step, index) => (

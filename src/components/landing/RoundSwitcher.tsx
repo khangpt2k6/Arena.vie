@@ -3,14 +3,11 @@ import type { KeyboardEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { track } from '../../lib/analytics'
 import { useLandingStats } from './stats'
-import { Owl } from '../Owl'
 import { BrowserFrame, shotSources } from './BrowserFrame'
-import { ArrowRight } from './icons'
 import { LoopVideo, PlayToggle } from './LoopVideo'
-import { reveal, useInView, useMediaQuery, useScrollProgress } from './motion'
+import { reveal, useInView } from './motion'
 import { ROUNDS } from './rounds'
 import type { Round } from './rounds'
-import { SplitWords } from './SplitWords'
 
 /*
  * The sample's facts once the registry is in. Until then the link is trusted:
@@ -28,8 +25,7 @@ function SampleLink({ round }: { round: Round }) {
   const sample = useSample(round)
   return (
     <Link to={sample.slug ? `/problem/${sample.slug}` : '/problems'} className="l-outline">
-      {sample.slug ? 'Open a sample problem' : 'Browse the problems'}
-      <ArrowRight />
+      {sample.slug ? 'Open a sample' : 'Browse problems'}
     </Link>
   )
 }
@@ -71,7 +67,7 @@ function useStack(onView: OnView) {
 }
 
 /**
- * The framed media for the round in front, with the owl that reacts to it.
+ * The framed media for the round in front.
  *
  * Every round already shown stays mounted underneath and the one in front
  * fades in on top, so a switch crossfades instead of flashing an empty frame.
@@ -91,52 +87,46 @@ function RoundStage({
   const sample = useSample(round)
 
   return (
-    <div className="relative pt-20">
-      {/* Perched on the frame's top right corner and drawn over it, like the
-          hero's owl, so the whole sticker shows: the laptop, the magnifier and
-          the bulb are the reaction. */}
-      <div className="l-perch right-2 top-20 -translate-y-[66%] sm:right-6">
-        <Owl key={round.id} mood={round.mood} size={124} motion="pop" alt={round.moodLabel} />
-      </div>
-      <BrowserFrame title={sample.title ?? round.name} className="l-frame-lit">
-        {ROUNDS.map((entry, index) => {
-          if (!visited.has(index)) return null
-          const front = index === active
-          const state = front ? 'active' : index === previous ? 'under' : 'hidden'
-          return entry.media.kind === 'video' ? (
-            <LoopVideo
-              key={entry.id}
-              name={entry.media.name}
-              label={entry.mediaLabel}
-              active={front}
-              paused={paused}
-              className="l-shot"
-              state={state}
-            />
-          ) : (
-            <img
-              key={entry.id}
-              {...shotSources(entry.media.name)}
-              sizes="(min-width: 1200px) 700px, (min-width: 1024px) 58vw, 100vw"
-              width={1440}
-              height={900}
-              alt={front ? entry.mediaLabel : ''}
-              aria-hidden={front ? undefined : true}
-              loading="lazy"
-              decoding="async"
-              className="l-shot"
-              data-state={state}
-            />
-          )
-        })}
-        {round.media.kind === 'video' && <PlayToggle paused={paused} onToggle={() => setPaused((was) => !was)} />}
-      </BrowserFrame>
-    </div>
+    <BrowserFrame title={sample.title ?? round.name}>
+      {ROUNDS.map((entry, index) => {
+        if (!visited.has(index)) return null
+        const front = index === active
+        const state = front ? 'active' : index === previous ? 'under' : 'hidden'
+        return entry.media.kind === 'video' ? (
+          <LoopVideo
+            key={entry.id}
+            name={entry.media.name}
+            label={entry.mediaLabel}
+            active={front}
+            paused={paused}
+            className="l-shot"
+            state={state}
+          />
+        ) : (
+          <img
+            key={entry.id}
+            {...shotSources(entry.media.name)}
+            sizes="(min-width: 1200px) 760px, (min-width: 1024px) 64vw, 100vw"
+            width={1440}
+            height={900}
+            alt={front ? entry.mediaLabel : ''}
+            aria-hidden={front ? undefined : true}
+            loading="lazy"
+            decoding="async"
+            className="l-shot"
+            data-state={state}
+          />
+        )
+      })}
+      {round.media.kind === 'video' && <PlayToggle paused={paused} onToggle={() => setPaused((was) => !was)} />}
+    </BrowserFrame>
   )
 }
 
 /**
- * Phones and tablets: the fight card as a row of chips over one panel.
+ * The stages as tabs over one panel: a row of chips that scrolls sideways on
+ * phones and tablets, a column of rows beside the panel on wide screens
+ * (landing.css, .l-stage-tabs).
  *
  * A tablist with automatic activation. Arrow keys move in either axis, Home
  * and End jump to the ends, and only the selected chip is in the tab order,
@@ -197,13 +187,13 @@ function RoundTabs({ onView }: { onView: OnView }) {
   }
 
   return (
-    <div className="mt-10">
+    <div className="mt-10 lg:mt-14 lg:grid lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:items-start lg:gap-14">
       <div
         ref={strip}
         role="tablist"
-        aria-label="Interview rounds"
+        aria-label="Interview stages"
         onKeyDown={onKeyDown}
-        className="scroll-strip -mx-4 flex gap-2 overflow-x-auto px-4 pb-1"
+        className="l-stage-tabs scroll-strip"
       >
         {ROUNDS.map((entry, index) => (
           <button
@@ -221,27 +211,28 @@ function RoundTabs({ onView }: { onView: OnView }) {
             onPointerEnter={() => warm(index)}
             className="l-round-tab press"
           >
-            <span className="l-round-num">R{index + 1}</span>
-            <span className="whitespace-nowrap text-[14px] font-bold">{entry.chip}</span>
+            <span className="l-round-num">S{index + 1}</span>
+            <span className="l-round-name">{entry.chip}</span>
           </button>
         ))}
         {/* A flex scroller drops its end padding, so the last chip would sit on the edge. */}
-        <span aria-hidden="true" className="w-2 shrink-0" />
+        <span aria-hidden="true" className="w-2 shrink-0 lg:hidden" />
       </div>
 
-      <div ref={panel} id="round-panel" role="tabpanel" aria-labelledby={`round-tab-${round.id}`} className="mt-6">
-        <div key={round.id} className="l-round-copy">
-          <p className="l-eyebrow text-muted">
-            Round {active + 1} of {ROUNDS.length}
-          </p>
-          <h3 className="l-display mt-2 text-[30px] leading-[1.05] text-ink">{round.name}</h3>
-          <p className="mt-4 text-[16px] leading-[1.65] text-ink-soft">{round.real}</p>
-          <p className="mt-2 text-[16px] leading-[1.65] text-ink">{round.here}</p>
-          <div className="mt-5">
+      <div ref={panel} id="round-panel" role="tabpanel" aria-labelledby={`round-tab-${round.id}`} className="mt-6 lg:mt-0 lg:flex lg:flex-col-reverse lg:gap-8">
+        <div key={round.id} className="l-round-copy lg:flex lg:items-end lg:justify-between lg:gap-10">
+          <div className="max-w-[60ch]">
+            <p className="l-eyebrow text-muted">
+              Stage {active + 1} of {ROUNDS.length}
+            </p>
+            <h3 className="l-h3 l-h3-lg mt-2">{round.name}</h3>
+            <p className="mt-2 text-[16px] leading-[1.6] text-ink">{round.here}</p>
+          </div>
+          <div className="mt-5 shrink-0 lg:mt-0">
             <SampleLink round={round} />
           </div>
         </div>
-        <div className="mt-6">
+        <div className="mt-6 lg:mt-0">
           <RoundStage active={active} previous={previous} visited={visited} />
         </div>
       </div>
@@ -249,130 +240,10 @@ function RoundTabs({ onView }: { onView: OnView }) {
   )
 }
 
-/**
- * Desktops: the same eight rounds as a scroll story. The rounds scroll past
- * on the left while the framed clip on the right stays put and swaps to
- * whichever round is crossing the middle of the screen. A rail beside the
- * rounds fills as the reader goes.
- *
- * Every round is plain text in the page, in order, with its own heading and
- * link, so a keyboard or a screen reader reads it as an ordinary list. The
- * stage is a picture of the round being read.
- */
-function RoundScroller({ onView }: { onView: OnView }) {
-  const { active, previous, visited, select } = useStack(onView)
-  const list = useRef<HTMLOListElement>(null)
-  const rail = useRef<HTMLSpanElement>(null)
-  const head = useRef<HTMLSpanElement>(null)
-  const steps = useRef<(HTMLLIElement | null)[]>([])
-
-  // The round crossing a thin band at the middle of the viewport is in front.
-  useEffect(() => {
-    if (typeof IntersectionObserver === 'undefined') return
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) select(Number((entry.target as HTMLElement).dataset.index))
-        }
-      },
-      { rootMargin: '-48% 0px -48% 0px' },
-    )
-    for (const node of steps.current) if (node) observer.observe(node)
-    return () => observer.disconnect()
-  }, [select])
-
-  // The jump index under the stage: a quick way to any round for a keyboard
-  // or a scanning eye, since the story itself has no tabs on wide screens.
-  const jump = (index: number) => {
-    const step = steps.current[index]
-    if (!step) return
-    const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    step.scrollIntoView({ block: 'center', behavior: smooth ? 'smooth' : 'auto' })
-    step.focus({ preventScroll: true })
-  }
-
-  useScrollProgress(
-    list,
-    (progress) => {
-      rail.current?.style.setProperty('--rail', progress.toFixed(4))
-      head.current?.style.setProperty('--rail', progress.toFixed(4))
-    },
-    { start: 0.5, end: 0.5 },
-  )
-
-  return (
-    <div className="mt-6 grid grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-14 xl:gap-20">
-      <div className="relative">
-        <span aria-hidden="true" className="l-rail">
-          <span ref={rail} className="l-rail-fill" />
-        </span>
-        <span ref={head} aria-hidden="true" className="l-rail-head" />
-        <ol ref={list} className="pl-12">
-          {ROUNDS.map((round, index) => (
-            <li
-              key={round.id}
-              ref={(node) => {
-                steps.current[index] = node
-              }}
-              id={`round-${round.id}`}
-              tabIndex={-1}
-              data-index={index}
-              data-active={index === active}
-              data-passed={index <= active}
-              className="l-step"
-            >
-              <div className="l-step-body l-card">
-                <span aria-hidden="true" className="l-step-dot" />
-                <p className="l-eyebrow text-muted">
-                  Round {index + 1} of {ROUNDS.length}
-                  <span className="mx-2 text-line-strong">/</span>
-                  {round.languages}
-                </p>
-                <h3 className="l-display mt-3 text-[34px] leading-[1.05] text-ink">{round.name}</h3>
-                <p className="mt-4 text-[16px] leading-[1.65] text-ink-soft">{round.real}</p>
-                <p className="mt-2 text-[16px] leading-[1.65] text-ink">{round.here}</p>
-                <div className="mt-6">
-                  <SampleLink round={round} />
-                </div>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </div>
-
-      <div>
-        <div className="l-stage-sticky">
-          <RoundStage active={active} previous={previous} visited={visited} />
-          <nav aria-label="Jump to a round" className="mt-5 flex flex-wrap items-center gap-1.5">
-            {ROUNDS.map((round, index) => (
-              <a
-                key={round.id}
-                href={`#round-${round.id}`}
-                title={round.name}
-                aria-current={index === active ? 'step' : undefined}
-                onClick={(event) => {
-                  event.preventDefault()
-                  jump(index)
-                }}
-                className="l-jump"
-              >
-                R{index + 1}
-                <span className="sr-only">: {round.name}</span>
-              </a>
-            ))}
-          </nav>
-        </div>
-      </div>
-    </div>
-  )
-}
-
-/** The fight card: the eight tracks listed as the rounds of a loop. */
+/** The interview stages: the tracks listed as the stages of one hiring process. */
 export function RoundSwitcher() {
-  const wide = useMediaQuery('(min-width: 1024px)', true)
-
   // One event per round per visit to the page, however often it comes back
-  // round, and whichever layout showed it.
+  // round.
   const seen = useRef(new Set<string>())
   const onView = useCallback((index: number) => {
     const round = ROUNDS[index].id
@@ -382,20 +253,19 @@ export function RoundSwitcher() {
   }, [])
 
   return (
-    <section id="rounds" aria-labelledby="rounds-title" className="scroll-mt-20 pb-24 pt-20 sm:pb-28 sm:pt-32">
-      <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
+    <section id="rounds" aria-labelledby="rounds-title" className="l-section">
+      <div className="l-wrap">
         <div ref={reveal} data-reveal className="max-w-[720px]">
-          <p className="l-eyebrow l-kicker">The rest of the loop</p>
-          <h2 id="rounds-title" className="l-display mt-3 text-[38px] text-ink sm:text-[52px]">
-            <SplitWords text="Eight rounds. One arena." />
+          <p className="l-eyebrow l-kicker">Interview stages</p>
+          <h2 id="rounds-title" className="l-h2 mt-3">
+            Eight interview stages, one platform
           </h2>
-          <p className="mt-5 text-[17px] leading-[1.65] text-ink-soft">
-            The AI round is rarely the whole loop. Algorithms, a debugging repo, a PR review and a design
-            whiteboard come with it, each practiced in the format it actually comes in.
+          <p className="l-lede mt-5">
+            Algorithms, debugging, PR review and system design, each practiced in its actual format.
           </p>
         </div>
 
-        {wide ? <RoundScroller onView={onView} /> : <RoundTabs onView={onView} />}
+        <RoundTabs onView={onView} />
       </div>
     </section>
   )

@@ -11,20 +11,16 @@ import type { ReactNode } from 'react'
  */
 export function BrowserFrame({
   title,
-  tone = 'paper',
   ratio,
-  className = '',
   children,
 }: {
   title: string
-  tone?: 'paper' | 'night'
   /** The screen's aspect ratio, for a capture cropped tighter than 16:10. */
   ratio?: string
-  className?: string
   children: ReactNode
 }) {
   return (
-    <figure className={`l-frame ${className}`} data-tone={tone}>
+    <figure className="l-frame">
       <div className="l-frame-bar" aria-hidden="true">
         <span className="l-frame-dots">
           <span />

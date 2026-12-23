@@ -37,7 +37,7 @@ function usePhases(fresh: boolean, makingMs: number, revealMs: number, onReady?:
 function Head({ working, label, children }: { working: boolean; label: string; children?: ReactNode }) {
   return (
     <div className="l-gen-head">
-      <span className={working ? 'l-shimmer' : 'text-ink-soft'}>{label}</span>
+      <span className={working ? 'l-working' : 'text-ink-soft'}>{label}</span>
       <span className="ml-auto flex items-center gap-1">{children}</span>
     </div>
   )
@@ -103,7 +103,7 @@ function BigOImage({ svgRef }: { svgRef?: Ref<SVGSVGElement> }) {
         Big-O cheat sheet
       </text>
       <text x="56" y="130" fill="#b7b0cc" fontFamily={SANS} fontSize="20">
-        Say the cost out loud for every method you write.
+        State the cost aloud for every method you write.
       </text>
       <line x1="64" y1="380" x2="736" y2="380" stroke="#ffffff" strokeOpacity="0.2" strokeWidth="2" />
       <line x1="64" y1="180" x2="64" y2="380" stroke="#ffffff" strokeOpacity="0.2" strokeWidth="2" />
@@ -144,17 +144,17 @@ function BigOImage({ svgRef }: { svgRef?: Ref<SVGSVGElement> }) {
 }
 
 const HABITS: [string, string][] = [
-  ['Read the README first', 'Rounding, ordering and errors decide hidden tests.'],
-  ['One scoped change per prompt', 'Never paste the whole task in.'],
-  ['Share what it depends on', 'Most bad answers never saw the helper next door.'],
-  ['Read every diff', 'Reject what you cannot explain. Tests stay yours.'],
-  ['Run the tests, then explain', 'Narrating the fix is half the signal.'],
+  ['Read the README first', 'Rounding, ordering and error types matter.'],
+  ['One change per prompt', 'Never paste the whole task in.'],
+  ['Share the dependencies', 'Include the helpers the change relies on.'],
+  ['Read every diff', 'Reject what you cannot explain.'],
+  ['Run tests, then explain', 'State why the fix is correct.'],
 ]
 
 function HabitsImage({ svgRef }: { svgRef?: Ref<SVGSVGElement> }) {
   const id = useSafeId()
   return (
-    <svg ref={svgRef} viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A poster: five habits for the AI round">
+    <svg ref={svgRef} viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A poster: five habits for an AI-assisted coding interview">
       <defs>
         <linearGradient id={`${id}bg`} x1="0" y1="0" x2="0.6" y2="1">
           <stop offset="0" stopColor="#24124f" />
@@ -172,10 +172,10 @@ function HabitsImage({ svgRef }: { svgRef?: Ref<SVGSVGElement> }) {
       <circle cx="720" cy="720" r="200" fill="#d946ef" opacity="0.28" filter={`url(#${id}blur)`} />
       <circle cx="120" cy="60" r="160" fill="#22d3ee" opacity="0.18" filter={`url(#${id}blur)`} />
       <text x="56" y="96" fill="#ffffff" fontFamily={SANS} fontSize="46" fontWeight="800" letterSpacing="-1.4">
-        5 habits for the AI round
+        5 habits for the assessment
       </text>
       <text x="56" y="136" fill="#c4bde0" fontFamily={SANS} fontSize="20">
-        What interviewers score when AI is allowed in the room.
+        What interviewers evaluate in an AI-assisted coding interview.
       </text>
       {HABITS.map(([title, sub], index) => {
         const y = 186 + index * 112
@@ -196,7 +196,7 @@ function HabitsImage({ svgRef }: { svgRef?: Ref<SVGSVGElement> }) {
         )
       })}
       <text x="56" y="784" fill="#8b84a8" fontFamily={MONO} fontSize="15">
-        arena.vie · practice the AI round
+        arena.vie · AI-assisted interview practice
       </text>
     </svg>
   )
@@ -279,11 +279,7 @@ function Picture({ id, fresh, onReady }: { id: 'bigo' | 'habits'; fresh: boolean
         aria-label="Open the picture full size"
       >
         {phase !== 'done' && (
-          <span className="l-gen-cloud" aria-hidden="true">
-            <span />
-            <span />
-            <span />
-          </span>
+          <span className="l-gen-cloud" aria-hidden="true" />
         )}
         {phase !== 'making' && (
           <span className={phase === 'reveal' ? 'l-gen-reveal relative block' : 'relative block'}>
@@ -333,11 +329,7 @@ function Video({ clip, fresh, onReady }: { clip: string; fresh: boolean; onReady
       <div className="l-gen-frame l-gen-wide">
         {phase === 'making' ? (
           <span className="l-gen-render" aria-hidden="true">
-            <span className="l-gen-cloud">
-              <span />
-              <span />
-              <span />
-            </span>
+            <span className="l-gen-cloud" />
             <span className="l-gen-stage">{stage}</span>
             <span className="l-gen-bar">
               <span style={{ width: `${progress}%` }} />
@@ -350,7 +342,6 @@ function Video({ clip, fresh, onReady }: { clip: string; fresh: boolean; onReady
           </video>
         )}
       </div>
-      {phase === 'done' && round && <p className="l-gen-caption">{round.mediaLabel}</p>}
     </div>
   )
 }

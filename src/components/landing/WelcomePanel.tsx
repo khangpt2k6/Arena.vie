@@ -206,7 +206,7 @@ export default function WelcomePanel({ onClose, prompt, nonce }: { onClose: () =
       const aborted = caught instanceof DOMException && caught.name === 'AbortError'
       if (!aborted) {
         const reason = caught instanceof Error ? caught.message : String(caught)
-        commit([...history, { ...fromReply(FALLBACK, 'router · model unavailable'), text: `The model did not answer (${reason}). Here is what I can help with right away:` }])
+        commit([...history, { ...fromReply(FALLBACK, 'router · model unavailable'), text: `The model did not respond (${reason}). Try one of these:` }])
       }
     } finally {
       setBusy(false)
@@ -279,11 +279,11 @@ export default function WelcomePanel({ onClose, prompt, nonce }: { onClose: () =
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5 text-[14px] font-bold text-ink">
             Owl
-            <span className="coach-beta">agent</span>
+            <span className="coach-beta">assistant</span>
           </div>
           <div className="flex items-center gap-1.5 truncate text-[11.5px] text-muted">
             <span aria-hidden="true" className="l-online" />
-            {typing ? 'typing...' : making !== null ? 'making it...' : 'Interview prep agent'}
+            {typing ? 'Typing...' : making !== null ? 'Preparing...' : 'AI prep assistant'}
           </div>
         </div>
         {messages.length > 1 && (
@@ -382,7 +382,7 @@ export default function WelcomePanel({ onClose, prompt, nonce }: { onClose: () =
             onKeyDown={onKeyDown}
             rows={1}
             maxLength={2000}
-            placeholder="Ask, or say: draw a diagram, make an image..."
+            placeholder="Ask a question..."
             className="coach-input"
             aria-label="Message Owl"
           />
@@ -402,8 +402,10 @@ export default function WelcomePanel({ onClose, prompt, nonce }: { onClose: () =
         </div>
         <p className="px-1 text-[10.5px] leading-4 text-muted">
           {modelReady
-            ? 'Common questions are answered instantly; open ones go to the model.'
-            : 'Common questions are answered instantly. Sign in with VIP for open questions.'}
+            ? 'Open-ended questions go to the model.'
+            : plan.trial
+              ? 'Sign in to ask open-ended questions.'
+              : 'Sign in with VIP to ask open-ended questions.'}
         </p>
       </form>
     </section>

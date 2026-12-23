@@ -1,0 +1,47 @@
+/* The hero's 3D piece. The parent owns the box, this fills it. */
+
+.hero-scene {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  /* Only applies when the parent gives no height, so the piece never collapses. */
+  aspect-ratio: 1 / 1;
+  pointer-events: none;
+  user-select: none;
+}
+
+.hero-scene__stage,
+.hero-scene__still,
+.hero-scene__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.hero-scene__canvas {
+  display: block;
+  opacity: 0;
+  transition: opacity 320ms ease-out;
+}
+
+.hero-scene__still {
+  opacity: 1;
+  transition: opacity 260ms ease-out 60ms;
+}
+
+.hero-scene.is-live .hero-scene__canvas {
+  opacity: 1;
+}
+
+.hero-scene.is-live .hero-scene__still {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-scene__canvas,
+  .hero-scene__still {
+    transition: none;
+  }
+}

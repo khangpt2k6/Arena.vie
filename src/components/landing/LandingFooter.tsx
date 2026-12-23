@@ -11,21 +11,12 @@ const LINKS = [
 
 export function LandingFooter() {
   return (
-    <footer className="l-foot overflow-hidden">
-      <div aria-hidden="true" className="l-rings -right-48 -bottom-24" />
-      <div className="relative mx-auto grid max-w-[1200px] gap-10 px-4 py-14 sm:px-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-start">
+    <footer className="l-foot">
+      <div className="l-wrap grid gap-10 py-14 md:grid-cols-[minmax(0,1fr)_auto] md:items-start">
         <div>
-          <Link
-            to="/"
-            aria-label="Arena.vie home"
-            className="inline-flex rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-[var(--l-accent)]"
-          >
-            <LandingLockup tone="paper" size="lg" />
+          <Link to="/" aria-label="Arena.vie home" className="inline-flex rounded-md">
+            <LandingLockup size="lg" />
           </Link>
-          <p className="mt-4 max-w-[420px] text-[14.5px] leading-6 text-ink-soft">
-            Interview practice for the rounds SWE intern and new grad loops actually run, in Python or
-            JavaScript, in your browser.
-          </p>
         </div>
 
         <nav aria-label="Footer">
@@ -43,7 +34,7 @@ export function LandingFooter() {
         <div className="grid gap-2 border-t border-line pt-6 text-[13px] leading-5 text-muted sm:grid-cols-[minmax(0,1fr)_auto] md:col-span-2">
           <p>{NOT_AFFILIATED}</p>
           <p className="sm:row-span-2 sm:text-right">&copy; 2026 Arena.vie</p>
-          <p>Anonymous usage analytics help us decide what to build. No code or form contents are collected.</p>
+          <p>Anonymous usage analytics. No code or form contents are collected.</p>
         </div>
       </div>
     </footer>

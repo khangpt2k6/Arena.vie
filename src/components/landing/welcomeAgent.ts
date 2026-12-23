@@ -46,15 +46,15 @@ export interface WelcomeReply {
 
 export const MAIN_SUGGESTIONS = [
   'What is an AI-assisted interview?',
-  'Draw the agent loop as a diagram',
-  'Make me a Big-O cheat sheet image',
-  'Show me a video of a round',
-  'Plan my two weeks of prep',
+  'Draw the agent loop',
+  'Make a Big-O cheat sheet',
+  'Show a video walkthrough',
+  'Plan two weeks of prep',
 ]
 
 export const GREETING: WelcomeReply = {
   intent: 'greeting',
-  text: "Hi, I'm **Owl**, the prep agent on Arena.vie.\n\nGot a coding round where AI is allowed in the room? I can explain how it is graded, plan your prep, draw a diagram, or make you a cheat sheet. What's on your calendar?",
+  text: "I'm **Owl**, the AI prep assistant on Arena.vie: ask me about AI-assisted interviews, or for a plan, a diagram or a cheat sheet.",
   suggestions: MAIN_SUGGESTIONS,
 }
 
@@ -71,10 +71,10 @@ export function normalize(text: string): string {
 }
 
 const AI_ROUND_LINKS = [
-  '- [Ride Fares](/problem/ai-ride-fares): Medium, 50 min. The best first one.',
-  '- [Expense Policy](/problem/ai-rippling-expense-policy): Medium, 50 min, in the shape of Rippling reports.',
-  '- [Blob Storage Service](/problem/ai-microsoft-blob-service): Medium, 45 min, in the shape of Microsoft reports.',
-  "- [Support Case Portal](/problem/ai-servicenow-case-portal): Medium, 45 min, in the shape of ServiceNow's prep guide. You review what another assistant wrote.",
+  '- [Ride Fares](/problem/ai-ride-fares): Medium, 50 min. Start here.',
+  '- [Expense Policy](/problem/ai-rippling-expense-policy): Medium, 50 min, Rippling style.',
+  '- [Blob Storage Service](/problem/ai-microsoft-blob-service): Medium, 45 min, Microsoft style.',
+  '- [Support Case Portal](/problem/ai-servicenow-case-portal): Medium, 45 min, ServiceNow style.',
   '- [Warehouse Reservations](/problem/ai-warehouse-reservations): Hard, 60 min.',
 ].join('\n')
 
@@ -98,9 +98,9 @@ function companyNote(company: CompanyTag): string {
   const name = COMPANY_TAGS[company].name
   const round = COMPANY_ROUND[company]
   const lead = round
-    ? `For **${name}**, swap the first AI round for ${round}, which is built in the shape candidates report.`
-    : `For **${name}**, filter the list by its tag to see the problems built from its reports.`
-  return `${lead} Ask your recruiter whether AI is allowed in your loop; it varies by team.`
+    ? `For **${name}**, start with ${round}.`
+    : `For **${name}**, filter the problem list by its tag.`
+  return `${lead} Confirm with your recruiter that AI is allowed.`
 }
 
 interface Intent {
@@ -131,17 +131,17 @@ const MAKERS: Intent[] = [
       return url
         ? {
             intent: 'diagram',
-            text: 'Here is a starting design for a **URL shortener**. In the round, say why the cache sits in front of the database and how short codes stay unique across servers.',
+            text: 'A starting design for a **URL shortener**.',
             artifact: { kind: 'diagram', id: 'url-shortener' },
-            actions: [{ label: 'Practice it', to: '/problem/design-url-shortener' }],
-            suggestions: ['Draw the agent loop as a diagram', 'Make me a Big-O cheat sheet image'],
+            actions: [{ label: 'Practice this design', to: '/problem/design-url-shortener' }],
+            suggestions: ['Draw the agent loop', 'Make a Big-O cheat sheet'],
           }
         : {
             intent: 'diagram',
-            text: 'Here is how the **agent** works in the AI round. Every write stops at you before it touches the workspace, and each test result goes back to the model.',
+            text: 'The **agent loop**: every write waits for your approval.',
             artifact: { kind: 'diagram', id: 'agent-loop' },
-            actions: [{ label: 'Try it on Ride Fares', to: '/problem/ai-ride-fares' }],
-            suggestions: ['Draw a URL shortener diagram', 'Show me a video of a round'],
+            actions: [{ label: 'Open Ride Fares', to: '/problem/ai-ride-fares' }],
+            suggestions: ['Draw a URL shortener', 'Show a video walkthrough'],
           }
     },
   },
@@ -156,15 +156,15 @@ const MAKERS: Intent[] = [
       return bigo
         ? {
             intent: 'image',
-            text: 'Here is a **Big-O cheat sheet** you can save. Say each cost out loud as you code; interviewers listen for it.',
+            text: 'A **Big-O cheat sheet** you can save.',
             artifact: { kind: 'image', id: 'bigo' },
-            suggestions: ['Make a poster of the AI round habits', 'Draw the agent loop as a diagram'],
+            suggestions: ['Make a habits poster', 'Draw the agent loop'],
           }
         : {
             intent: 'image',
-            text: 'Here is a poster of the **five habits** that score well in the AI round. Pin it next to your screen.',
+            text: 'The **five habits** that score well in an assessment.',
             artifact: { kind: 'image', id: 'habits' },
-            suggestions: ['Make me a Big-O cheat sheet image', 'Show me a video of a round'],
+            suggestions: ['Make a Big-O cheat sheet', 'Show a video walkthrough'],
           }
     },
   },
@@ -175,12 +175,12 @@ const MAKERS: Intent[] = [
       const round = pickClip(normalize(message))
       return {
         intent: 'video',
-        text: `Here is a short clip of a **${round.chip}** round.`,
+        text: `A short recording of the **${round.chip}** stage.`,
         artifact: { kind: 'video', clip: round.media.name },
-        actions: [{ label: 'Open this round', to: `/problem/${round.sample}` }],
+        actions: [{ label: 'Open this problem', to: `/problem/${round.sample}` }],
         suggestions: [
-          round.id === 'design' ? 'Show me a video of a PR review round' : 'Show me a video of a system design round',
-          'Draw the agent loop as a diagram',
+          round.id === 'design' ? 'Show a PR review video' : 'Show a system design video',
+          'Draw the agent loop',
         ],
       }
     },
@@ -195,12 +195,11 @@ const INTENTS: Intent[] = [
     reply: () => ({
       intent: 'modes',
       text: [
-        '**Chat mode** answers about the files you share. You stay in control of every line, so it is the safer way to start and it shows the interviewer how you think.',
-        '**Agent mode** works the repo itself with four tools: `list_files`, `read_file`, `write_file` and `run_command` (pytest and python only). It reads before it writes, and each write waits for your Accept.',
-        'A good rhythm: use chat to find the root cause, then hand the agent a small, scoped change and read its diff before you accept.',
+        '**Chat mode** answers questions about the files you share.',
+        '**Agent mode** works in the repository with four tools (`list_files`, `read_file`, `write_file`, `run_command`), and each write waits for your approval.',
       ].join('\n\n'),
-      actions: [{ label: 'Try it on Ride Fares', to: '/problem/ai-ride-fares' }],
-      suggestions: ['What gets me marked down?', 'Start me on an AI round'],
+      actions: [{ label: 'Open Ride Fares', to: '/problem/ai-ride-fares' }],
+      suggestions: ['What lowers my score?', 'Start an assessment'],
     }),
   },
   {
@@ -212,15 +211,15 @@ const INTENTS: Intent[] = [
     reply: () => ({
       intent: 'scoring',
       text: [
-        'The scorecard rates five things from 1 to 4. A 3 is a solid pass at intern or new grad level.',
+        'Five dimensions, each scored 1 to 4:',
         '- **Correctness**: anchored on the hidden tests.',
-        '- **Code quality**: readable Python that fits the code around it. Small changes over rewrites.',
-        '- **Problem solving**: did you find the real cause, judged from your diff and your prompts.',
-        '- **Verification**: did you run the tests before saying done.',
-        '- **AI use**: high for specific prompts, rejecting bad output and owning the code. Low for pasting the whole task, accepting everything unread, or letting the agent edit the tests.',
+        '- **Code quality**: readable code, small changes.',
+        '- **Problem solving**: finding the real cause.',
+        '- **Verification**: running the tests before you finish.',
+        '- **AI use**: specific prompts, and reading every diff.',
       ].join('\n'),
-      actions: [{ label: 'See a sample scorecard', to: '#ai-round' }],
-      suggestions: ['Give me tips for the AI round', 'Start me on an AI round'],
+      actions: [{ label: 'Sample scorecard', to: '#ai-round' }],
+      suggestions: ['Assessment tips', 'Start an assessment'],
     }),
   },
   {
@@ -233,14 +232,14 @@ const INTENTS: Intent[] = [
       intent: 'tips',
       text: [
         'Five habits that score well:',
-        '1. **Read the README before your first prompt.** Exact rounding, ordering and error types decide the hidden tests.',
-        '2. **Do not paste the whole task.** Ask for one scoped change at a time. At least one candidate was told this outright.',
-        '3. **Share the right files.** Most wrong answers come from the model never seeing the helper next door.',
-        '4. **Read every diff.** Reject what you cannot explain, and never let it edit the tests.',
-        '5. **Run the tests yourself, then say why the fix is right.** Narrating is half the signal.',
+        '1. Read the README before your first prompt.',
+        '2. Ask for one scoped change at a time.',
+        '3. Share the files the change depends on.',
+        '4. Read every diff, and never let it edit the tests.',
+        '5. Run the tests yourself, then explain the fix.',
       ].join('\n'),
-      actions: [{ label: 'Practice on Ride Fares', to: '/problem/ai-ride-fares' }],
-      suggestions: ['How is it scored?', 'Plan my two weeks of prep'],
+      actions: [{ label: 'Open Ride Fares', to: '/problem/ai-ride-fares' }],
+      suggestions: ['How is it scored?', 'Plan two weeks of prep'],
     }),
   },
   {
@@ -253,12 +252,12 @@ const INTENTS: Intent[] = [
       const company = findCompany(message)
       return {
         intent: 'start',
-        text: ['Four AI rounds, each a small Python repo in stages:', AI_ROUND_LINKS, company ? companyNote(company) : 'Start in chat mode, then try agent mode once you have found the bug yourself.'].join('\n\n'),
+        text: ['The AI-assisted assessments:', AI_ROUND_LINKS, company ? companyNote(company) : 'Start in chat mode, then try agent mode.'].join('\n\n'),
         actions: [
           { label: 'Open Ride Fares', to: '/problem/ai-ride-fares' },
-          { label: 'Browse every problem', to: '/problems' },
+          { label: 'Browse problems', to: '/problems' },
         ],
-        suggestions: ['Give me tips for the AI round', 'Plan my two weeks of prep'],
+        suggestions: ['Assessment tips', 'Plan two weeks of prep'],
       }
     },
   },
@@ -273,23 +272,23 @@ const INTENTS: Intent[] = [
       return {
         intent: 'plan',
         text: [
-          '**Week 1: the skills the AI will not cover for you**',
-          '- Days 1 to 3: timed algorithms, like [Top K Frequent](/problem/microsoft-top-k-frequent) and [LRU Cache](/problem/lru-cache).',
-          '- Days 4 to 5: reading code you did not write, in [Debug: Cart Totals](/problem/debug-cart-totals).',
-          '- Days 6 to 7: reviewing it, in the [wallet transfers PR review](/problem/review-wallet-transfer).',
+          '**Week 1: fundamentals**',
+          '- Days 1 to 3: timed algorithms, such as [Top K Frequent](/problem/microsoft-top-k-frequent) and [LRU Cache](/problem/lru-cache).',
+          '- Days 4 to 5: [Debug: Cart Totals](/problem/debug-cart-totals).',
+          '- Days 6 to 7: the [wallet transfers PR review](/problem/review-wallet-transfer).',
           '',
-          '**Week 2: the AI round itself**',
+          '**Week 2: the AI-assisted assessment**',
           '- Days 8 to 10: [Ride Fares](/problem/ai-ride-fares) in chat mode, then [Expense Policy](/problem/ai-rippling-expense-policy).',
-          '- Days 11 to 12: the same rounds in agent mode. Read the scorecard and fix your lowest dimension.',
+          '- Days 11 to 12: the same assessments in agent mode.',
           '- Day 13: [Design a URL Shortener](/problem/design-url-shortener).',
-          '- Day 14: a full mock with a friend in an [interview room](/interview).',
-          company ? `\n${companyNote(company)}` : '\nTell me the company and I will tailor it.',
+          '- Day 14: a mock interview in an [interview room](/interview).',
+          company ? `\n${companyNote(company)}` : '\nName your company and I will tailor the plan.',
         ].join('\n'),
         actions: [
           { label: 'Open the roadmap', to: '/roadmap' },
           { label: 'Start day 1', to: '/problem/microsoft-top-k-frequent' },
         ],
-        suggestions: company ? ['Give me tips for the AI round', 'How is it scored?'] : ['Plan it for Rippling', 'Plan it for Microsoft'],
+        suggestions: company ? ['Assessment tips', 'How is it scored?'] : ['Plan it for Rippling', 'Plan it for Microsoft'],
       }
     },
   },
@@ -303,18 +302,14 @@ const INTENTS: Intent[] = [
     reply: () => ({
       intent: 'ai-round',
       text: [
-        'In an AI-assisted coding round you get a repository you have never seen, a spec and a clock, and you are allowed to use an assistant. Companies like Meta, Canva and Rippling have started running them.',
-        'The catch: you are graded on **how** you use it, not only on whether the tests pass.',
-        'Here you practice exactly that:',
-        '- **Chat mode**: share the files you choose and ask questions.',
-        '- **Agent mode**: it reads, writes and runs pytest through tools. Every write is a diff you accept or reject.',
-        '- **Scorecard**: correctness, code quality, problem solving, verification and AI use, 1 to 4 each, with a hire verdict.',
+        'In an AI-assisted coding interview you work in an unfamiliar repository with an AI assistant, and you are evaluated on **how** you use it.',
+        'On Arena.vie you practice it in chat mode or agent mode, then receive a scorecard across five dimensions.',
       ].join('\n\n'),
       actions: [
-        { label: 'Try the Ride Fares round', to: '/problem/ai-ride-fares' },
-        { label: 'See how the round works', to: '#ai-round' },
+        { label: 'Open Ride Fares', to: '/problem/ai-ride-fares' },
+        { label: 'How it works', to: '#ai-round' },
       ],
-      suggestions: ['Chat mode or agent mode?', 'What gets me marked down?', 'Plan my two weeks of prep'],
+      suggestions: ['Chat or agent mode?', 'What lowers my score?', 'Plan two weeks of prep'],
     }),
   },
   {
@@ -327,17 +322,15 @@ const INTENTS: Intent[] = [
     reply: () => ({
       intent: 'built',
       text: [
-        `Arena.vie is built by ${ADMIN_CONTACT.name}. The AI side, briefly:`,
-        '- **Agent loop in the browser.** The model only decides; tools run against your workspace, one call at a time, capped at 16 steps.',
-        '- **Prompts on the server.** A Supabase edge function builds the prompt for each request kind and validates every request, so it is never an open proxy.',
-        '- **Routing with fallback.** Each kind has its own ordered models, token budget and reasoning effort. Chat streams over SSE.',
-        '- **An anchored LLM judge.** One JSON scorecard against a rubric, anchored on hidden test results.',
-        '- **Live evals.** `npm run check-ai` drives the agent loop against real pytest.',
-        '',
-        'And this chat: your message hits a keyword intent router first, so common questions are instant and free. Open questions go to the model when you are signed in with access.',
+        `Arena.vie is built by ${ADMIN_CONTACT.name}.`,
+        '- **Agent loop in the browser**: tools run against your workspace, capped at 16 steps.',
+        '- **Prompts on the server**: a Supabase edge function builds and validates every request.',
+        '- **Routing with fallback**: ordered models per request kind, streamed over SSE.',
+        '- **Anchored LLM judge**: a JSON scorecard anchored on hidden test results.',
+        '- **Live evals**: `npm run check-ai` drives the agent loop against real pytest.',
       ].join('\n'),
       actions: [{ label: 'See the architecture', to: '#stack' }],
-      suggestions: ['What is an AI-assisted interview?', 'Start me on an AI round'],
+      suggestions: ['What is an AI-assisted interview?', 'Start an assessment'],
     }),
   },
   {
@@ -345,9 +338,9 @@ const INTENTS: Intent[] = [
     keys: [['price', 3], ['pricing', 3], ['cost', 3], ['free', 2], ['vip', 3], ['pay', 2], ['paid', 2], ['how much', 3], ['bao nhieu', 3], ['mien phi', 3]],
     reply: () => ({
       intent: 'pricing',
-      text: `**Free:** the mock interview rooms, every algorithms problem and 10 classic OOP problems.\n\n**VIP, ${VIP_PRICE} once:** everything else, including the AI rounds, the scorecard and Owl inside the app. No subscription.`,
+      text: `**Free:** mock interview rooms, every algorithms problem and 10 classic OOP problems.\n\n**VIP, one payment of ${VIP_PRICE}:** everything else. No subscription.`,
       actions: [{ label: 'See pricing', to: '#pro' }],
-      suggestions: ['Start me on an AI round', 'What is an AI-assisted interview?'],
+      suggestions: ['Start an assessment', 'What is an AI-assisted interview?'],
     }),
   },
   {
@@ -355,8 +348,8 @@ const INTENTS: Intent[] = [
     keys: [['python', 2], ['javascript', 2], ['java', 2], ['c++', 2], ['language', 2], ['languages', 2], ['ngon ngu', 3], ['install', 2]],
     reply: () => ({
       intent: 'languages',
-      text: 'Python and JavaScript, both running in your browser with nothing to install. The AI rounds are Python repos with a real pytest terminal (Pyodide, about 10 MB, downloaded once). Java and C++ are not supported yet.',
-      suggestions: ['Start me on an AI round', 'How is this built?'],
+      text: 'Python and JavaScript, both in your browser with nothing to install. Java and C++ are not supported.',
+      suggestions: ['Start an assessment', 'How is this built?'],
     }),
   },
   {
@@ -364,9 +357,9 @@ const INTENTS: Intent[] = [
     keys: [['mock', 3], ['friend', 3], ['room', 2], ['peer', 3], ['pair', 1], ['together', 2], ['ban be', 3]],
     reply: () => ({
       intent: 'mock',
-      text: 'Host a room, share the six character code, and run the round together: one shared editor, a clock, audio and video, and private notes only the interviewer sees. Your friend joins as a guest, no account needed.',
-      actions: [{ label: 'Open the interview lobby', to: '/interview' }],
-      suggestions: ['Plan my two weeks of prep'],
+      text: 'Host a room and share the six character code. You get a shared editor, a clock, audio and video, and your peer needs no account.',
+      actions: [{ label: 'Open the lobby', to: '/interview' }],
+      suggestions: ['Plan two weeks of prep'],
     }),
   },
   {
@@ -377,9 +370,9 @@ const INTENTS: Intent[] = [
     ],
     reply: () => ({
       intent: 'rounds',
-      text: ['The AI round is one of eight round types here. A sample of each:', ROUNDS.map((round) => `- [${round.name}](/problem/${round.sample})`).join('\n')].join('\n\n'),
-      actions: [{ label: 'See all the rounds', to: '#rounds' }],
-      suggestions: ['Start me on an AI round', 'Plan my two weeks of prep'],
+      text: ['A sample problem for each interview stage:', ROUNDS.map((round) => `- [${round.name}](/problem/${round.sample})`).join('\n')].join('\n\n'),
+      actions: [{ label: 'All interview stages', to: '#rounds' }],
+      suggestions: ['Start an assessment', 'Plan two weeks of prep'],
     }),
   },
   {
@@ -387,7 +380,7 @@ const INTENTS: Intent[] = [
     keys: [['who are you', 3], ['what are you', 3], ['are you ai', 3], ['are you a bot', 3], ['owl', 2], ['ban la ai', 3]],
     reply: () => ({
       intent: 'who',
-      text: "I'm Owl, the prep agent on Arena.vie. On this page I answer common questions from a fast intent router. Inside the app I'm backed by a model: on a problem I can see the statement and your draft, and I give hints in steps instead of answers.",
+      text: "I'm Owl, the AI prep assistant on Arena.vie. Inside the app I see the problem statement and your draft, and I give hints in steps.",
       suggestions: MAIN_SUGGESTIONS,
     }),
   },
@@ -401,7 +394,7 @@ const INTENTS: Intent[] = [
     keys: [['thanks', 3], ['thank you', 3], ['thx', 3], ['cam on', 3], ['bye', 3], ['great', 1], ['cool', 1]],
     reply: () => ({
       intent: 'thanks',
-      text: "Good luck in there. I'm in the corner of every page of the app if you need a nudge.",
+      text: 'Good luck with your interview.',
       actions: [{ label: 'Start practicing', to: '/problems' }],
     }),
   },
@@ -437,6 +430,6 @@ export function route(message: string): Routed | null {
 /** What the router says when it is unsure and no model is available. */
 export const FALLBACK: WelcomeReply = {
   intent: 'fallback',
-  text: "I'm not sure about that one from here. I'm best at these, or sign in with access and I can answer open questions with the full model:",
+  text: 'I do not have a prepared answer for that. Try one of these:',
   suggestions: MAIN_SUGGESTIONS,
 }

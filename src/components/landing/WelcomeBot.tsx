@@ -1,7 +1,6 @@
 import { Suspense, lazy, useEffect, useState } from 'react'
 import { track } from '../../lib/analytics'
 import { Owl } from '../Owl'
-import { Sparkle } from '../brand/Sparkle'
 import { onOwlOpen } from './owlBus'
 
 // The panel, its router and the markdown renderer load on first use, so the
@@ -87,9 +86,9 @@ export function WelcomeBot() {
       {teaser && (
         <div className="l-teaser animate-pop-in" role="status">
           <button type="button" className="l-teaser-body" onClick={() => show('teaser')}>
-            <span className="block text-[13.5px] font-bold text-ink">Hi, I'm Owl.</span>
+            <span className="block text-[13.5px] font-semibold text-ink">Hello, I'm Owl.</span>
             <span className="mt-0.5 block text-[12.5px] leading-5 text-ink-soft">
-              Prepping for a coding round where AI is allowed? Ask me anything.
+              Ask me about AI-assisted coding interviews.
             </span>
           </button>
           <button
@@ -113,12 +112,10 @@ export function WelcomeBot() {
         onPointerEnter={() => void loadPanel()}
         onFocus={() => void loadPanel()}
         className="coach-launcher press"
-        aria-label="Chat with Owl, the interview prep agent"
+        aria-label="Chat with Owl, the AI prep assistant"
         title="Chat with Owl"
       >
-        <span className="coach-launcher-ring" aria-hidden="true" />
         <Owl mood="wink" size={40} motion="none" eager className="relative max-w-none" />
-        <Sparkle size={10} className="absolute -top-0.5 right-0 text-brand" />
       </button>
     </>
   )

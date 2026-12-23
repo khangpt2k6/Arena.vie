@@ -1,8 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react'
-import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { Check } from './icons'
 import { reveal } from './motion'
-import { SplitWords } from './SplitWords'
 
 /*
  * How the AI features are built, drawn rather than told. Every label is
@@ -89,7 +87,6 @@ function RingArrow({ deg }: { deg: number }) {
 }
 
 function AgentLoop() {
-  const reduced = useReducedMotion()
   const ring = `M${CX},${CY - R} A${R},${R} 0 1,1 ${CX - 0.01},${CY - R}`
   return (
     <svg viewBox="0 0 360 320" className="l-loop" role="img" aria-label="The agent loop: the model decides, calls one tool, writes wait for your accept, the workspace runs it, and the result goes back to the model, at most 16 steps">
@@ -97,11 +94,6 @@ function AgentLoop() {
       {[45, 135, 225, 315].map((deg) => (
         <RingArrow key={deg} deg={deg} />
       ))}
-      {!reduced && (
-        <circle r="5" className="l-loop-dot">
-          <animateMotion dur="5.5s" repeatCount="indefinite" path={ring} />
-        </circle>
-      )}
       <text x={CX} y={CY + 4} textAnchor="middle" className="l-loop-big">
         ≤16
       </text>
@@ -217,8 +209,8 @@ function Guards() {
     <div className="grid gap-4">
       <ul className="grid gap-2">
         {GUARDS.map((guard) => (
-          <li key={guard} className="flex items-center gap-2.5 text-[14px] font-semibold text-ink">
-            <span className="l-guard-icon" aria-hidden="true">
+          <li key={guard} className="flex items-start gap-2.5 text-[15px] font-medium text-ink">
+            <span className="l-check" aria-hidden="true">
               <Check className="h-3 w-3" />
             </span>
             {guard}
@@ -244,17 +236,17 @@ function Guards() {
  */
 export function UnderTheHood() {
   return (
-    <section id="stack" aria-labelledby="stack-title" className="scroll-mt-20 py-20 sm:py-28">
-      <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
+    <section id="stack" aria-labelledby="stack-title" className="l-section l-band">
+      <div className="l-wrap">
         <div ref={reveal} data-reveal className="max-w-[720px]">
-          <p className="l-eyebrow l-kicker">Under the hood</p>
-          <h2 id="stack-title" className="l-display mt-3 text-[38px] text-ink sm:text-[52px]">
-            <SplitWords text="Built like a production AI system." />
+          <p className="l-eyebrow l-kicker">Our technology</p>
+          <h2 id="stack-title" className="l-h2 mt-3">
+            Built like a production AI system
           </h2>
-          <p className="mt-5 text-[17px] leading-[1.65] text-ink-soft">One pipeline for the chat, the agent, the grader and Owl.</p>
+          <p className="l-lede mt-5">One pipeline serves the chat assistant, the coding agent, the grader and Owl.</p>
         </div>
 
-        <div className="mt-12 grid gap-4 lg:grid-cols-12">
+        <div className="mt-12 grid gap-5 sm:mt-14 lg:grid-cols-12">
           <Tile title="Request path" index={0} className="lg:col-span-12">
             <RequestPath />
           </Tile>
