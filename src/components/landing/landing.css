@@ -608,8 +608,9 @@ html:has(.landing) {
 .l-hero-sticker-a {
   position: absolute;
   z-index: 3;
-  left: 4%;
-  top: 14%;
+  /* Up in the corner, clear of the owl's left ear tuft. */
+  left: -3%;
+  top: 1%;
   rotate: -8deg;
 }
 .l-hero-sticker-b {

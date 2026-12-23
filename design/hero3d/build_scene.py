@@ -1,10 +1,12 @@
 """
-The landing hero piece: a small amphitheatre in glazed cobalt ceramic (four
-stepped tiers, four aisles, a pale stone stage with a coral ball on it) with
-a polished amber gold hexagon ring floating over it, the logo's hexagon. A
-coral pill and a sky blue glass bead hang beside the ring. Built from nothing
-and rendered with Cycles as a seamless loop on a transparent film, with a
-shadow catcher under it so it sits on any ground.
+The landing hero piece: the Arena.vie owl perched in its arena. A small
+amphitheatre in glazed cobalt ceramic (three stepped tiers, four aisles, gold
+trim, a pale stone stage) with the owl from the logo standing on the stage as
+a glazed collectible: navy body, white face discs and chest, amber eyes, beak
+and toes, swept ear tufts with a bright blue stripe. A gold hexagon ring (the
+logo's hexagon), a coral pill and a sky blue bead float beside it. Built from
+nothing and rendered with Cycles as a seamless loop on a transparent film,
+with a shadow catcher under it so it sits on any ground.
 
 Run from the repo root (Blender 5.2):
 
@@ -12,9 +14,10 @@ Run from the repo root (Blender 5.2):
   blender -b -P design/hero3d/build_scene.py -- --frames 1-150
 
 Options after `--`:
-  --still F[,F..]   render these frames to .scratch/hero3d/stills/
-  --frames A-B      render this range to .scratch/hero3d/frames/####.png,
+  --still F[,F..]   render these frames to .scratch/hero3d/stills_owl/
+  --frames A-B      render this range to .scratch/hero3d/frames_owl/####.png,
                     skipping frames already on disk (so a run can resume)
+  --out NAME        folder under .scratch/hero3d/ for --frames (default frames_owl)
   --res PX          square resolution (default 1000)
   --samples N       max samples, adaptive, then denoised (default 48)
   --thr X           adaptive sampling noise threshold (default 0.03)
@@ -29,8 +32,9 @@ The loop is N frames (LOOP_FRAMES). Over it the arena turns a quarter turn
 (it has four fold symmetry, so that lands where it started), the hexagon ring
 turns a sixth of a turn about its own axis (six fold symmetry), the pill
 turns half a turn end over end, and every float and sway runs whole sine
-cycles. Frame N + 1 equals frame 1. Nothing that lacks the arena's symmetry
-rides on the arena: the ball sits on its axis, the rest hangs in the air.
+cycles. Frame N + 1 equals frame 1. The owl has no such symmetry, so it does
+not ride the arena: it stands on the axis facing the camera while the arena
+turns round it, breathes and sways in whole cycles, and blinks once.
 """
 
 import math
@@ -40,6 +44,7 @@ import time
 
 import bmesh
 import bpy
+import numpy as np
 from bpy_extras.object_utils import world_to_camera_view
 from mathutils import Vector
 
@@ -56,7 +61,6 @@ TIERS = [
     dict(r0=1.86, r1=2.20, h=0.94, color="#0f46d6"),
     dict(r0=1.53, r1=1.86, h=0.69, color="#165af2"),
     dict(r0=1.20, r1=1.53, h=0.46, color="#2a72ff"),
-    dict(r0=0.88, r1=1.20, h=0.25, color="#4f90ff"),
 ]
 AISLE = 0.34  # clear width of the four aisles, the same from rim to stage
 AISLE_TURN = 0.125  # where the aisles sit at frame 1, in turns
@@ -64,13 +68,50 @@ TIER_GAP = 0.012  # a hairline joint between two tiers
 TIER_EDGE = 0.045  # radius of the rounded top edge every tier shares
 TIER_CORNER = 0.07  # radius of a tier's corners in plan, at the aisles
 FLOOR = dict(r=2.16, h=0.06, color="#cfe0ff")
-STAGE = dict(r=0.60, h=0.13, color="#fbf8f1")
+STAGE = dict(r=1.03, h=0.13, color="#fbf8f1")
 INLAY = dict(r=2.03, w=0.034, lift=0.005, color="#ffc23d")  # a gold line let into the rim
 BELT = dict(z0=0.15, z1=0.205, out=0.008)  # a gold band round the foot of the outer wall
-TRIM = dict(r=0.665, h=0.085, color="#ffc23d")  # a gold band round the stage
-BALL = dict(r=0.215, color="#ff5f4c")
+TRIM = dict(r=1.10, h=0.085, color="#ffc23d")  # a gold band round the stage
 
-# The hexagon ring, drawn in its own plane before it is tilted toward the camera.
+# The owl, in its own units: feet at z = 0, facing -Y, about 1.5 tall before
+# the ear tufts. OWL["scale"] makes it the size of the stage.
+OWL = dict(
+    scale=2.0,
+    tilt=-9.0,  # degrees it leans back, so the face meets the raised camera
+    bob=0.014,  # breathing, in owl units
+    sway=3.0,  # degrees it turns left and right over the loop
+    navy="#0a2063",
+    blue="#1f63ee",
+    white="#f7f5ee",
+    amber="#ffa41c",
+    pupil="#04060c",
+    # The body is two ellipsoids flowed together (centre, radii).
+    belly=((0.0, 0.02, 0.50), (0.60, 0.52, 0.52)),
+    head=((0.0, 0.0, 1.08), (0.59, 0.48, 0.43)),
+    neck=0.26,  # size of the fillet where they meet
+    centre=(0.0, 0.0, 0.72),
+    # Face, all in the front view (x across, z up).
+    eye_x=0.215,
+    eye_z=1.105,
+    eye_r=0.172,
+    eye_flat=0.52,  # how flat the eye's dome is
+    eye_sink=0.045,
+    disc_r=0.262,  # the white disc round each eye
+    peak_z=0.985,  # the navy V between the discs comes down to here
+    peak_half=24.0,  # its half angle, degrees
+    flick=((0.09, 0.10, 0.125), (0.185, 0.215, 0.03)),  # the white brow's flick toward the tuft: from and to (dx, dz, radius)
+    lid_back=30.0,  # the lid at rest: degrees its dome leans back
+    lid_slant=24.0,  # and how far it drops toward the beak, the stern look
+    beak_z=0.965,
+    bib=((0.0, 0.50), (0.30, 0.37)),  # the white chest: centre, radii
+    marks=((-0.085, 0.63), (0.085, 0.63), (-0.16, 0.50), (0.0, 0.50), (0.16, 0.50), (-0.085, 0.37), (0.085, 0.37)),
+    blink_at=0.62,  # where in the loop it blinks, and for how long (of the loop)
+    blink_len=0.085,
+    tuft_wiggle=3.0,
+)
+
+# The logo's hexagon as a small gold ring floating by the owl. Drawn at
+# these sizes in its own plane, then scaled by `size`.
 RING = dict(
     outer=0.93,  # corner to centre, before the corners are rounded
     outer_round=0.17,
@@ -80,18 +121,20 @@ RING = dict(
     edge=0.07,  # radius of its rounded edge
     color="#ffc23d",
     rough=0.16,
-    z=1.72,  # height of its centre over the ground
+    size=0.40,
+    at=(2.02, 0.1, 2.9),
     bob=0.06,
-    tilt=64.0,  # degrees from lying flat toward the camera
-    yaw=-16.0,  # degrees, so it shows its edge a little
-    sway=3.0,  # degrees of wobble over the loop
+    tilt=66.0,  # degrees from lying flat toward the camera
+    yaw=-22.0,  # degrees, so it shows its edge a little
+    sway=4.0,  # degrees of wobble over the loop
+    phase=0.7,
 )
 
-# The things hanging beside the ring: where, how far they float, and when.
-PILL = dict(r=0.105, length=0.46, color="#ff4d3d", at=(1.47, -0.55, 2.42), bob=0.05, phase=1.9)
-BEAD = dict(r=0.17, color="#7fb0ff", at=(-1.42, -0.6, 2.15), bob=0.07, phase=3.6)
+# The other things hanging beside the owl: where, how far they float, and when.
+PILL = dict(r=0.105, length=0.46, color="#ff4d3d", at=(2.08, -0.6, 1.78), bob=0.05, phase=1.9)
+BEAD = dict(r=0.17, color="#7fb0ff", at=(-2.0, -0.4, 2.7), bob=0.07, phase=3.6)
 
-CAMERA = dict(pitch=30.0, lens=70.0, target_z=0.7, fill=0.72, fstop=1.6)
+CAMERA = dict(pitch=30.0, lens=70.0, target_z=1.4, fill=0.80, fstop=2.2)
 VIEW = "Khronos PBR Neutral"
 EXPOSURE = -0.7
 WORLD = 1.0  # strength of the studio dome the glaze and the gold reflect
@@ -125,6 +168,7 @@ def parse_args():
         "device": "GPU",
         "blend": None,
         "denoise": 1,
+        "out": "frames_owl",
     }
     i = 0
     while i < len(argv):
@@ -139,7 +183,7 @@ def parse_args():
             opts[k] = int(v)
         elif k == "thr":
             opts[k] = float(v)
-        elif k in ("device", "blend"):
+        elif k in ("device", "blend", "out"):
             opts[k] = v
         i += 2
     return opts
@@ -427,6 +471,214 @@ def hexagon_ring(name):
 
 
 # ---------------------------------------------------------------------------
+# The owl. Its body is a signed distance field (two ellipsoids flowed into
+# each other, cut flat at the feet) measured along rays from a point inside,
+# which gives one seamless skin of even quads. The white of the face and the
+# chest are slabs of that same skin raised a hair off it, so they follow
+# every curve and their edge catches a highlight like a glaze line. Eyes,
+# lids, beak, tufts, wings and toes are separate turned or swept solids.
+# ---------------------------------------------------------------------------
+
+
+def smooth_min(a, b, k):
+    h = np.maximum(k - np.abs(a - b), 0.0) / k
+    return np.minimum(a, b) - h * h * k * 0.25
+
+
+def smooth_max(a, b, k):
+    return -smooth_min(-a, -b, k)
+
+
+def ellipsoid_sdf(p, centre, radii):
+    q = p - np.array(centre)
+    r = np.array(radii)
+    k0 = np.linalg.norm(q / r, axis=1)
+    k1 = np.maximum(np.linalg.norm(q / (r * r), axis=1), 1e-9)
+    return k0 * (k0 - 1.0) / k1
+
+
+def owl_sdf(p):
+    d = smooth_min(ellipsoid_sdf(p, *OWL["belly"]), ellipsoid_sdf(p, *OWL["head"]), OWL["neck"])
+    return smooth_max(d, -p[:, 2], 0.07)  # stands on z = 0
+
+
+def owl_normal(p, eps=1e-4):
+    n = np.zeros_like(p)
+    for axis in range(3):
+        step = np.zeros(3)
+        step[axis] = eps
+        n[:, axis] = owl_sdf(p + step) - owl_sdf(p - step)
+    return n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
+
+
+def owl_front(x, z):
+    """Where a ray coming from the front at (x, z) meets the skin, and whether it does."""
+    x, z = np.asarray(x, float), np.asarray(z, float)
+    lo = np.full(x.shape, -1.4)  # outside
+    hi = np.full(x.shape, 0.02)  # the widest slice of the body
+    hit = owl_sdf(np.stack([x, hi, z], axis=1)) < 0
+    for _ in range(40):
+        mid = (lo + hi) / 2
+        inside = owl_sdf(np.stack([x, mid, z], axis=1)) < 0
+        hi = np.where(inside, mid, hi)
+        lo = np.where(inside, lo, mid)
+    return np.stack([x, hi, z], axis=1), hit
+
+
+def owl_skin(name, rows=180, segs=288):
+    """The body: the distance field's zero surface, sampled like a globe."""
+    c = np.array(OWL["centre"])
+    dirs = [(0.0, 0.0, -1.0), (0.0, 0.0, 1.0)]
+    for j in range(1, rows):
+        th = math.pi * j / rows
+        for i in range(segs):
+            ph = 2 * math.pi * i / segs
+            dirs.append((math.sin(th) * math.cos(ph), math.sin(th) * math.sin(ph), -math.cos(th)))
+    dirs = np.array(dirs)
+    lo, hi = np.zeros(len(dirs)), np.full(len(dirs), 2.0)
+    for _ in range(40):
+        mid = (lo + hi) / 2
+        inside = owl_sdf(c + dirs * mid[:, None]) < 0
+        lo = np.where(inside, mid, lo)
+        hi = np.where(inside, hi, mid)
+    pts = c + dirs * lo[:, None]
+    verts = [tuple(v) for v in pts]
+    faces = []
+    for j in range(rows - 2):
+        for i in range(segs):
+            a, b = 2 + j * segs + i, 2 + j * segs + (i + 1) % segs
+            faces.append((a, b, b + segs, a + segs))
+    last = 2 + (rows - 2) * segs
+    for i in range(segs):
+        faces.append((0, 2 + (i + 1) % segs, 2 + i))
+        faces.append((1, last + i, last + (i + 1) % segs))
+    return mesh_object(name, verts, faces)
+
+
+def owl_slab(name, inside, window, height=0.016, shoulder=0.02, step=0.0035):
+    """
+    A patch of the skin raised by `height`: the white of the face, the bib.
+    `inside(x, z)` is a distance in the front view, positive inside the patch.
+    The slab climbs out of the skin over `shoulder` in a quarter round and
+    dives under it just outside its edge, so no rim shows.
+    """
+    x0, x1, z0, z1 = window
+    nx, nz = int((x1 - x0) / step) + 1, int((z1 - z0) / step) + 1
+    gx, gz = np.meshgrid(np.linspace(x0, x1, nx), np.linspace(z0, z1, nz))
+    x, z = gx.ravel(), gz.ravel()
+    base, hit = owl_front(x, z)
+    d = inside(x, z)
+    t = np.clip(d / shoulder, 0.0, 1.0)
+    off = np.where(d >= 0, height * np.sqrt(1.0 - (1.0 - t) ** 2), np.maximum(-0.02, d * 3.0))
+    pts = base + owl_normal(base) * off[:, None]
+    keep = hit & (d > -0.012)
+    index, verts, faces = {}, [], []
+
+    def vert(k):
+        if k not in index:
+            index[k] = len(verts)
+            verts.append(tuple(pts[k]))
+        return index[k]
+
+    for r in range(nz - 1):
+        for c in range(nx - 1):
+            ks = (r * nx + c, r * nx + c + 1, (r + 1) * nx + c + 1, (r + 1) * nx + c)
+            if all(hit[k] for k in ks) and any(keep[k] for k in ks):
+                faces.append(tuple(vert(k) for k in ks))
+    return mesh_object(name, verts, faces)
+
+
+def face_mask(x, z):
+    """Two white discs round the eyes, flowed together under a navy V that comes down between the brows."""
+    o = OWL
+    left = o["disc_r"] - np.hypot(x + o["eye_x"], z - o["eye_z"])
+    right = o["disc_r"] - np.hypot(x - o["eye_x"], z - o["eye_z"])
+    d = smooth_max(left, right, 0.09)
+    (ax, az, ar), (bx, bz, br) = o["flick"]
+    px, pz = np.abs(x) - o["eye_x"] - ax, z - o["eye_z"] - az
+    ux, uz = bx - ax, bz - az
+    h = np.clip((px * ux + pz * uz) / (ux * ux + uz * uz), 0.0, 1.0)
+    flick = ar + (br - ar) * h - np.hypot(px - ux * h, pz - uz * h)
+    d = smooth_max(d, flick, 0.05)
+    half = math.radians(o["peak_half"])
+    wedge = (z - o["peak_z"]) * math.sin(half) - np.abs(x) * math.cos(half)
+    return smooth_min(d, -wedge, 0.03)
+
+
+def bib_mask(x, z):
+    """The white chest: an egg, pointed a little toward the beak."""
+    (cx, cz), (rx, rz) = OWL["bib"]
+    rz_up = np.where(z > cz, rz * 1.12, rz)
+    pinch = 1.0 - 0.38 * np.clip((z - cz) / rz, 0.0, 1.0) ** 2
+    return (1.0 - np.hypot((x - cx) / (rx * pinch), (z - cz) / rz_up)) * rx
+
+
+def feather_mask(x, z):
+    """Small navy V marks on the chest, two rows, like the tips of feathers."""
+    d = np.full(x.shape, -1.0)
+    for cx, cz in OWL["marks"]:
+        px, pz = np.abs(x - cx), z - cz
+        # One arm of the V, from its point up and out; the other is its mirror.
+        ux, uz = 0.05, 0.042
+        h = np.clip((px * ux + pz * uz) / (ux * ux + uz * uz), 0.0, 1.0)
+        d = np.maximum(d, 0.017 - np.hypot(px - ux * h, pz - uz * h))
+    return d
+
+
+def leaf(name, steps=40, segs=64):
+    """A turned leaf from z = -1 (a point) to z = 1 (round), widest radius 1: beak and feathers."""
+    prof = []
+    peak = (2 / 3) * math.sqrt(1 / 3)
+    for j in range(steps + 1):
+        # Bunch the rows at both ends, where the outline turns fastest.
+        t = 0.5 - 0.5 * math.cos(math.pi * j / steps)
+        prof.append((t * math.sqrt(max(1 - t, 0.0)) / peak, -1 + 2 * t))
+    return lathe(name, prof, segs=segs)
+
+
+def half_ball(name, radius, steps=24):
+    """The upper half of a ball with a softened rim: an eyelid."""
+    prof = [(0.0, 0.0), (radius * 0.9, 0.0), (radius * 0.975, 0.0)]
+    for j in range(steps):
+        f = 0.02 + (j / steps) * (math.pi / 2 - 0.02)
+        prof.append((radius * math.cos(f), radius * math.sin(f)))
+    prof.append((0.0, radius))
+    return lathe(name, prof, segs=96)
+
+
+def horn(name, p0, p1, p2, wide, thin, rows=48, segs=40):
+    """
+    An ear tuft: an oval that tapers to a point along a curve from p0 through
+    p1 toward p2. Built around p0, so the object turns about its root.
+    """
+    p0, p1, p2 = Vector(p0), Vector(p1), Vector(p2)
+    verts, faces = [], []
+    for j in range(rows):
+        s = j / rows
+        pos = (1 - s) ** 2 * p0 + 2 * s * (1 - s) * p1 + s * s * p2
+        tan = (2 * (1 - s) * (p1 - p0) + 2 * s * (p2 - p1)).normalized()
+        side = tan.cross(Vector((0, 1, 0))).normalized()
+        back = side.cross(tan).normalized()
+        taper = (1 - s) ** 0.72
+        for i in range(segs):
+            a = 2 * math.pi * i / segs
+            v = pos + side * (wide * taper * math.cos(a)) + back * (thin * taper * math.sin(a)) - p0
+            verts.append(tuple(v))
+    for j in range(rows - 1):
+        for i in range(segs):
+            a, b = j * segs + i, j * segs + (i + 1) % segs
+            faces.append((a, b, b + segs, a + segs))
+    tip = len(verts)
+    verts.append(tuple(p2 - p0))
+    last = (rows - 1) * segs
+    for i in range(segs):
+        faces.append((tip, last + i, last + (i + 1) % segs))
+    ob = mesh_object(name, verts, faces)
+    ob.location = p0
+    return ob
+
+
+# ---------------------------------------------------------------------------
 # Materials
 # ---------------------------------------------------------------------------
 
@@ -473,9 +725,139 @@ def glass(name, hex_color, rough=0.02):
     return mat
 
 
+def lamp(name, strength):
+    """A surface that only glows: the catch light in an eye."""
+    mat, bsdf = principled(name)
+    bsdf.inputs["Base Color"].default_value = (1, 1, 1, 1)
+    bsdf.inputs["Emission Color"].default_value = (1, 1, 1, 1)
+    bsdf.inputs["Emission Strength"].default_value = strength
+    return mat
+
+
 def assign(ob, mat):
     ob.data.materials.clear()
     ob.data.materials.append(mat)
+
+
+def build_owl(scene):
+    """
+    The owl, hung off one empty at its feet. Returns that empty with the
+    parts that move by themselves: the two lids and the two tufts.
+    """
+    o = OWL
+    root = bpy.data.objects.new("owl", None)
+    scene.collection.objects.link(root)
+
+    navy = glaze("owl_navy", o["navy"], rough=0.3, coat_rough=0.05)
+    blue = glaze("owl_blue", o["blue"], rough=0.3, coat_rough=0.05)
+    white = glaze("owl_white", o["white"], rough=0.35, coat_rough=0.06, sss=0.1)
+    amber = glaze("owl_amber", o["amber"], rough=0.25, coat_rough=0.03, sss=0.15)
+    black = glaze("owl_pupil", o["pupil"], rough=0.15, coat_rough=0.01)
+    glint = lamp("owl_glint", 6.0)
+
+    def part(ob, mat, parent=root):
+        assign(ob, mat)
+        ob.parent = parent
+        return ob
+
+    part(owl_skin("owl_body"), navy)
+    reach = o["eye_x"] + o["disc_r"] + 0.03
+    part(
+        owl_slab("owl_face", face_mask, (-reach, reach, o["eye_z"] - o["disc_r"] - 0.03, o["eye_z"] + o["disc_r"] + 0.03)),
+        white,
+    )
+    (bx, bz), (brx, brz) = o["bib"]
+    part(owl_slab("owl_bib", bib_mask, (bx - brx - 0.03, bx + brx + 0.03, bz - brz - 0.03, bz + brz * 1.12 + 0.03)), white)
+
+    # Eyes. Each hangs off an empty that looks out of the head and is squashed
+    # along that line, so a ball under it is a shallow dome, and a half ball
+    # turning on it stays a lid that fits the dome at every angle.
+    part(
+        owl_slab("owl_marks", feather_mask, (-0.25, 0.25, 0.33, 0.71), height=0.03, shoulder=0.012, step=0.0025),
+        navy,
+    )
+
+    lids = []
+    r = o["eye_r"]
+    for side in (-1, 1):
+        base, _ = owl_front([side * o["eye_x"]], [o["eye_z"]])
+        out = Vector(owl_normal(base)[0])
+        out = (out + Vector((0, -1, 0)) * 1.6).normalized()  # mostly forward, a little with the skin
+        eye = bpy.data.objects.new(f"eye_{side}", None)
+        scene.collection.objects.link(eye)
+        eye.parent = root
+        eye.location = Vector(base[0]) - out * o["eye_sink"]
+        eye.rotation_euler = out.to_track_quat("-Y", "Z").to_euler()
+        eye.scale = (1.0, o["eye_flat"], 1.0)
+
+        rim = part(ball(f"eye_rim_{side}", r * 1.2), navy, eye)
+        rim.scale = (1.0, 0.62, 1.0)
+        part(ball(f"iris_{side}", r), amber, eye)
+        pupil = part(ball(f"pupil_{side}", r * 0.5), black, eye)
+        pupil.location = (0.0, -r * 0.62, 0.0)
+        spark = part(ball(f"glint_{side}", r * 0.085, steps=16), glint, eye)
+        spark.location = Vector((-0.2, -0.93, 0.3)).normalized() * (r * 1.085)
+        lid = part(half_ball(f"lid_{side}", r * 1.14), navy, eye)
+        lids.append((lid, side))
+
+    # Beak: a leaf, point down and forward, sat between the discs.
+    base, _ = owl_front([0.0], [o["beak_z"]])
+    beak = part(leaf("beak"), amber)
+    beak.scale = (0.09, 0.082, 0.135)
+    beak.rotation_euler = (math.radians(-24), 0, 0)
+    beak.location = Vector(base[0]) + Vector((0, -0.012, -0.01))
+
+    # Ear tufts, swept up and out from the corners of the head.
+    tufts = []
+    for side in (-1, 1):
+        tuft = horn(
+            f"tuft_{side}",
+            (side * 0.35, 0.03, 1.27),
+            (side * 0.53, 0.06, 1.60),
+            (side * 0.88, 0.17, 1.80),
+            0.25,
+            0.13,
+        )
+        part(tuft, navy)
+        tufts.append((tuft, side))
+        # The bright stripe up its front, a slimmer copy of the same curve.
+        inner = horn(
+            f"tuft_in_{side}",
+            (side * 0.40, -0.075, 1.36),
+            (side * 0.545, -0.045, 1.60),
+            (side * 0.80, 0.075, 1.755),
+            0.10,
+            0.05,
+        )
+        part(inner, blue, tuft)
+        inner.location = Vector(inner.location) - Vector(tuft.location)
+
+    # Wings: a navy feather down each side with a blue one and a white one over it.
+    for side in (-1, 1):
+        for k, (mat, size, at, lean) in enumerate(
+            (
+                (navy, (0.13, 0.34, 0.52), (0.535, 0.04, 0.58), 13),
+                (blue, (0.095, 0.25, 0.40), (0.585, -0.09, 0.56), 15),
+                (white, (0.048, 0.105, 0.29), (0.55, -0.27, 0.47), 20),
+            )
+        ):
+            wing = part(leaf(f"wing_{side}_{k}"), mat)
+            wing.scale = size
+            wing.location = (side * at[0], at[1], at[2])
+            wing.rotation_euler = (math.radians(4), math.radians(side * lean), math.radians(side * -14 * k))
+
+    # Toes, three a foot, on the stage.
+    for side in (-1, 1):
+        for k in (-1, 0, 1):
+            toe = part(pill(f"toe_{side}_{k}", 0.043, 0.21), amber)
+            toe.rotation_euler = (math.radians(90), 0, math.radians(k * 16))
+            toe.location = (side * 0.2 + k * 0.078, -0.385 + abs(k) * 0.02, 0.04)
+
+    focus = bpy.data.objects.new("owl_focus", None)
+    scene.collection.objects.link(focus)
+    focus.parent = root
+    focus.location = (0.0, -0.45, o["eye_z"])
+    return dict(root=root, lids=lids, tufts=tufts, focus=focus)
 
 
 # ---------------------------------------------------------------------------
@@ -564,7 +946,7 @@ def studio_world(scene):
     mul.inputs["Factor"].default_value = 1.0
     nt.links.new(ramp.outputs["Color"], mul.inputs["A"])
     nt.links.new(tint.outputs["Result"], mul.inputs["B"])
-    # Bright on the camera's side, which the ring's face mirrors, and dim
+    # Bright on the camera's side, which the owl's front mirrors, and dim
     # behind the piece, which the flat tops of the tiers mirror: a bright
     # sky there lays a grey veil over the blue.
     depth = nt.nodes.new("ShaderNodeMapRange")
@@ -648,14 +1030,14 @@ def build():
     assign(stage, glaze("stage", STAGE["color"], rough=0.2, coat=1.0, coat_rough=0.02))
     stage.parent = arena
 
-    # On the arena's axis, so the turn does not move it.
-    coral = ball("ball", BALL["r"])
-    coral.location.z = FLOOR["h"] + STAGE["h"] + BALL["r"] - 0.004
-    assign(coral, glaze("coral", BALL["color"], rough=0.3, coat_rough=0.04, sss=0.12))
+    # The owl stands on the arena's axis but does not ride the turn.
+    owl = build_owl(scene)
+    owl["root"].scale = (OWL["scale"],) * 3
 
     # Hexagon ring: a pivot carries the tilt, float and sway; the ring spins on it.
     pivot = bpy.data.objects.new("ring_pivot", None)
     scene.collection.objects.link(pivot)
+    pivot.scale = (RING["size"],) * 3
     ring = hexagon_ring("ring")
     assign(ring, metal("gold", RING["color"], RING["rough"]))
     ring.parent = pivot
@@ -681,6 +1063,20 @@ def build():
     for ob in scene.collection.objects:
         if ob.type == "MESH" and ob is not ground:
             solids.objects.link(ob)
+    # The owl's own parts, and everything else: the thin softboxes below draw
+    # lines of light down a polished wall, which is right for the arena and
+    # reads as tear tracks down a round chest.
+    def on_owl(ob):
+        while ob is not None:
+            if ob is owl["root"]:
+                return True
+            ob = ob.parent
+        return False
+
+    props = bpy.data.collections.new("props")
+    for ob in solids.objects:
+        if not on_owl(ob):
+            props.objects.link(ob)
     page = bpy.data.collections.new("page")
     page.objects.link(ground)
 
@@ -693,13 +1089,13 @@ def build():
     area_light("rim2", (-4.8, 3.6, 2.4), (0, 0, 0.8), 1.2, 4.0, 240, spread=80, only=solids, body=False)
     area_light("top", (0.0, 0.0, 7.0), (0, 0, 0), 4.0, 4.0, 300, only=solids, mirrored=False)
     # A tall thin softbox front left, mirrored in the near side of the rim's
-    # curved face and across the ring, so both read polished and not flat.
-    area_light("strip", (-3.2, -5.4, 1.6), (0, 0, 0.5), 0.45, 4.2, 380, only=solids)
-    area_light("strip2", (4.4, -4.6, 1.5), (0, 0, 0.5), 0.3, 3.6, 160, only=solids)
-    # The stage sits under the ring and inside four walls, so the studio barely
+    # curved face, so it reads polished and not flat.
+    area_light("strip", (-3.2, -5.4, 1.6), (0, 0, 0.5), 0.45, 4.2, 380, only=props)
+    area_light("strip2", (4.4, -4.6, 1.5), (0, 0, 0.5), 0.3, 3.6, 160, only=props)
+    # The stage sits under the owl and inside four walls, so the studio barely
     # reaches it. It gets a light of its own that nothing shades.
     well = bpy.data.collections.new("well")
-    for ob in (stage, floor, coral):
+    for ob in (stage, floor):
         well.objects.link(ob)
     area_light("well", (0.0, -1.0, 6.0), (0, 0, 0), 3.0, 3.0, WELL, only=well, shadow=False, mirrored=False)
     area_light("shadow", (0.0, 1.3, 7.0), (0, 0, 0), 4.2, 4.2, SHADOW[0], only=page)
@@ -710,7 +1106,7 @@ def build():
     studio_world(scene)
 
     # Camera: raised three quarter view, long lens for a product look, and a
-    # wide aperture focused on the ring so the far rim falls a touch soft.
+    # wide aperture focused on the owl's face so the far rim falls a touch soft.
     cam_data = bpy.data.cameras.new("camera")
     cam_data.lens = CAMERA["lens"]
     cam_data.sensor_width = 36
@@ -719,13 +1115,13 @@ def build():
     scene.camera = cam
     if CAMERA["fstop"]:
         cam_data.dof.use_dof = True
-        cam_data.dof.focus_object = pivot
+        cam_data.dof.focus_object = owl["focus"]
         cam_data.dof.aperture_fstop = CAMERA["fstop"]
 
-    return dict(scene=scene, arena=arena, pivot=pivot, ring=ring, pill=capsule, bead=bead, cam=cam)
+    return dict(scene=scene, arena=arena, owl=owl, pivot=pivot, ring=ring, pill=capsule, bead=bead, cam=cam)
 
 
-def frame_camera(scene, cam):
+def frame_camera(scene, cam, arena):
     """Pull the camera back until the piece fills CAMERA['fill'] of the frame, then centre it."""
     pitch = math.radians(CAMERA["pitch"])
     rim = TIERS[0]["r1"]
@@ -734,13 +1130,15 @@ def frame_camera(scene, cam):
         a = 2 * math.pi * i / 64
         pts.append(Vector((math.cos(a) * rim, math.sin(a) * rim, TIERS[0]["h"])))
         pts.append(Vector((math.cos(a) * rim, math.sin(a) * rim, 0.0)))
-    top = RING["z"] + RING["bob"] + RING["outer"] * math.sin(math.radians(RING["tilt"]))
-    pts.append(Vector((0, 0, top)))
-    for hang in (PILL, BEAD):
-        reach = hang.get("length", 2 * hang["r"]) / 2 + hang["bob"]
-        x, y, z = hang["at"]
-        for dx, dz in ((reach, 0), (-reach, 0), (0, reach), (0, -reach)):
-            pts.append(Vector((x + dx, y, z + dz)))
+    # The owl and the things floating by it, by their bounds, with room for
+    # the float and the sway.
+    slack = 0.09
+    for ob in scene.objects:
+        if ob.type != "MESH" or ob.name == "ground" or ob.parent is arena:
+            continue
+        for corner in ob.bound_box:
+            q = ob.matrix_world @ Vector(corner)
+            pts.append(q + Vector((slack if q.x > 0 else -slack, 0, slack)))
     target = Vector((0, 0, CAMERA["target_z"]))
 
     def place(dist):
@@ -775,10 +1173,32 @@ def pose(rig, f):
     tau = 2 * math.pi
     rig["arena"].rotation_euler = (0, 0, -t * tau / 4)
 
+    o = OWL
+    owl = rig["owl"]
+    stand = FLOOR["h"] + STAGE["h"] - 0.006
+    owl["root"].location = (0, 0, stand)
+    # Breathing: a touch taller and narrower, then back, twice a loop.
+    breath = o["bob"] * math.sin(2 * tau * t)
+    k = o["scale"]
+    owl["root"].scale = (k * (1 - breath * 0.5), k * (1 - breath * 0.5), k * (1 + breath))
+    owl["root"].rotation_euler = (
+        math.radians(o["tilt"]) + math.radians(0.8) * math.sin(tau * t + 0.6),
+        math.radians(1.2) * math.sin(tau * t + 2.0),
+        math.radians(o["sway"]) * math.sin(tau * t),
+    )
+    # One blink: the lids swing from their rest down over the eye and back.
+    u = (t - o["blink_at"]) / (o["blink_len"] / 2)
+    shut = math.cos(u * math.pi / 2) ** 2 if abs(u) < 1 else 0.0
+    rest = -math.radians(o["lid_back"])
+    for lid, side in owl["lids"]:
+        lid.rotation_euler = (rest + shut * (math.pi / 2 - rest), math.radians(-side * o["lid_slant"]), 0)
+    for tuft, side in owl["tufts"]:
+        tuft.rotation_euler = (0, math.radians(side * o["tuft_wiggle"]) * math.sin(2 * tau * t + 0.9), 0)
+
     s = RING
-    bob = s["bob"] * math.sin(tau * t)
+    x, y, z = s["at"]
     sway = math.radians(s["sway"])
-    rig["pivot"].location = (0, 0, s["z"] + bob)
+    rig["pivot"].location = (x, y, z + s["bob"] * math.sin(tau * t + s["phase"]))
     rig["pivot"].rotation_euler = (
         math.radians(s["tilt"]) + sway * math.sin(tau * t + 1.1),
         sway * 0.7 * math.cos(tau * t),
@@ -873,7 +1293,8 @@ def main():
     scene = rig["scene"]
     setup_render(scene, opts)
     pose(rig, 1)
-    frame_camera(scene, rig["cam"])
+    bpy.context.view_layer.update()
+    frame_camera(scene, rig["cam"], rig["arena"])
     scene.frame_start, scene.frame_end = 1, LOOP_FRAMES
 
     if opts["blend"]:
@@ -881,12 +1302,12 @@ def main():
 
     root = repo_root()
     if opts["still"]:
-        out = os.path.join(root, ".scratch", "hero3d", "stills")
+        out = os.path.join(root, ".scratch", "hero3d", "stills_owl")
         os.makedirs(out, exist_ok=True)
         for f in opts["still"]:
             render_frame(scene, rig, f, os.path.join(out, f"still_{f:04d}.png"))
     if opts["frames"]:
-        out = os.path.join(root, ".scratch", "hero3d", "frames")
+        out = os.path.join(root, ".scratch", "hero3d", opts["out"])
         os.makedirs(out, exist_ok=True)
         a, b = opts["frames"]
         for f in range(a, b + 1):

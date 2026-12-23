@@ -3,7 +3,7 @@ import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { useResolvedTheme } from '../../hooks/useTheme'
 
 const DIR = '/landing/hero3d'
-const NAME = 'hexring'
+const NAME = 'owlarena'
 const POSTER = `${DIR}/${NAME}-poster.webp`
 
 /**
@@ -23,11 +23,13 @@ function pickSource(theme: 'light' | 'dark'): string {
 }
 
 /**
- * The hero's 3D piece: a small amphitheatre in glazed cobalt with gold trim,
- * a coral ball on its stage, and the logo's hexagon as a polished gold ring
- * turning over it. Rendered in Blender (design/hero3d/build_scene.py) as a
- * seamless loop, so the page ships a short video and no 3D engine. It fills
- * whatever box its parent gives it. Decorative, hence aria-hidden.
+ * The hero's 3D piece: the owl from the logo as a glazed collectible, perched
+ * on the stage of a small cobalt amphitheatre with gold trim that turns
+ * slowly round it. The owl breathes, sways and blinks once a loop; a gold
+ * hexagon ring, a coral pill and a sky blue bead float beside it. Rendered in
+ * Blender (design/hero3d/build_scene.py) as a seamless loop, so the page
+ * ships a short video and no 3D engine. It fills whatever box its parent
+ * gives it. Decorative, hence aria-hidden.
  *
  * The poster is the loop's first frame, so it is up at once and the video
  * takes over without a jump. With reduced motion asked for, the poster is all
