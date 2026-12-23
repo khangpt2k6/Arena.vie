@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './meta-valid-palindrome.leetcode.json'
 import referenceJavaScript from './meta-valid-palindrome.reference.js?raw'
@@ -263,6 +264,5 @@ n = 1,000 meets Python's default limit of 1,000 frames. Call
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./meta-valid-palindrome.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('meta-valid-palindrome'),
 }

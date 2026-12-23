@@ -1,4 +1,5 @@
-import type { Problem, TestCase } from '../types'
+import type { Problem } from '../types'
+import { testsFrom } from '../tests'
 import referencePython from './tic-tac-toe.reference.py?raw'
 import runnerPython from './tic-tac-toe.runner.py?raw'
 import starterPython from './tic-tac-toe.starter.py?raw'
@@ -236,5 +237,5 @@ not the game over state, and the board refuses every move after an undo.</p>
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },
-  loadTests: () => import('./tic-tac-toe.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('tic-tac-toe'),
 }

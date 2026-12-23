@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './servicenow-max-min-k.leetcode.json'
 import referenceJavaScript from './servicenow-max-min-k.reference.js?raw'
@@ -142,6 +143,5 @@ which is a few times faster again.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./servicenow-max-min-k.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('servicenow-max-min-k'),
 }

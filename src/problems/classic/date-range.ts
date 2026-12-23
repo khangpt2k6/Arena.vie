@@ -1,4 +1,5 @@
-import type { Problem, TestCase } from '../types'
+import type { Problem } from '../types'
+import { testsFrom } from '../tests'
 import referencePython from './date-range.reference.py?raw'
 import runnerPython from './date-range.runner.py?raw'
 import starterPython from './date-range.starter.py?raw'
@@ -219,6 +220,5 @@ def merge_all(cls, ranges):
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },
-  loadTests: () =>
-    import('./date-range.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('date-range'),
 }

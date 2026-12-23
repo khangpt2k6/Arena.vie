@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './meta-kth-largest.leetcode.json'
 import referenceJavaScript from './meta-kth-largest.reference.js?raw'
@@ -282,6 +283,5 @@ the interviewer.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./meta-kth-largest.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('meta-kth-largest'),
 }

@@ -654,11 +654,9 @@ export interface Problem {
   /**
    * The suite, loaded on demand.
    *
-   * These files are the bulk of this app's download: 988 cases across the set,
-   * 3.3 MB raw in one chunk. The problem list, the roadmap and the progress
-   * page never read a single case, so holding them eagerly meant every visitor
-   * paid for all of them before the first paint. A function defers the import
-   * to the moment something actually judges.
+   * The cases are not in this repository, see tests.ts. The problem list, the
+   * roadmap and the progress page never read a single one, so a function
+   * defers the fetch to the moment something actually judges.
    */
   loadTests: () => Promise<TestCase[]>
   timeoutMs?: number

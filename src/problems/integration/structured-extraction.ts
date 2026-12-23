@@ -1,4 +1,5 @@
-import type { Problem, TestCase } from '../types'
+import type { Problem } from '../types'
+import { testsFrom } from '../tests'
 import referencePython from './structured-extraction.reference.py?raw'
 import runnerPython from './structured-extraction.runner.py?raw'
 import starterPython from './structured-extraction.starter.py?raw'
@@ -132,6 +133,5 @@ the extra check, <code>"age": true</code> would come back as age 1.</p>
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },
-  loadTests: () =>
-    import('./structured-extraction.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('structured-extraction'),
 }

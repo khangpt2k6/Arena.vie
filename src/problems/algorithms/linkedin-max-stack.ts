@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './linkedin-max-stack.leetcode.json'
 import referenceJavaScript from './linkedin-max-stack.reference.js?raw'
@@ -218,6 +219,5 @@ is the usual choice there. Name the trade-off.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./linkedin-max-stack.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('linkedin-max-stack'),
 }

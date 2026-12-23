@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './morganstanley-two-sum.leetcode.json'
 import referenceJavaScript from './morganstanley-two-sum.reference.js?raw'
@@ -273,5 +274,5 @@ integers never overflow and JavaScript numbers are exact up to
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () => import('./morganstanley-two-sum.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('morganstanley-two-sum'),
 }

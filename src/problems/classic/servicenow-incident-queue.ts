@@ -1,4 +1,5 @@
-import type { Problem, TestCase } from '../types'
+import type { Problem } from '../types'
+import { testsFrom } from '../tests'
 import referencePython from './servicenow-incident-queue.reference.py?raw'
 import runnerPython from './servicenow-incident-queue.runner.py?raw'
 import starterPython from './servicenow-incident-queue.starter.py?raw'
@@ -241,6 +242,5 @@ keep it on the Incident. <code>overdue</code> is then a filter and a sort:</p>
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },
-  loadTests: () =>
-    import('./servicenow-incident-queue.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('servicenow-incident-queue'),
 }

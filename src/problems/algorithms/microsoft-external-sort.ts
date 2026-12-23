@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './microsoft-external-sort.leetcode.json'
 import referenceJavaScript from './microsoft-external-sort.reference.js?raw'
@@ -309,6 +310,5 @@ ropes with minimum cost" question. O(k log k) time.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./microsoft-external-sort.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('microsoft-external-sort'),
 }

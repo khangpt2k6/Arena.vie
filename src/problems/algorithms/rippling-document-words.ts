@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './rippling-document-words.leetcode.json'
 import referenceJavaScript from './rippling-document-words.reference.js?raw'
@@ -226,6 +227,5 @@ words without a special case.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./rippling-document-words.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('rippling-document-words'),
 }

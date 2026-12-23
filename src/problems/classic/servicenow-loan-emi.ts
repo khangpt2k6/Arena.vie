@@ -1,4 +1,5 @@
-import type { Problem, TestCase } from '../types'
+import type { Problem } from '../types'
+import { testsFrom } from '../tests'
 import referencePython from './servicenow-loan-emi.reference.py?raw'
 import runnerPython from './servicenow-loan-emi.runner.py?raw'
 import starterPython from './servicenow-loan-emi.starter.py?raw'
@@ -198,6 +199,5 @@ more interest, which is the trade-off the interviewer wants you to name.</p>
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },
-  loadTests: () =>
-    import('./servicenow-loan-emi.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('servicenow-loan-emi'),
 }

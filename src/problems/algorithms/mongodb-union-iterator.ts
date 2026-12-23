@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './mongodb-union-iterator.leetcode.json'
 import referenceJavaScript from './mongodb-union-iterator.reference.js?raw'
@@ -247,6 +248,5 @@ and not an array.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./mongodb-union-iterator.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('mongodb-union-iterator'),
 }

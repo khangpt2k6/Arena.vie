@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './amazon-flash-sale.leetcode.json'
 import referenceJavaScript from './amazon-flash-sale.reference.js?raw'
@@ -212,6 +213,5 @@ Total 49.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./amazon-flash-sale.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('amazon-flash-sale'),
 }

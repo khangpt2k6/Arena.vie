@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './notion-top-errors.leetcode.json'
 import referenceJavaScript from './notion-top-errors.reference.js?raw'
@@ -262,6 +263,5 @@ excluded, so both bounds count the timestamps strictly below them.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./notion-top-errors.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('notion-top-errors'),
 }

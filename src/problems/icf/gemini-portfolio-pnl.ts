@@ -1,4 +1,5 @@
-import type { Problem, TestCase } from '../types'
+import type { Problem } from '../types'
+import { testsFrom } from '../tests'
 import referencePython from './gemini-portfolio-pnl.reference.py?raw'
 import runnerPython from './gemini-portfolio-pnl.runner.py?raw'
 import starterPython from './gemini-portfolio-pnl.starter.py?raw'
@@ -387,6 +388,5 @@ def money(value):
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },
-  loadTests: () =>
-    import('./gemini-portfolio-pnl.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('gemini-portfolio-pnl'),
 }

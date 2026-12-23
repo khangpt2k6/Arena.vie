@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './doordash-increasing-path.leetcode.json'
 import referenceJavaScript from './doordash-increasing-path.reference.js?raw'
@@ -201,6 +202,5 @@ order for the four neighbours.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./doordash-increasing-path.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('doordash-increasing-path'),
 }

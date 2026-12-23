@@ -1,4 +1,5 @@
-import type { Problem, TestCase } from '../types'
+import type { Problem } from '../types'
+import { testsFrom } from '../tests'
 import referencePython from './circuit-breaker.reference.py?raw'
 import runnerPython from './circuit-breaker.runner.py?raw'
 import starterPython from './circuit-breaker.starter.py?raw'
@@ -144,6 +145,5 @@ counting them would open the breaker for the wrong reason.</p>
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },
-  loadTests: () =>
-    import('./circuit-breaker.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('circuit-breaker'),
 }

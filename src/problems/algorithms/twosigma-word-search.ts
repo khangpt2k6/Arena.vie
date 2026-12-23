@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './twosigma-word-search.leetcode.json'
 import referenceJavaScript from './twosigma-word-search.reference.js?raw'
@@ -224,5 +225,5 @@ slow one.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () => import('./twosigma-word-search.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('twosigma-word-search'),
 }

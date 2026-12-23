@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './microsoft-number-of-islands.leetcode.json'
 import referenceJavaScript from './microsoft-number-of-islands.reference.js?raw'
@@ -351,6 +352,5 @@ middle write the same letters. A hidden case holds that pair.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./microsoft-number-of-islands.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('microsoft-number-of-islands'),
 }

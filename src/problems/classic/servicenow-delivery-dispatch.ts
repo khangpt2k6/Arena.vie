@@ -1,4 +1,5 @@
-import type { Problem, TestCase } from '../types'
+import type { Problem } from '../types'
+import { testsFrom } from '../tests'
 import referencePython from './servicenow-delivery-dispatch.reference.py?raw'
 import runnerPython from './servicenow-delivery-dispatch.runner.py?raw'
 import starterPython from './servicenow-delivery-dispatch.starter.py?raw'
@@ -237,6 +238,5 @@ the test is always true, which is why Part 1 could ignore it.</p>
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },
-  loadTests: () =>
-    import('./servicenow-delivery-dispatch.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('servicenow-delivery-dispatch'),
 }

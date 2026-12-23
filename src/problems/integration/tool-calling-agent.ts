@@ -1,4 +1,5 @@
-import type { Problem, TestCase } from '../types'
+import type { Problem } from '../types'
+import { testsFrom } from '../tests'
 import referencePython from './tool-calling-agent.reference.py?raw'
 import runnerPython from './tool-calling-agent.runner.py?raw'
 import starterPython from './tool-calling-agent.starter.py?raw'
@@ -137,6 +138,5 @@ or the step limit. The loop bound is what guarantees the third one exists; a
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },
-  loadTests: () =>
-    import('./tool-calling-agent.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('tool-calling-agent'),
 }

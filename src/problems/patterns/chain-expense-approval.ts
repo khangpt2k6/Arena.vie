@@ -1,4 +1,5 @@
-import type { Problem, TestCase } from '../types'
+import type { Problem } from '../types'
+import { testsFrom } from '../tests'
 import referencePython from './chain-expense-approval.reference.py?raw'
 import runnerPython from './chain-expense-approval.runner.py?raw'
 import starterPython from './chain-expense-approval.starter.py?raw'
@@ -332,6 +333,5 @@ def decide(self, request):
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },
-  loadTests: () =>
-    import('./chain-expense-approval.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('chain-expense-approval'),
 }

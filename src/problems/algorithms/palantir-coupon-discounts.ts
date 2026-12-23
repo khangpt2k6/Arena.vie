@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './palantir-coupon-discounts.leetcode.json'
 import referenceJavaScript from './palantir-coupon-discounts.reference.js?raw'
@@ -288,5 +289,5 @@ is on, and worth nothing once the item is at 80%. That is why the real part
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () => import('./palantir-coupon-discounts.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('palantir-coupon-discounts'),
 }

@@ -1,4 +1,5 @@
-import type { Problem, TestCase } from '../types'
+import type { Problem } from '../types'
+import { testsFrom } from '../tests'
 import referencePython from './banking-system.reference.py?raw'
 import runnerPython from './banking-system.runner.py?raw'
 import starterPython from './banking-system.starter.py?raw'
@@ -526,6 +527,5 @@ def merge_accounts(self, timestamp, target_id, source_id):
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },
-  loadTests: () =>
-    import('./banking-system.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('banking-system'),
 }

@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './tesla-worker-slots.leetcode.json'
 import referenceJavaScript from './tesla-worker-slots.reference.js?raw'
@@ -270,6 +271,5 @@ a condition variable:</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./tesla-worker-slots.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('tesla-worker-slots'),
 }

@@ -1,4 +1,5 @@
-import type { Problem, TestCase } from '../types'
+import type { Problem } from '../types'
+import { testsFrom } from '../tests'
 import referencePython from './shopping-cart.reference.py?raw'
 import runnerPython from './shopping-cart.runner.py?raw'
 import starterPython from './shopping-cart.starter.py?raw'
@@ -260,6 +261,5 @@ def total(self):
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },
-  loadTests: () =>
-    import('./shopping-cart.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('shopping-cart'),
 }

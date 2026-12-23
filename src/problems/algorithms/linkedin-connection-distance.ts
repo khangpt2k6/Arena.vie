@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './linkedin-connection-distance.leetcode.json'
 import referenceJavaScript from './linkedin-connection-distance.reference.js?raw'
@@ -267,6 +268,5 @@ sort at O(c log k).</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./linkedin-connection-distance.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('linkedin-connection-distance'),
 }

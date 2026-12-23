@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './palantir-stock-daily-totals.leetcode.json'
 import referenceJavaScript from './palantir-stock-daily-totals.reference.js?raw'
@@ -169,5 +170,5 @@ touches a (stock, day) pair that has no record.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () => import('./palantir-stock-daily-totals.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('palantir-stock-daily-totals'),
 }

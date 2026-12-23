@@ -1,4 +1,5 @@
-import type { Problem, TestCase } from '../types'
+import type { Problem } from '../types'
+import { testsFrom } from '../tests'
 import referencePython from './elevator-system.reference.py?raw'
 import runnerPython from './elevator-system.runner.py?raw'
 import starterPython from './elevator-system.starter.py?raw'
@@ -339,6 +340,5 @@ are never picked up, and reusing the dispatch score for the handover.</p>
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },
-  loadTests: () =>
-    import('./elevator-system.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('elevator-system'),
 }

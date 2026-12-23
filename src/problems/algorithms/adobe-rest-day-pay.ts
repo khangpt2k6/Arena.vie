@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './adobe-rest-day-pay.leetcode.json'
 import referenceJavaScript from './adobe-rest-day-pay.reference.js?raw'
@@ -163,6 +164,5 @@ O(n) space. Counting sort on the gap lengths makes it O(n).</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./adobe-rest-day-pay.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('adobe-rest-day-pay'),
 }

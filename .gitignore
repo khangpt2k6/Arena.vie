@@ -25,3 +25,6 @@ rm*.png
 
 # Demo video pipeline: recordings, renders and the speaking script
 demo/
+
+# Test cases, synced with Supabase by scripts/problem_tests.py
+.problem-tests/

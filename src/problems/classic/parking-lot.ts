@@ -1,4 +1,5 @@
-import type { Problem, TestCase } from '../types'
+import type { Problem } from '../types'
+import { testsFrom } from '../tests'
 import referencePython from './parking-lot.reference.py?raw'
 import runnerPython from './parking-lot.runner.py?raw'
 import starterPython from './parking-lot.starter.py?raw'
@@ -329,6 +330,5 @@ def _choose_spot(self, vehicle_size):
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },
-  loadTests: () =>
-    import('./parking-lot.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('parking-lot'),
 }

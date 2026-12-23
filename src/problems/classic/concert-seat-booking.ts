@@ -1,4 +1,5 @@
-import type { Problem, TestCase } from '../types'
+import type { Problem } from '../types'
+import { testsFrom } from '../tests'
 import referencePython from './concert-seat-booking.reference.py?raw'
 import runnerPython from './concert-seat-booking.runner.py?raw'
 import starterPython from './concert-seat-booking.starter.py?raw'
@@ -264,6 +265,5 @@ helper instead.</p>
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },
-  loadTests: () =>
-    import('./concert-seat-booking.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('concert-seat-booking'),
 }

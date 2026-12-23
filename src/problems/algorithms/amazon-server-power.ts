@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './amazon-server-power.leetcode.json'
 import referenceJavaScript from './amazon-server-power.reference.js?raw'
@@ -200,6 +201,5 @@ for every rise. Both are the difference array read once.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./amazon-server-power.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('amazon-server-power'),
 }

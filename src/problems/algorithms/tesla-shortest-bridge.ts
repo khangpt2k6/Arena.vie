@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './tesla-shortest-bridge.leetcode.json'
 import referenceJavaScript from './tesla-shortest-bridge.reference.js?raw'
@@ -227,6 +228,5 @@ free steps go to the front, paid ones to the back. O(rows &times; cols).</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./tesla-shortest-bridge.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('tesla-shortest-bridge'),
 }

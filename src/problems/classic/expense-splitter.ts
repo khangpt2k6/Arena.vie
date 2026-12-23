@@ -1,4 +1,5 @@
-import type { Problem, TestCase } from '../types'
+import type { Problem } from '../types'
+import { testsFrom } from '../tests'
 import referencePython from './expense-splitter.reference.py?raw'
 import runnerPython from './expense-splitter.runner.py?raw'
 import starterPython from './expense-splitter.starter.py?raw'
@@ -390,6 +391,5 @@ payment from carol to alice clears everyone.</p>
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },
-  loadTests: () =>
-    import('./expense-splitter.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('expense-splitter'),
 }

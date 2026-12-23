@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './servicenow-grid-paths.leetcode.json'
 import referenceJavaScript from './servicenow-grid-paths.reference.js?raw'
@@ -253,6 +254,5 @@ rule. O(m &times; n) time and space.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./servicenow-grid-paths.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('servicenow-grid-paths'),
 }

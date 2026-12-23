@@ -13,9 +13,10 @@ somewhere at that level so the level is actually exercised.
 
 import ast
 import re
-import json
 import os
 import sys
+
+from problem_tests import discover, read_tests
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "problems")
 
@@ -432,77 +433,72 @@ def check_starter(folder, slug):
 
 def main():
     failures = []
-    for folder, _dirs, files in os.walk(ROOT):
-        for name in files:
-            # A review problem has no levels and no tests.json, so it is skipped here.
-            if not name.endswith(".tests.json"):
-                continue
-            slug = name[: -len(".tests.json")]
-            rules = RULES.get(slug)
-            tests = json.load(open(os.path.join(folder, name), encoding="utf-8"))
-            levels = sorted({test["level"] for test in tests})
-            if len(levels) < 2:
-                continue
+    for folder, slug in discover(ROOT):
+        rules = RULES.get(slug)
+        tests = read_tests(slug)
+        levels = sorted({test["level"] for test in tests})
+        if len(levels) < 2:
+            continue
 
-            for level in levels:
-                at_level = [t for t in tests if t["level"] == level]
-                if len(at_level) < MIN_CASES_PER_LEVEL:
-                    failures.append(
-                        "{}: level {} has only {} cases".format(
-                            slug, level, len(at_level)
-                        )
+        for level in levels:
+            at_level = [t for t in tests if t["level"] == level]
+            if len(at_level) < MIN_CASES_PER_LEVEL:
+                failures.append(
+                    "{}: level {} has only {} cases".format(
+                        slug, level, len(at_level)
                     )
-                if not any(t["sample"] for t in at_level):
-                    failures.append(
-                        "{}: level {} has no sample case".format(slug, level)
-                    )
+                )
+            if not any(t["sample"] for t in at_level):
+                failures.append(
+                    "{}: level {} has no sample case".format(slug, level)
+                )
 
-            starter_leaks = check_starter(folder, slug)
-            failures.extend(starter_leaks)
+        starter_leaks = check_starter(folder, slug)
+        failures.extend(starter_leaks)
 
-            if not rules:
-                continue
+        if not rules:
+            continue
 
-            for level, phrases in rules["forbidden"].items():
-                earlier = [t for t in tests if t["level"] <= level]
-                for test in earlier:
-                    for phrase in phrases:
-                        if phrase in test.get("expected", ""):
-                            failures.append(
-                                "{}: {} is at level {} but its output contains '{}'".format(
-                                    slug, test["id"], test["level"], phrase
-                                )
+        for level, phrases in rules["forbidden"].items():
+            earlier = [t for t in tests if t["level"] <= level]
+            for test in earlier:
+                for phrase in phrases:
+                    if phrase in test.get("expected", ""):
+                        failures.append(
+                            "{}: {} is at level {} but its output contains '{}'".format(
+                                slug, test["id"], test["level"], phrase
                             )
-
-            for level, phrase in rules["required"].items():
-                at_level = [t for t in tests if t["level"] == level]
-                if not any(phrase in t.get("expected", "") for t in at_level):
-                    failures.append(
-                        "{}: no level {} case ever produces '{}'".format(
-                            slug, level, phrase
                         )
-                    )
 
-            # The same two rules on the input, for a level that changes what
-            # a line may say rather than what comes back.
-            for level, phrases in rules.get("input_forbidden", {}).items():
-                for test in [t for t in tests if t["level"] <= level]:
-                    for phrase in phrases:
-                        if phrase in test["input"]:
-                            failures.append(
-                                "{}: {} is at level {} but its input contains '{}'".format(
-                                    slug, test["id"], test["level"], phrase
-                                )
+        for level, phrase in rules["required"].items():
+            at_level = [t for t in tests if t["level"] == level]
+            if not any(phrase in t.get("expected", "") for t in at_level):
+                failures.append(
+                    "{}: no level {} case ever produces '{}'".format(
+                        slug, level, phrase
+                    )
+                )
+
+        # The same two rules on the input, for a level that changes what
+        # a line may say rather than what comes back.
+        for level, phrases in rules.get("input_forbidden", {}).items():
+            for test in [t for t in tests if t["level"] <= level]:
+                for phrase in phrases:
+                    if phrase in test["input"]:
+                        failures.append(
+                            "{}: {} is at level {} but its input contains '{}'".format(
+                                slug, test["id"], test["level"], phrase
                             )
+                        )
 
-            for level, phrase in rules.get("input_required", {}).items():
-                at_level = [t for t in tests if t["level"] == level]
-                if not any(phrase in t["input"] for t in at_level):
-                    failures.append(
-                        "{}: no level {} case ever sends '{}'".format(slug, level, phrase)
-                    )
+        for level, phrase in rules.get("input_required", {}).items():
+            at_level = [t for t in tests if t["level"] == level]
+            if not any(phrase in t["input"] for t in at_level):
+                failures.append(
+                    "{}: no level {} case ever sends '{}'".format(slug, level, phrase)
+                )
 
-            print("{:<34} levels {} checked".format(slug, levels))
+        print("{:<34} levels {} checked".format(slug, levels))
 
     if failures:
         print("\n{} problems:\n".format(len(failures)))

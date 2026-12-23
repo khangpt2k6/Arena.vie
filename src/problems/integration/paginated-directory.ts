@@ -1,4 +1,5 @@
-import type { Problem, TestCase } from '../types'
+import type { Problem } from '../types'
+import { testsFrom } from '../tests'
 import referencePython from './paginated-directory.reference.py?raw'
 import runnerPython from './paginated-directory.runner.py?raw'
 import starterPython from './paginated-directory.starter.py?raw'
@@ -171,6 +172,5 @@ the API never sent.</p>
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },
-  loadTests: () =>
-    import('./paginated-directory.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('paginated-directory'),
 }

@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './microsoft-merge-intervals.leetcode.json'
 import referenceJavaScript from './microsoft-merge-intervals.reference.js?raw'
@@ -299,6 +300,5 @@ hold a byte. Say that out loud; it shows you read the question.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./microsoft-merge-intervals.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('microsoft-merge-intervals'),
 }

@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './rippling-median-salary.leetcode.json'
 import referenceJavaScript from './rippling-median-salary.reference.js?raw'
@@ -232,6 +233,5 @@ k-way merge from merge sort.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./rippling-median-salary.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('rippling-median-salary'),
 }

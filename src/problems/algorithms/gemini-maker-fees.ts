@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './gemini-maker-fees.leetcode.json'
 import referenceJavaScript from './gemini-maker-fees.reference.js?raw'
@@ -122,6 +123,5 @@ never beats keeping the unit.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./gemini-maker-fees.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('gemini-maker-fees'),
 }

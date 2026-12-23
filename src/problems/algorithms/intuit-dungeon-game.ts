@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './intuit-dungeon-game.leetcode.json'
 import referenceJavaScript from './intuit-dungeon-game.reference.js?raw'
@@ -146,6 +147,5 @@ write and the backwards DP is what an interviewer expects to discuss.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./intuit-dungeon-game.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('intuit-dungeon-game'),
 }

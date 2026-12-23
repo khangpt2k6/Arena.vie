@@ -1,21 +1,34 @@
 # Adding a problem
 
-A problem is five files in one folder, plus one line in the index. The expected outputs are computed
+A problem is four files in one folder, its test cases, and one line in the index. The expected outputs are computed
 from your reference solution, so you never hand write them.
 
 Pick a track folder: `src/problems/icf` for multi-level simulations, `src/problems/classic` for
 object modelling exercises, `src/problems/patterns` for design pattern drills. Pick a slug in
 kebab case, for example `elevator-controller`.
 
-## The five files
+## The files
 
 ```
 src/problems/classic/elevator-controller.reference.py   a complete, correct solution
 src/problems/classic/elevator-controller.starter.py     the skeleton the user starts from
 src/problems/classic/elevator-controller.runner.py      drives the solution, prints results
-src/problems/classic/elevator-controller.tests.json     test inputs, no expected field yet
 src/problems/classic/elevator-controller.ts             metadata, description, hints, editorial
+.problem-tests/elevator-controller.tests.json           test inputs, no expected field yet
 ```
+
+The test cases are not in git. They live in a public Supabase bucket, `.problem-tests/` is your local
+copy, and `src/problems/tests.manifest.json` records which version each problem uses.
+
+| Command | What it does |
+| --- | --- |
+| `npm run tests:pull` | Fetch suites that are missing or out of date. Never overwrites your edits |
+| `npm run tests:push -- <slug>` | Publish a suite you edited and update the manifest. Commit the manifest |
+| `npm run tests:check` | Fail if an edit is not published. The last step of `npm run verify` |
+
+`npm run dev` and every script read your local copy, so publish only when the suite is done. Publishing
+goes through the Supabase CLI: run `npx supabase login` and `npx supabase link` once. A published file
+is never changed or deleted, so older commits and deploys keep working.
 
 ## 1. The runner
 
@@ -347,7 +360,8 @@ counts something has to be checked against a real run, because nothing in
 
 ## 5. The test cases
 
-Write `tests.json` with no `expected` field. The generator fills it in.
+Write `.problem-tests/elevator-controller.tests.json` with no `expected` field. The generator fills it
+in.
 
 ```json
 [
@@ -391,8 +405,8 @@ Aim for at least four samples spread across levels, and roughly two to four hidd
 ## 6. The metadata file
 
 ```ts
-import type { Problem, TestCase } from '../types'
-import cases from './elevator-controller.tests.json'
+import type { Problem } from '../types'
+import { testsFrom } from '../tests'
 import referencePython from './elevator-controller.reference.py?raw'
 import runnerPython from './elevator-controller.runner.py?raw'
 import starterPython from './elevator-controller.starter.py?raw'
@@ -414,7 +428,7 @@ export const elevatorController: Problem = {
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },
-  tests: cases as TestCase[],
+  loadTests: testsFrom('elevator-controller'),
 }
 ```
 
@@ -560,8 +574,8 @@ nobody defined, say) or if one already passes everything.
 Python reference through the generated runner, and `npm run verify` holds the JavaScript reference to
 the same bytes. Both runners print compact JSON with floats rounded to 5 places, so the two languages
 agree exactly. An answer longer than 4,096 bytes of JSON prints as a digest, its two ends, its size
-and a SHA-256 prefix, so a 200,000 character answer does not end up in `tests.json`. A generated
-performance input is embedded as JSON, so keep each `tests.json` under about 300 KB.
+and a SHA-256 prefix, so a 200,000 character answer does not end up in the suite. A generated
+performance input is embedded as JSON, so keep each suite under about 300 KB.
 
 A case may carry `explanation`, plain text shown under its Output line.
 
@@ -592,7 +606,7 @@ snippet is the answer. After two wrong submissions the solver can reveal the rea
 explanation opens once the quiz is solved or revealed.
 
 A quiz is two files in `src/problems/javascript/quiz/`, with no starter, runner, reference or
-tests.json:
+test cases:
 
 ```
 src/problems/javascript/quiz/quiz-var-let-tdz.snippet.js   the code shown, imported with ?raw
@@ -725,6 +739,9 @@ Read the generated output before trusting it. The generator records whatever you
 so a wrong reference produces a confidently wrong test suite. Both commands accept a slug after `--` to work on
 one problem, or no argument at all to do every problem.
 
+Once the suite is right, run `npm run tests:push -- elevator-controller` and commit the manifest with your problem. Until
+then the build fails, because `testsFrom` only takes names that are in the manifest.
+
 ## Checklist
 
 - Every command in the runner calls `emit`, and no command calls `print`
@@ -738,6 +755,7 @@ one problem, or no argument at all to do every problem.
   reference over 90 lines of code marks its later levels `stretch: true`
 - A JavaScript version, if there is one, ships starter, runner and reference, and its stubs throw
   `new Error('Not implemented')`
+- `npm run tests:push` is done and the manifest is in the commit
 - `npm run verify` is green
 - The generated expected outputs actually look right
 - For a tutorial, `hints: []` and every level has `why` and `reveal` with real content

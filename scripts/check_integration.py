@@ -15,9 +15,10 @@ untouched copy of it, so editing vendor/ cannot buy a passing grade.
     py scripts/check_integration.py
 """
 
-import glob
 import os
 import re
+
+from problem_tests import discover
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FOLDER = os.path.join(HERE, "..", "src", "problems", "integration")
@@ -97,8 +98,7 @@ def check_round(slug, ext, network, network_says, sleep, sleep_says):
         )
 
 
-for path in sorted(glob.glob(os.path.join(FOLDER, "*.tests.json"))):
-    slug = os.path.basename(path)[: -len(".tests.json")]
+for _folder, slug in discover(FOLDER):
     shipped = [
         language
         for language in LANGUAGES

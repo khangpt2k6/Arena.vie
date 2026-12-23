@@ -92,7 +92,7 @@ export function filterTests(
 /**
  * The same narrowing, fetching the suite first.
  *
- * Cases are imported on demand rather than bundled with the problem, so this
+ * Cases are fetched on demand rather than bundled with the problem, so this
  * is asynchronous. A caller that already holds the suite wants `filterTests`.
  */
 export async function selectTests(options: JudgeOptions): Promise<TestCase[]> {

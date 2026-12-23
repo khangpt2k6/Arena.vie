@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './ramp-flight-tracker.leetcode.json'
 import referenceJavaScript from './ramp-flight-tracker.reference.js?raw'
@@ -204,5 +205,5 @@ O(n log n), each query O(log n).</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () => import('./ramp-flight-tracker.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('ramp-flight-tracker'),
 }

@@ -1,4 +1,5 @@
-import type { Problem, TestCase } from '../types'
+import type { Problem } from '../types'
+import { testsFrom } from '../tests'
 import referencePython from './snake-game.reference.py?raw'
 import runnerPython from './snake-game.runner.py?raw'
 import starterPython from './snake-game.starter.py?raw'
@@ -227,6 +228,5 @@ self._owed = owed</code></pre>
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },
-  loadTests: () =>
-    import('./snake-game.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('snake-game'),
 }

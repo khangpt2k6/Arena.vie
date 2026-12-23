@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './rippling-parentheses-depth.leetcode.json'
 import referenceJavaScript from './rippling-parentheses-depth.reference.js?raw'
@@ -245,6 +246,5 @@ closes at the end give 2 and then 6 - 2 = 4. The answer is 4.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./rippling-parentheses-depth.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('rippling-parentheses-depth'),
 }

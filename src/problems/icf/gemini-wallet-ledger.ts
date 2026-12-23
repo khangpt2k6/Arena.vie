@@ -1,4 +1,5 @@
-import type { Problem, TestCase } from '../types'
+import type { Problem } from '../types'
+import { testsFrom } from '../tests'
 import referencePython from './gemini-wallet-ledger.reference.py?raw'
 import runnerPython from './gemini-wallet-ledger.runner.py?raw'
 import starterPython from './gemini-wallet-ledger.starter.py?raw'
@@ -402,6 +403,5 @@ def transfer(self, txid, frm, to, amount):
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },
-  loadTests: () =>
-    import('./gemini-wallet-ledger.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('gemini-wallet-ledger'),
 }

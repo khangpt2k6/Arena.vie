@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './mongodb-document-query.leetcode.json'
 import referenceJavaScript from './mongodb-document-query.reference.js?raw'
@@ -326,6 +327,5 @@ meet every condition. It is the natural next follow-up.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./mongodb-document-query.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('mongodb-document-query'),
 }

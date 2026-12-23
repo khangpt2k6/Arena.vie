@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './servicenow-binary-tree.leetcode.json'
 import referenceJavaScript from './servicenow-binary-tree.reference.js?raw'
@@ -226,6 +227,5 @@ height. The answer is the largest of those values and the height below
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./servicenow-binary-tree.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('servicenow-binary-tree'),
 }

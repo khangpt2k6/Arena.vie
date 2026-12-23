@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './google-leaf-cut.leetcode.json'
 import referenceJavaScript from './google-leaf-cut.reference.js?raw'
@@ -257,5 +258,5 @@ tree" and runs in the same O(n).</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () => import('./google-leaf-cut.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('google-leaf-cut'),
 }

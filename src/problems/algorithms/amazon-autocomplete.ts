@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './amazon-autocomplete.leetcode.json'
 import referenceJavaScript from './amazon-autocomplete.reference.js?raw'
@@ -241,6 +242,5 @@ outnumber picks, which they do for a search box.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./amazon-autocomplete.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('amazon-autocomplete'),
 }

@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './decagon-tic-tac-toe-games.leetcode.json'
 import referenceJavaScript from './decagon-tic-tac-toe-games.reference.js?raw'
@@ -249,6 +250,5 @@ each line as a mask, and a win is <code>(mine &amp; line) == line</code>.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./decagon-tic-tac-toe-games.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('decagon-tic-tac-toe-games'),
 }

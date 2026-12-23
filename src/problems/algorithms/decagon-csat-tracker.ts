@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './decagon-csat-tracker.leetcode.json'
 import referenceJavaScript from './decagon-csat-tracker.reference.js?raw'
@@ -270,6 +271,5 @@ over the score range, and you should say so when the interviewer asks.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./decagon-csat-tracker.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('decagon-csat-tracker'),
 }

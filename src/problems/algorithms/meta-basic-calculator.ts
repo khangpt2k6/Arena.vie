@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './meta-basic-calculator.leetcode.json'
 import referenceJavaScript from './meta-basic-calculator.reference.js?raw'
@@ -264,6 +265,5 @@ it did not.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./meta-basic-calculator.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('meta-basic-calculator'),
 }

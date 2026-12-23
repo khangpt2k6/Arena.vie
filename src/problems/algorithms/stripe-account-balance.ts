@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './stripe-account-balance.leetcode.json'
 import referenceJavaScript from './stripe-account-balance.reference.js?raw'
@@ -212,6 +213,5 @@ answer is enough.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./stripe-account-balance.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('stripe-account-balance'),
 }

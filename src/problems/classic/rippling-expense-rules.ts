@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './rippling-expense-rules.leetcode.json'
 import referenceJavaScript from './rippling-expense-rules.reference.js?raw'
@@ -261,6 +262,5 @@ across all the trips. Memory is O(E + R).</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./rippling-expense-rules.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('rippling-expense-rules'),
 }

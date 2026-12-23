@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './servicenow-ase-round.leetcode.json'
 import referenceJavaScript from './servicenow-ase-round.reference.js?raw'
@@ -281,6 +282,5 @@ O(zombies &times; cells).</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./servicenow-ase-round.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('servicenow-ase-round'),
 }

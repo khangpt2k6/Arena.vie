@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './meta-word-abbreviation.leetcode.json'
 import referenceJavaScript from './meta-word-abbreviation.reference.js?raw'
@@ -212,6 +213,5 @@ the arithmetic exact.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./meta-word-abbreviation.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('meta-word-abbreviation'),
 }

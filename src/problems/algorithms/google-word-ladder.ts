@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './google-word-ladder.leetcode.json'
 import referenceJavaScript from './google-word-ladder.reference.js?raw'
@@ -212,5 +213,5 @@ of d changes.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () => import('./google-word-ladder.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('google-word-ladder'),
 }

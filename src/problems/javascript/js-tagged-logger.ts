@@ -1,4 +1,5 @@
-import type { Problem, TestCase } from '../types'
+import type { Problem } from '../types'
+import { testsFrom } from '../tests'
 import referenceJavaScript from './js-tagged-logger.reference.js?raw'
 import runnerJavaScript from './js-tagged-logger.runner.js?raw'
 import starterJavaScript from './js-tagged-logger.starter.js?raw'
@@ -337,5 +338,5 @@ Logger.prototype.child = function (subTag) {
   starter: { javascript: starterJavaScript },
   runner: { javascript: runnerJavaScript },
   reference: { javascript: referenceJavaScript },
-  loadTests: () => import('./js-tagged-logger.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('js-tagged-logger'),
 }

@@ -1,4 +1,5 @@
-import type { Problem, TestCase } from '../types'
+import type { Problem } from '../types'
+import { testsFrom } from '../tests'
 import referencePython from './underground-system.reference.py?raw'
 import runnerPython from './underground-system.runner.py?raw'
 import starterPython from './underground-system.starter.py?raw'
@@ -219,6 +220,5 @@ when <code>k</code> is fixed up front.</p>
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },
-  loadTests: () =>
-    import('./underground-system.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('underground-system'),
 }

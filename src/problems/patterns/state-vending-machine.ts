@@ -1,4 +1,5 @@
-import type { Problem, TestCase } from '../types'
+import type { Problem } from '../types'
+import { testsFrom } from '../tests'
 import referencePython from './state-vending-machine.reference.py?raw'
 import runnerPython from './state-vending-machine.runner.py?raw'
 import starterPython from './state-vending-machine.starter.py?raw'
@@ -390,6 +391,5 @@ def insert_coin(self, amount):        # on VendingMachine
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },
-  loadTests: () =>
-    import('./state-vending-machine.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('state-vending-machine'),
 }

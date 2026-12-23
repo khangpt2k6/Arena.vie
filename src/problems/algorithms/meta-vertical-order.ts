@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './meta-vertical-order.leetcode.json'
 import referenceJavaScript from './meta-vertical-order.reference.js?raw'
@@ -259,6 +260,5 @@ value from a low row jump above a large value from a higher row:
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./meta-vertical-order.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('meta-vertical-order'),
 }

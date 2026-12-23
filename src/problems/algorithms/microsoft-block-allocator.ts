@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './microsoft-block-allocator.leetcode.json'
 import referenceJavaScript from './microsoft-block-allocator.reference.js?raw'
@@ -284,6 +285,5 @@ thing to bring up once the allocator works.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./microsoft-block-allocator.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('microsoft-block-allocator'),
 }

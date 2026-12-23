@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './morganstanley-delete-and-earn.leetcode.json'
 import referenceJavaScript from './morganstanley-delete-and-earn.reference.js?raw'
@@ -224,6 +225,5 @@ run the level 1 loop over an index range instead of a copy.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./morganstanley-delete-and-earn.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('morganstanley-delete-and-earn'),
 }

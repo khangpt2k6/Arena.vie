@@ -1,4 +1,5 @@
-import type { Problem, TestCase } from '../types'
+import type { Problem } from '../types'
+import { testsFrom } from '../tests'
 import referencePython from './transaction-feed.reference.py?raw'
 import runnerPython from './transaction-feed.runner.py?raw'
 import starterPython from './transaction-feed.starter.py?raw'
@@ -232,6 +233,5 @@ export const transactionFeed: Problem = {
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },
-  loadTests: () =>
-    import('./transaction-feed.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('transaction-feed'),
 }

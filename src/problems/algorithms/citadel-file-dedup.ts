@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './citadel-file-dedup.leetcode.json'
 import referenceJavaScript from './citadel-file-dedup.reference.js?raw'
@@ -240,6 +241,5 @@ cost of reading the data once.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./citadel-file-dedup.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('citadel-file-dedup'),
 }

@@ -1,4 +1,5 @@
-import type { Problem, TestCase } from '../types'
+import type { Problem } from '../types'
+import { testsFrom } from '../tests'
 import referencePython from './gemini-currency-converter.reference.py?raw'
 import runnerPython from './gemini-currency-converter.runner.py?raw'
 import starterPython from './gemini-currency-converter.starter.py?raw'
@@ -408,8 +409,5 @@ currency to USD." Everything above is what you are expected to ask.</p>
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },
-  loadTests: () =>
-    import('./gemini-currency-converter.tests.json').then(
-      (module) => module.default as TestCase[],
-    ),
+  loadTests: testsFrom('gemini-currency-converter'),
 }

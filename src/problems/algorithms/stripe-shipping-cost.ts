@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './stripe-shipping-cost.leetcode.json'
 import referenceJavaScript from './stripe-shipping-cost.reference.js?raw'
@@ -219,6 +220,5 @@ case <code>priced = 0</code>, so one loop serves both levels.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./stripe-shipping-cost.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('stripe-shipping-cost'),
 }

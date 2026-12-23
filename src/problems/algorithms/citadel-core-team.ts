@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './citadel-core-team.leetcode.json'
 import referenceJavaScript from './citadel-core-team.reference.js?raw'
@@ -143,6 +144,5 @@ samples you wrote yourself and fails the judge, this is why.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./citadel-core-team.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('citadel-core-team'),
 }

@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './decagon-recipe-cart.leetcode.json'
 import referenceJavaScript from './decagon-recipe-cart.reference.js?raw'
@@ -288,6 +289,5 @@ memory O(versions / k x cart), time O(k x recipe) per checkout.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./decagon-recipe-cart.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('decagon-recipe-cart'),
 }

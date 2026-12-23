@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './morganstanley-quick-easies.leetcode.json'
 import referenceJavaScript from './morganstanley-quick-easies.reference.js?raw'
@@ -197,6 +198,5 @@ order, and every pair with that gap is a pair of neighbours.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./morganstanley-quick-easies.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('morganstanley-quick-easies'),
 }

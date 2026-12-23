@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './servicenow-water-bars.leetcode.json'
 import referenceJavaScript from './servicenow-water-bars.reference.js?raw'
@@ -198,6 +199,5 @@ horizontal layers as each taller bar closes a dip.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./servicenow-water-bars.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('servicenow-water-bars'),
 }

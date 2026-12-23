@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './notion-nested-todo-list.leetcode.json'
 import referenceJavaScript from './notion-nested-todo-list.reference.js?raw'
@@ -302,6 +303,5 @@ are O(number of siblings) for the index lookups.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./notion-nested-todo-list.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('notion-nested-todo-list'),
 }

@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './rippling-spreadsheet.leetcode.json'
 import referenceJavaScript from './rippling-spreadsheet.reference.js?raw'
@@ -269,5 +270,5 @@ already means a loop, so overwriting <code>"=B1"</code> with
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () => import('./rippling-spreadsheet.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('rippling-spreadsheet'),
 }

@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './janestreet-push-up-connect.leetcode.json'
 import referenceJavaScript from './janestreet-push-up-connect.reference.js?raw'
@@ -257,6 +258,5 @@ does not rescue it. Switch to the dict.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./janestreet-push-up-connect.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('janestreet-push-up-connect'),
 }

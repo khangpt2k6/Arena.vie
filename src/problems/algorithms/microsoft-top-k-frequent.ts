@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './microsoft-top-k-frequent.leetcode.json'
 import referenceJavaScript from './microsoft-top-k-frequent.reference.js?raw'
@@ -249,6 +250,5 @@ small bucket sorts. <code>add</code> and <code>leader</code> are O(1).
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./microsoft-top-k-frequent.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('microsoft-top-k-frequent'),
 }

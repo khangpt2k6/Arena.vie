@@ -1,4 +1,5 @@
-import type { Problem, TestCase } from '../types'
+import type { Problem } from '../types'
+import { testsFrom } from '../tests'
 import referencePython from './log-aggregator.reference.py?raw'
 import runnerPython from './log-aggregator.runner.py?raw'
 import starterPython from './log-aggregator.starter.py?raw'
@@ -173,6 +174,5 @@ export const logAggregator: Problem = {
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },
-  loadTests: () =>
-    import('./log-aggregator.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('log-aggregator'),
 }

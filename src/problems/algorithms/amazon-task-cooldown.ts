@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './amazon-task-cooldown.leetcode.json'
 import referenceJavaScript from './amazon-task-cooldown.reference.js?raw'
@@ -206,6 +207,5 @@ wrong.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./amazon-task-cooldown.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('amazon-task-cooldown'),
 }

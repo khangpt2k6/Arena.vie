@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './microsoft-blob-store.leetcode.json'
 import referenceJavaScript from './microsoft-blob-store.reference.js?raw'
@@ -281,6 +282,5 @@ is the staged data plus the committed blocks of each blob.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./microsoft-blob-store.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('microsoft-blob-store'),
 }

@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './rippling-hand-ranking.leetcode.json'
 import referenceJavaScript from './rippling-hand-ranking.reference.js?raw'
@@ -332,6 +333,5 @@ explain: be ready to say it in two sentences.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./rippling-hand-ranking.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('rippling-hand-ranking'),
 }

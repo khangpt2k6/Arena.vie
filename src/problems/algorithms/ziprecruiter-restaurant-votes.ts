@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './ziprecruiter-restaurant-votes.leetcode.json'
 import referenceJavaScript from './ziprecruiter-restaurant-votes.reference.js?raw'
@@ -219,6 +220,5 @@ votes needs. In JavaScript, use <code>(firsts.get(n) || 0)</code>.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./ziprecruiter-restaurant-votes.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('ziprecruiter-restaurant-votes'),
 }

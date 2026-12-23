@@ -1,8 +1,9 @@
 """Fill the expected output of every test case from the reference solution.
 
-Each problem folder holds <slug>.reference.py, <slug>.runner.py and
-<slug>.tests.json. Author the json without "expected", run this, and the
-outputs are computed once, by the reference, and written back in place.
+Each problem folder holds <slug>.reference.py and <slug>.runner.py, and the
+cases sit in .problem-tests/<slug>.tests.json (see problem_tests.py). Author
+the json without "expected", run this, and the outputs are computed once, by
+the reference, and written back in place.
 
 There is one source of truth per problem. A problem that ships Python is
 generated from the Python reference, even when it also ships JavaScript, and
@@ -33,21 +34,13 @@ sys.path.insert(0, HERE)
 
 import record_calls  # noqa: E402
 from problem_files import ships_python  # noqa: E402
+from problem_tests import discover, read_tests, tests_path  # noqa: E402
 
 REPO = os.path.join(HERE, "..")
 
 # The first line of a generated LeetCode runner, see src/problems/leetcode.ts.
 PRELUDE_MARK = "# @@prelude: "
 ROOT = os.path.join(REPO, "src", "problems")
-
-
-def discover():
-    found = []
-    for folder, _dirs, files in os.walk(ROOT):
-        for name in files:
-            if name.endswith(".tests.json"):
-                found.append((folder, name[: -len(".tests.json")]))
-    return sorted(found, key=lambda item: item[1])
 
 
 def read(path):
@@ -254,8 +247,7 @@ def fill_leetcode(folder, slug, tests, python):
 
 
 def process(folder, slug):
-    tests_path = os.path.join(folder, slug + ".tests.json")
-    tests = json.loads(read(tests_path))
+    tests = read_tests(slug)
 
     python = ships_python(folder, slug)
     if os.path.exists(os.path.join(folder, slug + ".leetcode.json")):
@@ -265,7 +257,7 @@ def process(folder, slug):
     else:
         fill_javascript(folder, slug, tests)
 
-    with open(tests_path, "w", encoding="utf-8") as handle:
+    with open(tests_path(slug), "w", encoding="utf-8") as handle:
         json.dump(tests, handle, indent=2, ensure_ascii=False)
         handle.write("\n")
 
@@ -286,7 +278,7 @@ def process(folder, slug):
 
 def main():
     wanted = sys.argv[1] if len(sys.argv) > 1 else None
-    targets = [(f, s) for f, s in discover() if wanted is None or s == wanted]
+    targets = [(f, s) for f, s in discover(ROOT) if wanted is None or s == wanted]
     if not targets:
         raise SystemExit("No problem matched")
     for folder, slug in targets:

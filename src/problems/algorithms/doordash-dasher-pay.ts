@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './doordash-dasher-pay.leetcode.json'
 import referenceJavaScript from './doordash-dasher-pay.reference.js?raw'
@@ -246,6 +247,5 @@ is not even needed once each order is reduced to its two times.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./doordash-dasher-pay.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('doordash-dasher-pay'),
 }

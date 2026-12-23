@@ -1,4 +1,5 @@
-import type { Problem, TestCase } from '../types'
+import type { Problem } from '../types'
+import { testsFrom } from '../tests'
 import referencePython from './webhook-ledger.reference.py?raw'
 import runnerPython from './webhook-ledger.runner.py?raw'
 import starterPython from './webhook-ledger.starter.py?raw'
@@ -139,6 +140,5 @@ the same way is either wasteful or lossy.</p>
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },
-  loadTests: () =>
-    import('./webhook-ledger.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('webhook-ledger'),
 }

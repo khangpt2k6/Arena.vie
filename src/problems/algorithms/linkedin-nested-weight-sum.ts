@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './linkedin-nested-weight-sum.leetcode.json'
 import referenceJavaScript from './linkedin-nested-weight-sum.reference.js?raw'
@@ -217,6 +218,5 @@ or subtract the extra levels at the end.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./linkedin-nested-weight-sum.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('linkedin-nested-weight-sum'),
 }

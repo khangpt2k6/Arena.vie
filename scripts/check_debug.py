@@ -10,11 +10,12 @@ stops catching its own smell fails here.
 """
 
 import ast
-import glob
 import importlib.util
 import json
 import os
 import re
+
+from problem_tests import discover
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
@@ -150,10 +151,7 @@ def declared_bugs(source):
 
 
 def debug_slugs():
-    found = []
-    for path in glob.glob(os.path.join(PROBLEMS, "debug", "*.tests.json")):
-        found.append(os.path.basename(path)[: -len(".tests.json")])
-    return sorted(found)
+    return [slug for _folder, slug in discover(os.path.join(PROBLEMS, "debug"))]
 
 
 def check_problems():

@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './servicenow-next-greater.leetcode.json'
 import referenceJavaScript from './servicenow-next-greater.reference.js?raw'
@@ -312,6 +313,5 @@ is left. Both versions count the pops, plus the first taller person.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./servicenow-next-greater.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('servicenow-next-greater'),
 }

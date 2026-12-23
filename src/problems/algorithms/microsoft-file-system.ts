@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './microsoft-file-system.leetcode.json'
 import referenceJavaScript from './microsoft-file-system.reference.js?raw'
@@ -310,6 +311,5 @@ they append. <code>readContentFromFile</code> is O(d + size of the file).
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./microsoft-file-system.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('microsoft-file-system'),
 }

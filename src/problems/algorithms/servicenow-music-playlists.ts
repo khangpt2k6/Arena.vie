@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './servicenow-music-playlists.leetcode.json'
 import referenceJavaScript from './servicenow-music-playlists.reference.js?raw'
@@ -197,6 +198,5 @@ level 1 table.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./servicenow-music-playlists.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('servicenow-music-playlists'),
 }

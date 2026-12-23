@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './microsoft-set-all.leetcode.json'
 import referenceJavaScript from './microsoft-set-all.reference.js?raw'
@@ -218,6 +219,5 @@ nothing for a bulk call to change.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./microsoft-set-all.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('microsoft-set-all'),
 }

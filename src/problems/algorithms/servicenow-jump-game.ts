@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './servicenow-jump-game.leetcode.json'
 import referenceJavaScript from './servicenow-jump-game.reference.js?raw'
@@ -184,6 +185,5 @@ four jumps in all instead of two.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./servicenow-jump-game.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('servicenow-jump-game'),
 }

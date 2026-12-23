@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './servicenow-network-links.leetcode.json'
 import referenceJavaScript from './servicenow-network-links.reference.js?raw'
@@ -261,6 +262,5 @@ under it, which is its parent.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./servicenow-network-links.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('servicenow-network-links'),
 }

@@ -1,4 +1,5 @@
-import type { Problem, TestCase } from '../types'
+import type { Problem } from '../types'
+import { testsFrom } from '../tests'
 import referenceJavaScript from './js-bind-call-apply.reference.js?raw'
 import runnerJavaScript from './js-bind-call-apply.runner.js?raw'
 import starterJavaScript from './js-bind-call-apply.starter.js?raw'
@@ -281,6 +282,5 @@ if (target.prototype) bound.prototype = target.prototype</code></pre>
   starter: { javascript: starterJavaScript },
   runner: { javascript: runnerJavaScript },
   reference: { javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./js-bind-call-apply.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('js-bind-call-apply'),
 }

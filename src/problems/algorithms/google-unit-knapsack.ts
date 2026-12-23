@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './google-unit-knapsack.leetcode.json'
 import referenceJavaScript from './google-unit-knapsack.reference.js?raw'
@@ -216,5 +217,5 @@ one query wants quickselect, many queries want a sort.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () => import('./google-unit-knapsack.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('google-unit-knapsack'),
 }

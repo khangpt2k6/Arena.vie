@@ -1,4 +1,5 @@
-import type { Problem, TestCase } from '../types'
+import type { Problem } from '../types'
+import { testsFrom } from '../tests'
 import referenceJavaScript from './hubspot-find-spammer.reference.js?raw'
 import referencePython from './hubspot-find-spammer.reference.py?raw'
 import runnerJavaScript from './hubspot-find-spammer.runner.js?raw'
@@ -144,6 +145,5 @@ search to the next, so a class would only add a constructor.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: { python: runnerPython, javascript: runnerJavaScript },
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./hubspot-find-spammer.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('hubspot-find-spammer'),
 }

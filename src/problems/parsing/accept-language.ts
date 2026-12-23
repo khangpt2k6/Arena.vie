@@ -1,4 +1,5 @@
-import type { Problem, TestCase } from '../types'
+import type { Problem } from '../types'
+import { testsFrom } from '../tests'
 import referencePython from './accept-language.reference.py?raw'
 import runnerPython from './accept-language.runner.py?raw'
 import starterPython from './accept-language.starter.py?raw'
@@ -173,6 +174,5 @@ for tag, q in sorted(ranges, key=lambda entry: -entry[1]):
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },
-  loadTests: () =>
-    import('./accept-language.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('accept-language'),
 }

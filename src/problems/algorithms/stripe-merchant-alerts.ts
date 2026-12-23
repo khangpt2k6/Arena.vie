@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './stripe-merchant-alerts.leetcode.json'
 import referenceJavaScript from './stripe-merchant-alerts.reference.js?raw'
@@ -185,6 +186,5 @@ which is why the output sort includes the status code.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./stripe-merchant-alerts.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('stripe-merchant-alerts'),
 }

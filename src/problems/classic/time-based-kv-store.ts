@@ -1,4 +1,5 @@
-import type { Problem, TestCase } from '../types'
+import type { Problem } from '../types'
+import { testsFrom } from '../tests'
 import referencePython from './time-based-kv-store.reference.py?raw'
 import runnerPython from './time-based-kv-store.runner.py?raw'
 import starterPython from './time-based-kv-store.starter.py?raw'
@@ -239,6 +240,5 @@ A balanced tree or a skip list, such as <code>SortedList</code> from the
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },
-  loadTests: () =>
-    import('./time-based-kv-store.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('time-based-kv-store'),
 }

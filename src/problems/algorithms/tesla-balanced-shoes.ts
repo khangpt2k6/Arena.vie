@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './tesla-balanced-shoes.leetcode.json'
 import referenceJavaScript from './tesla-balanced-shoes.reference.js?raw'
@@ -173,6 +174,5 @@ Sum Equals Target, with L as +1, R as -1 and a target of 0.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./tesla-balanced-shoes.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('tesla-balanced-shoes'),
 }

@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './microsoft-lru-ttl-cache.leetcode.json'
 import referenceJavaScript from './microsoft-lru-ttl-cache.reference.js?raw'
@@ -340,6 +341,5 @@ hold stale entries: at most one per <code>putWithTtl</code> call.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./microsoft-lru-ttl-cache.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('microsoft-lru-ttl-cache'),
 }

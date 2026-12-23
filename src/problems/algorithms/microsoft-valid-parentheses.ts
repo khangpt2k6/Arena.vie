@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './microsoft-valid-parentheses.leetcode.json'
 import referenceJavaScript from './microsoft-valid-parentheses.reference.js?raw'
@@ -273,6 +274,5 @@ give <code>"(ab)"</code>. That is why the statement fixes one.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./microsoft-valid-parentheses.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('microsoft-valid-parentheses'),
 }

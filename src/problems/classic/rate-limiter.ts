@@ -1,4 +1,5 @@
-import type { Problem, TestCase } from '../types'
+import type { Problem } from '../types'
+import { testsFrom } from '../tests'
 import referencePython from './rate-limiter.reference.py?raw'
 import runnerPython from './rate-limiter.runner.py?raw'
 import starterPython from './rate-limiter.starter.py?raw'
@@ -390,6 +391,5 @@ cap, and keying the gateway by client only, so one route starves another.</p>
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },
-  loadTests: () =>
-    import('./rate-limiter.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('rate-limiter'),
 }

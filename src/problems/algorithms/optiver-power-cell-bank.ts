@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './optiver-power-cell-bank.leetcode.json'
 import referenceJavaScript from './optiver-power-cell-bank.reference.js?raw'
@@ -276,6 +277,5 @@ full one that breaks on the first tie.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./optiver-power-cell-bank.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('optiver-power-cell-bank'),
 }

@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './adobe-unique-cost.leetcode.json'
 import referenceJavaScript from './adobe-unique-cost.reference.js?raw'
@@ -195,6 +196,5 @@ O(n log n) time and O(n) space, whatever the size of the values.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./adobe-unique-cost.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('adobe-unique-cost'),
 }

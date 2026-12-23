@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './google-meeting-rooms.leetcode.json'
 import referenceJavaScript from './google-meeting-rooms.reference.js?raw'
@@ -236,5 +237,5 @@ tie on end pick the lower room. O(m log n) for m meetings.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () => import('./google-meeting-rooms.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('google-meeting-rooms'),
 }

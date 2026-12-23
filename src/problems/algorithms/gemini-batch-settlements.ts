@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './gemini-batch-settlements.leetcode.json'
 import referenceJavaScript from './gemini-batch-settlements.reference.js?raw'
@@ -133,6 +134,5 @@ A cap of 17 needs two (8 + 9, then 10). So the answer is 17.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./gemini-batch-settlements.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('gemini-batch-settlements'),
 }

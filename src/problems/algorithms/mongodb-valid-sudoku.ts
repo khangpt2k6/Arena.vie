@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './mongodb-valid-sudoku.leetcode.json'
 import referenceJavaScript from './mongodb-valid-sudoku.reference.js?raw'
@@ -226,6 +227,5 @@ boxes left out, plus a check that every value is between 1 and n.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./mongodb-valid-sudoku.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('mongodb-valid-sudoku'),
 }

@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './ziprecruiter-max-fish-caught.leetcode.json'
 import referenceJavaScript from './ziprecruiter-max-fish-caught.reference.js?raw'
@@ -152,6 +153,5 @@ m) space for the sorted copies.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./ziprecruiter-max-fish-caught.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('ziprecruiter-max-fish-caught'),
 }

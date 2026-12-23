@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './persona-go-links.leetcode.json'
 import referenceJavaScript from './persona-go-links.reference.js?raw'
@@ -268,6 +269,5 @@ test will catch.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./persona-go-links.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('persona-go-links'),
 }

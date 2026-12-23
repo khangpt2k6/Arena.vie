@@ -1,4 +1,5 @@
-import type { Problem, TestCase } from '../types'
+import type { Problem } from '../types'
+import { testsFrom } from '../tests'
 import referencePython from './traffic-light-intersection.reference.py?raw'
 import runnerPython from './traffic-light-intersection.runner.py?raw'
 import starterPython from './traffic-light-intersection.starter.py?raw'
@@ -422,8 +423,5 @@ within = position % self._span</code></pre>
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },
-  loadTests: () =>
-    import('./traffic-light-intersection.tests.json').then(
-      (module) => module.default as TestCase[],
-    ),
+  loadTests: testsFrom('traffic-light-intersection'),
 }

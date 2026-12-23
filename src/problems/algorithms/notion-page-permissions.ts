@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './notion-page-permissions.leetcode.json'
 import referenceJavaScript from './notion-page-permissions.reference.js?raw'
@@ -264,6 +265,5 @@ def movePage(self, pageId, newParentId):
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./notion-page-permissions.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('notion-page-permissions'),
 }

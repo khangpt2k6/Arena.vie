@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './intuit-safest-path.leetcode.json'
 import referenceJavaScript from './intuit-safest-path.reference.js?raw'
@@ -159,6 +160,5 @@ mentioning.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./intuit-safest-path.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('intuit-safest-path'),
 }

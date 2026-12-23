@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './ziprecruiter-highest-average-grade.leetcode.json'
 import referenceJavaScript from './ziprecruiter-highest-average-grade.reference.js?raw'
@@ -127,6 +128,5 @@ instead, which is exact for any input.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./ziprecruiter-highest-average-grade.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('ziprecruiter-highest-average-grade'),
 }

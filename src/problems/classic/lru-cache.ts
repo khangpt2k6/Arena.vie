@@ -1,4 +1,5 @@
-import type { Problem, TestCase } from '../types'
+import type { Problem } from '../types'
+import { testsFrom } from '../tests'
 import referencePython from './lru-cache.reference.py?raw'
 import runnerPython from './lru-cache.runner.py?raw'
 import starterPython from './lru-cache.starter.py?raw'
@@ -341,6 +342,5 @@ def _set_life(self, node, ttl):
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },
-  loadTests: () =>
-    import('./lru-cache.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('lru-cache'),
 }

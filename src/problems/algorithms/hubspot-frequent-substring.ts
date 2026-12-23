@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './hubspot-frequent-substring.leetcode.json'
 import referenceJavaScript from './hubspot-frequent-substring.reference.js?raw'
@@ -176,6 +177,5 @@ the whole text on each query is correct but times out. Can yours pass?</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./hubspot-frequent-substring.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('hubspot-frequent-substring'),
 }

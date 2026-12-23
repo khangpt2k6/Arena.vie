@@ -1,9 +1,22 @@
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
+import { localTests } from './scripts/local-tests.mjs'
+
+/** Lets `npm run dev` judge a suite that is edited here and not published yet. */
+const unpublishedTests: Plugin = {
+  name: 'unpublished-tests',
+  configureServer(server) {
+    server.middlewares.use('/__problem-tests/', async (request, response) => {
+      const text = await localTests(request.originalUrl?.split('/').pop() ?? '', { editedOnly: true })
+      response.statusCode = text ? 200 : 204
+      response.end(text ?? undefined)
+    })
+  },
+}
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), unpublishedTests],
   // Overridden in CI with --base=/OOP/ when publishing to GitHub Pages.
   base: '/',
   worker: { format: 'es' },

@@ -1,4 +1,5 @@
-import type { Problem, TestCase } from '../types'
+import type { Problem } from '../types'
+import { testsFrom } from '../tests'
 import referencePython from './gemini-matching-engine.reference.py?raw'
 import runnerPython from './gemini-matching-engine.runner.py?raw'
 import starterPython from './gemini-matching-engine.starter.py?raw'
@@ -332,6 +333,5 @@ class FillOrKill(Execution):
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },
-  loadTests: () =>
-    import('./gemini-matching-engine.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('gemini-matching-engine'),
 }

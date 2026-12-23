@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './rippling-task-list.leetcode.json'
 import referenceJavaScript from './rippling-task-list.reference.js?raw'
@@ -351,6 +352,5 @@ grandchild.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./rippling-task-list.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('rippling-task-list'),
 }

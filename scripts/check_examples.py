@@ -14,7 +14,6 @@ touch the whole level - and this checks that it does.
 """
 
 import ast
-import json
 import os
 import re
 import sys
@@ -24,6 +23,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "pr
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from problem_files import design_ops, leetcode_spec, level_spec  # noqa: E402
+from problem_tests import discover, read_tests  # noqa: E402
 
 # Where a LeetCode format statement wants its examples, see src/problems/leetcode.ts.
 EXAMPLES_MARK = "<!-- examples -->"
@@ -69,16 +69,6 @@ def read(path):
         return handle.read()
 
 
-def discover():
-    found = []
-    for folder, _dirs, files in os.walk(ROOT):
-        for name in files:
-            # A review problem has no starter and no tests.json, so it never shows up here.
-            if name.endswith(".tests.json"):
-                found.append((folder, name[: -len(".tests.json")]))
-    return sorted(found, key=lambda item: item[1])
-
-
 def required_by_level(starter):
     """Method name to the level that asks for it, mirroring starter.ts.
 
@@ -117,7 +107,7 @@ def check_leetcode(folder, slug, spec):
     level needs one, every level's statement needs the mark that places them,
     and a design level's first example has to call every method it asks for.
     """
-    tests = json.loads(read(os.path.join(folder, slug + ".tests.json")))
+    tests = read_tests(slug)
     meta = read(os.path.join(folder, slug + ".ts"))
     levels = sorted({test["level"] for test in tests})
     problems = []
@@ -158,7 +148,7 @@ def check(folder, slug):
         return []
     starter = read(os.path.join(folder, slug + ".starter.py"))
     ast.parse(starter)
-    tests = json.loads(read(os.path.join(folder, slug + ".tests.json")))
+    tests = read_tests(slug)
 
     wanted = required_by_level(starter)
     problems = []
@@ -204,7 +194,7 @@ def check(folder, slug):
 def main():
     failures = []
     checked = 0
-    for folder, slug in discover():
+    for folder, slug in discover(ROOT):
         checked += 1
         failures.extend(check(folder, slug))
 

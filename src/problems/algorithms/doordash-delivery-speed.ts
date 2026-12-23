@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './doordash-delivery-speed.leetcode.json'
 import referenceJavaScript from './doordash-delivery-speed.reference.js?raw'
@@ -146,6 +147,5 @@ sure <code>hours &gt;= n</code>.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./doordash-delivery-speed.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('doordash-delivery-speed'),
 }

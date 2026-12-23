@@ -1,4 +1,5 @@
-import type { Problem, TestCase } from '../types'
+import type { Problem } from '../types'
+import { testsFrom } from '../tests'
 import referencePython from './mini-twitter.reference.py?raw'
 import runnerPython from './mini-twitter.runner.py?raw'
 import starterPython from './mini-twitter.starter.py?raw'
@@ -249,6 +250,5 @@ moment ago no longer points at the same place. A post time never moves.</p>
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },
-  loadTests: () =>
-    import('./mini-twitter.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('mini-twitter'),
 }

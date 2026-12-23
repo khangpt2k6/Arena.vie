@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './ramp-mentions-and-squares.leetcode.json'
 import referenceJavaScript from './ramp-mentions-and-squares.reference.js?raw'
@@ -203,5 +204,5 @@ halve the total. O(n) time and space.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () => import('./ramp-mentions-and-squares.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('ramp-mentions-and-squares'),
 }

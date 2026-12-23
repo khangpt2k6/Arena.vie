@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './adobe-unique-logs.leetcode.json'
 import referenceJavaScript from './adobe-unique-logs.reference.js?raw'
@@ -178,6 +179,5 @@ start of a block, and the smaller code wins there.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./adobe-unique-logs.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('adobe-unique-logs'),
 }

@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './servicenow-balanced-subsequence.leetcode.json'
 import referenceJavaScript from './servicenow-balanced-subsequence.reference.js?raw'
@@ -225,6 +226,5 @@ keys whose best total beats every smaller key's.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./servicenow-balanced-subsequence.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('servicenow-balanced-subsequence'),
 }

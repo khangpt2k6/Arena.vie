@@ -1,4 +1,5 @@
-import type { Problem, TestCase } from '../types'
+import type { Problem } from '../types'
+import { testsFrom } from '../tests'
 import referencePython from './ramp-url-maze.reference.py?raw'
 import runnerPython from './ramp-url-maze.runner.py?raw'
 import starterPython from './ramp-url-maze.starter.py?raw'
@@ -230,5 +231,5 @@ the loop runs out.</p>
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },
-  loadTests: () => import('./ramp-url-maze.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('ramp-url-maze'),
 }

@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './microsoft-stream-stats.leetcode.json'
 import referenceJavaScript from './microsoft-stream-stats.reference.js?raw'
@@ -281,6 +282,5 @@ plus the stale entries, which at most double it between prunes.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./microsoft-stream-stats.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('microsoft-stream-stats'),
 }

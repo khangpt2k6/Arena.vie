@@ -1,4 +1,5 @@
-import type { Problem, TestCase } from '../types'
+import type { Problem } from '../types'
+import { testsFrom } from '../tests'
 import referencePython from './document-editor.reference.py?raw'
 import runnerPython from './document-editor.runner.py?raw'
 import starterPython from './document-editor.starter.py?raw'
@@ -521,6 +522,5 @@ def undo(self):
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },
-  loadTests: () =>
-    import('./document-editor.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('document-editor'),
 }

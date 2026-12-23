@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './mongodb-avoid-flood.leetcode.json'
 import referenceJavaScript from './mongodb-avoid-flood.reference.js?raw'
@@ -165,6 +166,5 @@ checked against today.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./mongodb-avoid-flood.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('mongodb-avoid-flood'),
 }

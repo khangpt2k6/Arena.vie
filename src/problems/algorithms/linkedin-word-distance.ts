@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './linkedin-word-distance.leetcode.json'
 import referenceJavaScript from './linkedin-word-distance.reference.js?raw'
@@ -234,6 +235,5 @@ compare the current index with the previous occurrence.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./linkedin-word-distance.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('linkedin-word-distance'),
 }

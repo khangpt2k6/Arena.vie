@@ -1,4 +1,5 @@
-import type { Problem, TestCase } from '../types'
+import type { Problem } from '../types'
+import { testsFrom } from '../tests'
 import referencePython from './browser-history.reference.py?raw'
 import runnerPython from './browser-history.runner.py?raw'
 import starterPython from './browser-history.starter.py?raw'
@@ -253,6 +254,5 @@ and the index has to follow.</p>
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },
-  loadTests: () =>
-    import('./browser-history.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('browser-history'),
 }

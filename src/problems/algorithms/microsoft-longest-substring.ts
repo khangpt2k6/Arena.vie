@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './microsoft-longest-substring.leetcode.json'
 import referenceJavaScript from './microsoft-longest-substring.reference.js?raw'
@@ -271,6 +272,5 @@ character set) for the map.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./microsoft-longest-substring.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('microsoft-longest-substring'),
 }

@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './ziprecruiter-lamps-control-points.leetcode.json'
 import referenceJavaScript from './ziprecruiter-lamps-control-points.reference.js?raw'
@@ -148,6 +149,5 @@ line you need when the question asks for the brightest point instead.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./ziprecruiter-lamps-control-points.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('ziprecruiter-lamps-control-points'),
 }

@@ -1,4 +1,5 @@
-import type { Problem, TestCase } from '../types'
+import type { Problem } from '../types'
+import { testsFrom } from '../tests'
 import referencePython from './attendance-register.reference.py?raw'
 import runnerPython from './attendance-register.runner.py?raw'
 import starterPython from './attendance-register.starter.py?raw'
@@ -377,8 +378,5 @@ you what it must do without telling you how to get there.</p>
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },
-  loadTests: () =>
-    import('./attendance-register.tests.json').then(
-      (module) => module.default as TestCase[],
-    ),
+  loadTests: testsFrom('attendance-register'),
 }

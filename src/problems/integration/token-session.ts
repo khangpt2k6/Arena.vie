@@ -1,4 +1,5 @@
-import type { Problem, TestCase } from '../types'
+import type { Problem } from '../types'
+import { testsFrom } from '../tests'
 import referencePython from './token-session.reference.py?raw'
 import runnerPython from './token-session.runner.py?raw'
 import starterPython from './token-session.starter.py?raw'
@@ -140,6 +141,5 @@ up in the request list.</p>
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },
-  loadTests: () =>
-    import('./token-session.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('token-session'),
 }

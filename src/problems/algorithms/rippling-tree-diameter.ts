@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './rippling-tree-diameter.leetcode.json'
 import referenceJavaScript from './rippling-tree-diameter.reference.js?raw'
@@ -189,6 +190,5 @@ either method.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./rippling-tree-diameter.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('rippling-tree-diameter'),
 }

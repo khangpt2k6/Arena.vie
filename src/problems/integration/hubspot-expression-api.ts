@@ -1,4 +1,5 @@
-import type { Problem, TestCase } from '../types'
+import type { Problem } from '../types'
+import { testsFrom } from '../tests'
 import referenceJavaScript from './hubspot-expression-api.reference.js?raw'
 import referencePython from './hubspot-expression-api.reference.py?raw'
 import runnerJavaScript from './hubspot-expression-api.runner.js?raw'
@@ -227,6 +228,5 @@ Ids compare as strings in the tie break, so <code>b25</code> sorts before
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: { python: runnerPython, javascript: runnerJavaScript },
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./hubspot-expression-api.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('hubspot-expression-api'),
 }

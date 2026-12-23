@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './decagon-function-exclusive-time.leetcode.json'
 import referenceJavaScript from './decagon-function-exclusive-time.reference.js?raw'
@@ -216,6 +217,5 @@ once. O(L) time, O(n + depth) space.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./decagon-function-exclusive-time.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('decagon-function-exclusive-time'),
 }

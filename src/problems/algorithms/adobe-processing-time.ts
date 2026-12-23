@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './adobe-processing-time.leetcode.json'
 import referenceJavaScript from './adobe-processing-time.reference.js?raw'
@@ -133,6 +134,5 @@ anything.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./adobe-processing-time.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('adobe-processing-time'),
 }

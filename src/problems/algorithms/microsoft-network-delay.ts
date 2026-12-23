@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './microsoft-network-delay.leetcode.json'
 import referenceJavaScript from './microsoft-network-delay.reference.js?raw'
@@ -267,6 +268,5 @@ matter. That is the fix the follow-up asks for.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./microsoft-network-delay.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('microsoft-network-delay'),
 }

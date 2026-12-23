@@ -1,4 +1,5 @@
-import type { Problem, TestCase } from '../types'
+import type { Problem } from '../types'
+import { testsFrom } from '../tests'
 import referencePython from './event-bus.reference.py?raw'
 import runnerPython from './event-bus.runner.py?raw'
 import starterPython from './event-bus.starter.py?raw'
@@ -283,6 +284,5 @@ except Exception:
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },
-  loadTests: () =>
-    import('./event-bus.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('event-bus'),
 }

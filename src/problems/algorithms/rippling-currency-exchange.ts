@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './rippling-currency-exchange.leetcode.json'
 import referenceJavaScript from './rippling-currency-exchange.reference.js?raw'
@@ -305,6 +306,5 @@ state a tie rule (fewest quotes, say) if you are asked to handle ties.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./rippling-currency-exchange.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('rippling-currency-exchange'),
 }

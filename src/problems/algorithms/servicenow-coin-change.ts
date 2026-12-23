@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './servicenow-coin-change.leetcode.json'
 import referenceJavaScript from './servicenow-coin-change.reference.js?raw'
@@ -331,6 +332,5 @@ it.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./servicenow-coin-change.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('servicenow-coin-change'),
 }

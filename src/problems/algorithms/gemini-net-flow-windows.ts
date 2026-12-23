@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './gemini-net-flow-windows.leetcode.json'
 import referenceJavaScript from './gemini-net-flow-windows.reference.js?raw'
@@ -132,6 +133,5 @@ counts itself as an empty window.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./gemini-net-flow-windows.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('gemini-net-flow-windows'),
 }

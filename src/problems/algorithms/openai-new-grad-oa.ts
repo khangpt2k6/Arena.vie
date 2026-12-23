@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './openai-new-grad-oa.leetcode.json'
 import referenceJavaScript from './openai-new-grad-oa.reference.js?raw'
@@ -265,5 +266,5 @@ O(shops + roads) time.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () => import('./openai-new-grad-oa.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('openai-new-grad-oa'),
 }

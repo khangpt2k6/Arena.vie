@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './rippling-alien-dictionary.leetcode.json'
 import referenceJavaScript from './rippling-alien-dictionary.reference.js?raw'
@@ -193,6 +194,5 @@ so Kahn's part is a constant. O(26<sup>2</sup>) extra space for the graph.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./rippling-alien-dictionary.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('rippling-alien-dictionary'),
 }

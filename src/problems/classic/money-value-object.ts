@@ -1,4 +1,5 @@
-import type { Problem, TestCase } from '../types'
+import type { Problem } from '../types'
+import { testsFrom } from '../tests'
 import referencePython from './money-value-object.reference.py?raw'
 import runnerPython from './money-value-object.runner.py?raw'
 import starterPython from './money-value-object.starter.py?raw'
@@ -277,6 +278,5 @@ returns n objects.</p>
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },
-  loadTests: () =>
-    import('./money-value-object.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('money-value-object'),
 }

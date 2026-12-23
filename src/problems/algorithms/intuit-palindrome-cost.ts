@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './intuit-palindrome-cost.leetcode.json'
 import referenceJavaScript from './intuit-palindrome-cost.reference.js?raw'
@@ -196,6 +197,5 @@ time: it shows you know why the trick above is needed.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./intuit-palindrome-cost.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('intuit-palindrome-cost'),
 }

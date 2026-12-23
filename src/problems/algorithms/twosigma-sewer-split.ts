@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './twosigma-sewer-split.leetcode.json'
 import referenceJavaScript from './twosigma-sewer-split.reference.js?raw'
@@ -148,5 +149,5 @@ out loud in the interview.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () => import('./twosigma-sewer-split.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('twosigma-sewer-split'),
 }

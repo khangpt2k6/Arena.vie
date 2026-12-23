@@ -2,7 +2,7 @@
 
 Each generator lives in scripts/gen_cases/<slug>.py and exposes cases(rng),
 returning dicts with a name, a level and an input script. This merges them
-into <slug>.tests.json: hand authored cases are left alone, and every case
+into .problem-tests/<slug>.tests.json: hand authored cases are left alone, and every case
 this script produced before is replaced, so re-running is idempotent.
 
 Expected outputs are not written here. Run scripts/fill_expected.py after.
@@ -17,8 +17,9 @@ import random
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.join(HERE, "..", "src", "problems")
 sys.path.insert(0, HERE)
+
+from problem_tests import names, tests_path  # noqa: E402
 
 # Generated ids all carry this prefix so a rerun knows which ones it owns.
 PREFIX = "g-"
@@ -27,10 +28,9 @@ SEED = 20260906
 
 
 def find_tests_path(slug):
-    for folder, _dirs, files in os.walk(ROOT):
-        if slug + ".tests.json" in files:
-            return os.path.join(folder, slug + ".tests.json")
-    raise SystemExit("No tests.json for " + slug)
+    if slug not in names():
+        raise SystemExit("No .problem-tests/%s.tests.json" % slug)
+    return tests_path(slug)
 
 
 def generators():

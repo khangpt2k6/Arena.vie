@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './rippling-logger-handlers.leetcode.json'
 import referenceJavaScript from './rippling-logger-handlers.reference.js?raw'
@@ -308,6 +309,5 @@ uppercases before storing is found only by upper case keywords.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./rippling-logger-handlers.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('rippling-logger-handlers'),
 }

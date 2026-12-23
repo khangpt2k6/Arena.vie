@@ -1,4 +1,5 @@
-import type { Problem, TestCase } from '../types'
+import type { Problem } from '../types'
+import { testsFrom } from '../tests'
 import referencePython from './builder-http-request.reference.py?raw'
 import runnerPython from './builder-http-request.runner.py?raw'
 import starterPython from './builder-http-request.starter.py?raw'
@@ -298,6 +299,5 @@ export const builderHttpRequest: Problem = {
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },
-  loadTests: () =>
-    import('./builder-http-request.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('builder-http-request'),
 }

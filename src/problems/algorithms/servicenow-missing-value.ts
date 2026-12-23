@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './servicenow-missing-value.leetcode.json'
 import referenceJavaScript from './servicenow-missing-value.reference.js?raw'
@@ -208,6 +209,5 @@ gives the answer.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./servicenow-missing-value.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('servicenow-missing-value'),
 }

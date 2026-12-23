@@ -16,7 +16,6 @@ one of its core levels asks.
     py scripts/check_difficulty.py
 """
 
-import json
 import os
 import re
 import sys
@@ -25,6 +24,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from check_budget import LEVEL, LEVELS_START, TOP_KEY  # noqa: E402
 from problem_files import source  # noqa: E402
+import problem_tests  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "problems")
 
@@ -65,21 +65,19 @@ def read(path):
 
 
 REVIEW = re.compile(r"^  category: 'review',$", re.M)
-# An output quiz runs no starter or reference and has no tests.json either.
+# An output quiz runs no starter or reference and has no test cases either.
 QUIZ = re.compile(r"= defineQuiz\(")
 # Nor does a system design round: it is written stages and a self-check.
 DESIGN = re.compile(r"= defineSystemDesign\(")
 
 
 def discover():
-    found = []
+    found = problem_tests.discover(ROOT)
     for folder, _dirs, files in os.walk(ROOT):
         for name in files:
-            if name.endswith(".tests.json"):
-                found.append((folder, name[: -len(".tests.json")]))
-            # A review runs no code, so it has no tests.json, but its rating
+            # A review runs no code, so it has no test cases, but its rating
             # still belongs in the ramp and the spread.
-            elif name.endswith(".ts") and (
+            if name.endswith(".ts") and (
                 REVIEW.search(read(os.path.join(folder, name)))
                 or QUIZ.search(read(os.path.join(folder, name)))
                 or DESIGN.search(read(os.path.join(folder, name)))
@@ -132,7 +130,7 @@ def signals(folder, slug):
     # problem ships, and a problem that ships both is counted on its Python.
     starter = "" if is_review else source(folder, slug, "starter")[1]
     reference = "" if is_review else source(folder, slug, "reference")[1]
-    tests = [] if is_review else json.loads(read(os.path.join(folder, slug + ".tests.json")))
+    tests = [] if is_review else problem_tests.read_tests(slug)
 
     return {
         # The declared slug, not the file name. One problem's file is named

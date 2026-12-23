@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './twosigma-ipo-allocation.leetcode.json'
 import referenceJavaScript from './twosigma-ipo-allocation.reference.js?raw'
@@ -151,6 +152,5 @@ every later group lands in the answer with no special case.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./twosigma-ipo-allocation.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('twosigma-ipo-allocation'),
 }

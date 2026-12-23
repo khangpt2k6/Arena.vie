@@ -1,4 +1,5 @@
-import type { Problem, TestCase } from '../types'
+import type { Problem } from '../types'
+import { testsFrom } from '../tests'
 import referencePython from './composite-file-tree.reference.py?raw'
 import runnerPython from './composite-file-tree.runner.py?raw'
 import starterPython from './composite-file-tree.starter.py?raw'
@@ -338,6 +339,5 @@ class Directory(Node):
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },
-  loadTests: () =>
-    import('./composite-file-tree.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('composite-file-tree'),
 }

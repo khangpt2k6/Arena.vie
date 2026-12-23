@@ -1,4 +1,5 @@
-import type { Problem, TestCase } from '../types'
+import type { Problem } from '../types'
+import { testsFrom } from '../tests'
 import referencePython from './atm-cash-dispenser.reference.py?raw'
 import runnerPython from './atm-cash-dispenser.runner.py?raw'
 import starterPython from './atm-cash-dispenser.starter.py?raw'
@@ -270,6 +271,5 @@ pairs, and tries up to the held count of notes at each.</p>
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },
-  loadTests: () =>
-    import('./atm-cash-dispenser.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('atm-cash-dispenser'),
 }

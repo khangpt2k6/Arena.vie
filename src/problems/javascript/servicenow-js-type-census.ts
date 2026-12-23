@@ -1,4 +1,5 @@
-import type { Problem, TestCase } from '../types'
+import type { Problem } from '../types'
+import { testsFrom } from '../tests'
 import referenceJavaScript from './servicenow-js-type-census.reference.js?raw'
 import runnerJavaScript from './servicenow-js-type-census.runner.js?raw'
 import starterJavaScript from './servicenow-js-type-census.starter.js?raw'
@@ -227,6 +228,5 @@ arrays included. Map and object lookups are O(1) on average.</p>
   starter: { javascript: starterJavaScript },
   runner: { javascript: runnerJavaScript },
   reference: { javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./servicenow-js-type-census.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('servicenow-js-type-census'),
 }

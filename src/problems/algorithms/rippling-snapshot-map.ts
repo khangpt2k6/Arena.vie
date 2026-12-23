@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './rippling-snapshot-map.leetcode.json'
 import referenceJavaScript from './rippling-snapshot-map.reference.js?raw'
@@ -239,6 +240,5 @@ snap share one entry, so it never grows to keys times snapshots.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./rippling-snapshot-map.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('rippling-snapshot-map'),
 }

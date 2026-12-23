@@ -9,7 +9,6 @@ Bulk helpers exist only to drive the scale cases, so they are exempt.
     py scripts/check_samples.py
 """
 
-import json
 import os
 import re
 import sys
@@ -17,6 +16,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from problem_files import design_ops, leetcode_spec, level_spec, source  # noqa: E402
+from problem_tests import discover, read_tests  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "problems")
 
@@ -30,16 +30,6 @@ COMMAND = re.compile(r"\b_?cmd\s*===?\s*'([A-Za-z]\w*)'")
 def read(path):
     with open(path, encoding="utf-8") as handle:
         return handle.read()
-
-
-def discover():
-    found = []
-    for folder, _dirs, files in os.walk(ROOT):
-        for name in files:
-            # A review problem has no runner and no tests.json, so it never shows up here.
-            if name.endswith(".tests.json"):
-                found.append((folder, name[: -len(".tests.json")]))
-    return sorted(found, key=lambda item: item[1])
 
 
 def first_tokens(text):
@@ -79,12 +69,12 @@ def check_leetcode(slug, spec, tests):
 def check(folder, slug):
     spec = leetcode_spec(folder, slug)
     if spec is not None:
-        return check_leetcode(slug, spec, json.loads(read(os.path.join(folder, slug + ".tests.json"))))
+        return check_leetcode(slug, spec, read_tests(slug))
 
     # The Python runner when there is one, else the JavaScript one. A problem
     # that ships both drives the same commands from each.
     _language, runner = source(folder, slug, "runner")
-    tests = json.loads(read(os.path.join(folder, slug + ".tests.json")))
+    tests = read_tests(slug)
 
     declared = {name for name in COMMAND.findall(runner) if name not in BULK}
     if not declared:
@@ -123,7 +113,7 @@ def check(folder, slug):
 def main():
     failures = []
     checked = 0
-    for folder, slug in discover():
+    for folder, slug in discover(ROOT):
         checked += 1
         failures.extend(check(folder, slug))
 

@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './microsoft-course-schedule.leetcode.json'
 import referenceJavaScript from './microsoft-course-schedule.reference.js?raw'
@@ -309,6 +310,5 @@ counts honest.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./microsoft-course-schedule.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('microsoft-course-schedule'),
 }

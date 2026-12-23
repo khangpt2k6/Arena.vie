@@ -1,4 +1,5 @@
-import type { Problem, TestCase } from '../types'
+import type { Problem } from '../types'
+import { testsFrom } from '../tests'
 import referencePython from './observer-stock-ticker.reference.py?raw'
 import runnerPython from './observer-stock-ticker.runner.py?raw'
 import starterPython from './observer-stock-ticker.starter.py?raw'
@@ -293,6 +294,5 @@ export const observerStockTicker: Problem = {
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },
-  loadTests: () =>
-    import('./observer-stock-ticker.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('observer-stock-ticker'),
 }

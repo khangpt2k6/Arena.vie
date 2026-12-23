@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './gemini-string-compression.leetcode.json'
 import referenceJavaScript from './gemini-string-compression.reference.js?raw'
@@ -137,6 +138,5 @@ block ended, and the next block is still untouched.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./gemini-string-compression.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('gemini-string-compression'),
 }

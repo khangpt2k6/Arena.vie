@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './microsoft-stock-trading.leetcode.json'
 import referenceJavaScript from './microsoft-stock-trading.reference.js?raw'
@@ -249,6 +250,5 @@ it becomes O(k n), the same thing as <code>buy[j]</code> above.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./microsoft-stock-trading.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('microsoft-stock-trading'),
 }

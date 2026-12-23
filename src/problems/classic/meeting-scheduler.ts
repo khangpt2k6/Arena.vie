@@ -1,4 +1,5 @@
-import type { Problem, TestCase } from '../types'
+import type { Problem } from '../types'
+import { testsFrom } from '../tests'
 import referencePython from './meeting-scheduler.reference.py?raw'
 import runnerPython from './meeting-scheduler.runner.py?raw'
 import starterPython from './meeting-scheduler.starter.py?raw'
@@ -311,6 +312,5 @@ free room instead of the smallest, and forgetting the tie break on room id.</p>
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },
-  loadTests: () =>
-    import('./meeting-scheduler.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('meeting-scheduler'),
 }

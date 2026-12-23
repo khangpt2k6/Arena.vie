@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './servicenow-pacific-atlantic.leetcode.json'
 import referenceJavaScript from './servicenow-pacific-atlantic.reference.js?raw'
@@ -168,6 +169,5 @@ recursive version, or write the queue version from the start.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./servicenow-pacific-atlantic.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('servicenow-pacific-atlantic'),
 }

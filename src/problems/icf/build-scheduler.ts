@@ -1,4 +1,5 @@
-import type { Problem, TestCase } from '../types'
+import type { Problem } from '../types'
+import { testsFrom } from '../tests'
 import referencePython from './build-scheduler.reference.py?raw'
 import runnerPython from './build-scheduler.runner.py?raw'
 import starterPython from './build-scheduler.starter.py?raw'
@@ -541,6 +542,5 @@ class BuildScheduler:  # who runs next, and moving the clock to get there</code>
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },
-  loadTests: () =>
-    import('./build-scheduler.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('build-scheduler'),
 }

@@ -149,9 +149,9 @@ instructions.
 
 ## Adding your own problems
 
-See [docs/adding-problems.md](docs/adding-problems.md). Short version: five files in a folder, then
-`npm run gen` to compute the expected outputs and `npm run verify` to prove the reference solution
-passes.
+See [docs/adding-problems.md](docs/adding-problems.md). Short version: four files in a folder and a
+test suite in `.problem-tests/`, then `npm run gen` to compute the expected outputs, `npm run verify` to
+prove the reference solution passes and `npm run tests:push` to publish the suite.
 
 ## Layout
 
@@ -163,10 +163,11 @@ src/
 │   ├── judge.ts         runs the tests, compares output, tracks cleared levels
 │   ├── analysis.ts      types and labels for the design report
 │   └── storage.ts       localStorage progress and drafts
-├── problems/            one folder per track, five files per problem
+├── problems/            one folder per track, four files per problem
 ├── components/          editor, console, description, analysis, celebration
 └── pages/               problem list, problem workspace, progress
 scripts/
+├── problem_tests.py     syncs the test suites between .problem-tests/ and Supabase
 ├── fill_expected.py     computes expected outputs from reference solutions
 └── verify.ts            runs every reference against every test
 ```

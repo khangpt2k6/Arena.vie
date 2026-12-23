@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './persona-file-downloader.leetcode.json'
 import referenceJavaScript from './persona-file-downloader.reference.js?raw'
@@ -246,6 +247,5 @@ k ranges: O(k + the ranges before the k-th gap), not O(r).</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./persona-file-downloader.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('persona-file-downloader'),
 }

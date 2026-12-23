@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './stripe-shipping-route.leetcode.json'
 import referenceJavaScript from './stripe-shipping-route.reference.js?raw'
@@ -211,6 +212,5 @@ cheapest next lane, both fail on the hidden cases.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./stripe-shipping-route.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('stripe-shipping-route'),
 }

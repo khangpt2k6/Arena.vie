@@ -1,4 +1,5 @@
-import type { Problem, TestCase } from '../types'
+import type { Problem } from '../types'
+import { testsFrom } from '../tests'
 import referenceJavaScript from './js-add-commas.reference.js?raw'
 import runnerJavaScript from './js-add-commas.runner.js?raw'
 import starterJavaScript from './js-add-commas.starter.js?raw'
@@ -241,5 +242,5 @@ whether you know what touching a built-in prototype costs.</p>
   starter: { javascript: starterJavaScript },
   runner: { javascript: runnerJavaScript },
   reference: { javascript: referenceJavaScript },
-  loadTests: () => import('./js-add-commas.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('js-add-commas'),
 }

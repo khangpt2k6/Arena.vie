@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './stripe-load-balancer.leetcode.json'
 import referenceJavaScript from './stripe-load-balancer.reference.js?raw'
@@ -213,6 +214,5 @@ same loop rather than a new code path.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./stripe-load-balancer.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('stripe-load-balancer'),
 }

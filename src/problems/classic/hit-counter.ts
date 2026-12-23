@@ -1,4 +1,5 @@
-import type { Problem, TestCase } from '../types'
+import type { Problem } from '../types'
+import { testsFrom } from '../tests'
 import referencePython from './hit-counter.reference.py?raw'
 import runnerPython from './hit-counter.runner.py?raw'
 import starterPython from './hit-counter.starter.py?raw'
@@ -207,6 +208,5 @@ memory is the window length, which is a poor fit for a very large window.</p>
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },
-  loadTests: () =>
-    import('./hit-counter.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('hit-counter'),
 }

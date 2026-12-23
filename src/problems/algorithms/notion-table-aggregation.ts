@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './notion-table-aggregation.leetcode.json'
 import referenceJavaScript from './notion-table-aggregation.reference.js?raw'
@@ -249,6 +250,5 @@ the batches never have to be kept.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./notion-table-aggregation.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('notion-table-aggregation'),
 }

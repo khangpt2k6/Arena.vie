@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './adobe-auth-manager.leetcode.json'
 import referenceJavaScript from './adobe-auth-manager.reference.js?raw'
@@ -192,6 +193,5 @@ O(log n) amortized, and the map only ever holds live tokens.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./adobe-auth-manager.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('adobe-auth-manager'),
 }

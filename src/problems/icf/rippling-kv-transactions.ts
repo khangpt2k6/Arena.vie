@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './rippling-kv-transactions.leetcode.json'
 import referenceJavaScript from './rippling-kv-transactions.reference.js?raw'
@@ -260,6 +261,5 @@ transaction changed. Copy on begin makes <code>get</code> O(1) and
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./rippling-kv-transactions.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('rippling-kv-transactions'),
 }

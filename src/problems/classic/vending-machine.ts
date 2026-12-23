@@ -1,4 +1,5 @@
-import type { Problem, TestCase } from '../types'
+import type { Problem } from '../types'
+import { testsFrom } from '../tests'
 import referencePython from './vending-machine.reference.py?raw'
 import runnerPython from './vending-machine.runner.py?raw'
 import starterPython from './vending-machine.starter.py?raw'
@@ -149,6 +150,5 @@ that is a small knapsack over the coin counts. Say it, do not code it.</p>
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },
-  loadTests: () =>
-    import('./vending-machine.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('vending-machine'),
 }

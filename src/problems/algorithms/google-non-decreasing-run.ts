@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './google-non-decreasing-run.leetcode.json'
 import referenceJavaScript from './google-non-decreasing-run.reference.js?raw'
@@ -208,6 +209,5 @@ deleting an end of the array never helps.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./google-non-decreasing-run.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('google-non-decreasing-run'),
 }

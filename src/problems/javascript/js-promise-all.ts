@@ -1,4 +1,5 @@
-import type { Problem, TestCase } from '../types'
+import type { Problem } from '../types'
+import { testsFrom } from '../tests'
 import referenceJavaScript from './js-promise-all.reference.js?raw'
 import runnerJavaScript from './js-promise-all.runner.js?raw'
 import starterJavaScript from './js-promise-all.starter.js?raw'
@@ -285,5 +286,5 @@ good, provided every loop checks the failed flag before it starts anything.</p>
   starter: { javascript: starterJavaScript },
   runner: { javascript: runnerJavaScript },
   reference: { javascript: referenceJavaScript },
-  loadTests: () => import('./js-promise-all.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('js-promise-all'),
 }

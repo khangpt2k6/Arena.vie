@@ -1,4 +1,5 @@
-import type { Problem, TestCase } from '../types'
+import type { Problem } from '../types'
+import { testsFrom } from '../tests'
 import referencePython from './leaderboard.reference.py?raw'
 import runnerPython from './leaderboard.runner.py?raw'
 import starterPython from './leaderboard.starter.py?raw'
@@ -218,6 +219,5 @@ def top(self, k):
   starter: { python: starterPython },
   runner: { python: runnerPython },
   reference: { python: referencePython },
-  loadTests: () =>
-    import('./leaderboard.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('leaderboard'),
 }

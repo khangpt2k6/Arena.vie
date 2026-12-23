@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './citadel-process-slots.leetcode.json'
 import referenceJavaScript from './citadel-process-slots.reference.js?raw'
@@ -139,6 +140,5 @@ is the same thing built in, and it is fine to use it and say what it does.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./citadel-process-slots.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('citadel-process-slots'),
 }

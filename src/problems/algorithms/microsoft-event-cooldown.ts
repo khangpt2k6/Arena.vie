@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './microsoft-event-cooldown.leetcode.json'
 import referenceJavaScript from './microsoft-event-cooldown.reference.js?raw'
@@ -273,6 +274,5 @@ expired ones until the next call trims them.)</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./microsoft-event-cooldown.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('microsoft-event-cooldown'),
 }

@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './intuit-lfu-cache.leetcode.json'
 import referenceJavaScript from './intuit-lfu-cache.reference.js?raw'
@@ -188,6 +189,5 @@ hidden cases.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./intuit-lfu-cache.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('intuit-lfu-cache'),
 }

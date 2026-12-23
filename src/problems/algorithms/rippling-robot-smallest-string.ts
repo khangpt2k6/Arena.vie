@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './rippling-robot-smallest-string.leetcode.json'
 import referenceJavaScript from './rippling-robot-smallest-string.reference.js?raw'
@@ -147,6 +148,5 @@ O(n + 26) time with 26 counters instead of an array of <code>n</code>.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./rippling-robot-smallest-string.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('rippling-robot-smallest-string'),
 }

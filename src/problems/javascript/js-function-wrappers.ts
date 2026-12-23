@@ -1,4 +1,5 @@
-import type { Problem, TestCase } from '../types'
+import type { Problem } from '../types'
+import { testsFrom } from '../tests'
 import referenceJavaScript from './js-function-wrappers.reference.js?raw'
 import runnerJavaScript from './js-function-wrappers.runner.js?raw'
 import starterJavaScript from './js-function-wrappers.starter.js?raw'
@@ -342,6 +343,5 @@ and the tests never sleep.</p>
   starter: { javascript: starterJavaScript },
   runner: { javascript: runnerJavaScript },
   reference: { javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./js-function-wrappers.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('js-function-wrappers'),
 }

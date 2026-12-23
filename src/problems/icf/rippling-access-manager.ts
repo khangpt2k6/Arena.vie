@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './rippling-access-manager.leetcode.json'
 import referenceJavaScript from './rippling-access-manager.reference.js?raw'
@@ -227,6 +228,5 @@ questions for this design.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./rippling-access-manager.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('rippling-access-manager'),
 }

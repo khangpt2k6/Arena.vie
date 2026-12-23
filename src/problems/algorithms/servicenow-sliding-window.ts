@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './servicenow-sliding-window.leetcode.json'
 import referenceJavaScript from './servicenow-sliding-window.reference.js?raw'
@@ -216,6 +217,5 @@ this right end are the ones between them.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./servicenow-sliding-window.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('servicenow-sliding-window'),
 }

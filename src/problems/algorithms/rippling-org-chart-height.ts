@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './rippling-org-chart-height.leetcode.json'
 import referenceJavaScript from './rippling-org-chart-height.reference.js?raw'
@@ -202,6 +203,5 @@ moves that way, and one move if you promote the manager.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./rippling-org-chart-height.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('rippling-org-chart-height'),
 }

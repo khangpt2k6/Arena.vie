@@ -1,4 +1,5 @@
-import type { LeetCodeSpec, Problem, TestCase } from '../types'
+import type { LeetCodeSpec, Problem } from '../types'
+import { testsFrom } from '../tests'
 import { leetcodeRunners } from '../leetcode'
 import spec from './rippling-delivery-cost.leetcode.json'
 import referenceJavaScript from './rippling-delivery-cost.reference.js?raw'
@@ -316,6 +317,5 @@ it started, must still get the old rate.</p>
   starter: { python: starterPython, javascript: starterJavaScript },
   runner: leetcodeRunners(leetcode, ['python', 'javascript']),
   reference: { python: referencePython, javascript: referenceJavaScript },
-  loadTests: () =>
-    import('./rippling-delivery-cost.tests.json').then((module) => module.default as TestCase[]),
+  loadTests: testsFrom('rippling-delivery-cost'),
 }

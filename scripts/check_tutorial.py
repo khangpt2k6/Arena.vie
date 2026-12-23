@@ -15,11 +15,11 @@ imported from check_debug rather than copied.
     py scripts/check_tutorial.py
 """
 
-import glob
 import importlib.util
-import json
 import os
 import re
+
+from problem_tests import discover, read_tests
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
@@ -144,10 +144,7 @@ def fields_present(text):
 
 
 def slugs_in(folder):
-    found = []
-    for path in glob.glob(os.path.join(PROBLEMS, folder, "*.tests.json")):
-        found.append(os.path.basename(path)[: -len(".tests.json")])
-    return sorted(found)
+    return [slug for _folder, slug in discover(os.path.join(PROBLEMS, folder))]
 
 
 # ---------------------------------------------------------------- self-tests
@@ -370,7 +367,7 @@ def check_problems():
     folder = os.path.join(PROBLEMS, "tutorial")
     for slug in tutorial_slugs():
         meta = read(os.path.join(folder, slug + ".ts"))
-        tests = json.loads(read(os.path.join(folder, slug + ".tests.json")))
+        tests = read_tests(slug)
         # The bands and the BUGS manifest below are read the Python way, and
         # the escape hatch splices Python bands. A tutorial that ships only
         # JavaScript still gets the step, hint and case checks.
