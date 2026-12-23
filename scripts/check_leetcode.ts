@@ -9,6 +9,7 @@ import { createHash } from 'node:crypto'
 import { SOLUTION_MARK, applyHarness } from '../src/lib/room/harness.ts'
 import { shuffleRun } from '../src/lib/shuffle.ts'
 import { LARGE_ANSWER_BYTES, buildRunner, caseParams, examplesFor, sameAnswer, withExamples } from '../src/problems/leetcode.ts'
+import { stdinExamplesFor } from '../src/problems/formats.ts'
 import { diagramFor } from '../src/problems/diagrams.ts'
 import { TRACE_MODELS, replay } from '../src/problems/traces.ts'
 import { problems } from '../src/problems/index.ts'
@@ -199,6 +200,21 @@ function runHarnessPy(user: string, runner: string, input: string): { ok: boolea
     example,
   )
   check('format: examples land at the mark', withExamples('<p>a</p><!-- examples --><p>b</p>', 'X') === '<p>a</p>X<p>b</p>')
+
+  // HackerRank samples: a list reads as a list, with its raw stdin folded under it.
+  const lists: LeetCodeSpec = {
+    levels: [{ kind: 'function', name: 'f', params: [{ name: 'parents', type: 'integer[]' }, { name: 'k', type: 'integer' }], returns: 'integer' }],
+  }
+  const listed = stdinExamplesFor(lists, [{ id: 'a', level: 1, name: 'a', input: '[-1,0,0]\n2', expected: '5', sample: true }])
+  check(
+    'format: a stdin sample spells a list out and folds the raw lines',
+    listed.includes('parents = [-1, 0, 0]\nk = 2</pre><details class="lc-raw"><summary>Raw stdin (5 lines)</summary>') &&
+      listed.includes('3\n-1\n0\n0\n2</pre></details>') &&
+      listed.includes('Sample Output 0</strong></p><pre class="lc-example-body">5</pre>'),
+    listed,
+  )
+  const scalars = stdinExamplesFor(fn('f', ['s']), [{ id: 'a', level: 1, name: 'a', input: '"ab"', expected: '"x"', sample: true }])
+  check('format: a stdin sample of scalars stays raw', !scalars.includes('<details') && scalars.includes('>ab</pre>'), scalars)
 }
 
 // ------------------------------------------------------------ diagrams

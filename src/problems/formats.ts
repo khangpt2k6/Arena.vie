@@ -21,7 +21,7 @@
  * Pure on purpose, like leetcode.ts: the app, the judge and the Node scripts
  * all import it.
  */
-import { PY_IMPORTS, levelSpec } from './leetcode'
+import { PY_IMPORTS, levelSpec, spaced } from './leetcode'
 import type {
   CompanyTag,
   LeetCodeFunctionLevel,
@@ -590,24 +590,44 @@ function escape(text: string): string {
   return text.replace(/[&<>"']/g, (character) => ENTITIES[character])
 }
 
+/** A list or a grid crosses stdin as a count and then a line per item or row. */
+function counted(type: string): boolean {
+  const { shape } = shapeOf(type)
+  return shape === 'array' || shape === 'grid'
+}
+
 /**
  * The statement's examples the way HackerRank prints them: Sample Input N as
  * the raw stdin, Sample Output N as the raw stdout, numbered from 0.
+ *
+ * A list is a line per item there, which runs long and reads badly, so a
+ * sample with one is spelled `name = [..]` first and its raw lines fold away
+ * under it.
  */
 export function stdinExamplesFor(spec: LeetCodeSpec, tests: TestCase[]): string {
+  const level = spec.levels[0] as LeetCodeFunctionLevel
   const shown = tests.filter((test) => test.sample && !test.perf && !isDigest(test.expected))
+  const pre = (body: string) => `<pre class="lc-example-body">${escape(body.replace(/\n$/, ''))}</pre>`
+  const block = (title: string, body: string) => `<p><strong class="example">${title}</strong></p>${pre(body)}`
+  const folded = (title: string, readable: string, raw: string, stream: string) => {
+    const lines = raw.replace(/\n$/, '').split('\n').length
+    const count = `${lines} ${lines === 1 ? 'line' : 'lines'}`
+    return `${block(title, readable)}<details class="lc-raw"><summary>Raw ${stream} (${count})</summary>${pre(raw)}</details>`
+  }
   return shown
     .map((test, index) => {
-      const block = (title: string, body: string) =>
-        `<p><strong class="example">${title}</strong></p><pre class="lc-example-body">${escape(body.replace(/\n$/, ''))}</pre>`
+      const values = jsonLines(test.input)
+      const stdin = toStdin(spec, test.input)
+      const stdout = toStdout(spec, test.expected)
+      const named = level.params.map((param, at) => `${param.name} = ${spaced(values[at])}`).join('\n')
+      const input = level.params.some((param) => counted(param.type))
+        ? folded(`Sample Input ${index}`, named, stdin, 'stdin')
+        : block(`Sample Input ${index}`, stdin)
+      const output = counted(answerType(level))
+        ? folded(`Sample Output ${index}`, spaced(JSON.parse(test.expected)), stdout, 'stdout')
+        : block(`Sample Output ${index}`, stdout)
       const explanation = test.explanation ? block(`Explanation ${index}`, test.explanation) : ''
-      return (
-        '<div class="lc-example">' +
-        block(`Sample Input ${index}`, toStdin(spec, test.input)) +
-        block(`Sample Output ${index}`, toStdout(spec, test.expected)) +
-        explanation +
-        '</div>'
-      )
+      return `<div class="lc-example">${input}${output}${explanation}</div>`
     })
     .join('\n')
 }

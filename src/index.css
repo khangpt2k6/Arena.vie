@@ -621,6 +621,10 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 .prose-problem .lc-example strong.example { @apply text-[14px] font-bold text-ink; }
 .prose-problem .lc-example-body { @apply mt-0 whitespace-pre-wrap break-words border-l-2 border-l-line-strong; }
 .prose-problem .lc-example-body strong { @apply font-semibold text-ink; }
+/* A HackerRank sample's raw stdin or stdout, folded under the readable form. */
+.prose-problem .lc-raw { @apply -mt-2 mb-4; }
+.prose-problem .lc-raw summary { @apply cursor-pointer select-none text-[12px] font-medium text-muted hover:text-ink; }
+.prose-problem .lc-raw pre { @apply mt-2 mb-0; }
 
 /* A case's picture: tree, graph, grid or intervals, drawn by
    src/problems/diagrams.ts. Every colour is a theme token, so dark mode needs

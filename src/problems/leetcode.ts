@@ -414,7 +414,7 @@ function escape(text: string): string {
 }
 
 /** JSON with a space after every comma, the way LeetCode's design examples read. */
-function spaced(value: unknown): string {
+export function spaced(value: unknown): string {
   if (Array.isArray(value)) return `[${value.map(spaced).join(', ')}]`
   if (value !== null && typeof value === 'object') {
     const entries = Object.entries(value as Record<string, unknown>)
