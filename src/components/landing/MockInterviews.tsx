@@ -31,8 +31,8 @@ const STEPS = [
  *
  * Layered rather than side by side: the photograph runs the full width of
  * the page, the steps come up over its lower left in an ink card, and the
- * lobby capture overlaps its lower right edge. A lime ring sits on the
- * photograph's top corner and a "Live" sticker on the other.
+ * lobby capture overlaps its lower right edge. A sun ring sits on the
+ * photograph's top corner and a coral "Live" sticker on the other.
  */
 export function MockInterviews() {
   return (
@@ -67,7 +67,7 @@ export function MockInterviews() {
             <div aria-hidden="true" className="l-mock-ring">
               <Morph shapes={['squircle', 'star4', 'pill', 'clover']} hole={0.44} period={3.3} spin={-9} delay={1.1} />
             </div>
-            <span aria-hidden="true" className="l-sticker l-sticker-lime l-mock-sticker">
+            <span aria-hidden="true" className="l-sticker l-sticker-hot l-mock-sticker">
               Live
             </span>
           </div>

@@ -91,7 +91,7 @@ const STEPS: { title: string; body: string }[] = [
  * the product playing one back (AgentDemo), and the rounds to try it on.
  * Every claim is something CodebasePage, AgentPanel and ScorecardPanel do.
  *
- * The demo sits in an ink frame with a hard shadow, a lime morph turning
+ * The demo sits in an ink frame with a hard shadow, a sun morph turning
  * behind its corner and two product scraps stuck over it like stickers.
  */
 export function AiRound() {

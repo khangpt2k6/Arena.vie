@@ -13,9 +13,9 @@ const HERO_ROUND = 'ai-ride-fares'
  * ways in (an assessment, or a chat with Owl), and the 3D piece on the right.
  *
  * HeroScene draws on a transparent ground and fills the box given here. A
- * pale morphing plate sits behind it as its stage, two small morphs orbit it,
- * and two stickers name what the round gives you. All of that is decoration;
- * the words on the left carry the meaning.
+ * pale morphing plate sits behind it as its stage, two small morphs (one
+ * coral, one blue) orbit it, and two stickers name what the round gives you.
+ * All of that is decoration; the words on the left carry the meaning.
  */
 export function Hero() {
   return (
@@ -59,12 +59,12 @@ export function Hero() {
             <HeroScene />
           </div>
           <div className="l-hero-orbit-a">
-            <Morph shapes={['star4', 'clover', 'squircle']} hole={0.4} period={3.2} spin={14} delay={1.3} />
+            <Morph shapes={['star4', 'clover', 'squircle']} hole={0.4} color="var(--l-hot)" period={3.2} spin={14} delay={1.3} />
           </div>
           <div className="l-hero-orbit-b">
-            <Morph shapes={['triangle', 'circle', 'pill']} hole={0.34} color="var(--l-violet)" period={3.8} spin={-10} delay={2.1} />
+            <Morph shapes={['triangle', 'circle', 'pill']} hole={0.34} color="var(--l-brand)" period={3.8} spin={-10} delay={2.1} />
           </div>
-          <span className="l-sticker l-sticker-lime l-hero-sticker-a">Agent mode</span>
+          <span className="l-sticker l-sticker-pop l-hero-sticker-a">Agent mode</span>
           <span className="l-sticker l-hero-sticker-b">Scorecard</span>
         </div>
       </div>

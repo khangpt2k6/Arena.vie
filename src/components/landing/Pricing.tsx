@@ -22,9 +22,9 @@ const VIP = [
 /**
  * Free and VIP, and the way to buy.
  *
- * The second deep violet band. VIP is the featured plan: a white card with
- * the price set huge and a lime sticker on its edge. Free sits quieter under
- * the heading. A lime morph rises from the band's lower left edge.
+ * The second deep blue band. VIP is the featured plan: a white card with
+ * the price set huge and a sun sticker on its edge. Free sits quieter under
+ * the heading. A coral morph rises from the band's lower left edge.
  *
  * Buying happens in the app (/vip), which needs a signed in account so the
  * payment lands on it. This section only says what each plan holds and
@@ -38,7 +38,7 @@ export function Pricing() {
   return (
     <section id="pro" aria-labelledby="pro-title" className="l-section l-deep">
       <div aria-hidden="true" className="l-pro-morph">
-        <Morph shapes={['blob', 'star4', 'squircle', 'flower']} hole={0.4} period={3.7} spin={-6} delay={2.4} />
+        <Morph shapes={['blob', 'star4', 'squircle', 'flower']} hole={0.4} color="var(--l-hot)" period={3.7} spin={-6} delay={2.4} />
       </div>
 
       <div className="l-wrap relative grid gap-14 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:items-center lg:gap-16">
@@ -67,7 +67,7 @@ export function Pricing() {
         </div>
 
         <div ref={reveal} data-reveal className="l-card l-plan l-plan-featured [--i:1]">
-          <span className="l-sticker l-sticker-lime l-ribbon">Full access</span>
+          <span className="l-sticker l-sticker-pop l-ribbon">Full access</span>
           <h3 className="l-h3 flex flex-wrap items-center gap-2.5">
             VIP
             {!VIP_OPEN_TO_ALL && <span className="l-tag">{VIP_PRICE} one-time</span>}

@@ -47,21 +47,21 @@ function Head({ working, label, children }: { working: boolean; label: string; c
 
 const GROWTH: { label: string; color: string; f: (x: number) => number }[] = [
   { label: 'O(1)', color: '#22d3ee', f: () => 0.05 },
-  { label: 'O(log n)', color: '#34d399', f: (x) => (Math.log2(1 + 31 * x) / 5) * 0.3 },
-  { label: 'O(n)', color: '#a78bfa', f: (x) => 0.55 * x },
-  { label: 'O(n log n)', color: '#f0abfc', f: (x) => ((x * Math.log2(1 + 31 * x)) / 5) * 0.85 },
-  { label: 'O(n²)', color: '#fbbf24', f: (x) => 1.5 * x * x },
-  { label: 'O(2ⁿ)', color: '#f87171', f: (x) => ((2 ** (10 * x) - 1) / 1023) * 8 },
+  { label: 'O(log n)', color: '#6f9bff', f: (x) => (Math.log2(1 + 31 * x) / 5) * 0.3 },
+  { label: 'O(n)', color: '#ffc933', f: (x) => 0.55 * x },
+  { label: 'O(n log n)', color: '#ff9d42', f: (x) => ((x * Math.log2(1 + 31 * x)) / 5) * 0.85 },
+  { label: 'O(n²)', color: '#ff6a5c', f: (x) => 1.5 * x * x },
+  { label: 'O(2ⁿ)', color: '#ff3d7f', f: (x) => ((2 ** (10 * x) - 1) / 1023) * 8 },
 ]
 
 const COSTS: [string, string, string][] = [
   ['Hash map get / put', 'O(1) avg', '#22d3ee'],
-  ['Binary search', 'O(log n)', '#34d399'],
-  ['Heap push / pop', 'O(log n)', '#34d399'],
-  ['Two pointers, sliding window', 'O(n)', '#a78bfa'],
-  ['Sort', 'O(n log n)', '#f0abfc'],
-  ['BFS / DFS on a graph', 'O(V + E)', '#a78bfa'],
-  ['All subsets (backtracking)', 'O(2ⁿ)', '#f87171'],
+  ['Binary search', 'O(log n)', '#6f9bff'],
+  ['Heap push / pop', 'O(log n)', '#6f9bff'],
+  ['Two pointers, sliding window', 'O(n)', '#ffc933'],
+  ['Sort', 'O(n log n)', '#ff9d42'],
+  ['BFS / DFS on a graph', 'O(V + E)', '#ffc933'],
+  ['All subsets (backtracking)', 'O(2ⁿ)', '#ff3d7f'],
 ]
 
 const SANS = 'ui-sans-serif, system-ui, Segoe UI, Arial, sans-serif'
@@ -89,25 +89,25 @@ function BigOImage({ svgRef }: { svgRef?: Ref<SVGSVGElement> }) {
     <svg ref={svgRef} viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A Big-O cheat sheet: growth curves from O(1) to O(2 to the n), and the cost of common operations">
       <defs>
         <linearGradient id={`${id}bg`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#1a1036" />
-          <stop offset="1" stopColor="#0a0714" />
+          <stop offset="0" stopColor="#0d1638" />
+          <stop offset="1" stopColor="#070a16" />
         </linearGradient>
         <filter id={`${id}blur`} filterUnits="userSpaceOnUse" x="-200" y="-200" width="1200" height="1200">
           <feGaussianBlur stdDeviation="60" />
         </filter>
       </defs>
       <rect width="800" height="800" fill={`url(#${id}bg)`} />
-      <circle cx="690" cy="90" r="170" fill="#7c3aed" opacity="0.35" filter={`url(#${id}blur)`} />
+      <circle cx="690" cy="90" r="170" fill="#2350ff" opacity="0.35" filter={`url(#${id}blur)`} />
       <circle cx="80" cy="760" r="150" fill="#0891b2" opacity="0.22" filter={`url(#${id}blur)`} />
       <text x="56" y="92" fill="#ffffff" fontFamily={SANS} fontSize="50" fontWeight="800" letterSpacing="-1.5">
         Big-O cheat sheet
       </text>
-      <text x="56" y="130" fill="#b7b0cc" fontFamily={SANS} fontSize="20">
+      <text x="56" y="130" fill="#b3bdd6" fontFamily={SANS} fontSize="20">
         State the cost aloud for every method you write.
       </text>
       <line x1="64" y1="380" x2="736" y2="380" stroke="#ffffff" strokeOpacity="0.2" strokeWidth="2" />
       <line x1="64" y1="180" x2="64" y2="380" stroke="#ffffff" strokeOpacity="0.2" strokeWidth="2" />
-      <text x="736" y="404" textAnchor="end" fill="#8b84a8" fontFamily={MONO} fontSize="15">
+      <text x="736" y="404" textAnchor="end" fill="#8792ad" fontFamily={MONO} fontSize="15">
         input size n
       </text>
       {GROWTH.map((line) => {
@@ -126,7 +126,7 @@ function BigOImage({ svgRef }: { svgRef?: Ref<SVGSVGElement> }) {
         return (
           <g key={label}>
             <rect x="40" y={y} width="720" height="40" rx="10" fill="#ffffff" fillOpacity={index % 2 ? 0.02 : 0.05} />
-            <text x="60" y={y + 27} fill="#ede9fe" fontFamily={SANS} fontSize="21">
+            <text x="60" y={y + 27} fill="#e8eeff" fontFamily={SANS} fontSize="21">
               {label}
             </text>
             <rect x="572" y={y + 5} width="172" height="30" rx="15" fill={color} fillOpacity="0.16" stroke={color} strokeOpacity="0.5" />
@@ -136,7 +136,7 @@ function BigOImage({ svgRef }: { svgRef?: Ref<SVGSVGElement> }) {
           </g>
         )
       })}
-      <text x="56" y="784" fill="#8b84a8" fontFamily={MONO} fontSize="15">
+      <text x="56" y="784" fill="#8792ad" fontFamily={MONO} fontSize="15">
         arena.vie
       </text>
     </svg>
@@ -157,24 +157,24 @@ function HabitsImage({ svgRef }: { svgRef?: Ref<SVGSVGElement> }) {
     <svg ref={svgRef} viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A poster: five habits for an AI-assisted coding interview">
       <defs>
         <linearGradient id={`${id}bg`} x1="0" y1="0" x2="0.6" y2="1">
-          <stop offset="0" stopColor="#24124f" />
-          <stop offset="1" stopColor="#0a0714" />
+          <stop offset="0" stopColor="#102060" />
+          <stop offset="1" stopColor="#070a16" />
         </linearGradient>
         <linearGradient id={`${id}num`} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#22d3ee" />
-          <stop offset="1" stopColor="#a855f7" />
+          <stop offset="1" stopColor="#2350ff" />
         </linearGradient>
         <filter id={`${id}blur`} filterUnits="userSpaceOnUse" x="-200" y="-200" width="1200" height="1200">
           <feGaussianBlur stdDeviation="70" />
         </filter>
       </defs>
       <rect width="800" height="800" fill={`url(#${id}bg)`} />
-      <circle cx="720" cy="720" r="200" fill="#d946ef" opacity="0.28" filter={`url(#${id}blur)`} />
+      <circle cx="720" cy="720" r="200" fill="#ff4d3d" opacity="0.28" filter={`url(#${id}blur)`} />
       <circle cx="120" cy="60" r="160" fill="#22d3ee" opacity="0.18" filter={`url(#${id}blur)`} />
       <text x="56" y="96" fill="#ffffff" fontFamily={SANS} fontSize="46" fontWeight="800" letterSpacing="-1.4">
         5 habits for the assessment
       </text>
-      <text x="56" y="136" fill="#c4bde0" fontFamily={SANS} fontSize="20">
+      <text x="56" y="136" fill="#c0cae3" fontFamily={SANS} fontSize="20">
         What interviewers evaluate in an AI-assisted coding interview.
       </text>
       {HABITS.map(([title, sub], index) => {
@@ -189,13 +189,13 @@ function HabitsImage({ svgRef }: { svgRef?: Ref<SVGSVGElement> }) {
             <text x="148" y={y + 42} fill="#ffffff" fontFamily={SANS} fontSize="26" fontWeight="700">
               {title}
             </text>
-            <text x="148" y={y + 72} fill="#c4bde0" fontFamily={SANS} fontSize="18.5">
+            <text x="148" y={y + 72} fill="#c0cae3" fontFamily={SANS} fontSize="18.5">
               {sub}
             </text>
           </g>
         )
       })}
-      <text x="56" y="784" fill="#8b84a8" fontFamily={MONO} fontSize="15">
+      <text x="56" y="784" fill="#8792ad" fontFamily={MONO} fontSize="15">
         arena.vie · AI-assisted interview practice
       </text>
     </svg>

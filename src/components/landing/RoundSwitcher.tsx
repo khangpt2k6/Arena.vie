@@ -236,7 +236,7 @@ function RoundTabs({ onView }: { onView: OnView }) {
         </div>
         <div className="l-stage-art mt-7 lg:mt-0">
           <div aria-hidden="true" className="l-stage-morph">
-            <Morph shapes={['flower', 'squircle', 'triangle', 'blob']} hole={0.3} color="var(--l-violet)" period={3.9} spin={-7} delay={2.6} />
+            <Morph shapes={['flower', 'squircle', 'triangle', 'blob']} hole={0.3} color="var(--l-brand)" period={3.9} spin={-7} delay={2.6} />
           </div>
           <RoundStage active={active} previous={previous} visited={visited} />
         </div>

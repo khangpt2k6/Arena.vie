@@ -30,7 +30,7 @@ export interface MorphProps {
   shapes?: MorphShapeName[]
   /** Hole radius as a fraction of the shape's radius; 0 for a solid shape. Default 0.42. */
   hole?: number
-  /** Fill colour, any CSS colour or var(). Default var(--l-lime, #6ee04b). */
+  /** Fill colour, any CSS colour or var(). Default var(--l-pop, #ffc933). */
   color?: string
   /** Box size (CSS length or px number). Default: fill the parent's width, square. */
   size?: number | string
@@ -59,7 +59,7 @@ function seedFrom(id: string): number {
 export function Morph({
   shapes,
   hole = 0.42,
-  color = 'var(--l-lime, #6ee04b)',
+  color = 'var(--l-pop, #ffc933)',
   size,
   period = 3.2,
   spin = 8,

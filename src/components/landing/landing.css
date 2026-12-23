@@ -1,12 +1,15 @@
 /*
  * The landing page: a bold editorial brand page on white.
  *
- * White ground, ink type, and two accents with fixed jobs. Violet is the
- * brand: the primary button, links, small marks, and a deep violet for three
- * full bleed bands (.l-deep) that give the page its rhythm. Lime comes from
- * the morphing shapes: on white it is only ever a fill (shapes, a sticker, a
- * highlighter mark behind ink text), never text; on the deep violet bands it
- * is the headline colour and the button fill, with ink text on it.
+ * White ground, ink type, and three accents taken from the logo (blue
+ * hexagons, amber braces) and pushed vivid, each with a fixed job. Blue is
+ * the brand: the primary button, links, small marks, and a deep ultramarine
+ * for two full bleed bands (.l-deep). Sun, a warm yellow, is the pop: on
+ * white it is only ever a fill (shapes, a sticker, a highlighter mark behind
+ * ink text), never text; on the deep bands it is the headline colour and the
+ * button fill, with ink text on it, and it is the ground of the last band
+ * (.l-sun). Coral is the spark: a shape here, a sticker there, always a fill
+ * with ink on it, never text.
  *
  * Lines are drawn, not soft: a 2px ink outline on cards, frames, buttons,
  * tags and stickers, and hard offset shadows with no blur. A card or button
@@ -36,42 +39,59 @@ html:has(.landing) {
    :root in front so these win over the theme blocks in index.css whichever
    stylesheet the bundler puts first. */
 :root .landing {
+  /* Exactly white here and #0b0b10 in the dark: the hero clip's Safari
+     fallbacks are baked over those two grounds. */
   --color-surface: #ffffff;
-  --color-surface-alt: #f5f4fa;
-  --color-ink: #0d0d24;
-  --color-ink-soft: #34364a;
-  --color-muted: #5f6274;
-  --color-line: #e3e2ec;
-  --color-line-strong: #cfcde0;
+  --color-surface-alt: #f2f5fb;
+  --color-ink: #0b1220;
+  --color-ink-soft: #2f3a4d;
+  --color-muted: #586377;
+  --color-line: #dfe5ee;
+  --color-line-strong: #c8d1df;
 
-  /* Violet as text and small marks: 5.8:1 on white. */
-  --l-accent: #6d3cf5;
-  --l-accent-hover: #5320d6;
+  /* Blue as text and small marks: 5.7:1 on white. */
+  --l-accent: #2350ff;
+  --l-accent-hover: #1a3fe0;
   --l-on-accent: #ffffff;
-  --l-accent-soft: #f1ecff;
+  --l-accent-soft: #e6edff;
   --l-card: #ffffff;
 
+  /* The app's own brand tokens, so its components on this page (the Owl
+     chat, the account menu) are the page's blue too. */
+  --color-brand: #2350ff;
+  --color-brand-dark: #1a3fe0;
+  --color-brand-soft: #e6edff;
+  --color-brand-ring: #b3c4ff;
+  --color-on-brand: #ffffff;
+  /* "Passed" in the demo, the scorecard scrap and the online dot is the
+     page's blue here, not the app's teal. */
+  --color-grade-pass: #2350ff;
+
   /* Fixed in both themes. */
-  --l-violet: #6d3cf5;
-  --l-violet-hover: #5a28e6;
-  --l-violet-deep: #33209a;
-  /* A second shape colour for the deep bands, beside the lime. */
-  --l-violet-glow: #9b80ff;
-  /* Lime on the deep violet is 7.3:1; ink on lime is 11:1. */
-  --l-lime: #79e64f;
-  --l-lime-hover: #92f06d;
-  --l-ink-fixed: #0d0d24;
+  --l-brand: #2350ff;
+  --l-brand-hover: #1a3fe0;
+  /* The band ground: a vivid ultramarine, not navy. White on it is 8.4:1. */
+  --l-deep: #1734d6;
+  /* A second shape colour for the deep bands, beside the sun. */
+  --l-sky: #7fb0ff;
+  /* Sun on the deep band is 5.5:1; ink on sun is 12:1. */
+  --l-pop: #ffc933;
+  --l-pop-hover: #ffd75e;
+  /* Coral, the third accent. Ink on it is 6:1. */
+  --l-hot: #ff4d3d;
+  --l-hot-hover: #ff6a5c;
+  --l-ink-fixed: #0b1220;
   --l-on-deep: #ffffff;
-  --l-on-deep-soft: #dcd5ff;
+  --l-on-deep-soft: #d6e0ff;
 
   /* The hero's morphing plate behind the 3D piece. */
-  --l-morph-soft: #ece6ff;
+  --l-morph-soft: #e6edff;
 
   /* Every drawn outline, and the colour of every hard shadow. Shadows are
      written out where they are used (not as one composite token) so a band
      that changes --l-hard changes the shadows inside it. */
-  --l-edge: #0d0d24;
-  --l-hard-base: #0d0d24;
+  --l-edge: #0b1220;
+  --l-hard-base: #0b1220;
   --l-hard: var(--l-hard-base);
 
   /* Corners: small, so edges read as drawn. */
@@ -79,32 +99,39 @@ html:has(.landing) {
   --l-r-sm: 4px;
 
   /* The app's chat and launcher read these. */
-  --l-shadow: 4px 4px 0 #0d0d24;
-  --l-shadow-float: 6px 6px 0 #0d0d24;
-  --owl-shadow: rgb(13 13 36 / 0.14);
+  --l-shadow: 4px 4px 0 #0b1220;
+  --l-shadow-float: 6px 6px 0 #0b1220;
+  --owl-shadow: rgb(11 18 32 / 0.14);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .landing {
     --color-surface: #0b0b10;
-    --color-surface-alt: #13131b;
-    --color-ink: #ececf1;
-    --color-ink-soft: #c3c3cf;
-    --color-muted: #9a9aab;
-    --color-line: #2a2a35;
-    --color-line-strong: #3b3b48;
+    --color-surface-alt: #12141b;
+    --color-ink: #eceef3;
+    --color-ink-soft: #c2c7d2;
+    --color-muted: #99a0b0;
+    --color-line: #262a35;
+    --color-line-strong: #383d4b;
 
-    --l-accent: #a78bfa;
-    --l-accent-hover: #c4b5fd;
-    --l-on-accent: #0d0820;
-    --l-accent-soft: #1b1630;
-    --l-card: #15151d;
-    --l-morph-soft: #1f1745;
+    --l-accent: #8fb0ff;
+    --l-accent-hover: #b3caff;
+    --l-on-accent: #071233;
+    --l-accent-soft: #121a36;
+    --l-card: #14161d;
+    --l-morph-soft: #16204a;
 
-    --l-edge: #dcdce6;
-    --l-hard-base: #6d3cf5;
+    --color-brand: #8fb0ff;
+    --color-brand-dark: #6f95ff;
+    --color-brand-soft: #121a36;
+    --color-brand-ring: #2e4391;
+    --color-on-brand: #071233;
+    --color-grade-pass: #8fb0ff;
+
+    --l-edge: #dce0ea;
+    --l-hard-base: #2350ff;
     --l-hard: var(--l-hard-base);
-    --l-shadow: 4px 4px 0 #6d3cf5;
-    --l-shadow-float: 6px 6px 0 #6d3cf5;
+    --l-shadow: 4px 4px 0 #2350ff;
+    --l-shadow-float: 6px 6px 0 #2350ff;
     --owl-shadow: rgb(0 0 0 / 0.5);
 
     color-scheme: dark;
@@ -112,25 +139,32 @@ html:has(.landing) {
 }
 :root[data-theme="dark"] .landing {
   --color-surface: #0b0b10;
-  --color-surface-alt: #13131b;
-  --color-ink: #ececf1;
-  --color-ink-soft: #c3c3cf;
-  --color-muted: #9a9aab;
-  --color-line: #2a2a35;
-  --color-line-strong: #3b3b48;
+  --color-surface-alt: #12141b;
+  --color-ink: #eceef3;
+  --color-ink-soft: #c2c7d2;
+  --color-muted: #99a0b0;
+  --color-line: #262a35;
+  --color-line-strong: #383d4b;
 
-  --l-accent: #a78bfa;
-  --l-accent-hover: #c4b5fd;
-  --l-on-accent: #0d0820;
-  --l-accent-soft: #1b1630;
-  --l-card: #15151d;
-  --l-morph-soft: #1f1745;
+  --l-accent: #8fb0ff;
+  --l-accent-hover: #b3caff;
+  --l-on-accent: #071233;
+  --l-accent-soft: #121a36;
+  --l-card: #14161d;
+  --l-morph-soft: #16204a;
 
-  --l-edge: #dcdce6;
-  --l-hard-base: #6d3cf5;
+  --color-brand: #8fb0ff;
+  --color-brand-dark: #6f95ff;
+  --color-brand-soft: #121a36;
+  --color-brand-ring: #2e4391;
+  --color-on-brand: #071233;
+  --color-grade-pass: #8fb0ff;
+
+  --l-edge: #dce0ea;
+  --l-hard-base: #2350ff;
   --l-hard: var(--l-hard-base);
-  --l-shadow: 4px 4px 0 #6d3cf5;
-  --l-shadow-float: 6px 6px 0 #6d3cf5;
+  --l-shadow: 4px 4px 0 #2350ff;
+  --l-shadow-float: 6px 6px 0 #2350ff;
   --owl-shadow: rgb(0 0 0 / 0.5);
 
   color-scheme: dark;
@@ -143,16 +177,17 @@ html:has(.landing) {
   background: var(--color-surface);
   color: var(--color-ink);
 }
-.landing ::selection { background: color-mix(in srgb, var(--l-lime) 70%, transparent); color: var(--l-ink-fixed); }
+.landing ::selection { background: color-mix(in srgb, var(--l-pop) 70%, transparent); color: var(--l-ink-fixed); }
 
 /* One focus ring for everything a keyboard can reach. On a deep band it is
-   lime, inside a card on that band it is violet again. */
+   sun, inside a card on that band it is blue again, on the sun band ink. */
 .landing :is(a, button, summary):focus-visible {
   outline: 2px solid var(--l-accent);
   outline-offset: 3px;
 }
-.landing .l-deep :is(a, button, summary):focus-visible { outline-color: var(--l-lime); }
+.landing .l-deep :is(a, button, summary):focus-visible { outline-color: var(--l-pop); }
 .landing .l-deep .l-card :is(a, button, summary):focus-visible { outline-color: var(--l-accent); }
+.landing .l-deep.l-sun :is(a, button, summary):focus-visible { outline-color: var(--l-ink-fixed); }
 
 /* ---------- layout ---------- */
 
@@ -182,27 +217,38 @@ html:has(.landing) {
   .l-section:not(.l-deep):has(+ .l-deep) { padding-bottom: 6rem; }
 }
 
-/* A full bleed deep violet band. Three on the page, never back to back.
+/* A full bleed deep ultramarine band. Two on the page, plus the sun band
+   that closes it (.l-sun, below), never back to back.
    Shapes inside it may run off its edges; the band cuts them there. */
 .l-deep {
   position: relative;
   overflow: clip;
-  background: var(--l-violet-deep);
+  background: var(--l-deep);
   color: var(--l-on-deep);
   /* Shadows of things sitting straight on the band are ink in both themes. */
   --l-hard: var(--l-ink-fixed);
 }
-/* A card on the band casts a lime shadow and goes back to the page's own
+/* A card on the band casts a sun shadow and goes back to the page's own
    shadow colour for what is inside it. */
 .l-deep .l-card {
   --l-hard: var(--l-hard-base);
   border-color: var(--l-ink-fixed);
-  box-shadow: 8px 8px 0 var(--l-lime);
+  box-shadow: 8px 8px 0 var(--l-pop);
 }
-.l-deep .l-h2 { color: var(--l-lime); }
+.l-deep .l-h2 { color: var(--l-pop); }
 .l-deep .l-kicker { color: var(--l-on-deep); }
 .l-deep .l-lede,
 .l-deep .l-fineprint { color: var(--l-on-deep-soft); }
+
+/* The sun band: the same band on a sun ground, once, for the page's last
+   call. Everything on it is ink, with one ink rule along its top where it
+   meets the white page. */
+.l-deep.l-sun {
+  border-top: 2px solid var(--l-ink-fixed);
+  background: var(--l-pop);
+  color: var(--l-ink-fixed);
+}
+.l-deep.l-sun :is(.l-h2, .l-kicker, .l-lede, .l-fineprint) { color: var(--l-ink-fixed); }
 
 /* ---------- type ---------- */
 
@@ -215,7 +261,7 @@ html:has(.landing) {
   text-wrap: balance;
 }
 .l-h1 {
-  /* Room for the lime mark drawn behind a word. */
+  /* Room for the sun mark drawn behind a word. */
   isolation: isolate;
   font-size: clamp(50px, 7.1vw, 108px);
   letter-spacing: -0.005em;
@@ -245,7 +291,7 @@ html:has(.landing) {
   .l-lede { font-size: 20px; }
 }
 
-/* The label over a heading: display face, a lime spark in front. Colour
+/* The label over a heading: display face, a sun spark in front. Colour
    comes from .l-kicker (the accent) or from a utility. */
 .l-eyebrow {
   display: flex;
@@ -263,7 +309,7 @@ html:has(.landing) {
   width: 20px;
   flex: none;
   overflow: visible;
-  color: var(--l-lime);
+  color: var(--l-pop);
 }
 .l-eyebrow-spark path {
   stroke: var(--l-edge);
@@ -276,7 +322,7 @@ html:has(.landing) {
 .l-eyebrow + :is(.l-h1, .l-h2) { margin-top: 1rem; }
 :is(.l-h1, .l-h2) + .l-lede { margin-top: 1.5rem; }
 
-/* A word in a heading with a lime highlighter stroke behind it. The text
+/* A word in a heading with a sun highlighter stroke behind it. The text
    stays ink in both themes; in the dark the stroke covers the whole word. */
 .l-mark {
   position: relative;
@@ -289,7 +335,7 @@ html:has(.landing) {
   z-index: -1;
   inset: 0.6em -0.12em 0.06em -0.1em;
   border-radius: 0.1em;
-  background: var(--l-lime);
+  background: var(--l-pop);
   rotate: -1.6deg;
 }
 @media (prefers-color-scheme: dark) {
@@ -365,10 +411,10 @@ html:has(.landing) {
   box-shadow: 0 0 0 var(--l-hard);
 }
 .l-cta {
-  background: var(--l-violet);
+  background: var(--l-brand);
   color: #ffffff;
 }
-.l-cta:hover { background: var(--l-violet-hover); }
+.l-cta:hover { background: var(--l-brand-hover); }
 .l-outline {
   background: var(--l-card);
   color: var(--color-ink);
@@ -382,20 +428,26 @@ html:has(.landing) {
 }
 .l-cta-sm:hover { box-shadow: 1px 1px 0 var(--l-hard); }
 
-/* Straight on a deep band, the solid button turns lime with ink on it and
+/* Straight on a deep band, the solid button turns sun with ink on it and
    the outline one stays white. */
 .l-deep .l-hero-actions .l-cta {
   border-color: var(--l-ink-fixed);
-  background: var(--l-lime);
+  background: var(--l-pop);
   color: var(--l-ink-fixed);
 }
-.l-deep .l-hero-actions .l-cta:hover { background: var(--l-lime-hover); }
+.l-deep .l-hero-actions .l-cta:hover { background: var(--l-pop-hover); }
 .l-deep .l-hero-actions .l-outline {
   border-color: var(--l-ink-fixed);
   background: #ffffff;
   color: var(--l-ink-fixed);
 }
-.l-deep .l-hero-actions .l-outline:hover { background: #f1ecff; }
+.l-deep .l-hero-actions .l-outline:hover { background: #e6edff; }
+/* On the sun band the solid button is the brand blue again. */
+.l-deep.l-sun .l-hero-actions .l-cta {
+  background: var(--l-brand);
+  color: #ffffff;
+}
+.l-deep.l-sun .l-hero-actions .l-cta:hover { background: var(--l-brand-hover); }
 
 .l-hero-actions {
   display: flex;
@@ -414,7 +466,7 @@ html:has(.landing) {
   font-weight: 700;
   color: var(--l-accent);
   text-decoration: underline;
-  text-decoration-color: var(--l-lime);
+  text-decoration-color: var(--l-pop);
   text-decoration-thickness: 3px;
   text-underline-offset: 5px;
 }
@@ -447,7 +499,7 @@ html:has(.landing) {
   text-underline-offset: 7px;
   transition: text-decoration-color 150ms ease, color 150ms ease;
 }
-.l-navlink:hover { text-decoration-color: var(--l-lime); }
+.l-navlink:hover { text-decoration-color: var(--l-pop); }
 @media (max-width: 1179px) {
   .l-navlink { padding-inline: 0.5rem; font-size: 14px; }
 }
@@ -465,7 +517,7 @@ html:has(.landing) {
 }
 .landing-header .btn-icon:hover:not(:disabled) {
   border-color: var(--l-edge);
-  background: var(--l-lime);
+  background: var(--l-pop);
   color: var(--l-ink-fixed);
 }
 .landing-header .l-cta-sm { padding-block: 0.5rem; }
@@ -477,7 +529,7 @@ html:has(.landing) {
   z-index: 60;
   border: 2px solid var(--l-edge);
   border-radius: var(--l-r);
-  background: var(--l-violet);
+  background: var(--l-brand);
   color: #ffffff;
   padding: 0.5rem 1rem;
   font-weight: 700;
@@ -590,9 +642,14 @@ html:has(.landing) {
 @media (min-width: 640px) {
   .l-sticker { font-size: 20px; padding: 0.45rem 0.95rem 0.4rem; }
 }
-.l-sticker-lime {
+.l-sticker-pop {
   border-color: var(--l-ink-fixed);
-  background: var(--l-lime);
+  background: var(--l-pop);
+  color: var(--l-ink-fixed);
+}
+.l-sticker-hot {
+  border-color: var(--l-ink-fixed);
+  background: var(--l-hot);
   color: var(--l-ink-fixed);
 }
 
@@ -632,13 +689,13 @@ html:has(.landing) {
   padding-block: 0.7rem 0.62rem;
 }
 .l-tape-front {
-  background: var(--l-lime);
+  background: var(--l-pop);
   color: var(--l-ink-fixed);
   translate: 0 -50%;
   rotate: -2.6deg;
 }
 .l-tape-back {
-  background: var(--l-violet-deep);
+  background: var(--l-deep);
   color: var(--l-on-deep);
   translate: 0 -50%;
   rotate: 2.2deg;
@@ -671,8 +728,8 @@ html:has(.landing) {
   width: 0.78em;
   flex: none;
 }
-.l-tape-front .l-tape-spark { color: var(--l-violet); }
-.l-tape-back .l-tape-spark { color: var(--l-lime); }
+.l-tape-front .l-tape-spark { color: var(--l-brand); }
+.l-tape-back .l-tape-spark { color: var(--l-pop); }
 /* Three runs on the track; sliding by one is a seamless loop. */
 @keyframes l-tape {
   to { transform: translateX(-33.3333%); }
@@ -736,7 +793,7 @@ html:has(.landing) {
   flex: none;
   border: 2px solid var(--l-ink-fixed);
   border-radius: var(--l-r-sm);
-  background: var(--l-lime);
+  background: var(--l-pop);
   color: var(--l-ink-fixed);
 }
 .l-arrow { transition: translate 200ms ease; }
@@ -782,8 +839,9 @@ html:has(.landing) {
   border: 2px solid var(--l-edge);
   border-radius: 9999px;
 }
-.l-frame-dots > span:nth-child(1) { background: var(--l-lime); }
-.l-frame-dots > span:nth-child(2) { background: var(--l-violet); }
+.l-frame-dots > span:nth-child(1) { background: var(--l-pop); }
+.l-frame-dots > span:nth-child(2) { background: var(--l-brand); }
+.l-frame-dots > span:nth-child(3) { background: var(--l-hot); }
 .l-frame-title {
   min-width: 0;
   flex: 1;
@@ -820,7 +878,7 @@ html:has(.landing) {
 /* ---------- numbered steps ---------- */
 
 /* A huge outlined numeral, a title and one line, between ink rules. The
-   numeral fills with lime when its row is pointed at. */
+   numeral fills with sun when its row is pointed at. */
 .l-steplist { margin-top: 2.75rem; }
 .l-steplist > li {
   display: grid;
@@ -845,7 +903,7 @@ html:has(.landing) {
 @media (min-width: 640px) {
   .l-stepnum { font-size: 72px; }
 }
-.l-steplist > li:hover .l-stepnum { color: var(--l-lime); }
+.l-steplist > li:hover .l-stepnum { color: var(--l-pop); }
 .l-step-title {
   display: block;
   font-family: var(--font-display);
@@ -863,7 +921,7 @@ html:has(.landing) {
 
 /* ---------- the assessment ---------- */
 
-/* The demo, with a lime morph turning behind its top right corner and two
+/* The demo, with a sun morph turning behind its top right corner and two
    scraps of the product stuck over its corners. */
 .l-showcase {
   position: relative;
@@ -989,7 +1047,7 @@ html:has(.landing) {
 }
 .l-agent-chip-on {
   border-color: var(--l-ink-fixed);
-  background: var(--l-lime);
+  background: var(--l-pop);
   color: var(--l-ink-fixed);
 }
 .l-agent-log {
@@ -1142,7 +1200,7 @@ html:has(.landing) {
 /* This section breaks the page's grid. The eyebrow sits on white, then the
    heading, set huge, straddles the band's top edge: it rises above the band
    by half its size, and one gradient clipped to its letters turns them from
-   ink (on white) to lime (on the band) exactly at that edge. */
+   ink (on white) to sun (on the band) exactly at that edge. */
 .l-owl {
   --owl-fs: clamp(52px, 9vw, 132px);
   --owl-rise: calc(var(--owl-fs) * 0.5);
@@ -1183,7 +1241,7 @@ html:has(.landing) {
   line-height: 0.9;
   letter-spacing: -0.01em;
   color: transparent;
-  background-image: linear-gradient(180deg, var(--color-ink) 0 var(--owl-rise), var(--l-lime) var(--owl-rise));
+  background-image: linear-gradient(180deg, var(--color-ink) 0 var(--owl-rise), var(--l-pop) var(--owl-rise));
   -webkit-background-clip: text;
   background-clip: text;
 }
@@ -1203,7 +1261,7 @@ html:has(.landing) {
   .l-owl-grid .l-abilities { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* The chat card and the big lime ring. On a phone or tablet the ring sits
+/* The chat card and the big sun ring. On a phone or tablet the ring sits
    above the card's right end and the card comes up over its lower edge; on a
    desktop the ring turns to the card's right, in open band space, the card
    overlapping its left edge. The hole stays clear either way. */
@@ -1236,7 +1294,7 @@ html:has(.landing) {
   }
 }
 
-/* A violet shape bleeding off the band's lower left corner, big enough to
+/* A sky blue shape bleeding off the band's lower left corner, big enough to
    read as a cut, on wide screens only. */
 .l-owl-morph-b { display: none; }
 @media (min-width: 1024px) {
@@ -1301,7 +1359,7 @@ html:has(.landing) {
 .l-owl-you {
   justify-self: end;
   border-bottom-right-radius: 0;
-  background: var(--l-violet);
+  background: var(--l-brand);
   color: #ffffff;
 }
 .l-owl-bot {
@@ -1311,7 +1369,7 @@ html:has(.landing) {
   color: var(--color-ink-soft);
 }
 .landing .l-owl-card .coach-avatar {
-  background: var(--l-lime);
+  background: var(--l-pop);
   box-shadow: inset 0 0 0 2px var(--l-ink-fixed);
 }
 .landing .l-owl-card .coach-starter {
@@ -1324,12 +1382,12 @@ html:has(.landing) {
   transition: background-color 150ms ease, color 150ms ease;
 }
 .landing .l-owl-card .coach-starter:hover {
-  background: var(--l-lime);
+  background: var(--l-pop);
   color: var(--l-ink-fixed);
   transform: none;
 }
 
-/* A tick in a lime tile with an ink edge, for a list of abilities or plan
+/* A tick in a sun tile with an ink edge, for a list of abilities or plan
    items. */
 .l-check {
   display: grid;
@@ -1340,7 +1398,7 @@ html:has(.landing) {
   margin-top: 0.05rem;
   border: 2px solid var(--l-ink-fixed);
   border-radius: var(--l-r-sm);
-  background: var(--l-lime);
+  background: var(--l-pop);
   color: var(--l-ink-fixed);
 }
 
@@ -1388,7 +1446,7 @@ html:has(.landing) {
 }
 .l-round-tab:hover { background: var(--color-surface-alt); }
 .l-round-tab[aria-selected="true"] {
-  background: var(--l-lime);
+  background: var(--l-pop);
   color: var(--l-ink-fixed);
 }
 .l-round-num {
@@ -1407,7 +1465,7 @@ html:has(.landing) {
 }
 .l-round-tab[aria-selected="true"] .l-round-num {
   background: var(--l-ink-fixed);
-  color: var(--l-lime);
+  color: var(--l-pop);
 }
 .l-round-name {
   white-space: nowrap;
@@ -1417,7 +1475,7 @@ html:has(.landing) {
 }
 
 /* Wide screens: the same tabs as a column of rows beside the panel, ink
-   rules between them, the chosen one in lime. */
+   rules between them, the chosen one in sun. */
 @media (min-width: 1024px) {
   .l-stage-tabs {
     display: grid;
@@ -1445,7 +1503,7 @@ html:has(.landing) {
   color: var(--l-accent);
 }
 
-/* The panel's frame with a violet morph turning out from behind it: from
+/* The panel's frame with a blue morph turning out from behind it: from
    its lower left corner on a phone, where nothing follows the frame, and
    from its right edge into the page margin on a desktop, where the stage's
    words sit under it. */
@@ -1499,13 +1557,13 @@ html:has(.landing) {
   box-shadow: 2px 2px 0 var(--l-hard);
   transition: background-color 150ms ease;
 }
-.l-play:hover { background: var(--l-lime); color: var(--l-ink-fixed); }
+.l-play:hover { background: var(--l-pop); color: var(--l-ink-fixed); }
 
 /* ---------- mock interviews ---------- */
 
 /* Layered, not side by side: the photograph runs the page's full width, the
    steps come up over its lower left in an ink card, and the lobby capture
-   overlaps its lower right edge at a slight angle. A lime ring sits on the
+   overlaps its lower right edge at a slight angle. A sun ring sits on the
    photograph's top left corner, in front of it, and a sticker on the right. */
 .l-mock {
   position: relative;
@@ -1572,14 +1630,14 @@ html:has(.landing) {
 }
 .l-mock-lobby .l-frame { box-shadow: 8px 8px 0 var(--l-hard); }
 
-/* A card in ink with white type and lime numerals and shadow, for steps laid
+/* A card in ink with white type and sun numerals and shadow, for steps laid
    over a photograph. Its edge follows the page's so it still shows on the
    dark page. */
 .l-ink-card {
   border-color: var(--l-edge);
   background: var(--l-ink-fixed);
   color: #ffffff;
-  box-shadow: 8px 8px 0 var(--l-lime);
+  box-shadow: 8px 8px 0 var(--l-pop);
   padding: 1.4rem 1.4rem 1.6rem;
 }
 @media (min-width: 640px) {
@@ -1589,30 +1647,30 @@ html:has(.landing) {
 .l-ink-card .l-steplist > li { border-color: rgb(255 255 255 / 0.18); }
 .l-ink-card .l-steplist > li:first-child { border-top: 0; padding-top: 0.2rem; }
 .l-ink-card .l-steplist > li:last-child { border-bottom: 0; padding-bottom: 0.2rem; }
-.l-ink-card .l-stepnum { -webkit-text-stroke-color: var(--l-lime); }
+.l-ink-card .l-stepnum { -webkit-text-stroke-color: var(--l-pop); }
 .l-ink-card .l-step-title { color: #ffffff; }
-.l-ink-card .l-step-body { color: #c9c9db; }
+.l-ink-card .l-step-body { color: #c5cddb; }
 .l-ink-card .l-outline {
   border-color: #ffffff;
   background: #ffffff;
   color: var(--l-ink-fixed);
-  box-shadow: 4px 4px 0 var(--l-lime);
+  box-shadow: 4px 4px 0 var(--l-pop);
 }
 .l-ink-card .l-outline:hover {
-  background: var(--l-lime);
+  background: var(--l-pop);
   box-shadow: 2px 2px 0 #ffffff;
 }
 .l-ink-card .l-outline:active { box-shadow: 0 0 0 #ffffff; }
 .l-ink-card .l-link {
-  color: var(--l-lime);
-  text-decoration-color: rgb(121 230 79 / 0.45);
+  color: var(--l-pop);
+  text-decoration-color: rgb(255 201 51 / 0.45);
 }
-.l-ink-card .l-link:hover { text-decoration-color: var(--l-lime); }
-.landing .l-ink-card :is(a, button):focus-visible { outline-color: var(--l-lime); }
+.l-ink-card .l-link:hover { text-decoration-color: var(--l-pop); }
+.landing .l-ink-card :is(a, button):focus-visible { outline-color: var(--l-pop); }
 
 /* ---------- companies ---------- */
 
-/* Set centred, unlike the sections around it. The violet morph turns at the
+/* Set centred, unlike the sections around it. The coral morph turns at the
    end of the heading like a last glyph, so it is anchored to the words at
    every width. */
 .l-co-head {
@@ -1673,7 +1731,7 @@ html:has(.landing) {
 .l-co:hover {
   translate: 2px 2px;
   box-shadow: 2px 2px 0 var(--l-hard);
-  background: var(--l-lime);
+  background: var(--l-pop);
   color: var(--l-ink-fixed);
 }
 .l-co-logo {
@@ -1685,7 +1743,7 @@ html:has(.landing) {
   overflow: hidden;
   border-radius: var(--l-r-sm);
   background: #ffffff;
-  box-shadow: inset 0 0 0 1.5px rgb(13 13 36 / 0.16);
+  box-shadow: inset 0 0 0 1.5px rgb(11 18 32 / 0.16);
 }
 .l-co-logo > img {
   display: block;
@@ -1721,21 +1779,21 @@ html:has(.landing) {
   color: var(--color-muted);
 }
 .l-co:hover .l-co-count { color: var(--l-ink-fixed); }
-/* The chip that shows the rest: lime, with ink on it. */
+/* The chip that shows the rest: sun, with ink on it. */
 .l-co-more {
   /* As tall as a chip with a logo tile. */
   min-height: calc(38px + 0.6rem + 4px);
   padding-inline: 1.15rem;
   border-color: var(--l-ink-fixed);
-  background: var(--l-lime);
+  background: var(--l-pop);
   color: var(--l-ink-fixed);
   cursor: pointer;
 }
-.l-co-more:hover { background: var(--l-lime-hover); }
+.l-co-more:hover { background: var(--l-pop-hover); }
 
 /* ---------- pricing ---------- */
 
-/* The lime morph rising from the band's lower left edge, behind the cards. */
+/* The coral morph rising from the band's lower left edge, behind the cards. */
 .l-pro-morph {
   position: absolute;
   z-index: 0;
@@ -1819,7 +1877,7 @@ html:has(.landing) {
 }
 .l-faq-icon svg { transition: rotate 220ms cubic-bezier(0.22, 1, 0.36, 1); }
 .l-faq details[open] .l-faq-icon {
-  background: var(--l-lime);
+  background: var(--l-pop);
   color: var(--l-ink-fixed);
 }
 .l-faq details[open] .l-faq-icon svg { rotate: 45deg; }
@@ -1847,10 +1905,11 @@ html:has(.landing) {
 
 /* ---------- the last call ---------- */
 
-/* A big lime ring in open band space, and the photograph tucked under its
+/* A big blue ring in open band space, and the photograph tucked under its
    lower left, overlapping only the ring's edge so its hole stays clear. The
    box is the ring's width plus room; the ring is placed in fractions of it
-   and the photograph starts at half its width down. */
+   and the photograph starts at half its width down. A small coral shape
+   turns off the photograph's lower right corner. */
 .l-final-art {
   position: relative;
   width: 100%;
@@ -1874,6 +1933,13 @@ html:has(.landing) {
   width: 84%;
   rotate: 2deg;
 }
+.l-final-spark {
+  position: absolute;
+  z-index: 2;
+  right: 4%;
+  bottom: -9%;
+  width: 21%;
+}
 
 /* ---------- footer ---------- */
 
@@ -1893,19 +1959,19 @@ html:has(.landing) {
   text-underline-offset: 6px;
   transition: text-decoration-color 150ms ease;
 }
-.l-footlink:hover { text-decoration-color: var(--l-lime); }
+.l-footlink:hover { text-decoration-color: var(--l-pop); }
 
-/* The name as wide as the page, solid white with ".vie" in lime, on an ink
-   strip (deep violet on the dark page) that cuts it at the bottom. */
+/* The name as wide as the page, solid white with ".vie" in sun, on an ink
+   strip (deep blue on the dark page) that cuts it at the bottom. */
 .l-foot-strip {
   overflow: hidden;
   background: var(--l-ink-fixed);
   user-select: none;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .l-foot-strip { background: var(--l-violet-deep); }
+  :root:not([data-theme="light"]) .l-foot-strip { background: var(--l-deep); }
 }
-:root[data-theme="dark"] .l-foot-strip { background: var(--l-violet-deep); }
+:root[data-theme="dark"] .l-foot-strip { background: var(--l-deep); }
 .l-foot-giant {
   display: block;
   margin-bottom: -0.17em;
@@ -1918,7 +1984,7 @@ html:has(.landing) {
   white-space: nowrap;
   color: #ffffff;
 }
-.l-foot-giant > span { color: var(--l-lime); }
+.l-foot-giant > span { color: var(--l-pop); }
 
 /* ---------- scroll reveal ---------- */
 
@@ -1998,7 +2064,7 @@ html:has(.landing) {
   color: var(--color-ink);
   transition: background-color 150ms ease, color 150ms ease;
 }
-.l-bot-action:hover { background: var(--l-lime); color: var(--l-ink-fixed); }
+.l-bot-action:hover { background: var(--l-pop); color: var(--l-ink-fixed); }
 .l-bot-via {
   padding-left: 0.4rem;
   font-family: var(--font-mono);

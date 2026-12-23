@@ -70,7 +70,7 @@ function CompanyChip({ company }: { company: Chip }) {
  * public reports a problem follows, not an endorsement, so the disclaimer sits
  * right under them and again in the footer.
  *
- * Set centred, unlike the sections around it, with a small violet morph
+ * Set centred, unlike the sections around it, with a small coral morph
  * turning at the end of the heading like a last glyph. The twelve companies
  * with the most problems show; the rest open from a "+N more" chip.
  */
@@ -99,7 +99,7 @@ export function CompanyPatterns() {
           <h2 id="companies-title" className="l-h2">
             Modeled on publicly reported interview formats
             <span aria-hidden="true" className="l-co-glyph">
-              <Morph shapes={['circle', 'flower', 'triangle']} hole={0.5} color="var(--l-violet)" period={3.5} spin={16} delay={0.5} />
+              <Morph shapes={['circle', 'flower', 'triangle']} hole={0.5} color="var(--l-hot)" period={3.5} spin={16} delay={0.5} />
             </span>
           </h2>
           <p className="l-lede">Some problems follow interview formats that candidates describe in public write-ups.</p>

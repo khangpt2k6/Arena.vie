@@ -21,8 +21,8 @@ function Run() {
 
 /**
  * Two tapes crossing between the hero and the first section, the interview
- * stage names running along them in opposite directions: a lime one on top,
- * a deep violet one under it. Decorative (the stages are a real list further
+ * stage names running along them in opposite directions: a sun one on top,
+ * a deep blue one under it. Decorative (the stages are a real list further
  * down), so the whole thing is hidden from assistive tech. Under reduced
  * motion the tapes stand still.
  */

@@ -38,11 +38,11 @@ const PROMPTS = [
  * here. The prompts open the landing page's welcome chat (WelcomeBot) rather
  * than linking away, so a visitor gets an answer without leaving the page.
  *
- * The page's first deep violet band, and the one that breaks the grid: the
+ * The page's first deep blue band, and the one that breaks the grid: the
  * heading is set huge and straddles the band's top edge, ink above it and
- * lime below. Under it the abilities on the left and the chat card on the
- * right, with the big lime ring turning in open band space beside the card,
- * the card overlapping only its edge. A larger violet shape bleeds off the
+ * sun below. Under it the abilities on the left and the chat card on the
+ * right, with the big sun ring turning in open band space beside the card,
+ * the card overlapping only its edge. A larger sky blue shape bleeds off the
  * band's lower left corner.
  */
 export function PrepAgent() {
@@ -58,7 +58,7 @@ export function PrepAgent() {
       <div className="l-deep l-owl-band">
         <div aria-hidden="true" className="l-band-shapes">
           <div className="l-owl-morph-b">
-            <Morph shapes={['clover', 'circle', 'star4']} hole={0.38} color="var(--l-violet-glow)" period={4.2} spin={-12} delay={1.9} />
+            <Morph shapes={['clover', 'circle', 'star4']} hole={0.38} color="var(--l-sky)" period={4.2} spin={-12} delay={1.9} />
           </div>
         </div>
 
