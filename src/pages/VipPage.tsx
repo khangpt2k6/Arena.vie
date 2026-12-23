@@ -105,6 +105,25 @@ function BuyBox() {
     return <p className="text-[13px] text-muted">This build has no backend, so it cannot take payments.</p>
   }
 
+  if (plan.trial) {
+    return (
+      <div className="flex items-start gap-3">
+        <Owl mood="celebrate" size={56} motion="pop" eager className="-my-2 shrink-0" />
+        <div>
+          <p className="text-[15px] font-bold text-ink">VIP is free for everyone right now</p>
+          <p className="mt-0.5 text-[13px] leading-5 text-muted">
+            Every track is open while the trial runs, with nothing to pay. The AI assistant needs a signed in account.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Link to="/problems" className="btn-brand press h-9 px-3.5 text-[13px]">
+              Start practicing
+            </Link>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
   if (!session) {
     return (
       <div>

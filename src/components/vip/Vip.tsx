@@ -35,8 +35,9 @@ export function VipAura({ on, ring = 2, children }: { on: boolean; ring?: number
 
 /** The navbar's loot badge for someone who already has VIP. */
 export function VipPill({ to = '/vip' }: { to?: string }) {
+  const { trial } = usePlan()
   return (
-    <Link to={to} className="vip-pill press" title="You have VIP">
+    <Link to={to} className="vip-pill press" title={trial ? 'VIP is free for everyone right now' : 'You have VIP'}>
       <span className="vip-sheen" aria-hidden="true" />
       <CrownGlyph className="relative h-3.5 w-3.5" />
       <span className="relative">VIP</span>

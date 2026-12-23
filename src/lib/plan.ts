@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react'
 import { FunctionsHttpError } from '@supabase/supabase-js'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from './supabase'
+import { VIP_OPEN_TO_ALL } from './vipInfo'
 
 /**
  * Whether the signed in account has VIP, and whether it is an admin.
@@ -10,6 +11,9 @@ import { supabase } from './supabase'
  * only the Stripe functions and an admin can write, or an address on the admin
  * list. Anyone signed out, on a room guest session, or on a build without
  * Supabase is on the free plan.
+ *
+ * While VIP_OPEN_TO_ALL is on (the free trial), everyone on the free plan is
+ * reported as VIP with `trial` set, so every gate in the app opens at once.
  */
 
 export interface Plan {
@@ -19,19 +23,26 @@ export interface Plan {
   admin: boolean
   source: 'stripe' | 'admin' | null
   since: string | null
+  /** VIP only because the free trial is on, not paid for or granted. */
+  trial: boolean
 }
 
 export { ADMIN_CONTACT, VIP_PRICE } from './vipInfo'
 
-const FREE: Plan = { status: 'ready', vip: false, admin: false, source: null, since: null }
+const FREE: Plan = { status: 'ready', vip: false, admin: false, source: null, since: null, trial: false }
 
-let plan: Plan = supabase ? { ...FREE, status: 'loading' } : FREE
+/** During the free trial an account without VIP is shown as having it. */
+function withTrial(next: Plan): Plan {
+  return VIP_OPEN_TO_ALL && !next.vip ? { ...next, vip: true, trial: true } : next
+}
+
+let plan: Plan = withTrial(supabase ? { ...FREE, status: 'loading' } : FREE)
 let userId: string | null = null
 let generation = 0
 const listeners = new Set<() => void>()
 
 function set(next: Plan): void {
-  plan = next
+  plan = withTrial(next)
   for (const listener of listeners) listener()
 }
 
@@ -69,6 +80,7 @@ export async function refreshPlan(): Promise<Plan> {
     admin: Boolean(row.admin),
     source: row.source ?? null,
     since: row.since ?? null,
+    trial: false,
   })
   return plan
 }

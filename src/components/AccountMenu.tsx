@@ -123,7 +123,7 @@ export function AccountMenu() {
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="vip-text text-[13px] font-extrabold tracking-[0.04em] uppercase">
-                      {plan.admin ? 'Admin · VIP' : 'VIP'}
+                      {plan.admin ? 'Admin · VIP' : plan.trial ? 'VIP trial' : 'VIP'}
                     </div>
                     <div className="text-[11.5px] text-muted">Every track unlocked</div>
                   </div>

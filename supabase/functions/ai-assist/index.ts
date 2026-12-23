@@ -1,6 +1,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { routeModels, streams, upstreamBody, validateAssist } from '../_shared/assistant.ts'
 import type { AssistRequest } from '../_shared/assistant.ts'
+import { VIP_OPEN_TO_ALL } from '../_shared/access.ts'
 
 /**
  * The assistant for AI-assisted rounds and Ask Owl, on the server's key.
@@ -70,9 +71,10 @@ async function rejectCaller(req: Request): Promise<string | null> {
   const { data } = await client.auth.getUser(token)
   if (!data.user) return 'Sign in to use the assistant.'
   if (data.user.is_anonymous) return 'Sign in with an account to use the assistant.'
-  // Every AI feature is VIP. Asked as the caller, so an admin counts too.
+  // Every AI feature is VIP, except during the free trial. Asked as the
+  // caller, so an admin counts too.
   const anonKey = Deno.env.get('SUPABASE_ANON_KEY')
-  if (anonKey) {
+  if (anonKey && !VIP_OPEN_TO_ALL) {
     const asCaller = createClient(url, anonKey, {
       auth: { persistSession: false },
       global: { headers: { Authorization: `Bearer ${token}` } },
