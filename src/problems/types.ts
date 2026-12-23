@@ -4,7 +4,8 @@ import type { LanguageId } from '../lib/runtime/types'
  * How hard the hardest core part is, which is not the same as how long the
  * problem is. A problem that opens Easy and ends on a Hard follow-up is Hard:
  * splitting it into levels makes the start gentler, not the finish.
- * Stretch levels do not count, since a round only talks those through.
+ * A stretch level does not count, since a round only talks it through, unless
+ * the reports say the real round hands it out with the rest.
  *
  *  - Easy: one familiar idea, with the rules spelled out.
  *  - Medium: one standard technique, or a few simple rules that have to work

@@ -75,7 +75,7 @@ exact and a tie is a real tie.</p>
 export const optiverPowerCellBank: Problem = {
   slug: 'optiver-power-cell-bank',
   title: 'Power Cell Bank',
-  difficulty: 'Medium',
+  difficulty: 'Hard',
   budgetMinutes: 35,
   companies: ['optiver'],
   category: 'algorithm',

@@ -128,7 +128,8 @@ level that introduces it.
 ### Difficulty
 
 Four levels: Easy, Medium, Hard, Advanced. Grade the hardest core level, not the average and not
-the length. A problem that opens Easy and ends on a Hard follow-up is Hard.
+the length. A problem that opens Easy and ends on a Hard follow-up is Hard. A stretch level does not
+count, unless the reports say the real round hands it out with the rest.
 
 - **Easy**: one familiar idea, with the rules spelled out.
 - **Medium**: one standard technique, or a few simple rules that have to work together.

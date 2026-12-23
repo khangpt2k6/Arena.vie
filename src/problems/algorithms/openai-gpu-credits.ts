@@ -51,7 +51,7 @@ own test cases in the real round.</p>
 export const openaiGpuCredits: Problem = {
   slug: 'openai-gpu-credits',
   title: 'GPU Credits That Expire',
-  difficulty: 'Medium',
+  difficulty: 'Hard',
   budgetMinutes: 35,
   companies: ['openai'],
   category: 'algorithm',

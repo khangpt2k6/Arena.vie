@@ -56,7 +56,7 @@ practice for the real thing.</p>
 export const openaiNewGradOa: Problem = {
   slug: 'openai-new-grad-oa',
   title: 'New Grad Assessment: Links, Shirts, Shop Routes',
-  difficulty: 'Medium',
+  difficulty: 'Hard',
   budgetMinutes: 50,
   companies: ['openai'],
   category: 'algorithm',
