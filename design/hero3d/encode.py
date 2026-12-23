@@ -2,10 +2,14 @@
 Turns the rendered frames (.scratch/hero3d/frames/0001.png ...) into the files
 the landing page plays, in public/landing/hero3d/:
 
-  arena.webm         VP9 with alpha, for Chromium and Firefox
-  arena-light.mp4    H.264 over #ffffff, for Safari, which drops VP9 alpha
-  arena-dark.mp4     H.264 over #0b0b10
-  arena-poster.webp  frame 1 with alpha, shown before the video runs
+  hexring.webm         VP9 with alpha, for Chromium and Firefox
+  hexring-light.mp4    H.264 over #ffffff, for Safari, which drops VP9 alpha
+  hexring-dark.mp4     H.264 over #0b0b10
+  hexring-poster.webp  frame 1 with alpha, shown before the video runs
+
+The base name is NAME below. Change it whenever the piece changes, and the
+paths in src/components/landing/HeroScene.tsx with it, so no browser plays a
+cached copy of the old loop.
 
 Run from the repo root after build_scene.py has rendered the loop:
 
@@ -20,6 +24,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 FRAMES = os.path.join(ROOT, ".scratch", "hero3d", "frames", "%04d.png")
 OUT = os.path.join(ROOT, "public", "landing", "hero3d")
 FFMPEG = sys.argv[1] if len(sys.argv) > 1 else os.environ.get("FFMPEG", "ffmpeg")
+NAME = "hexring"
 FPS = 30
 SIZE = 1000
 
@@ -49,7 +54,7 @@ def main():
             "-c:v", "libvpx-vp9", "-pix_fmt", "yuva420p",
             "-b:v", "0", "-crf", "27", "-row-mt", "1", "-deadline", "good", "-cpu-used", "1",
             "-g", str(FPS * 5), "-an", *BT709,
-            os.path.join(OUT, "arena.webm"),
+            os.path.join(OUT, f"{NAME}.webm"),
         ]
     )
 
@@ -66,7 +71,7 @@ def main():
                 f"[bg][fg]overlay=shortest=1:format=rgb,{TO_YUV},format=yuv420p",
                 "-c:v", "libx264", "-profile:v", "high", "-preset", "slow", "-crf", "19",
                 "-tune", "animation", "-movflags", "+faststart", "-an", *BT709,
-                os.path.join(OUT, f"arena-{name}.mp4"),
+                os.path.join(OUT, f"{NAME}-{name}.mp4"),
             ]
         )
 
@@ -75,7 +80,7 @@ def main():
             "-i", FRAMES.replace("%04d", "0001"),
             "-vf", f"format=rgba,{ALPHA_FLOOR},format=yuva420p",
             "-c:v", "libwebp", "-quality", "86", "-compression_level", "6",
-            os.path.join(OUT, "arena-poster.webp"),
+            os.path.join(OUT, f"{NAME}-poster.webp"),
         ]
     )
 
