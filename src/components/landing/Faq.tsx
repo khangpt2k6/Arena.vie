@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { VIP_PRICE } from '../../lib/vipInfo'
-import { Plus } from './icons'
+import { Plus, Spark } from './icons'
 import { reveal } from './motion'
 
 /*
@@ -45,15 +45,16 @@ export function Faq() {
   return (
     <section aria-labelledby="faq-title" className="l-section">
       <div className="l-wrap grid gap-12 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-20">
-        <div ref={reveal} data-reveal>
-          <p className="l-eyebrow l-kicker">FAQ</p>
-          <h2 id="faq-title" className="l-h2 mt-3">
+        <div ref={reveal} data-reveal className="lg:sticky lg:top-28 lg:self-start">
+          <p className="l-eyebrow l-kicker">
+            <Spark className="l-eyebrow-spark" />
+            FAQ
+          </p>
+          <h2 id="faq-title" className="l-h2">
             Frequently asked questions
           </h2>
-          <p className="l-lede mt-5">
-            For anything else, ask Owl in the corner of this page.
-          </p>
-          <Link to="/problems" className="l-outline mt-8">
+          <p className="l-lede">For anything else, ask Owl in the corner of this page.</p>
+          <Link to="/problems" className="l-outline mt-9">
             Browse problems
           </Link>
         </div>

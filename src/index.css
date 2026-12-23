@@ -70,7 +70,7 @@
   --color-accent-3: #b45309;
   --color-accent-4: #57534a;
 
-  --font-sans: "Geist", ui-sans-serif, system-ui, "Segoe UI", Arial, sans-serif;
+  --font-sans: Arial, Helvetica, sans-serif;
   --font-mono: "Geist Mono", "JetBrains Mono", Consolas, "Cascadia Mono", "SF Mono", Menlo, ui-monospace, monospace;
 }
 
@@ -99,8 +99,14 @@
      it back to the eye colour. */
   --color-amber-text: #a21caf;
 
-  --font-display: "Geist", ui-sans-serif, system-ui, sans-serif;
+  /* Titles, numerals, the wordmark and stickers. Lilita One is a cartoon
+     face with clean, solid edges, and it has one weight (400). */
+  --font-display: "Lilita One", Arial, Helvetica, sans-serif;
 }
+
+/* The display face has a single weight, so a bold request must not smear a
+   fake bold over it. Arial and the mono have real bolds and are unaffected. */
+:root { font-synthesis-weight: none; }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) { --color-amber-text: #f0abfc; }

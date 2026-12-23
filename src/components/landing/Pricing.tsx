@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom'
 import { useLandingStats } from './stats'
 import { ADMIN_CONTACT, VIP_OPEN_TO_ALL, VIP_PRICE } from '../../lib/vipInfo'
-import { Check } from './icons'
+import { Check, Spark } from './icons'
+import { Morph } from './Morph'
 import { reveal } from './motion'
 
 const free = (algorithms: number | null) => [
@@ -21,8 +22,9 @@ const VIP = [
 /**
  * Free and VIP, and the way to buy.
  *
- * VIP is the featured plan: one card with the accent as its edge, holding the
- * price, what it opens and the button. Free sits quieter beside the heading.
+ * The second deep violet band. VIP is the featured plan: a white card with
+ * the price set huge and a lime sticker on its edge. Free sits quieter under
+ * the heading. A lime morph rises from the band's lower left edge.
  *
  * Buying happens in the app (/vip), which needs a signed in account so the
  * payment lands on it. This section only says what each plan holds and
@@ -34,15 +36,22 @@ const VIP = [
 export function Pricing() {
   const stats = useLandingStats()
   return (
-    <section id="pro" aria-labelledby="pro-title" className="l-section l-band">
-      <div className="l-wrap grid gap-14 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:items-center lg:gap-16">
+    <section id="pro" aria-labelledby="pro-title" className="l-section l-deep">
+      <div aria-hidden="true" className="l-pro-morph">
+        <Morph shapes={['blob', 'star4', 'squircle', 'flower']} hole={0.4} period={3.7} spin={-6} delay={2.4} />
+      </div>
+
+      <div className="l-wrap relative grid gap-14 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:items-center lg:gap-16">
         <div ref={reveal} data-reveal>
-          <p className="l-eyebrow l-kicker">Pricing</p>
-          <h2 id="pro-title" className="l-h2 mt-3">
+          <p className="l-eyebrow l-kicker">
+            <Spark className="l-eyebrow-spark" />
+            Pricing
+          </p>
+          <h2 id="pro-title" className="l-h2">
             {VIP_OPEN_TO_ALL ? 'Full access is free during the trial.' : `Free to start. ${VIP_PRICE} for full access.`}
           </h2>
 
-          <div className="l-card l-plan mt-10 max-w-[560px]">
+          <div className="l-card l-plan l-plan-free">
             <h3 className="l-h3">Free</h3>
             <ul className="mt-4 grid gap-3 sm:grid-cols-2 sm:gap-x-6">
               {free(stats?.algorithms ?? null).map((item) => (
@@ -57,13 +66,13 @@ export function Pricing() {
           </div>
         </div>
 
-          <div ref={reveal} data-reveal className="l-card l-plan l-plan-featured [--i:1]">
-          <span className="l-ribbon">Full access</span>
-          <h3 className="l-h3 mt-2 flex flex-wrap items-center gap-2.5">
+        <div ref={reveal} data-reveal className="l-card l-plan l-plan-featured [--i:1]">
+          <span className="l-sticker l-sticker-lime l-ribbon">Full access</span>
+          <h3 className="l-h3 flex flex-wrap items-center gap-2.5">
             VIP
             {!VIP_OPEN_TO_ALL && <span className="l-tag">{VIP_PRICE} one-time</span>}
           </h3>
-          <p aria-hidden={!VIP_OPEN_TO_ALL} className="l-price mt-4">
+          <p aria-hidden={!VIP_OPEN_TO_ALL} className="l-price">
             {VIP_OPEN_TO_ALL ? 'Free' : VIP_PRICE}
           </p>
           <p className="mt-3 text-[15px] leading-6 text-ink-soft">
@@ -71,7 +80,7 @@ export function Pricing() {
               ? `Open to everyone during the trial. Usually ${VIP_PRICE}, paid once.`
               : 'One payment through Stripe. Lifetime access.'}
           </p>
-          <ul className="mt-6 grid gap-3 border-t border-line pt-6">
+          <ul className="l-plan-list">
             {VIP.map((item) => (
               <li key={item} className="flex gap-3 text-[15px] leading-6 text-ink">
                 <span className="l-check">
@@ -81,7 +90,7 @@ export function Pricing() {
               </li>
             ))}
           </ul>
-          <Link to={VIP_OPEN_TO_ALL ? '/problems' : '/vip'} className="l-cta mt-7 w-full">
+          <Link to={VIP_OPEN_TO_ALL ? '/problems' : '/vip'} className="l-cta mt-8 w-full">
             {VIP_OPEN_TO_ALL ? 'Start practicing' : 'Get VIP access'}
           </Link>
           {!VIP_OPEN_TO_ALL && (

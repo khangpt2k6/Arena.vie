@@ -329,7 +329,7 @@ const INTENTS: Intent[] = [
         '- **Anchored LLM judge**: a JSON scorecard anchored on hidden test results.',
         '- **Live evals**: `npm run check-ai` drives the agent loop against real pytest.',
       ].join('\n'),
-      actions: [{ label: 'See the architecture', to: '#stack' }],
+      actions: [{ label: 'See it in action', to: '#ai-round' }],
       suggestions: ['What is an AI-assisted interview?', 'Start an assessment'],
     }),
   },

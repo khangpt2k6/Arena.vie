@@ -22,7 +22,7 @@ export function PageHeader({
     <div className={`animate-fade-up flex flex-wrap items-center gap-x-4 gap-y-3 pt-7 pb-5 sm:pt-10 sm:pb-6 ${className}`}>
       <div className="flex min-w-0 items-center gap-2.5">
         {owl && <Owl mood={owl} size={52} motion="pop" eager className="-my-3 -ml-1" />}
-        <h1 className="truncate text-[22px] font-extrabold leading-8 tracking-[-0.02em] text-ink sm:text-[28px] sm:leading-9">
+        <h1 className="truncate font-display text-[24px] font-normal leading-8 tracking-[0.005em] text-ink sm:text-[30px] sm:leading-9">
           {title}
         </h1>
         {count !== undefined && count !== null && (

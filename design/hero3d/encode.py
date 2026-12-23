@@ -1,0 +1,86 @@
+"""
+Turns the rendered frames (.scratch/hero3d/frames/0001.png ...) into the files
+the landing page plays, in public/landing/hero3d/:
+
+  arena.webm         VP9 with alpha, for Chromium and Firefox
+  arena-light.mp4    H.264 over #ffffff, for Safari, which drops VP9 alpha
+  arena-dark.mp4     H.264 over #0b0b10
+  arena-poster.webp  frame 1 with alpha, shown before the video runs
+
+Run from the repo root after build_scene.py has rendered the loop:
+
+  python design/hero3d/encode.py [path/to/ffmpeg]
+"""
+
+import os
+import subprocess
+import sys
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+FRAMES = os.path.join(ROOT, ".scratch", "hero3d", "frames", "%04d.png")
+OUT = os.path.join(ROOT, "public", "landing", "hero3d")
+FFMPEG = sys.argv[1] if len(sys.argv) > 1 else os.environ.get("FFMPEG", "ffmpeg")
+FPS = 30
+SIZE = 1000
+
+# The denoiser leaves a faint haze of alpha, a few levels out of 255, in the
+# empty corners. Over white it reads as grey smudges, so the lowest levels
+# are cut and the rest stretched back to full range.
+ALPHA_FLOOR = "lutrgb=a='clip((val-12)*255/243,0,255)'"
+# Convert with the BT.709 matrix and tag it so, so every player decodes the
+# colours the same way.
+TO_YUV = "scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int"
+BT709 = ["-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709"]
+
+
+def run(args):
+    print(" ".join(args), flush=True)
+    subprocess.run([FFMPEG, "-hide_banner", "-loglevel", "error", "-y", *args], check=True)
+
+
+def main():
+    os.makedirs(OUT, exist_ok=True)
+    src = ["-framerate", str(FPS), "-start_number", "1", "-i", FRAMES]
+
+    run(
+        [
+            *src,
+            "-vf", f"format=rgba,{ALPHA_FLOOR},{TO_YUV},format=yuva420p",
+            "-c:v", "libvpx-vp9", "-pix_fmt", "yuva420p",
+            "-b:v", "0", "-crf", "27", "-row-mt", "1", "-deadline", "good", "-cpu-used", "1",
+            "-g", str(FPS * 5), "-an", *BT709,
+            os.path.join(OUT, "arena.webm"),
+        ]
+    )
+
+    for name, ground in (("light", "0xffffff"), ("dark", "0x0b0b10")):
+        run(
+            [
+                *src,
+                "-filter_complex",
+                # The ground is made inside the graph so it stays RGB. From a
+                # separate lavfi input it detours through YUV and lands a
+                # level or two off the page colour, which shows as a box.
+                f"color=c={ground}:s={SIZE}x{SIZE}:r={FPS},format=rgba[bg];"
+                f"[0:v]format=rgba,{ALPHA_FLOOR}[fg];"
+                f"[bg][fg]overlay=shortest=1:format=rgb,{TO_YUV},format=yuv420p",
+                "-c:v", "libx264", "-profile:v", "high", "-preset", "slow", "-crf", "19",
+                "-tune", "animation", "-movflags", "+faststart", "-an", *BT709,
+                os.path.join(OUT, f"arena-{name}.mp4"),
+            ]
+        )
+
+    run(
+        [
+            "-i", FRAMES.replace("%04d", "0001"),
+            "-vf", f"format=rgba,{ALPHA_FLOOR},format=yuva420p",
+            "-c:v", "libwebp", "-quality", "86", "-compression_level", "6",
+            os.path.join(OUT, "arena-poster.webp"),
+        ]
+    )
+
+    for f in sorted(os.listdir(OUT)):
+        print(f"{f}: {os.path.getsize(os.path.join(OUT, f)) / 1024:.0f} KB")
+
+
+main()

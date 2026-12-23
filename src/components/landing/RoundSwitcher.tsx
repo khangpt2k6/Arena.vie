@@ -5,6 +5,8 @@ import { track } from '../../lib/analytics'
 import { useLandingStats } from './stats'
 import { BrowserFrame, shotSources } from './BrowserFrame'
 import { LoopVideo, PlayToggle } from './LoopVideo'
+import { Spark } from './icons'
+import { Morph } from './Morph'
 import { reveal, useInView } from './motion'
 import { ROUNDS } from './rounds'
 import type { Round } from './rounds'
@@ -222,7 +224,7 @@ function RoundTabs({ onView }: { onView: OnView }) {
       <div ref={panel} id="round-panel" role="tabpanel" aria-labelledby={`round-tab-${round.id}`} className="mt-6 lg:mt-0 lg:flex lg:flex-col-reverse lg:gap-8">
         <div key={round.id} className="l-round-copy lg:flex lg:items-end lg:justify-between lg:gap-10">
           <div className="max-w-[60ch]">
-            <p className="l-eyebrow text-muted">
+            <p className="l-stage-count">
               Stage {active + 1} of {ROUNDS.length}
             </p>
             <h3 className="l-h3 l-h3-lg mt-2">{round.name}</h3>
@@ -232,7 +234,10 @@ function RoundTabs({ onView }: { onView: OnView }) {
             <SampleLink round={round} />
           </div>
         </div>
-        <div className="mt-6 lg:mt-0">
+        <div className="l-stage-art mt-7 lg:mt-0">
+          <div aria-hidden="true" className="l-stage-morph">
+            <Morph shapes={['flower', 'squircle', 'triangle', 'blob']} hole={0.3} color="var(--l-violet)" period={3.9} spin={-7} delay={2.6} />
+          </div>
           <RoundStage active={active} previous={previous} visited={visited} />
         </div>
       </div>
@@ -255,14 +260,17 @@ export function RoundSwitcher() {
   return (
     <section id="rounds" aria-labelledby="rounds-title" className="l-section">
       <div className="l-wrap">
-        <div ref={reveal} data-reveal className="max-w-[720px]">
-          <p className="l-eyebrow l-kicker">Interview stages</p>
-          <h2 id="rounds-title" className="l-h2 mt-3">
-            Eight interview stages, one platform
-          </h2>
-          <p className="l-lede mt-5">
-            Algorithms, debugging, PR review and system design, each practiced in its actual format.
-          </p>
+        <div ref={reveal} data-reveal className="l-head-split">
+          <div>
+            <p className="l-eyebrow l-kicker">
+              <Spark className="l-eyebrow-spark" />
+              Interview stages
+            </p>
+            <h2 id="rounds-title" className="l-h2">
+              Eight interview stages, one platform
+            </h2>
+          </div>
+          <p className="l-lede">Algorithms, debugging, PR review and system design, each practiced in its actual format.</p>
         </div>
 
         <RoundTabs onView={onView} />

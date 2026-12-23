@@ -2,11 +2,10 @@ import { useEffect } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 import { LandingHeader } from '../components/landing/LandingHeader'
 import { Hero } from '../components/landing/Hero'
-import { ProofStrip } from '../components/landing/ProofStrip'
+import { StageTape } from '../components/landing/StageTape'
 import { RoundSwitcher } from '../components/landing/RoundSwitcher'
 import { AiRound } from '../components/landing/AiRound'
 import { PrepAgent } from '../components/landing/PrepAgent'
-import { UnderTheHood } from '../components/landing/UnderTheHood'
 import { WelcomeBot } from '../components/landing/WelcomeBot'
 import { MockInterviews } from '../components/landing/MockInterviews'
 import { CompanyPatterns } from '../components/landing/CompanyPatterns'
@@ -60,10 +59,9 @@ export function LandingPage() {
       <LandingHeader />
       <main id="main">
         <Hero />
-        <ProofStrip />
+        <StageTape />
         <AiRound />
         <PrepAgent />
-        <UnderTheHood />
         <RoundSwitcher />
         <MockInterviews />
         <CompanyPatterns />

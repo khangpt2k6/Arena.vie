@@ -1,23 +1,25 @@
 /*
- * The landing page: a plain corporate product page.
+ * The landing page: a bold editorial brand page on white.
  *
- * White ground from the header to the footer, navy ink, one solid violet
- * accent and a lot of whitespace. Few words, large type, large visuals: the
- * hero's 3D scene, product captures and two photographs. Two sections
- * (.l-band) sit on a pale neutral band and two visuals on a pale violet
- * panel (.l-showcase, .l-panel); everything else is separated by space.
+ * White ground, ink type, and two accents with fixed jobs. Violet is the
+ * brand: the primary button, links, small marks, and a deep violet for three
+ * full bleed bands (.l-deep) that give the page its rhythm. Lime comes from
+ * the morphing shapes: on white it is only ever a fill (shapes, a sticker, a
+ * highlighter mark behind ink text), never text; on the deep violet bands it
+ * is the headline colour and the button fill, with ink text on it.
  *
- * Three colour roles and nothing else: ink (headings, body, secondary text,
- * lines), the accent (the primary button, links, active states, numerals),
- * and the verdict colours inside product captures, where they mean pass or
- * fail. No gradients, no glow, no blur.
+ * Lines are drawn, not soft: a 2px ink outline on cards, frames, buttons,
+ * tags and stickers, and hard offset shadows with no blur. A card or button
+ * answers the pointer by sliding into its own shadow. No glow, no glass, no
+ * gradients on text.
  *
- * Depth comes from layering and scroll, not from light: a capture tips back
- * as it enters the screen and straightens as it arrives (.l-tilt), and small
- * cards float over a capture's corners (.l-float, .l-duo-over). Besides that,
- * motion is a short fade and rise the first time a block scrolls into view,
- * the demo's own playback, the FAQ opening, and colour changes on hover.
- * Nothing follows the cursor. All of it stops under prefers-reduced-motion.
+ * Type: Arial for everything you read, the display face (--font-display,
+ * Lilita One) for headings, numerals, the wordmark, stickers and tags.
+ *
+ * Motion: the Morph shapes turn and flow on their own (Morph.tsx), the stage
+ * tapes run under the hero, captures tip back and straighten as they scroll
+ * in (.l-tilt), and blocks fade up once on first view. All of it stops under
+ * prefers-reduced-motion.
  *
  * This file is unlayered, so a property set here beats a Tailwind utility on
  * the same element. Classes below set only what they own.
@@ -30,46 +32,79 @@ html:has(.landing) {
 }
 
 /* The landing's own values for the app's tokens, so app components used here
-   (theme toggle, account menu, the Owl chat) follow the page. :root in front
-   so these win over the theme blocks in index.css whichever stylesheet the
-   bundler puts first. */
+   (theme toggle, account menu, the Owl chat) follow the page, plus its own.
+   :root in front so these win over the theme blocks in index.css whichever
+   stylesheet the bundler puts first. */
 :root .landing {
   --color-surface: #ffffff;
-  --color-surface-alt: #f6f7f9;
+  --color-surface-alt: #f5f4fa;
   --color-ink: #0d0d24;
-  --color-ink-soft: #3d3f4f;
-  --color-muted: #6b6e7d;
-  --color-line: #e5e7ec;
-  --color-line-strong: #d2d5dd;
+  --color-ink-soft: #34364a;
+  --color-muted: #5f6274;
+  --color-line: #e3e2ec;
+  --color-line-strong: #cfcde0;
 
+  /* Violet as text and small marks: 5.8:1 on white. */
   --l-accent: #6d3cf5;
   --l-accent-hover: #5320d6;
   --l-on-accent: #ffffff;
-  /* The accent as a tint: a selected chip, an icon's disc, a soft panel. */
-  --l-accent-soft: #f3effe;
+  --l-accent-soft: #f1ecff;
   --l-card: #ffffff;
-  --l-shadow: 0 1px 2px rgb(13 13 36 / 0.04), 0 8px 24px -12px rgb(13 13 36 / 0.12);
-  /* For the few things that float over something else. Neutral, never tinted. */
-  --l-shadow-float: 0 2px 4px rgb(13 13 36 / 0.05), 0 24px 48px -20px rgb(13 13 36 / 0.22);
+
+  /* Fixed in both themes. */
+  --l-violet: #6d3cf5;
+  --l-violet-hover: #5a28e6;
+  --l-violet-deep: #33209a;
+  /* A second shape colour for the deep bands, beside the lime. */
+  --l-violet-glow: #9b80ff;
+  /* Lime on the deep violet is 7.3:1; ink on lime is 11:1. */
+  --l-lime: #79e64f;
+  --l-lime-hover: #92f06d;
+  --l-ink-fixed: #0d0d24;
+  --l-on-deep: #ffffff;
+  --l-on-deep-soft: #dcd5ff;
+
+  /* The hero's morphing plate behind the 3D piece. */
+  --l-morph-soft: #ece6ff;
+
+  /* Every drawn outline, and the colour of every hard shadow. Shadows are
+     written out where they are used (not as one composite token) so a band
+     that changes --l-hard changes the shadows inside it. */
+  --l-edge: #0d0d24;
+  --l-hard-base: #0d0d24;
+  --l-hard: var(--l-hard-base);
+
+  /* Corners: small, so edges read as drawn. */
+  --l-r: 6px;
+  --l-r-sm: 4px;
+
+  /* The app's chat and launcher read these. */
+  --l-shadow: 4px 4px 0 #0d0d24;
+  --l-shadow-float: 6px 6px 0 #0d0d24;
   --owl-shadow: rgb(13 13 36 / 0.14);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .landing {
     --color-surface: #0b0b10;
-    --color-surface-alt: #111118;
+    --color-surface-alt: #13131b;
     --color-ink: #ececf1;
     --color-ink-soft: #c3c3cf;
-    --color-muted: #9494a3;
-    --color-line: #26262f;
-    --color-line-strong: #383844;
+    --color-muted: #9a9aab;
+    --color-line: #2a2a35;
+    --color-line-strong: #3b3b48;
 
     --l-accent: #a78bfa;
     --l-accent-hover: #c4b5fd;
     --l-on-accent: #0d0820;
-    --l-accent-soft: #1a162b;
-    --l-card: #15151c;
-    --l-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px -12px rgb(0 0 0 / 0.7);
-    --l-shadow-float: 0 2px 4px rgb(0 0 0 / 0.4), 0 24px 48px -20px rgb(0 0 0 / 0.85);
+    --l-accent-soft: #1b1630;
+    --l-card: #15151d;
+    --l-morph-soft: #1f1745;
+
+    --l-edge: #dcdce6;
+    --l-hard-base: #6d3cf5;
+    --l-hard: var(--l-hard-base);
+    --l-shadow: 4px 4px 0 #6d3cf5;
+    --l-shadow-float: 6px 6px 0 #6d3cf5;
     --owl-shadow: rgb(0 0 0 / 0.5);
 
     color-scheme: dark;
@@ -77,20 +112,25 @@ html:has(.landing) {
 }
 :root[data-theme="dark"] .landing {
   --color-surface: #0b0b10;
-  --color-surface-alt: #111118;
+  --color-surface-alt: #13131b;
   --color-ink: #ececf1;
   --color-ink-soft: #c3c3cf;
-  --color-muted: #9494a3;
-  --color-line: #26262f;
-  --color-line-strong: #383844;
+  --color-muted: #9a9aab;
+  --color-line: #2a2a35;
+  --color-line-strong: #3b3b48;
 
   --l-accent: #a78bfa;
   --l-accent-hover: #c4b5fd;
   --l-on-accent: #0d0820;
-  --l-accent-soft: #1a162b;
-  --l-card: #15151c;
-  --l-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px -12px rgb(0 0 0 / 0.7);
-  --l-shadow-float: 0 2px 4px rgb(0 0 0 / 0.4), 0 24px 48px -20px rgb(0 0 0 / 0.85);
+  --l-accent-soft: #1b1630;
+  --l-card: #15151d;
+  --l-morph-soft: #1f1745;
+
+  --l-edge: #dcdce6;
+  --l-hard-base: #6d3cf5;
+  --l-hard: var(--l-hard-base);
+  --l-shadow: 4px 4px 0 #6d3cf5;
+  --l-shadow-float: 6px 6px 0 #6d3cf5;
   --owl-shadow: rgb(0 0 0 / 0.5);
 
   color-scheme: dark;
@@ -103,33 +143,66 @@ html:has(.landing) {
   background: var(--color-surface);
   color: var(--color-ink);
 }
-.landing ::selection { background: color-mix(in srgb, var(--l-accent) 22%, transparent); }
+.landing ::selection { background: color-mix(in srgb, var(--l-lime) 70%, transparent); color: var(--l-ink-fixed); }
 
-/* One focus ring for everything a keyboard can reach. */
+/* One focus ring for everything a keyboard can reach. On a deep band it is
+   lime, inside a card on that band it is violet again. */
 .landing :is(a, button, summary):focus-visible {
   outline: 2px solid var(--l-accent);
   outline-offset: 3px;
 }
+.landing .l-deep :is(a, button, summary):focus-visible { outline-color: var(--l-lime); }
+.landing .l-deep .l-card :is(a, button, summary):focus-visible { outline-color: var(--l-accent); }
 
 /* ---------- layout ---------- */
 
 .l-wrap {
   margin-inline: auto;
   width: 100%;
-  max-width: 1200px;
+  max-width: 1240px;
   padding-inline: 1.25rem;
 }
-.l-section { padding-block: 4rem; }
+/* White sections run close: about 80 to 96px between two of them. A band
+   gets more room inside, and the white side facing a band a little more. */
+.l-section { padding-block: 2.5rem; }
+.l-section.l-deep { padding-block: 4.5rem; }
+:is(.l-deep, .l-owl) + .l-section:not(.l-deep) { padding-top: 4rem; }
+.l-section:not(.l-deep):has(+ .l-deep) { padding-bottom: 4rem; }
 @media (min-width: 640px) {
   .l-wrap { padding-inline: 1.5rem; }
-  .l-section { padding-block: 6rem; }
+  .l-section { padding-block: 2.75rem; }
+  .l-section.l-deep { padding-block: 6rem; }
+  :is(.l-deep, .l-owl) + .l-section:not(.l-deep) { padding-top: 5rem; }
+  .l-section:not(.l-deep):has(+ .l-deep) { padding-bottom: 5rem; }
 }
 @media (min-width: 1024px) {
-  .l-section { padding-block: 7rem; }
+  .l-section { padding-block: 3rem; }
+  .l-section.l-deep { padding-block: 7rem; }
+  :is(.l-deep, .l-owl) + .l-section:not(.l-deep) { padding-top: 6rem; }
+  .l-section:not(.l-deep):has(+ .l-deep) { padding-bottom: 6rem; }
 }
 
-/* A full bleed pale band. Used twice on the page, never back to back. */
-.l-band { background: var(--color-surface-alt); }
+/* A full bleed deep violet band. Three on the page, never back to back.
+   Shapes inside it may run off its edges; the band cuts them there. */
+.l-deep {
+  position: relative;
+  overflow: clip;
+  background: var(--l-violet-deep);
+  color: var(--l-on-deep);
+  /* Shadows of things sitting straight on the band are ink in both themes. */
+  --l-hard: var(--l-ink-fixed);
+}
+/* A card on the band casts a lime shadow and goes back to the page's own
+   shadow colour for what is inside it. */
+.l-deep .l-card {
+  --l-hard: var(--l-hard-base);
+  border-color: var(--l-ink-fixed);
+  box-shadow: 8px 8px 0 var(--l-lime);
+}
+.l-deep .l-h2 { color: var(--l-lime); }
+.l-deep .l-kicker { color: var(--l-on-deep); }
+.l-deep .l-lede,
+.l-deep .l-fineprint { color: var(--l-on-deep-soft); }
 
 /* ---------- type ---------- */
 
@@ -137,53 +210,92 @@ html:has(.landing) {
 .l-h2,
 .l-h3 {
   font-family: var(--font-display);
-  font-weight: 600;
+  font-weight: 400;
   color: var(--color-ink);
   text-wrap: balance;
 }
 .l-h1 {
-  font-size: clamp(42px, 5.6vw, 84px);
-  letter-spacing: -0.035em;
-  line-height: 1.02;
+  /* Room for the lime mark drawn behind a word. */
+  isolation: isolate;
+  font-size: clamp(50px, 7.1vw, 108px);
+  letter-spacing: -0.005em;
+  line-height: 0.96;
 }
 .l-h2 {
-  font-size: clamp(32px, 3.8vw, 52px);
-  letter-spacing: -0.03em;
-  line-height: 1.06;
+  font-size: clamp(40px, 4.5vw, 66px);
+  line-height: 0.98;
 }
 /* The closing heading, a step up from a section's. */
-.l-h2-xl { font-size: clamp(36px, 4.6vw, 64px); }
+.l-h2-xl { font-size: clamp(48px, 6.6vw, 100px); line-height: 0.94; }
 .l-h3 {
-  font-size: 20px;
-  letter-spacing: -0.015em;
-  line-height: 1.3;
+  font-size: 26px;
+  line-height: 1.1;
 }
-/* A round's name in the interview stages list: between an h2 and a card title. */
-.l-h3-lg {
-  font-size: clamp(24px, 2.2vw, 28px);
-  letter-spacing: -0.025em;
-  line-height: 1.15;
-}
+/* A round's name in the interview stages panel. */
+.l-h3-lg { font-size: clamp(30px, 2.8vw, 40px); line-height: 1; }
 
 .l-lede {
-  max-width: 52ch;
+  max-width: 46ch;
   font-size: 18px;
-  line-height: 1.55;
+  line-height: 1.5;
   color: var(--color-ink-soft);
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 @media (min-width: 640px) {
   .l-lede { font-size: 20px; }
 }
 
-/* The small label over a heading. Colour comes from .l-kicker (the accent)
-   or from a utility, so a quieter label can reuse the type. */
+/* The label over a heading: display face, a lime spark in front. Colour
+   comes from .l-kicker (the accent) or from a utility. */
 .l-eyebrow {
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.4;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  width: fit-content;
+  font-family: var(--font-display);
+  font-size: 19px;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
 }
 .l-kicker { color: var(--l-accent); }
+.l-eyebrow-spark {
+  height: 20px;
+  width: 20px;
+  flex: none;
+  overflow: visible;
+  color: var(--l-lime);
+}
+.l-eyebrow-spark path {
+  stroke: var(--l-edge);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+.l-deep .l-eyebrow-spark path { stroke: var(--l-ink-fixed); }
+
+/* The vertical rhythm of a heading block. */
+.l-eyebrow + :is(.l-h1, .l-h2) { margin-top: 1rem; }
+:is(.l-h1, .l-h2) + .l-lede { margin-top: 1.5rem; }
+
+/* A word in a heading with a lime highlighter stroke behind it. The text
+   stays ink in both themes; in the dark the stroke covers the whole word. */
+.l-mark {
+  position: relative;
+  white-space: nowrap;
+  color: var(--l-ink-fixed);
+}
+.l-mark::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0.6em -0.12em 0.06em -0.1em;
+  border-radius: 0.1em;
+  background: var(--l-lime);
+  rotate: -1.6deg;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .l-mark::before { inset: 0.06em -0.14em -0.02em -0.12em; }
+}
+:root[data-theme="dark"] .l-mark::before { inset: 0.06em -0.14em -0.02em -0.12em; }
 
 /* The small print under a pair of buttons. */
 .l-fineprint {
@@ -197,21 +309,21 @@ html:has(.landing) {
 .l-lockup {
   display: inline-flex;
   align-items: center;
-  gap: 0.45em;
-  font-size: 21px;
+  gap: 0.4em;
+  font-size: 24px;
   line-height: 1;
 }
-.l-lockup[data-size="lg"] { font-size: 26px; }
+.l-lockup[data-size="lg"] { font-size: 32px; }
 .l-lockup-owl {
-  height: 1.5em;
-  width: 1.5em;
+  height: 1.45em;
+  width: 1.45em;
   flex: none;
   object-fit: contain;
 }
 .l-wordmark {
   font-family: var(--font-display);
-  font-weight: 700;
-  letter-spacing: -0.03em;
+  font-weight: 400;
+  letter-spacing: 0.005em;
   white-space: nowrap;
   color: var(--color-ink);
 }
@@ -219,38 +331,78 @@ html:has(.landing) {
 
 /* ---------- buttons ---------- */
 
-/* Two buttons on the whole page: the solid accent pill and the outline pill.
-   Hover changes the fill and nothing else. */
+/* Two buttons on the whole page: the solid one and the outline one, both
+   drawn with an ink edge and a hard shadow they slide into when pressed. */
 .l-cta,
 .l-outline {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  border: 1px solid transparent;
-  border-radius: 9999px;
-  padding: 0.85rem 1.6rem;
+  border: 2px solid var(--l-edge);
+  border-radius: var(--l-r);
+  padding: 0.85rem 1.45rem;
+  font-family: var(--font-sans);
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.25rem;
   white-space: nowrap;
-  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+  box-shadow: 4px 4px 0 var(--l-hard);
+  transition:
+    translate 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 160ms ease,
+    color 160ms ease;
+}
+.l-cta:hover,
+.l-outline:hover {
+  translate: 2px 2px;
+  box-shadow: 2px 2px 0 var(--l-hard);
+}
+.l-cta:active,
+.l-outline:active {
+  translate: 4px 4px;
+  box-shadow: 0 0 0 var(--l-hard);
 }
 .l-cta {
-  background: var(--l-accent);
-  color: var(--l-on-accent);
+  background: var(--l-violet);
+  color: #ffffff;
 }
-.l-cta:hover { background: var(--l-accent-hover); }
+.l-cta:hover { background: var(--l-violet-hover); }
 .l-outline {
-  border-color: color-mix(in srgb, var(--color-ink) 24%, transparent);
   background: var(--l-card);
   color: var(--color-ink);
 }
 .l-outline:hover { background: var(--color-surface-alt); }
-.l-band .l-outline:hover { background: var(--color-surface); }
 .l-cta-sm {
-  padding: 0.55rem 1.15rem;
+  border-radius: var(--l-r);
+  padding: 0.5rem 1rem;
   font-size: 14.5px;
+  box-shadow: 3px 3px 0 var(--l-hard);
+}
+.l-cta-sm:hover { box-shadow: 1px 1px 0 var(--l-hard); }
+
+/* Straight on a deep band, the solid button turns lime with ink on it and
+   the outline one stays white. */
+.l-deep .l-hero-actions .l-cta {
+  border-color: var(--l-ink-fixed);
+  background: var(--l-lime);
+  color: var(--l-ink-fixed);
+}
+.l-deep .l-hero-actions .l-cta:hover { background: var(--l-lime-hover); }
+.l-deep .l-hero-actions .l-outline {
+  border-color: var(--l-ink-fixed);
+  background: #ffffff;
+  color: var(--l-ink-fixed);
+}
+.l-deep .l-hero-actions .l-outline:hover { background: #f1ecff; }
+
+.l-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.9rem;
+  margin-top: 2.25rem;
 }
 
 /* An inline link, with a little more weight than body text. */
@@ -259,136 +411,365 @@ html:has(.landing) {
   align-items: center;
   gap: 0.35rem;
   border-radius: 4px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--l-accent);
+  text-decoration: underline;
+  text-decoration-color: var(--l-lime);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 5px;
 }
-.l-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+.l-link:hover { text-decoration-color: var(--l-accent); }
 
 /* ---------- header ---------- */
 
-/* Solid, and it never overlaps the hero. The hairline under it appears once
+/* Solid, and it never overlaps the hero. The ink rule under it appears once
    the page has moved (LandingHeader.tsx flips data-solid). */
 .landing-header {
   position: sticky;
   top: 0;
   z-index: 40;
-  border-bottom: 1px solid transparent;
+  border-bottom: 2px solid transparent;
   background: var(--color-surface);
   transition: border-color 160ms ease;
 }
-.landing-header[data-solid="true"] { border-bottom-color: var(--color-line); }
+.landing-header[data-solid="true"] { border-bottom-color: var(--l-edge); }
 
 .l-navlink {
   border-radius: 6px;
-  padding: 0.4rem 0.75rem;
+  padding: 0.4rem 0.8rem;
   font-size: 15px;
-  font-weight: 500;
+  font-weight: 700;
   white-space: nowrap;
   color: var(--color-ink);
-  transition: color 150ms ease;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 7px;
+  transition: text-decoration-color 150ms ease, color 150ms ease;
 }
-.l-navlink:hover { color: var(--l-accent); }
-/* Five links, the account button and the call to action only just fit a
-   1024px bar, so the links close up until there is room. */
+.l-navlink:hover { text-decoration-color: var(--l-lime); }
 @media (max-width: 1179px) {
-  .l-navlink { padding-inline: 0.45rem; font-size: 14px; }
+  .l-navlink { padding-inline: 0.5rem; font-size: 14px; }
 }
+
+/* The app's theme toggle and sign in button in the bar, drawn like the rest
+   of the page. */
+.landing-header .btn-icon {
+  height: 2.4rem;
+  min-width: 2.4rem;
+  border: 2px solid var(--l-edge);
+  border-radius: var(--l-r);
+  background: var(--l-card);
+  color: var(--color-ink);
+  font-weight: 700;
+}
+.landing-header .btn-icon:hover:not(:disabled) {
+  border-color: var(--l-edge);
+  background: var(--l-lime);
+  color: var(--l-ink-fixed);
+}
+.landing-header .l-cta-sm { padding-block: 0.5rem; }
 
 .l-skip {
   position: absolute;
   left: 1rem;
   top: -4rem;
   z-index: 60;
-  border-radius: 9999px;
-  background: var(--l-accent);
-  color: var(--l-on-accent);
+  border: 2px solid var(--l-edge);
+  border-radius: var(--l-r);
+  background: var(--l-violet);
+  color: #ffffff;
   padding: 0.5rem 1rem;
-  font-weight: 600;
+  font-weight: 700;
   transition: top 160ms ease;
 }
 .l-skip:focus { top: 0.75rem; }
 
 /* ---------- hero ---------- */
 
-/* On a desktop the hero fills the first screen (up to a cap for tall
-   monitors), so the figures after it start below the fold whole instead of
-   being cut in half by it. The header is 68px. */
-@media (min-width: 1024px) {
-  .l-hero-grid { min-height: min(calc(100svh - 68px), 52rem); }
-}
-
-/* The box the 3D scene fills: a short strip under the copy on a phone, close
-   to a square beside it on a desktop, where it may run a little past the
-   column. The scene is transparent, so the box draws nothing itself. */
-.l-hero-scene {
-  position: relative;
-  height: 320px;
+.l-hero { position: relative; }
+.l-hero-grid {
+  display: grid;
+  align-items: center;
+  gap: 2.5rem;
+  padding-block: 2.5rem 3rem;
 }
 @media (min-width: 640px) {
-  .l-hero-scene { height: 420px; }
+  .l-hero-grid { padding-block: 3.5rem 4rem; }
+}
+/* On a desktop the hero fills the first screen less a strip, so the top of
+   the stage tapes shows under it and says there is more. */
+@media (min-width: 1024px) {
+  .l-hero-grid {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 1.5rem;
+    min-height: min(calc(100svh - 68px - 140px), 50rem);
+    padding-block: 2.5rem 3rem;
+  }
+}
+.l-hero-copy .l-lede { max-width: 34ch; }
+
+/* The 3D piece's box and what turns around it. A square that the scene
+   fills; the plate, the two small shapes and the stickers are placed in
+   fractions of it, so they keep their places at every size. */
+.l-hero-art {
+  position: relative;
+  width: 100%;
+  max-width: 460px;
+  margin-inline: auto;
+  aspect-ratio: 1 / 1;
 }
 @media (min-width: 1024px) {
-  .l-hero-scene {
+  .l-hero-art {
+    max-width: 600px;
+    margin-inline: 0 -1rem;
     justify-self: end;
-    height: auto;
-    width: 100%;
-    max-width: 620px;
-    aspect-ratio: 1 / 1;
   }
 }
 @media (min-width: 1280px) {
-  .l-hero-scene { margin-right: -2.5rem; }
+  .l-hero-art { margin-right: -2.5rem; }
+}
+.l-hero-plate {
+  position: absolute;
+  inset: 5%;
+  z-index: 0;
+}
+.l-hero-scene {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.l-hero-orbit-a {
+  position: absolute;
+  z-index: 2;
+  left: -2%;
+  bottom: 6%;
+  width: 19%;
+}
+.l-hero-orbit-b {
+  position: absolute;
+  z-index: 2;
+  right: 3%;
+  top: 2%;
+  width: 13%;
+}
+.l-hero-sticker-a {
+  position: absolute;
+  z-index: 3;
+  left: 4%;
+  top: 14%;
+  rotate: -8deg;
+}
+.l-hero-sticker-b {
+  position: absolute;
+  z-index: 3;
+  right: 0;
+  bottom: 18%;
+  rotate: 6deg;
+}
+
+/* ---------- stickers and tags ---------- */
+
+/* A word stuck onto something: display face, ink edge, hard shadow, set at
+   an angle by whoever places it. */
+.l-sticker {
+  display: inline-flex;
+  align-items: center;
+  border: 2px solid var(--l-edge);
+  border-radius: var(--l-r-sm);
+  background: var(--l-card);
+  padding: 0.4rem 0.8rem 0.35rem;
+  font-family: var(--font-display);
+  font-size: 17px;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  color: var(--color-ink);
+  box-shadow: 3px 3px 0 var(--l-hard);
+}
+@media (min-width: 640px) {
+  .l-sticker { font-size: 20px; padding: 0.45rem 0.95rem 0.4rem; }
+}
+.l-sticker-lime {
+  border-color: var(--l-ink-fixed);
+  background: var(--l-lime);
+  color: var(--l-ink-fixed);
+}
+
+/* A fact on a card (difficulty, a price note). */
+.l-tag {
+  display: inline-flex;
+  align-items: center;
+  border: 2px solid var(--l-edge);
+  border-radius: var(--l-r-sm);
+  padding: 0.12rem 0.5rem 0.08rem;
+  font-family: var(--font-display);
+  font-size: 14px;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  color: var(--color-ink);
+}
+
+/* ---------- the stage tapes ---------- */
+
+/* Two tapes crossing between the hero and the first section, a little wider
+   than the screen (the page clips the overflow), the names running along
+   them in opposite directions. */
+.l-tapes {
+  position: relative;
+  z-index: 3;
+  height: clamp(104px, 11vw, 168px);
+  pointer-events: none;
+  user-select: none;
+}
+.l-tape {
+  position: absolute;
+  left: -6vw;
+  top: 50%;
+  width: 112vw;
+  overflow: hidden;
+  border-block: 2px solid var(--l-ink-fixed);
+  padding-block: 0.7rem 0.62rem;
+}
+.l-tape-front {
+  background: var(--l-lime);
+  color: var(--l-ink-fixed);
+  translate: 0 -50%;
+  rotate: -2.6deg;
+}
+.l-tape-back {
+  background: var(--l-violet-deep);
+  color: var(--l-on-deep);
+  translate: 0 -50%;
+  rotate: 2.2deg;
+}
+.l-tape-track {
+  display: flex;
+  width: max-content;
+  animation: l-tape 56s linear infinite;
+}
+.l-tape-back .l-tape-track {
+  animation-duration: 72s;
+  animation-direction: reverse;
+}
+.l-tape-run {
+  display: flex;
+  flex: none;
+}
+.l-tape-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.1rem;
+  padding-right: 1.1rem;
+  font-family: var(--font-display);
+  font-size: clamp(22px, 2.5vw, 34px);
+  line-height: 1;
+  white-space: nowrap;
+}
+.l-tape-spark {
+  height: 0.78em;
+  width: 0.78em;
+  flex: none;
+}
+.l-tape-front .l-tape-spark { color: var(--l-violet); }
+.l-tape-back .l-tape-spark { color: var(--l-lime); }
+/* Three runs on the track; sliding by one is a seamless loop. */
+@keyframes l-tape {
+  to { transform: translateX(-33.3333%); }
+}
+.l-section-after-tape { padding-top: 3rem; }
+@media (min-width: 1024px) {
+  .l-section-after-tape { padding-top: 5rem; }
 }
 
 /* ---------- cards, frames, photos ---------- */
 
 .l-card {
-  border: 1px solid var(--color-line);
-  border-radius: 16px;
+  border: 2px solid var(--l-edge);
+  border-radius: var(--l-r);
   background: var(--l-card);
-  box-shadow: var(--l-shadow);
+  box-shadow: 6px 6px 0 var(--l-hard);
 }
 
-/* A card that is a link: the border answers the pointer and its arrow
-   leans toward where it goes. */
+/* A card that is a link: it slides into its shadow under the pointer and
+   its arrow leans toward where it goes. */
 .l-round-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 1.2rem 1.2rem 1.05rem;
   color: inherit;
   text-decoration: none;
-  transition: border-color 160ms ease;
+  transition:
+    translate 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 160ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-.l-round-card:hover { border-color: var(--l-accent); }
+.l-round-card:hover {
+  translate: 3px 3px;
+  box-shadow: 3px 3px 0 var(--l-hard);
+}
+.l-round-card-title {
+  font-family: var(--font-display);
+  font-size: 23px;
+  line-height: 1.05;
+  color: var(--color-ink);
+}
+.l-round-card-sub {
+  margin-top: 0.4rem;
+  font-size: 13.5px;
+  color: var(--color-muted);
+}
+.l-round-card-foot {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-top: auto;
+  padding-top: 1.35rem;
+  font-size: 13px;
+}
+.l-round-card-go {
+  display: grid;
+  place-items: center;
+  margin-left: auto;
+  height: 32px;
+  width: 32px;
+  flex: none;
+  border: 2px solid var(--l-ink-fixed);
+  border-radius: var(--l-r-sm);
+  background: var(--l-lime);
+  color: var(--l-ink-fixed);
+}
 .l-arrow { transition: translate 200ms ease; }
-.l-round-card:hover .l-arrow { translate: 3px 0; }
+.l-round-card:hover .l-arrow { translate: 2px 0; }
 
-/* The two photographs. Shown as they are: no overlay, no filter, no shadow.
-   The hairline is for the interview photo, whose white room would otherwise
-   run into the white page. */
+/* The two photographs, in an ink frame with a hard shadow. */
 .l-photo {
   display: block;
-  border: 1px solid var(--color-line);
   width: 100%;
   height: auto;
   aspect-ratio: 3 / 2;
-  border-radius: 20px;
+  border: 2px solid var(--l-edge);
+  border-radius: var(--l-r);
   object-fit: cover;
+  box-shadow: 8px 8px 0 var(--l-hard);
 }
 
-/* A capture dressed as a browser window: flat chrome, a hairline, the same
-   neutral shadow as a card. */
+/* A capture dressed as a browser window, drawn in ink. */
 .l-frame {
   overflow: hidden;
-  border: 1px solid var(--color-line);
-  border-radius: 14px;
+  border: 2px solid var(--l-edge);
+  border-radius: var(--l-r);
   background: var(--l-card);
-  box-shadow: var(--l-shadow);
+  box-shadow: 8px 8px 0 var(--l-hard);
 }
 .l-frame-bar {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  height: 36px;
+  height: 38px;
   padding: 0 0.9rem;
-  border-bottom: 1px solid var(--color-line);
+  border-bottom: 2px solid var(--l-edge);
+  background: var(--l-card);
 }
 .l-frame-dots {
   display: flex;
@@ -396,11 +777,13 @@ html:has(.landing) {
   flex: none;
 }
 .l-frame-dots > span {
-  height: 9px;
-  width: 9px;
+  height: 11px;
+  width: 11px;
+  border: 2px solid var(--l-edge);
   border-radius: 9999px;
-  background: var(--color-line-strong);
 }
+.l-frame-dots > span:nth-child(1) { background: var(--l-lime); }
+.l-frame-dots > span:nth-child(2) { background: var(--l-violet); }
 .l-frame-title {
   min-width: 0;
   flex: 1;
@@ -408,8 +791,9 @@ html:has(.landing) {
   text-overflow: ellipsis;
   white-space: nowrap;
   text-align: center;
-  font-size: 12px;
-  color: var(--color-muted);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--color-ink-soft);
   /* Optically centred: the dots on the left would pull it off otherwise. */
   padding-right: 3.2rem;
 }
@@ -433,102 +817,74 @@ html:has(.landing) {
 }
 :root[data-theme="dark"] .l-frame .l-frame-screen > :is(img, video) { filter: brightness(0.8) saturate(0.95); }
 
-/* ---------- proof row ---------- */
+/* ---------- numbered steps ---------- */
 
-/* Four figures in a row between two hairlines, divided by hairlines, the
-   numerals set very large: the page's one loud piece of type. Two by two on
-   a phone. */
-.l-proof {
+/* A huge outlined numeral, a title and one line, between ink rules. The
+   numeral fills with lime when its row is pointed at. */
+.l-steplist { margin-top: 2.75rem; }
+.l-steplist > li {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  border-block: 1px solid var(--color-line);
+  grid-template-columns: 5.25rem minmax(0, 1fr);
+  align-items: center;
+  border-top: 2px solid var(--l-edge);
+  padding-block: 1.15rem;
 }
-/* The item is a reversed column (label first in the markup, numeral on top),
-   so flex-end keeps the numerals level when one label runs to two lines. */
-.l-proof-item {
-  justify-content: flex-end;
-  padding: 1.5rem 1rem 1.5rem 0;
+.l-steplist > li:last-child { border-bottom: 2px solid var(--l-edge); }
+@media (min-width: 640px) {
+  .l-steplist > li { grid-template-columns: 6.5rem minmax(0, 1fr); }
 }
-.l-proof-item:nth-child(even) {
-  border-left: 1px solid var(--color-line);
-  padding-left: 1.25rem;
-}
-.l-proof-item:nth-child(n + 3) { border-top: 1px solid var(--color-line); }
-@media (min-width: 1024px) {
-  .l-proof { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .l-proof-item,
-  .l-proof-item:nth-child(even) { padding: 2.5rem 2rem 2.25rem; }
-  .l-proof-item:nth-child(n + 3) { border-top: 0; }
-  .l-proof-item:nth-child(n + 2) { border-left: 1px solid var(--color-line); }
-  .l-proof-item:first-child { padding-left: 0; }
-}
-.l-proof-value {
+.l-stepnum {
   font-family: var(--font-display);
-  font-variant-numeric: tabular-nums;
-  font-size: clamp(56px, 8.4vw, 120px);
-  font-weight: 600;
-  letter-spacing: -0.05em;
+  font-size: 60px;
   line-height: 0.9;
+  letter-spacing: 0.01em;
+  color: transparent;
+  -webkit-text-stroke: 2px var(--l-edge);
+  transition: color 200ms ease;
+}
+@media (min-width: 640px) {
+  .l-stepnum { font-size: 72px; }
+}
+.l-steplist > li:hover .l-stepnum { color: var(--l-lime); }
+.l-step-title {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 1.1;
   color: var(--color-ink);
 }
-.l-proof-label {
-  margin-top: 1rem;
-  font-size: 15px;
-  line-height: 1.45;
-  color: var(--color-muted);
-}
-/* A number that has not loaded yet: a still block its width, never a zero. */
-.l-proof-pending {
-  display: inline-block;
-  height: 0.8em;
-  width: 2.4ch;
-  border-radius: 6px;
-  vertical-align: -0.02em;
-  background: var(--color-line);
+.l-step-body {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 15.5px;
+  line-height: 1.55;
+  color: var(--color-ink-soft);
 }
 
 /* ---------- the assessment ---------- */
 
-/* A short numbered list: a large accent numeral, a title and one line, with
-   a hairline over each row. */
-.l-steplist > li {
-  display: grid;
-  grid-template-columns: 4.25rem minmax(0, 1fr);
-  align-items: start;
-  border-top: 1px solid var(--color-line);
-  padding-block: 1.25rem;
-}
-.l-steplist > li:last-child { padding-bottom: 0; }
-.l-stepnum {
-  font-family: var(--font-display);
-  font-size: 40px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.04em;
-  line-height: 1;
-  color: var(--l-accent);
-}
-
-/* A soft violet panel behind a visual. .l-showcase holds the demo with room
-   round it for the floating cards; .l-panel is the closing block. */
-.l-showcase,
-.l-panel {
-  border-radius: 28px;
-  background: var(--l-accent-soft);
-}
+/* The demo, with a lime morph turning behind its top right corner and two
+   scraps of the product stuck over its corners. */
 .l-showcase {
   position: relative;
-  padding: 1.25rem;
+  padding: 1.5rem 0.5rem 1.5rem 0;
 }
-.l-panel { padding: 1.5rem; }
 @media (min-width: 640px) {
-  .l-showcase { padding: 3.25rem 2.5rem; }
-  .l-panel { padding: 3rem; }
+  .l-showcase { padding: 3rem 1.5rem 3.5rem 1rem; }
+}
+.l-showcase-morph {
+  position: absolute;
+  z-index: 0;
+  right: -14%;
+  top: -10%;
+  width: 52%;
 }
 @media (min-width: 1024px) {
-  .l-showcase,
-  .l-panel { border-radius: 36px; }
-  .l-panel { padding: 4rem; }
+  .l-showcase-morph { right: -12%; top: -16%; width: 58%; }
+}
+.l-showcase .l-tilt {
+  position: relative;
+  z-index: 1;
 }
 
 /* A capture that tips back as it enters the screen and straightens as it
@@ -558,57 +914,50 @@ html:has(.landing) {
   to { translate: 0 0; }
 }
 
-/* Small cards over the corners of the showcase, each arriving from its own
-   distance so they read as nearer than the capture. Wide screens only. */
+/* The two scraps, wide screens only, each arriving from its own distance so
+   they read as nearer than the capture. */
 .l-float { display: none; }
 @media (min-width: 640px) {
   .l-float {
     position: absolute;
     z-index: 2;
     display: block;
-    border-color: var(--color-line);
+    border: 2px solid var(--l-edge);
+    border-radius: var(--l-r);
     background: var(--l-card);
-    box-shadow: var(--l-shadow-float);
+    box-shadow: 5px 5px 0 var(--l-hard);
   }
   .l-float-a {
     --float-from: 70px;
-    left: -1.25rem;
-    top: -2.25rem;
+    left: -4.5rem;
+    top: -5.5rem;
     width: 11.5rem;
+    rotate: -4deg;
   }
   .l-float-b {
     --float-from: 120px;
-    right: -1.25rem;
-    bottom: -3rem;
+    right: -0.75rem;
+    bottom: 0;
     width: 13rem;
+    rotate: 3deg;
   }
 }
 @media (min-width: 640px) and (max-width: 1279px) {
-  .l-float-a { left: 0.75rem; }
-  .l-float-b { right: 0.75rem; }
+  .l-float-a { left: -1.25rem; }
+  .l-float-b { right: 0.25rem; }
+}
+/* One column: the steps' last rule is just above, so the file tree comes
+   down a little, still clear of the stage pill. */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .l-float-a { top: -3.25rem; }
 }
 
-/* A scrap of the product on a floating card: a file tree, a scorecard. */
+/* A scrap of the product: a file tree, a scorecard. */
 .l-snippet {
-  border: 1px solid var(--color-line);
-  border-radius: 10px;
-  background: var(--color-surface-alt);
-  padding: 0.7rem 0.85rem;
+  padding: 0.75rem 0.9rem;
   font-family: var(--font-mono);
   font-size: 12px;
   line-height: 1.6;
-  color: var(--color-ink-soft);
-}
-
-/* A plain pill for a fact on a card (difficulty, a price note). */
-.l-tag {
-  display: inline-flex;
-  align-items: center;
-  border: 1px solid var(--color-line);
-  border-radius: 9999px;
-  padding: 0.1rem 0.6rem;
-  font-size: 12px;
-  font-weight: 600;
   color: var(--color-ink-soft);
 }
 
@@ -631,17 +980,17 @@ html:has(.landing) {
 }
 .l-agent-bar { display: flex; align-items: center; gap: 0.4rem; }
 .l-agent-chip {
-  border: 1px solid var(--color-line-strong);
-  border-radius: 9999px;
+  border: 1.5px solid var(--color-line-strong);
+  border-radius: var(--l-r-sm);
   padding: 0.1rem 0.55rem;
   font-family: var(--font-mono);
   font-size: 10.5px;
   color: var(--color-muted);
 }
 .l-agent-chip-on {
-  border-color: var(--l-accent);
-  background: var(--l-accent-soft);
-  color: var(--l-accent);
+  border-color: var(--l-ink-fixed);
+  background: var(--l-lime);
+  color: var(--l-ink-fixed);
 }
 .l-agent-log {
   flex: 1;
@@ -674,7 +1023,7 @@ html:has(.landing) {
 }
 .l-agent-you,
 .l-agent-think {
-  border-radius: 0.75rem;
+  border-radius: var(--l-r);
   padding: 0.45rem 0.7rem;
 }
 .l-agent-you {
@@ -712,8 +1061,8 @@ html:has(.landing) {
 .l-agent-diff {
   display: grid;
   gap: 0.15rem;
-  border: 1px solid var(--color-line);
-  border-radius: 0.75rem;
+  border: 1.5px solid var(--color-line-strong);
+  border-radius: var(--l-r);
   padding: 0.5rem 0.6rem;
 }
 .l-agent-diff-head { margin-bottom: 0.25rem; }
@@ -733,7 +1082,7 @@ html:has(.landing) {
 .l-agent-accept,
 .l-agent-proposed {
   margin-left: auto;
-  border-radius: 9999px;
+  border-radius: var(--l-r-sm);
   padding: 0.05rem 0.55rem;
   font-family: var(--font-mono);
   font-size: 10.5px;
@@ -752,7 +1101,7 @@ html:has(.landing) {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.45rem 0.9rem;
-  border-radius: 0.75rem;
+  border-radius: var(--l-r);
   padding: 0.5rem 0.7rem;
   background: color-mix(in srgb, var(--color-grade-pass) 8%, transparent);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-grade-pass) 30%, transparent);
@@ -790,286 +1139,235 @@ html:has(.landing) {
 
 /* ---------- prep assistant ---------- */
 
+/* This section breaks the page's grid. The eyebrow sits on white, then the
+   heading, set huge, straddles the band's top edge: it rises above the band
+   by half its size, and one gradient clipped to its letters turns them from
+   ink (on white) to lime (on the band) exactly at that edge. */
+.l-owl {
+  --owl-fs: clamp(52px, 9vw, 132px);
+  --owl-rise: calc(var(--owl-fs) * 0.5);
+  padding-top: 2.5rem;
+}
+@media (min-width: 1024px) {
+  .l-owl { padding-top: 3rem; }
+}
+.l-owl > .l-wrap:first-child { padding-bottom: calc(var(--owl-rise) + 0.9rem); }
+
+/* The band lets the heading out of its top edge; shapes stay cut by it in
+   their own clipped layer. */
+.l-deep.l-owl-band {
+  /* flow-root, so the heading's negative margin lifts the heading and not
+     the band with it. */
+  display: flow-root;
+  overflow: clip visible;
+  padding-bottom: 4.5rem;
+}
+@media (min-width: 640px) {
+  .l-deep.l-owl-band { padding-bottom: 6rem; }
+}
+@media (min-width: 1024px) {
+  .l-deep.l-owl-band { padding-bottom: 7rem; }
+}
+.l-band-shapes {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.l-deep .l-owl-title {
+  position: relative;
+  z-index: 2;
+  margin-top: calc(var(--owl-rise) * -1);
+  font-size: var(--owl-fs);
+  line-height: 0.9;
+  letter-spacing: -0.01em;
+  color: transparent;
+  background-image: linear-gradient(180deg, var(--color-ink) 0 var(--owl-rise), var(--l-lime) var(--owl-rise));
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.l-owl-grid {
+  display: grid;
+  gap: 3rem;
+  margin-top: 2.5rem;
+}
+@media (min-width: 1024px) {
+  .l-owl-grid {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    align-items: center;
+    gap: 4rem;
+    margin-top: 3.5rem;
+  }
+  .l-owl-grid .l-abilities { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* The chat card and the big lime ring. On a phone or tablet the ring sits
+   above the card's right end and the card comes up over its lower edge; on a
+   desktop the ring turns to the card's right, in open band space, the card
+   overlapping its left edge. The hole stays clear either way. */
+.l-owl-stage {
+  --ring: min(62vw, 340px);
+  position: relative;
+  padding-top: calc(var(--ring) * 0.72);
+}
+.l-owl-ring {
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  right: 0;
+  width: var(--ring);
+}
+.l-owl-card {
+  position: relative;
+  z-index: 1;
+  max-width: 480px;
+}
+@media (min-width: 1024px) {
+  .l-owl-stage { padding-top: 0; }
+  .l-owl-card { width: 60%; }
+  .l-owl-ring {
+    top: 50%;
+    right: auto;
+    left: 46%;
+    width: 58%;
+    translate: 0 -50%;
+  }
+}
+
+/* A violet shape bleeding off the band's lower left corner, big enough to
+   read as a cut, on wide screens only. */
+.l-owl-morph-b { display: none; }
+@media (min-width: 1024px) {
+  .l-owl-morph-b {
+    position: absolute;
+    display: block;
+    left: -110px;
+    bottom: -200px;
+    width: 420px;
+  }
+}
+
+.l-abilities {
+  display: grid;
+  gap: 1.5rem 2rem;
+  margin-top: 2.75rem;
+}
+@media (min-width: 640px) {
+  .l-abilities { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.l-abilities > li { display: flex; gap: 0.85rem; }
+.l-ability-title {
+  display: block;
+  font-size: 16.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--l-on-deep);
+}
+.l-ability-body {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--l-on-deep-soft);
+}
+
+.l-owl-card { padding: 1.5rem; }
+@media (min-width: 640px) {
+  .l-owl-card { padding: 1.85rem; }
+}
+.l-owl-name {
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 1.1;
+  color: var(--color-ink);
+}
 .l-online {
-  height: 7px;
-  width: 7px;
+  height: 8px;
+  width: 8px;
   flex: none;
   border-radius: 9999px;
   background: var(--color-grade-pass);
 }
+/* The exchange as comic speech bubbles: an ink edge on each. */
 .l-owl-you,
 .l-owl-bot {
   max-width: 88%;
-  border-radius: 0.9rem;
+  border: 2px solid var(--l-edge);
+  border-radius: var(--l-r);
   padding: 0.5rem 0.75rem;
 }
 .l-owl-you {
   justify-self: end;
-  border-bottom-right-radius: 0.3rem;
-  background: var(--l-accent);
-  color: var(--l-on-accent);
+  border-bottom-right-radius: 0;
+  background: var(--l-violet);
+  color: #ffffff;
 }
 .l-owl-bot {
   justify-self: start;
-  border-bottom-left-radius: 0.3rem;
+  border-bottom-left-radius: 0;
   background: var(--color-surface-alt);
   color: var(--color-ink-soft);
 }
+.landing .l-owl-card .coach-avatar {
+  background: var(--l-lime);
+  box-shadow: inset 0 0 0 2px var(--l-ink-fixed);
+}
+.landing .l-owl-card .coach-starter {
+  border: 2px solid var(--l-edge);
+  border-radius: var(--l-r);
+  background: var(--l-card);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--color-ink);
+  transition: background-color 150ms ease, color 150ms ease;
+}
+.landing .l-owl-card .coach-starter:hover {
+  background: var(--l-lime);
+  color: var(--l-ink-fixed);
+  transform: none;
+}
 
-/* A tick in a tinted disc, for a list of abilities, guards or plan items. */
+/* A tick in a lime tile with an ink edge, for a list of abilities or plan
+   items. */
 .l-check {
   display: grid;
   place-items: center;
   flex: none;
-  height: 1.375rem;
-  width: 1.375rem;
-  margin-top: 0.1rem;
-  border-radius: 9999px;
-  background: var(--l-accent-soft);
-  color: var(--l-accent);
+  height: 1.5rem;
+  width: 1.5rem;
+  margin-top: 0.05rem;
+  border: 2px solid var(--l-ink-fixed);
+  border-radius: var(--l-r-sm);
+  background: var(--l-lime);
+  color: var(--l-ink-fixed);
 }
-
-/* ---------- our technology ---------- */
-
-/* A bento of small diagrams, drawn in ink on white tiles. */
-.l-hood-tile { padding: 1.5rem; }
-.l-hood-title {
-  margin-bottom: 1.15rem;
-  font-size: 16px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  color: var(--color-ink);
-}
-.l-path-chip {
-  display: inline-flex;
-  align-items: center;
-  border: 1px solid var(--color-line);
-  border-radius: 9999px;
-  background: var(--color-surface-alt);
-  padding: 0.15rem 0.6rem;
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  white-space: nowrap;
-  color: var(--color-ink-soft);
-}
-
-/* Request path: three nodes and two wires between each pair, the request on
-   one and the reply on the other, each with an arrowhead for its direction. */
-.l-path { display: grid; gap: 0; }
-@media (min-width: 900px) {
-  .l-path {
-    grid-template-columns: minmax(0, 1fr) 7.5rem minmax(0, 1fr) 7.5rem minmax(0, 1fr);
-    align-items: stretch;
-  }
-}
-.l-path-node {
-  display: flex;
-  flex-direction: column;
-  border: 1px solid var(--color-line);
-  border-radius: 12px;
-  padding: 1rem 1.1rem 1.1rem;
-}
-.l-path-tag {
-  font-size: 12.5px;
-  color: var(--color-muted);
-}
-.l-path-name {
-  margin-top: 0.1rem;
-  font-family: var(--font-display);
-  font-size: 19px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  color: var(--color-ink);
-}
-
-.l-wire {
-  display: flex;
-  justify-content: center;
-  gap: 4.5rem;
-  height: 4.25rem;
-}
-.l-wire-rail {
-  position: relative;
-  width: 1px;
-  height: 100%;
-  background: var(--color-muted);
-}
-.l-wire-label {
-  position: absolute;
-  top: 50%;
-  translate: 0 -50%;
-  white-space: nowrap;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  color: var(--color-muted);
-}
-.l-wire-rail[data-dir="out"] .l-wire-label { right: 0.6rem; }
-.l-wire-rail[data-dir="back"] .l-wire-label { left: 0.6rem; }
-/* Stacked: the request points down, the reply points up. */
-.l-wire-rail::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  translate: -50% 0;
-  border-inline: 4px solid transparent;
-}
-.l-wire-rail[data-dir="out"]::after { bottom: 0; border-top: 6px solid var(--color-muted); }
-.l-wire-rail[data-dir="back"]::after { top: 0; border-bottom: 6px solid var(--color-muted); }
-
-@media (min-width: 900px) {
-  .l-wire {
-    flex-direction: column;
-    justify-content: center;
-    gap: 2.6rem;
-    height: auto;
-    padding: 0 0.5rem;
-  }
-  .l-wire-rail { width: 100%; height: 1px; }
-  .l-wire-label { left: 50%; translate: -50% 0; top: auto; }
-  .l-wire-rail[data-dir="out"] .l-wire-label { right: auto; bottom: 0.5rem; }
-  .l-wire-rail[data-dir="back"] .l-wire-label { left: 50%; top: 0.5rem; }
-  /* Side by side: the request points right, the reply points left. */
-  .l-wire-rail::after {
-    left: auto;
-    top: 50%;
-    bottom: auto;
-    translate: 0 -50%;
-    border-inline: 0;
-    border-block: 4px solid transparent;
-  }
-  .l-wire-rail[data-dir="out"]::after { right: 0; border-top: 4px solid transparent; border-left: 6px solid var(--color-muted); }
-  .l-wire-rail[data-dir="back"]::after { left: 0; top: 50%; border-bottom: 4px solid transparent; border-right: 6px solid var(--color-muted); }
-}
-
-/* Agent loop: four nodes on a ring, read clockwise. */
-.l-loop { display: block; width: 100%; max-width: 400px; margin: 0 auto; overflow: visible; }
-.l-loop-ring {
-  fill: none;
-  stroke: var(--color-line-strong);
-  stroke-width: 1.5;
-}
-.l-loop-arrow { fill: var(--color-muted); }
-.l-loop-node { fill: var(--l-card); stroke: var(--color-line-strong); }
-.l-loop-label { font-family: var(--font-sans); font-size: 12.5px; font-weight: 600; fill: var(--color-ink); }
-.l-loop-sub { font-family: var(--font-sans); font-size: 10px; fill: var(--color-muted); }
-.l-loop-big { font-family: var(--font-display); font-size: 40px; font-weight: 600; letter-spacing: -0.04em; fill: var(--l-accent); }
-.l-loop-small { font-family: var(--font-sans); font-size: 11.5px; fill: var(--color-muted); }
-
-/* Routing: request kinds into their first model, with the fallback under it. */
-.l-route {
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) 2.25rem minmax(0, 1fr);
-  grid-template-areas:
-    "kinds arrow model"
-    "kinds arrow fallback"
-    "kinds arrow effort";
-  align-items: center;
-  column-gap: 0.6rem;
-  row-gap: 0.15rem;
-  border: 1px solid var(--color-line);
-  border-radius: 12px;
-  padding: 0.85rem 1rem;
-}
-/* On a phone the model column takes its own width, so a model name is never
-   broken across two lines. */
-@media (max-width: 639px) {
-  .l-route { grid-template-columns: minmax(0, 1fr) 1.75rem max-content; }
-}
-.l-route > :first-child { grid-area: kinds; }
-.l-route-arrow {
-  grid-area: arrow;
-  position: relative;
-  height: 1px;
-  background: var(--color-muted);
-}
-.l-route-arrow::after {
-  content: "";
-  position: absolute;
-  right: 0;
-  top: 50%;
-  translate: 0 -50%;
-  border-left: 6px solid var(--color-muted);
-  border-top: 4px solid transparent;
-  border-bottom: 4px solid transparent;
-}
-.l-route-model { grid-area: model; font-family: var(--font-mono); font-size: 13.5px; font-weight: 600; color: var(--color-ink); }
-.l-route-fallback { grid-area: fallback; font-family: var(--font-mono); font-size: 12px; color: var(--color-ink-soft); }
-.l-route-effort { grid-area: effort; font-size: 12px; color: var(--color-muted); }
-
-/* Judge: evidence in, one JSON scorecard out. */
-.l-judge { display: grid; gap: 0.9rem; align-items: center; }
-@media (min-width: 640px) {
-  .l-judge { grid-template-columns: auto 6.5rem minmax(0, 1fr); gap: 0.75rem; }
-}
-.l-judge-in { justify-content: center; }
-.l-judge-funnel {
-  position: relative;
-  display: grid;
-  place-items: center;
-  min-height: 2.75rem;
-}
-.l-judge-funnel::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 0;
-  bottom: 0;
-  width: 1px;
-  translate: -50% 0;
-  background: var(--color-muted);
-}
-@media (min-width: 640px) {
-  .l-judge-funnel::before { left: 0; right: 0; top: 50%; bottom: auto; width: auto; height: 1px; translate: 0 -50%; }
-}
-.l-judge-funnel > span {
-  position: relative;
-  border: 1px solid var(--color-line-strong);
-  border-radius: 9999px;
-  background: var(--l-card);
-  padding: 0.3rem 0.7rem;
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
-  color: var(--color-ink);
-}
-.l-judge-json,
-.l-evals {
-  border: 1px solid var(--color-line);
-  border-radius: 10px;
-  background: var(--color-surface-alt);
-  font-family: var(--font-mono);
-  font-size: 12px;
-}
-.l-judge-json {
-  overflow-x: auto;
-  padding: 0.8rem 1rem;
-  line-height: 1.65;
-  white-space: pre;
-  color: var(--color-ink-soft);
-}
-.l-j-key { color: var(--color-ink); }
-.l-j-str { color: var(--l-accent); }
-.l-j-num { color: var(--color-grade-pass); font-weight: 600; }
-
-/* The live eval run under the guardrails. */
-.l-evals {
-  display: grid;
-  gap: 0.3rem;
-  padding: 0.75rem 1rem;
-}
-.l-evals-cmd { font-weight: 600; color: var(--color-ink); }
-.l-evals-row { display: flex; align-items: center; gap: 0.45rem; color: var(--color-grade-pass); }
 
 /* ---------- interview stages ---------- */
+
+/* A heading on the left and its one sentence on the right, level at the
+   foot, on a wide screen. */
+.l-head-split {
+  display: grid;
+  gap: 1.5rem;
+}
+@media (min-width: 1024px) {
+  .l-head-split {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    align-items: end;
+    gap: 4rem;
+  }
+}
 
 /* The stages as tabs. Phones and tablets: a row of chips that scrolls
    sideways over the panel. */
 .l-stage-tabs {
   display: flex;
-  gap: 0.5rem;
+  gap: 0.6rem;
   overflow-x: auto;
   margin-inline: -1.25rem;
-  padding: 0 1.25rem 0.25rem;
+  padding: 0.1rem 1.25rem 0.5rem;
 }
 @media (min-width: 640px) {
   .l-stage-tabs { margin-inline: -1.5rem; padding-inline: 1.5rem; }
@@ -1079,45 +1377,47 @@ html:has(.landing) {
   align-items: center;
   gap: 0.6rem;
   flex: none;
-  border: 1px solid var(--color-line-strong);
-  border-radius: 9999px;
+  border: 2px solid var(--l-edge);
+  border-radius: var(--l-r);
   background: var(--l-card);
-  padding: 0.4rem 0.95rem 0.4rem 0.45rem;
+  padding: 0.35rem 0.9rem 0.35rem 0.35rem;
   text-align: left;
   color: var(--color-ink);
-  transition: background-color 160ms ease, border-color 160ms ease;
+  box-shadow: 3px 3px 0 var(--l-hard);
+  transition: background-color 160ms ease, color 160ms ease;
 }
 .l-round-tab:hover { background: var(--color-surface-alt); }
 .l-round-tab[aria-selected="true"] {
-  border-color: var(--l-accent);
-  background: var(--l-accent-soft);
+  background: var(--l-lime);
+  color: var(--l-ink-fixed);
 }
 .l-round-num {
   display: grid;
   place-items: center;
   flex: none;
-  height: 1.75rem;
-  min-width: 2.1rem;
-  border-radius: 9999px;
+  height: 1.85rem;
+  min-width: 2.3rem;
+  border-radius: var(--l-r-sm);
   background: var(--color-surface-alt);
-  padding: 0 0.45rem;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--color-muted);
+  padding: 0.1rem 0.45rem 0;
+  font-family: var(--font-display);
+  font-size: 15px;
+  color: var(--color-ink-soft);
   transition: background-color 160ms ease, color 160ms ease;
 }
 .l-round-tab[aria-selected="true"] .l-round-num {
-  background: var(--l-accent);
-  color: var(--l-on-accent);
+  background: var(--l-ink-fixed);
+  color: var(--l-lime);
 }
 .l-round-name {
   white-space: nowrap;
-  font-size: 14.5px;
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-size: 17px;
+  letter-spacing: 0.01em;
 }
 
-/* Wide screens: the same tabs as a column of rows beside the panel, a
-   hairline between them, the chosen one on the tint. */
+/* Wide screens: the same tabs as a column of rows beside the panel, ink
+   rules between them, the chosen one in lime. */
 @media (min-width: 1024px) {
   .l-stage-tabs {
     display: grid;
@@ -1125,21 +1425,44 @@ html:has(.landing) {
     overflow: visible;
     margin: 0;
     padding: 0;
-    border-top: 1px solid var(--color-line);
+    border-top: 2px solid var(--l-edge);
   }
   .l-round-tab {
     gap: 1rem;
     border: 0;
-    border-bottom: 1px solid var(--color-line);
+    border-bottom: 2px solid var(--l-edge);
     border-radius: 0;
     background: transparent;
-    padding: 0.95rem 0.75rem;
+    padding: 0.85rem 0.75rem;
+    box-shadow: none;
   }
-  .l-round-tab[aria-selected="true"] {
-    border-color: var(--color-line);
-    background: var(--l-accent-soft);
-  }
-  .l-round-name { font-size: 18px; letter-spacing: -0.01em; }
+  .l-round-name { font-size: 22px; }
+}
+
+.l-stage-count {
+  font-family: var(--font-display);
+  font-size: 17px;
+  color: var(--l-accent);
+}
+
+/* The panel's frame with a violet morph turning out from behind it: from
+   its lower left corner on a phone, where nothing follows the frame, and
+   from its right edge into the page margin on a desktop, where the stage's
+   words sit under it. */
+.l-stage-art { position: relative; }
+.l-stage-art > .l-frame {
+  position: relative;
+  z-index: 1;
+}
+.l-stage-morph {
+  position: absolute;
+  z-index: 0;
+  left: -10%;
+  bottom: -18%;
+  width: 34%;
+}
+@media (min-width: 1024px) {
+  .l-stage-morph { left: auto; right: -15%; top: 18%; bottom: auto; width: 30%; }
 }
 
 /* The captures stack: every one visited stays mounted underneath, and the
@@ -1167,103 +1490,305 @@ html:has(.landing) {
   z-index: 3;
   display: grid;
   place-items: center;
-  height: 34px;
-  width: 34px;
-  border: 1px solid var(--color-line-strong);
-  border-radius: 9999px;
+  height: 36px;
+  width: 36px;
+  border: 2px solid var(--l-edge);
+  border-radius: var(--l-r);
   background: var(--l-card);
   color: var(--color-ink);
+  box-shadow: 2px 2px 0 var(--l-hard);
   transition: background-color 150ms ease;
 }
-.l-play:hover { background: var(--color-surface-alt); }
+.l-play:hover { background: var(--l-lime); color: var(--l-ink-fixed); }
 
 /* ---------- mock interviews ---------- */
 
-/* A photograph with a capture floating over its lower corner. */
-.l-duo {
+/* Layered, not side by side: the photograph runs the page's full width, the
+   steps come up over its lower left in an ink card, and the lobby capture
+   overlaps its lower right edge at a slight angle. A lime ring sits on the
+   photograph's top left corner, in front of it, and a sticker on the right. */
+.l-mock {
   position: relative;
-  padding: 0 0 12% 0;
+  margin-top: 2.5rem;
 }
-.l-duo-over {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 68%;
+@media (min-width: 1024px) {
+  .l-mock { margin-top: 3.5rem; }
 }
-.l-duo-over .l-frame { box-shadow: var(--l-shadow-float); }
+.l-mock-photo { position: relative; }
+.l-mock-photo > .l-photo {
+  aspect-ratio: 4 / 3;
+  object-position: 50% 22%;
+}
 @media (min-width: 640px) {
-  .l-duo { padding: 0 7% 13% 0; }
-  .l-duo-over { width: 62%; }
+  .l-mock-photo > .l-photo { aspect-ratio: 2 / 1; }
 }
+@media (min-width: 1024px) {
+  .l-mock-photo > .l-photo { aspect-ratio: 12 / 5; }
+}
+.l-mock-ring {
+  position: absolute;
+  z-index: 2;
+  left: -30px;
+  top: -58px;
+  width: 92px;
+}
+/* Far enough out that the hole sits on the white page, not on the photo,
+   where it would read as a dark dot. */
+@media (min-width: 1024px) {
+  .l-mock-ring { left: -100px; top: -128px; width: 172px; }
+}
+.l-mock-sticker {
+  position: absolute;
+  z-index: 3;
+  right: 7%;
+  top: -16px;
+  rotate: 6deg;
+}
+
+.l-mock-over {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: 1.75rem;
+  margin-top: -3.5rem;
+  padding-inline: 0.75rem;
+}
+@media (min-width: 640px) {
+  .l-mock-over { margin-top: -6rem; padding-inline: 2rem; }
+}
+@media (min-width: 1024px) {
+  .l-mock-over {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    align-items: start;
+    gap: 3rem;
+    margin-top: -15rem;
+    padding-inline: 3rem 0;
+  }
+  .l-mock-lobby {
+    margin-top: 9.5rem;
+    margin-right: -1.25rem;
+    rotate: 2deg;
+  }
+}
+.l-mock-lobby .l-frame { box-shadow: 8px 8px 0 var(--l-hard); }
+
+/* A card in ink with white type and lime numerals and shadow, for steps laid
+   over a photograph. Its edge follows the page's so it still shows on the
+   dark page. */
+.l-ink-card {
+  border-color: var(--l-edge);
+  background: var(--l-ink-fixed);
+  color: #ffffff;
+  box-shadow: 8px 8px 0 var(--l-lime);
+  padding: 1.4rem 1.4rem 1.6rem;
+}
+@media (min-width: 640px) {
+  .l-ink-card { padding: 1.75rem 2rem 2rem; }
+}
+.l-ink-card .l-steplist { margin-top: 0; }
+.l-ink-card .l-steplist > li { border-color: rgb(255 255 255 / 0.18); }
+.l-ink-card .l-steplist > li:first-child { border-top: 0; padding-top: 0.2rem; }
+.l-ink-card .l-steplist > li:last-child { border-bottom: 0; padding-bottom: 0.2rem; }
+.l-ink-card .l-stepnum { -webkit-text-stroke-color: var(--l-lime); }
+.l-ink-card .l-step-title { color: #ffffff; }
+.l-ink-card .l-step-body { color: #c9c9db; }
+.l-ink-card .l-outline {
+  border-color: #ffffff;
+  background: #ffffff;
+  color: var(--l-ink-fixed);
+  box-shadow: 4px 4px 0 var(--l-lime);
+}
+.l-ink-card .l-outline:hover {
+  background: var(--l-lime);
+  box-shadow: 2px 2px 0 #ffffff;
+}
+.l-ink-card .l-outline:active { box-shadow: 0 0 0 #ffffff; }
+.l-ink-card .l-link {
+  color: var(--l-lime);
+  text-decoration-color: rgb(121 230 79 / 0.45);
+}
+.l-ink-card .l-link:hover { text-decoration-color: var(--l-lime); }
+.landing .l-ink-card :is(a, button):focus-visible { outline-color: var(--l-lime); }
 
 /* ---------- companies ---------- */
 
-.l-co {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  white-space: nowrap;
-  border: 1px solid var(--color-line);
-  border-radius: 9999px;
-  background: var(--l-card);
-  padding: 0.375rem 1rem 0.375rem 0.375rem;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--color-ink);
-  transition: background-color 160ms ease, border-color 160ms ease;
+/* Set centred, unlike the sections around it. The violet morph turns at the
+   end of the heading like a last glyph, so it is anchored to the words at
+   every width. */
+.l-co-head {
+  display: grid;
+  justify-items: center;
+  text-align: center;
 }
-.l-co:hover {
-  border-color: var(--color-line-strong);
-  background: var(--color-surface-alt);
+.l-co-head .l-h2 { max-width: 19ch; }
+.l-co-glyph {
+  display: inline-block;
+  width: 0.8em;
+  margin-left: 0.16em;
+  vertical-align: -0.12em;
 }
-.l-co-count {
-  font-size: 12.5px;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
+.l-co-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  max-width: 1100px;
+  margin: 2.25rem auto 0;
+}
+@media (min-width: 1024px) {
+  .l-co-list { gap: 1rem; margin-top: 3rem; }
+}
+.l-co-note {
+  max-width: 60ch;
+  margin: 1.75rem auto 0;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.5;
   color: var(--color-muted);
 }
 
+/* A company: its real logo on a white tile, the name and the problem count.
+   Square marks get a square tile; wordmarks get a wide one so the letters
+   read; Intuit's wordmark, drawn in a thin band across a square file, gets a
+   wide tile cropped in on that band. */
+.l-co {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  white-space: nowrap;
+  border: 2px solid var(--l-edge);
+  border-radius: var(--l-r);
+  background: var(--l-card);
+  padding: 0.3rem 1rem 0.3rem 0.3rem;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-ink);
+  box-shadow: 4px 4px 0 var(--l-hard);
+  transition:
+    translate 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 160ms ease,
+    color 160ms ease;
+}
+.l-co:hover {
+  translate: 2px 2px;
+  box-shadow: 2px 2px 0 var(--l-hard);
+  background: var(--l-lime);
+  color: var(--l-ink-fixed);
+}
+.l-co-logo {
+  display: grid;
+  place-items: center;
+  flex: none;
+  height: 38px;
+  width: 38px;
+  overflow: hidden;
+  border-radius: var(--l-r-sm);
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1.5px rgb(13 13 36 / 0.16);
+}
+.l-co-logo > img {
+  display: block;
+  height: 72%;
+  width: 72%;
+  object-fit: contain;
+}
+.l-co-logo[data-shape="wide"] {
+  width: 116px;
+  padding-inline: 8px;
+}
+.l-co-logo[data-shape="wide"] > img {
+  height: 64%;
+  width: 100%;
+}
+/* A cropped logo is larger than its tile and centred in it. */
+.l-co-logo:is([data-shape="band"], [data-shape="crop"]) { position: relative; }
+.l-co-logo:is([data-shape="band"], [data-shape="crop"]) > img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  max-width: none;
+  translate: -50% -50%;
+}
+.l-co-logo[data-shape="band"] { width: 116px; }
+.l-co-logo[data-shape="band"] > img { height: 100px; width: 100px; }
+.l-co-logo[data-shape="crop"] { width: 64px; }
+.l-co-logo[data-shape="crop"] > img { height: 74px; width: 74px; }
+.l-co-count {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-muted);
+}
+.l-co:hover .l-co-count { color: var(--l-ink-fixed); }
+/* The chip that shows the rest: lime, with ink on it. */
+.l-co-more {
+  /* As tall as a chip with a logo tile. */
+  min-height: calc(38px + 0.6rem + 4px);
+  padding-inline: 1.15rem;
+  border-color: var(--l-ink-fixed);
+  background: var(--l-lime);
+  color: var(--l-ink-fixed);
+  cursor: pointer;
+}
+.l-co-more:hover { background: var(--l-lime-hover); }
+
 /* ---------- pricing ---------- */
 
-.l-plan { padding: 1.5rem; }
+/* The lime morph rising from the band's lower left edge, behind the cards. */
+.l-pro-morph {
+  position: absolute;
+  z-index: 0;
+  left: -30%;
+  bottom: -14%;
+  width: 88vw;
+  max-width: 520px;
+}
+@media (min-width: 1024px) {
+  .l-pro-morph { left: -7%; bottom: -26%; width: 38vw; max-width: 560px; }
+}
+
+.l-plan { padding: 1.6rem; }
 @media (min-width: 640px) {
   .l-plan { padding: 2rem; }
 }
-/* The paid plan: the same card with the accent as its edge. */
+.l-plan-free {
+  margin-top: 2.75rem;
+  max-width: 560px;
+}
 .l-plan-featured {
   position: relative;
-  border-color: var(--l-accent);
-  box-shadow: 0 0 0 1px var(--l-accent), var(--l-shadow);
+  padding-top: 2.4rem;
+}
+@media (min-width: 640px) {
+  .l-plan-featured { padding-top: 2.6rem; }
 }
 .l-ribbon {
   position: absolute;
-  top: -0.8rem;
-  left: 1.5rem;
-  border-radius: 9999px;
-  background: var(--l-accent);
-  padding: 0.25rem 0.8rem;
-  font-size: 12.5px;
-  font-weight: 600;
-  line-height: 1.2rem;
-  color: var(--l-on-accent);
-}
-@media (min-width: 640px) {
-  .l-ribbon { left: 2rem; }
+  top: -1.1rem;
+  left: 1.4rem;
+  rotate: -4deg;
 }
 .l-price {
+  margin-top: 0.75rem;
   font-family: var(--font-display);
-  font-size: clamp(56px, 6.4vw, 88px);
-  font-weight: 600;
-  line-height: 0.95;
-  letter-spacing: -0.045em;
-  color: var(--color-ink);
+  font-size: clamp(76px, 8.4vw, 128px);
+  line-height: 0.86;
+  color: var(--l-accent);
+}
+.l-plan-list {
+  display: grid;
+  gap: 0.8rem;
+  margin-top: 1.6rem;
+  border-top: 2px solid var(--color-line);
+  padding-top: 1.6rem;
 }
 
 /* ---------- faq ---------- */
 
-/* Rows between hairlines, not cards. */
-.l-faq { border-top: 1px solid var(--color-line); }
-.l-faq > details { border-bottom: 1px solid var(--color-line); }
+/* Rows between ink rules, not cards. */
+.l-faq { border-top: 2px solid var(--l-edge); }
+.l-faq > details { border-bottom: 2px solid var(--l-edge); }
 .l-faq summary {
   display: flex;
   align-items: center;
@@ -1274,8 +1799,7 @@ html:has(.landing) {
   border-radius: 6px;
   padding: 1.35rem 0;
   font-size: 18px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-weight: 700;
   line-height: 1.35;
   color: var(--color-ink);
   transition: color 160ms ease;
@@ -1283,14 +1807,22 @@ html:has(.landing) {
 .l-faq summary::-webkit-details-marker { display: none; }
 .l-faq summary:hover { color: var(--l-accent); }
 .l-faq-icon {
+  display: grid;
+  place-items: center;
   flex: none;
-  color: var(--color-ink-soft);
-  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), color 160ms ease;
+  height: 34px;
+  width: 34px;
+  border: 2px solid var(--l-edge);
+  border-radius: var(--l-r);
+  color: var(--color-ink);
+  transition: background-color 160ms ease, color 160ms ease;
 }
+.l-faq-icon svg { transition: rotate 220ms cubic-bezier(0.22, 1, 0.36, 1); }
 .l-faq details[open] .l-faq-icon {
-  transform: rotate(45deg);
-  color: var(--l-accent);
+  background: var(--l-lime);
+  color: var(--l-ink-fixed);
 }
+.l-faq details[open] .l-faq-icon svg { rotate: 45deg; }
 .l-faq-answer {
   max-width: 62ch;
   padding: 0 3rem 1.6rem 0;
@@ -1313,17 +1845,80 @@ html:has(.landing) {
   .l-faq details[open]::details-content { block-size: auto; }
 }
 
+/* ---------- the last call ---------- */
+
+/* A big lime ring in open band space, and the photograph tucked under its
+   lower left, overlapping only the ring's edge so its hole stays clear. The
+   box is the ring's width plus room; the ring is placed in fractions of it
+   and the photograph starts at half its width down. */
+.l-final-art {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  margin-inline: auto;
+  padding-top: 50%;
+}
+@media (min-width: 1024px) {
+  .l-final-art { margin-inline: auto 0; }
+}
+.l-final-ring {
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  right: -4%;
+  width: 72%;
+}
+.l-final-photo {
+  position: relative;
+  z-index: 1;
+  width: 84%;
+  rotate: 2deg;
+}
+
 /* ---------- footer ---------- */
 
-.l-foot { border-top: 1px solid var(--color-line); }
+.l-foot {
+  overflow: hidden;
+  border-top: 2px solid var(--l-edge);
+}
+.l-foot-print { border-top: 2px solid var(--color-line); }
 .l-footlink {
   border-radius: 4px;
   font-size: 15px;
-  font-weight: 500;
+  font-weight: 700;
   color: var(--color-ink);
-  transition: color 150ms ease;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 6px;
+  transition: text-decoration-color 150ms ease;
 }
-.l-footlink:hover { color: var(--l-accent); }
+.l-footlink:hover { text-decoration-color: var(--l-lime); }
+
+/* The name as wide as the page, solid white with ".vie" in lime, on an ink
+   strip (deep violet on the dark page) that cuts it at the bottom. */
+.l-foot-strip {
+  overflow: hidden;
+  background: var(--l-ink-fixed);
+  user-select: none;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .l-foot-strip { background: var(--l-violet-deep); }
+}
+:root[data-theme="dark"] .l-foot-strip { background: var(--l-violet-deep); }
+.l-foot-giant {
+  display: block;
+  margin-bottom: -0.17em;
+  padding: 0.12em 0.5rem 0;
+  font-family: var(--font-display);
+  font-size: clamp(76px, 20.5vw, 320px);
+  line-height: 0.9;
+  letter-spacing: 0.005em;
+  text-align: center;
+  white-space: nowrap;
+  color: #ffffff;
+}
+.l-foot-giant > span { color: var(--l-lime); }
 
 /* ---------- scroll reveal ---------- */
 
@@ -1350,16 +1945,19 @@ html:has(.landing) {
 /* ---------- app components on this page ---------- */
 
 /* The Owl chat, its launcher and its prompt buttons are the app's (index.css).
-   On this page they lose their violet halo and their hover movement, so they
-   sit on the white ground like everything else. */
+   On this page they take the ink edge and the hard shadow, and lose their
+   halo and hover movement. */
 .landing .coach-launcher,
 .landing .coach-launcher:hover {
-  border-color: var(--color-line-strong);
+  border: 2px solid var(--l-edge);
   background: var(--l-card);
   box-shadow: var(--l-shadow);
   transform: none;
 }
-.landing .coach-panel { box-shadow: var(--l-shadow); }
+.landing .coach-panel {
+  border: 2px solid var(--l-edge);
+  box-shadow: var(--l-shadow-float);
+}
 .landing .coach-head { background: var(--l-card); }
 .landing .coach-starter:hover { transform: none; }
 
@@ -1371,8 +1969,8 @@ html:has(.landing) {
   z-index: 45;
   width: min(17rem, calc(100vw - 2rem));
   transform-origin: bottom right;
-  border: 1px solid var(--color-line);
-  border-radius: 1rem 1rem 0.3rem 1rem;
+  border: 2px solid var(--l-edge);
+  border-radius: var(--l-r) var(--l-r) 0 var(--l-r);
   background: var(--l-card);
   box-shadow: var(--l-shadow);
 }
@@ -1391,16 +1989,16 @@ html:has(.landing) {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  border: 1px solid var(--color-line-strong);
-  border-radius: 9999px;
+  border: 2px solid var(--l-edge);
+  border-radius: var(--l-r);
   background: var(--l-card);
-  padding: 0.25rem 0.7rem;
+  padding: 0.22rem 0.65rem;
   font-size: 12px;
-  font-weight: 600;
-  color: var(--l-accent);
-  transition: background-color 150ms ease;
+  font-weight: 700;
+  color: var(--color-ink);
+  transition: background-color 150ms ease, color 150ms ease;
 }
-.l-bot-action:hover { background: var(--l-accent-soft); }
+.l-bot-action:hover { background: var(--l-lime); color: var(--l-ink-fixed); }
 .l-bot-via {
   padding-left: 0.4rem;
   font-family: var(--font-mono);
@@ -1585,6 +2183,11 @@ html:has(.landing) {
     transition: none;
   }
   .l-faq details::details-content { transition: none; }
+  .l-faq-icon svg,
+  .l-cta,
+  .l-outline,
+  .l-round-card,
+  .l-co { transition: none; }
   .l-agent-line,
   .l-shot[data-state="active"],
   .l-round-copy,
@@ -1592,6 +2195,7 @@ html:has(.landing) {
   .l-working,
   .l-gen-cloud,
   .l-gen-dots,
-  .l-gen-reveal { animation: none !important; }
+  .l-gen-reveal,
+  .l-tape-track { animation: none !important; }
   .l-agent-log { scroll-behavior: auto; }
 }

@@ -31,11 +31,17 @@ export function LandingFooter() {
           </ul>
         </nav>
 
-        <div className="grid gap-2 border-t border-line pt-6 text-[13px] leading-5 text-muted sm:grid-cols-[minmax(0,1fr)_auto] md:col-span-2">
+        <div className="l-foot-print grid gap-2 pt-6 text-[13px] leading-5 text-muted sm:grid-cols-[minmax(0,1fr)_auto] md:col-span-2">
           <p>{NOT_AFFILIATED}</p>
           <p className="sm:row-span-2 sm:text-right">&copy; 2026 Arena.vie</p>
           <p>Anonymous usage analytics. No code or form contents are collected.</p>
         </div>
+      </div>
+      {/* The name once more, solid on an ink strip and as wide as the page, cut by the bottom edge. */}
+      <div aria-hidden="true" className="l-foot-strip">
+        <span className="l-foot-giant">
+          Arena<span>.vie</span>
+        </span>
       </div>
     </footer>
   )

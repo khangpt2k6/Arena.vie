@@ -2,7 +2,8 @@ import type { CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { track } from '../../lib/analytics'
 import { AgentDemo } from './AgentDemo'
-import { ArrowRight, Check } from './icons'
+import { ArrowRight, Check, Spark } from './icons'
+import { Morph } from './Morph'
 import { reveal } from './motion'
 import { useLandingStats, type SampleFacts } from './stats'
 
@@ -89,40 +90,47 @@ const STEPS: { title: string; body: string }[] = [
  * How the AI-assisted round works: the three moves a candidate makes beside
  * the product playing one back (AgentDemo), and the rounds to try it on.
  * Every claim is something CodebasePage, AgentPanel and ScorecardPanel do.
+ *
+ * The demo sits in an ink frame with a hard shadow, a lime morph turning
+ * behind its corner and two product scraps stuck over it like stickers.
  */
 export function AiRound() {
   const stats = useLandingStats()
   return (
-    <section id="ai-round" aria-labelledby="ai-round-title" className="l-section">
+    <section id="ai-round" aria-labelledby="ai-round-title" className="l-section l-section-after-tape">
       <div className="l-wrap">
-        <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+        <div className="grid items-center gap-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
           <div ref={reveal} data-reveal>
-            <p className="l-eyebrow l-kicker">Assessment</p>
-            <h2 id="ai-round-title" className="l-h2 mt-3">
+            <p className="l-eyebrow l-kicker">
+              <Spark className="l-eyebrow-spark" />
+              Assessment
+            </p>
+            <h2 id="ai-round-title" className="l-h2">
               Practice the <span className="whitespace-nowrap">AI-assisted</span> coding assessment
             </h2>
-            <p className="l-lede mt-5">
+            <p className="l-lede">
               Interviewers assess how you direct the assistant, what you accept, and whether you verify the result.
             </p>
 
-            <ol className="l-steplist mt-9">
+            <ol className="l-steplist">
               {STEPS.map((step, index) => (
                 <li key={step.title}>
                   <span aria-hidden="true" className="l-stepnum">
                     0{index + 1}
                   </span>
                   <span>
-                    <span className="l-h3 block">{step.title}</span>
-                    <span className="mt-1 block text-[15.5px] leading-[1.6] text-ink-soft">{step.body}</span>
+                    <span className="l-step-title">{step.title}</span>
+                    <span className="l-step-body">{step.body}</span>
                   </span>
                 </li>
               ))}
             </ol>
           </div>
 
-          {/* The demo on a tinted panel, tipped back until it scrolls into
-              place, with two cards floating over its corners. */}
           <div ref={reveal} data-reveal className="l-showcase [--i:1]">
+            <div aria-hidden="true" className="l-showcase-morph">
+              <Morph shapes={['star4', 'squircle', 'flower', 'blob']} hole={0.42} period={3.4} spin={9} delay={0.8} />
+            </div>
             <div className="l-tilt">
               <AgentDemo />
             </div>
@@ -135,11 +143,12 @@ export function AiRound() {
           </div>
         </div>
 
-        <div ref={reveal} data-reveal className="mt-16 sm:mt-24">
+        <div ref={reveal} data-reveal className="mt-16 sm:mt-20">
           <h3 className="l-h3">Choose an assessment</h3>
           {/* One swipeable row on a phone, so five cards do not become a long
-              column; a grid from 640px. */}
-          <ul className="scroll-strip -mx-5 mt-3 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 py-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-3 xl:grid-cols-5">
+              column; a grid from 640px. The padding leaves room for the hard
+              shadows. */}
+          <ul className="scroll-strip -mx-5 mt-5 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-3 pt-1 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-3 xl:grid-cols-5">
             {AI_ROUNDS.map((round, index) => {
               const facts = stats?.samples[round.slug] ?? round.fallback
               return (
@@ -153,14 +162,14 @@ export function AiRound() {
                   <Link
                     to={`/problem/${round.slug}`}
                     onClick={() => track('landing_cta', { cta: 'ai_round_card', slug: round.slug })}
-                    className="l-card l-round-card flex h-full flex-col p-5"
+                    className="l-card l-round-card"
                   >
-                    <span className="text-[15.5px] font-semibold leading-snug text-ink">{facts.title.replace(/^AI Round:\s*/, '')}</span>
-                    <span className="mt-1 text-[13px] text-muted">{round.company ?? 'Original'}</span>
-                    <span className="mt-auto flex items-center gap-2 pt-4 text-[13px]">
+                    <span className="l-round-card-title">{facts.title.replace(/^AI Round:\s*/, '')}</span>
+                    <span className="l-round-card-sub">{round.company ?? 'Original'}</span>
+                    <span className="l-round-card-foot">
                       <span className="l-tag">{facts.difficulty}</span>
                       <span className="text-muted">{facts.budgetMinutes} min</span>
-                      <span className="ml-auto text-[var(--l-accent)]">
+                      <span className="l-round-card-go">
                         <ArrowRight />
                       </span>
                     </span>
