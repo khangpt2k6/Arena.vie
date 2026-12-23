@@ -376,13 +376,18 @@ def visible_through(meta, level):
 
 
 def names(text, method):
-    """Whether `text` refers to this method, rather than merely containing it.
+    """Find an explicit API mention, rather than an ordinary prose word.
 
-    Word boundaries, not a substring search. A summary is allowed to say the
-    problem involves payments without that counting as having introduced
-    `pay`, and `scan` is a substring of `scan_by_prefix`.
+    Overviews can preview features such as undo or search before those
+    methods unlock. Public signatures, calls, and API names are marked as
+    code in the authored HTML. Word boundaries still distinguish find from
+    findKey and scan from scan_by_prefix.
     """
-    return re.search(r"\b{}\b".format(re.escape(method)), text) is not None
+    pattern = r"\b{}\b".format(re.escape(method))
+    return any(
+        re.search(pattern, code) is not None
+        for code in re.findall(r"<code\b[^>]*>(.*?)</code>", text, re.S)
+    )
 
 
 def check_starter(folder, slug):
@@ -432,6 +437,11 @@ def check_starter(folder, slug):
 
 
 def main():
+    # Keep the distinction between feature previews and actual API leaks.
+    assert not names("Find a key, then add search and undo later.", "search")
+    assert not names("<code>findKey(document, key)</code>", "find")
+    assert names("<code>find(documents, query)</code>", "find")
+    assert names("Call <code>undo</code> to reverse the change.", "undo")
     failures = []
     for folder, slug in discover(ROOT):
         rules = RULES.get(slug)

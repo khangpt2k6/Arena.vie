@@ -1,0 +1,19 @@
+# Build from source; dependencies are installed by Vercel.
+/node_modules/
+/dist/
+*.tsbuildinfo
+
+# Local tooling, alternate worktrees, and media production files.
+/.git/
+/.claude/
+/.superpowers/
+/.playwright-mcp/
+/.scratch/
+/demo/
+/design/
+/.problem-tests/
+__pycache__/
+*.pyc
+
+# Local environment files are separate from Vercel project settings.
+/.env*

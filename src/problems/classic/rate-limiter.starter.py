@@ -52,13 +52,10 @@ class Gateway:
 
 # ---- level 2 --------------------------------------------------------------
 class TokenBucket(Limiter):
-    """Holds up to `capacity` tokens and refills them continuously."""
+    """Holds up to `capacity` tokens and refills them continuously.
+
+    Override the inherited allow and remaining methods for this algorithm.
+    """
 
     def __init__(self, capacity: int, refill_per_second: float) -> None:
-        raise NotImplementedError
-
-    def allow(self, key: str, timestamp: float) -> bool:
-        raise NotImplementedError
-
-    def remaining(self, key: str, timestamp: float) -> int:
         raise NotImplementedError
