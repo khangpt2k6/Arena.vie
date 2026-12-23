@@ -51,7 +51,7 @@ usual "now what if two nodes land in the same spot" follow-up.</p>
 export const metaVerticalOrder: Problem = {
   slug: 'meta-vertical-order',
   title: 'Right Side View, Then Vertical Order',
-  difficulty: 'Medium',
+  difficulty: 'Hard',
   budgetMinutes: 40,
   companies: ['meta'],
   category: 'algorithm',

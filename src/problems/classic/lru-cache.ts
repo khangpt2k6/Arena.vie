@@ -59,7 +59,7 @@ build your own linked list. The tests never use it.</p>
 export const lruCache: Problem = {
   slug: 'lru-cache',
   title: 'LRU Cache',
-  difficulty: 'Medium',
+  difficulty: 'Hard',
   companies: ['hubspot'],
   budgetMinutes: 40,
   category: 'classic',

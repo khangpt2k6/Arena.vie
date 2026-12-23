@@ -36,15 +36,15 @@ the harder of the two. It is not known which rule the assessment used, so
 this site covers both: level 1 is FastPrep's statement with its function name
 and limits, and level 2 is LeetCode 2926 with LeetCode's limits (values up to
 10<sup>9</sup> in absolute value).</p>
-<p>FastPrep rates it Medium. This site rates it Hard, as LeetCode does,
-because of level 2. The wording and the examples here are this site's
-own.</p>
+<p>FastPrep rates it Medium and LeetCode rates it Hard. This site rates it
+Advanced because of level 2, whose contest rating is about 2450. The wording
+and the examples here are this site's own.</p>
 `
 
 export const servicenowBalancedSubsequence: Problem = {
   slug: 'servicenow-balanced-subsequence',
   title: 'Maximum Sum of Balanced Subsequence',
-  difficulty: 'Hard',
+  difficulty: 'Advanced',
   budgetMinutes: 55,
   companies: ['servicenow'],
   category: 'algorithm',

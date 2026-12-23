@@ -140,8 +140,8 @@ export function ProblemListPage() {
   }, [category, company, favorites, favoritesOnly, filters, progress, query, sort.dir, sortKey, topic, visible, vip])
 
   const counts = useMemo(() => {
-    const total = { Easy: 0, Medium: 0, Hard: 0 } as Record<Difficulty, number>
-    const done = { Easy: 0, Medium: 0, Hard: 0 } as Record<Difficulty, number>
+    const total = { Easy: 0, Medium: 0, Hard: 0, Advanced: 0 } as Record<Difficulty, number>
+    const done = { Easy: 0, Medium: 0, Hard: 0, Advanced: 0 } as Record<Difficulty, number>
     let attempted = 0
     for (const problem of visible) {
       total[problem.difficulty] += 1
@@ -152,7 +152,7 @@ export function ProblemListPage() {
     return { total, done, attempted }
   }, [progress, visible])
 
-  const solved = counts.done.Easy + counts.done.Medium + counts.done.Hard
+  const solved = counts.done.Easy + counts.done.Medium + counts.done.Hard + counts.done.Advanced
   const favoritesCount = visible.filter((problem) => favorites.has(problem.slug)).length
   const companyCounts = useMemo(() => {
     const out = new Map<CompanyTag, number>()

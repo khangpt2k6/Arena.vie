@@ -3,6 +3,8 @@
 `budgetMinutes` is what the countdown on the problem page starts at. It is
 authored per problem rather than derived, because a four level simulation and a
 one idea pattern drill can share a difficulty and still cost an hour apart.
+The Hard band starts at 35 because the rating is about the hardest part, and one
+sharp insight can fit a single interview slot.
 Authored numbers drift, though, and a Hard problem quietly carrying 20 minutes
 would put a countdown on screen that is wrong in the direction that makes
 somebody feel slow.
@@ -44,7 +46,8 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "pr
 BANDS = {
     "Easy": (15, 30),
     "Medium": (30, 50),
-    "Hard": (45, 90),
+    "Hard": (35, 90),
+    "Advanced": (45, 90),
 }
 
 # An output quiz is one snippet to read, so it is minutes rather than a round.
@@ -52,6 +55,7 @@ QUIZ_BANDS = {
     "Easy": (5, 10),
     "Medium": (5, 15),
     "Hard": (10, 20),
+    "Advanced": (15, 20),
 }
 QUIZ = re.compile(r"= defineQuiz\(")
 
@@ -61,6 +65,7 @@ DESIGN_BANDS = {
     "Easy": (40, 50),
     "Medium": (45, 60),
     "Hard": (50, 60),
+    "Advanced": (55, 60),
 }
 DESIGN = re.compile(r"= defineSystemDesign\(")
 
@@ -269,9 +274,9 @@ def main():
         check_levels(slug, text, path, minutes, failures, notes)
         rows.append((rating, minutes, slug))
 
-    rows.sort(key=lambda row: ({"Easy": 0, "Medium": 1, "Hard": 2}[row[0]], -row[1], row[2]))
+    rows.sort(key=lambda row: (list(BANDS).index(row[0]), -row[1], row[2]))
     for rating, minutes, slug in rows:
-        print("%-6s %3d min  %s" % (rating, minutes, slug))
+        print("%-8s %3d min  %s" % (rating, minutes, slug))
     print("\nTiered problems (minutes per level, s = stretch):")
     for line in notes:
         print("  " + line)

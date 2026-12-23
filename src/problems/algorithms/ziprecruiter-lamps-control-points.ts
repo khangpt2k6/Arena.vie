@@ -37,8 +37,8 @@ timed question of the older test.</p>
 export const ziprecruiterLampsControlPoints: Problem = {
   slug: 'ziprecruiter-lamps-control-points',
   title: 'Lamps and Control Points',
-  difficulty: 'Medium',
-  budgetMinutes: 30,
+  difficulty: 'Hard',
+  budgetMinutes: 35,
   companies: ['ziprecruiter'],
   category: 'algorithm',
   group: 'algorithms',
@@ -57,7 +57,7 @@ export const ziprecruiterLampsControlPoints: Problem = {
   levels: [
     {
       level: 1,
-      minutes: 30,
+      minutes: 35,
       title: 'Count the lamps at every point',
       goal: 'Two sorted lists and two binary searches per point',
       description: 'How many lamps light each control point?',

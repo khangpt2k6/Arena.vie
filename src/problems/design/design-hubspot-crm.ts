@@ -4,7 +4,7 @@ import { defineSystemDesign } from './define'
 export const designHubspotCrm: Problem = defineSystemDesign({
   slug: 'design-hubspot-crm',
   title: 'Design a Simplified CRM',
-  difficulty: 'Medium',
+  difficulty: 'Hard',
   budgetMinutes: 50,
   companies: ['hubspot'],
   category: 'design',

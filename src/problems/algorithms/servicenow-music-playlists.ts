@@ -39,7 +39,7 @@ The samples are this site's own.</p>
 export const servicenowMusicPlaylists: Problem = {
   slug: 'servicenow-music-playlists',
   title: 'Music Playlists, Then a Replay Gap',
-  difficulty: 'Hard',
+  difficulty: 'Advanced',
   budgetMinutes: 45,
   companies: ['servicenow'],
   category: 'algorithm',

@@ -43,7 +43,7 @@ hidden cases are this site's own.</p>
 export const servicenowSlidingWindow: Problem = {
   slug: 'servicenow-sliding-window',
   title: 'Longest Run After k Replacements, Then Exactly k Distinct',
-  difficulty: 'Medium',
+  difficulty: 'Hard',
   budgetMinutes: 40,
   companies: ['servicenow'],
   category: 'algorithm',

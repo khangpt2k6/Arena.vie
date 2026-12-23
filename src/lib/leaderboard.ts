@@ -18,7 +18,7 @@ import type { ProblemProgress } from './storage'
  * scored by exactly the same code.
  */
 
-export const XP: Record<Difficulty, number> = { Easy: 10, Medium: 25, Hard: 50 }
+export const XP: Record<Difficulty, number> = { Easy: 10, Medium: 25, Hard: 50, Advanced: 100 }
 
 const DAY_MS = 86_400_000
 export const WEEK_MS = 7 * DAY_MS
@@ -74,7 +74,7 @@ export function standingOf(
   bySlug: ReadonlyMap<string, Problem>,
   now: number,
 ): Omit<Standing, 'rank'> {
-  const byDifficulty: Record<Difficulty, number> = { Easy: 0, Medium: 0, Hard: 0 }
+  const byDifficulty: Record<Difficulty, number> = { Easy: 0, Medium: 0, Hard: 0, Advanced: 0 }
   let xp = 0
   let weekXp = 0
   let solved = 0

@@ -43,7 +43,7 @@ own.</p>
 export const servicenowNetworkLinks: Problem = {
   slug: 'servicenow-network-links',
   title: 'Network Links: Union-Find, Then Critical Connections',
-  difficulty: 'Hard',
+  difficulty: 'Advanced',
   budgetMinutes: 50,
   companies: ['servicenow'],
   category: 'algorithm',

@@ -88,7 +88,7 @@ report.</p>
 export const microsoftLruTtlCache: Problem = {
   slug: 'microsoft-lru-ttl-cache',
   title: 'LRU Cache with TTL',
-  difficulty: 'Medium',
+  difficulty: 'Hard',
   budgetMinutes: 40,
   companies: ['microsoft', 'doordash', 'intuit', 'linkedin', 'tesla', 'adobe', 'mongodb', 'servicenow', 'meta', 'morganstanley'],
   category: 'algorithm',

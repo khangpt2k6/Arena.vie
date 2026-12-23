@@ -54,7 +54,7 @@ it.</p>
 export const microsoftStreamStats: Problem = {
   slug: 'microsoft-stream-stats',
   title: 'Stream Statistics',
-  difficulty: 'Medium',
+  difficulty: 'Hard',
   budgetMinutes: 35,
   companies: ['microsoft', 'intuit', 'adobe', 'notion'],
   category: 'algorithm',

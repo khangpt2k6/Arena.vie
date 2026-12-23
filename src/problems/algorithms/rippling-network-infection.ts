@@ -48,7 +48,7 @@ shape). The post gives no level.</p>
 export const ripplingNetworkInfection: Problem = {
   slug: 'rippling-network-infection',
   title: 'Network Infection',
-  difficulty: 'Medium',
+  difficulty: 'Hard',
   budgetMinutes: 35,
   companies: ['rippling', 'doordash'],
   category: 'algorithm',

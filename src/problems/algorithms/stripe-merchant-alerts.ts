@@ -55,7 +55,7 @@ its merchant for a resolve. The samples here are new, not the post's.</p>
 export const stripeMerchantAlerts: Problem = {
   slug: 'stripe-merchant-alerts',
   title: 'Merchant Error Alerts',
-  difficulty: 'Medium',
+  difficulty: 'Hard',
   budgetMinutes: 45,
   companies: ['stripe'],
   category: 'algorithm',

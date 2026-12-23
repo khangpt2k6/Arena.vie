@@ -4,7 +4,7 @@ import { hidden, solution, workspace } from './files.gen'
 export const aiWarehouseReservations = defineCodebase({
   slug: 'ai-warehouse-reservations',
   title: 'AI Round: Warehouse Reservations',
-  difficulty: 'Hard',
+  difficulty: 'Advanced',
   budgetMinutes: 60,
   category: 'ai',
   group: 'codebase',

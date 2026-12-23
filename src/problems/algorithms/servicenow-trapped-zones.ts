@@ -33,7 +33,7 @@ first part is strongly connected components.</p>
 export const servicenowTrappedZones: Problem = {
   slug: 'servicenow-trapped-zones',
   title: 'Find Trapped Zones',
-  difficulty: 'Hard',
+  difficulty: 'Advanced',
   budgetMinutes: 45,
   companies: ['servicenow'],
   category: 'algorithm',

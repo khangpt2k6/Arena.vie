@@ -46,7 +46,7 @@ The report does not say which palindrome variant.</p>
 export const metaValidPalindrome: Problem = {
   slug: 'meta-valid-palindrome',
   title: 'Valid Palindrome, Then One Deletion, Then k',
-  difficulty: 'Medium',
+  difficulty: 'Hard',
   budgetMinutes: 35,
   companies: ['meta', 'servicenow'],
   category: 'algorithm',

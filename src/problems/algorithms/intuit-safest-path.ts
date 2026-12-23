@@ -53,7 +53,7 @@ question a 2025 to 2026 Intuit OA report names.</p>
 export const intuitSafestPath: Problem = {
   slug: 'intuit-safest-path',
   title: 'Safest Path Past the Thieves',
-  difficulty: 'Medium',
+  difficulty: 'Hard',
   budgetMinutes: 40,
   companies: ['intuit'],
   category: 'algorithm',

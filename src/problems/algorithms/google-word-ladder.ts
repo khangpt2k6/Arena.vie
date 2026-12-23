@@ -42,7 +42,7 @@ lists Word Ladder variants from two SWE phone screens, June and August
 export const googleWordLadder: Problem = {
   slug: 'google-word-ladder',
   title: 'Word Ladder Steps',
-  difficulty: 'Medium',
+  difficulty: 'Hard',
   budgetMinutes: 35,
   companies: ['google', 'tesla'],
   category: 'algorithm',

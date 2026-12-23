@@ -39,7 +39,7 @@ bars for level 1 so the test file stays small.</p>
 export const servicenowWaterBars: Problem = {
   slug: 'servicenow-water-bars',
   title: 'Most Water, Then Trapped Rain',
-  difficulty: 'Medium',
+  difficulty: 'Hard',
   budgetMinutes: 35,
   companies: ['servicenow'],
   category: 'algorithm',

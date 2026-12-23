@@ -40,7 +40,7 @@ and whether a file id can allocate more than once.</p>
 export const microsoftBlockAllocator: Problem = {
   slug: 'microsoft-block-allocator',
   title: 'Disk Block Allocator',
-  difficulty: 'Medium',
+  difficulty: 'Hard',
   budgetMinutes: 45,
   companies: ['microsoft'],
   category: 'algorithm',

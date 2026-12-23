@@ -50,7 +50,7 @@ all-time list in the <a href="https://github.com/snehasishroy/leetcode-companywi
 export const googleMeetingRooms: Problem = {
   slug: 'google-meeting-rooms',
   title: 'Meeting Rooms',
-  difficulty: 'Medium',
+  difficulty: 'Hard',
   budgetMinutes: 40,
   companies: ['google', 'amazon', 'morganstanley'],
   category: 'algorithm',

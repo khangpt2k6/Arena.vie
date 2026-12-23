@@ -5,6 +5,7 @@ const DIFFICULTY_STYLE: Record<Difficulty, string> = {
   Easy: 'text-easy',
   Medium: 'text-medium',
   Hard: 'text-hard',
+  Advanced: 'text-advanced',
 }
 
 export function DifficultyBadge({ value }: { value: Difficulty }) {

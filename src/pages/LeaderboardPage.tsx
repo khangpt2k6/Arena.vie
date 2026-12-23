@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { problemsBySlug } from '../problems'
+import { allDifficulties, problemsBySlug } from '../problems'
 import { useVisibleProblems } from '../lib/scope'
 import { useProgress } from '../hooks/useProgress'
 import { useAuth } from '../lib/auth'
@@ -23,6 +23,7 @@ const HUE: Record<Difficulty, string> = {
   Easy: 'var(--color-easy)',
   Medium: 'var(--color-medium)',
   Hard: 'var(--color-hard)',
+  Advanced: 'var(--color-advanced)',
 }
 
 // Rank, solver, streak, difficulty split, solved, XP. Streak and split drop on a phone.
@@ -239,9 +240,9 @@ function Split({ standing, arrived }: { standing: Standing; arrived: boolean }) 
   return (
     <div
       className="hidden h-1.5 overflow-hidden rounded-full bg-line sm:flex"
-      title={`Easy ${standing.byDifficulty.Easy}, Medium ${standing.byDifficulty.Medium}, Hard ${standing.byDifficulty.Hard}`}
+      title={allDifficulties.map((level) => `${level} ${standing.byDifficulty[level]}`).join(', ')}
     >
-      {(['Easy', 'Medium', 'Hard'] as const).map((level) => (
+      {allDifficulties.map((level) => (
         <span
           key={level}
           className="h-full transition-[width] duration-700 ease-out"
@@ -390,8 +391,8 @@ export function LeaderboardPage() {
       </section>
 
       <p className="mt-4 text-[12.5px] font-medium text-muted">
-        A solved problem is worth {XP.Easy} XP on Easy, {XP.Medium} on Medium and {XP.Hard} on Hard. This week counts
-        the last seven days.
+        A solved problem is worth {XP.Easy} XP on Easy, {XP.Medium} on Medium, {XP.Hard} on Hard and {XP.Advanced} on
+        Advanced. This week counts the last seven days.
       </p>
     </div>
   )

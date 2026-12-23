@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { problems, roomReady } from '../../problems'
+import { allDifficulties, problems, roomReady } from '../../problems'
 import { CATEGORY_LABEL } from '../../problems/types'
 import type { Difficulty } from '../../problems/types'
 import { Picker } from '../ui/Picker'
@@ -10,6 +10,7 @@ const CHIP: Record<Difficulty, string> = {
   Easy: 'bg-easy/10 text-easy ring-easy/25',
   Medium: 'bg-medium/10 text-medium ring-medium/30',
   Hard: 'bg-hard/10 text-hard ring-hard/25',
+  Advanced: 'bg-advanced/10 text-advanced ring-advanced/25',
 }
 
 function DifficultyChip({ value }: { value: Difficulty }) {
@@ -19,8 +20,6 @@ function DifficultyChip({ value }: { value: Difficulty }) {
     </span>
   )
 }
-
-const LEVELS: Difficulty[] = ['Easy', 'Medium', 'Hard']
 
 /**
  * Which problem a new room opens on. The value is a slug, or '' for a blank
@@ -53,7 +52,7 @@ export function ProblemPicker({
   const groups = useMemo<PickerGroup<string>[]>(
     () => [
       { options: [{ value: '', label: 'Blank editor', hint: 'Start from an empty file' }] },
-      ...LEVELS.map((level) => ({
+      ...allDifficulties.map((level) => ({
         label: level,
         options: problems
           .filter((problem) => roomReady(problem) && problem.difficulty === level && (vip || isFreeProblem(problem)))

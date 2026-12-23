@@ -46,7 +46,7 @@ round.</p>
 export const teslaShortestBridge: Problem = {
   slug: 'tesla-shortest-bridge',
   title: 'Shortest Bridge Between Islands',
-  difficulty: 'Medium',
+  difficulty: 'Hard',
   budgetMinutes: 40,
   companies: ['tesla'],
   category: 'algorithm',

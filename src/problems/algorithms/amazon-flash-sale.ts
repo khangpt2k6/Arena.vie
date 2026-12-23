@@ -37,7 +37,7 @@ needed.</p>
 export const amazonFlashSale: Problem = {
   slug: 'amazon-flash-sale',
   title: 'Flash Sale Revenue',
-  difficulty: 'Medium',
+  difficulty: 'Hard',
   budgetMinutes: 35,
   companies: ['amazon'],
   category: 'algorithm',

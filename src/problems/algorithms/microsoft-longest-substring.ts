@@ -69,7 +69,7 @@ round.</p>
 export const microsoftLongestSubstring: Problem = {
   slug: 'microsoft-longest-substring',
   title: 'Longest Substring, Then the Window Follow-ups',
-  difficulty: 'Medium',
+  difficulty: 'Hard',
   budgetMinutes: 40,
   companies: ['microsoft', 'doordash', 'tesla', 'adobe', 'servicenow', 'meta', 'morganstanley'],
   category: 'algorithm',

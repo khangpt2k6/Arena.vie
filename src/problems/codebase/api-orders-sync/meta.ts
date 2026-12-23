@@ -4,7 +4,7 @@ import { hidden, solution, workspace } from './files.gen'
 export const apiOrdersSync = defineCodebase({
   slug: 'api-orders-sync',
   title: 'API Round: Orders Sync',
-  difficulty: 'Medium',
+  difficulty: 'Hard',
   budgetMinutes: 45,
   category: 'integration',
   group: 'integration',

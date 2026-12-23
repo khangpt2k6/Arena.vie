@@ -43,6 +43,7 @@
   --color-easy: #0f9f8f;
   --color-medium: #e29a00;
   --color-hard: #e5484d;
+  --color-advanced: #b01e8f;
 
   /* A graded submission's three verdicts. Deeper than easy/medium/hard because
      they carry text at 11px rather than filling a badge. */
@@ -218,6 +219,7 @@
     --color-easy: #2dd4bf;
     --color-medium: #fbbf24;
     --color-hard: #f87171;
+    --color-advanced: #f472d0;
 
     --scroll-thumb: #33333f;
     --scroll-thumb-hover: #45455a;
@@ -288,6 +290,7 @@
   --color-easy: #2dd4bf;
   --color-medium: #fbbf24;
   --color-hard: #f87171;
+  --color-advanced: #f472d0;
 
   --scroll-thumb: #33333f;
   --scroll-thumb-hover: #45455a;
@@ -2353,7 +2356,8 @@ h1, h2, h3 { letter-spacing: -0.02em; }
   --color-grade-fail: var(--room-danger);
   --color-grade-pass: var(--room-aurora-text);
   /* Difficulty is data, but in the room it still speaks the three colours:
-     easy reads aurora, medium neutral, hard the danger red above. */
+     easy reads aurora, medium neutral, hard and advanced the danger red above. */
+  --color-advanced: var(--room-danger);
   --color-easy: var(--room-aurora-text);
   --color-medium: var(--room-ink-2);
   --scroll-thumb: var(--room-line);

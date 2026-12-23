@@ -7,7 +7,7 @@ import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { shuffleRun } from '../../lib/shuffle'
 import './leetcode.css'
 
-type Tone = 'easy' | 'medium' | 'hard'
+type Tone = 'easy' | 'medium' | 'hard' | 'advanced'
 
 interface Entry {
   key: string
@@ -37,7 +37,12 @@ const BUILTIN: Entry[] = problems.filter(roomReady).map(toEntry)
 // What a host without VIP can draw.
 const FREE_BUILTIN: Entry[] = problems.filter((problem) => roomReady(problem) && isFreeProblem(problem)).map(toEntry)
 
-const TONE_TEXT: Record<Tone, string> = { easy: 'text-easy', medium: 'text-medium', hard: 'text-hard' }
+const TONE_TEXT: Record<Tone, string> = {
+  easy: 'text-easy',
+  medium: 'text-medium',
+  hard: 'text-hard',
+  advanced: 'text-advanced',
+}
 
 function idleReel(count: number): number[] {
   return shuffleRun(count, Math.floor(Math.random() * count), 2)

@@ -59,7 +59,7 @@ examples here are this version's own.</p>
 export const servicenowNextGreater: Problem = {
   slug: 'servicenow-next-greater',
   title: 'Next Higher Reading, Around the Clock, Then People in Line',
-  difficulty: 'Medium',
+  difficulty: 'Hard',
   budgetMinutes: 50,
   companies: ['servicenow', 'morganstanley'],
   category: 'algorithm',

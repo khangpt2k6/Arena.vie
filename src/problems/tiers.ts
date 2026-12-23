@@ -11,8 +11,11 @@ import type { Problem } from './types'
  * idempotency. Named design pattern drills, niche simulations, resilience
  * patterns and LLM tooling almost never come up for interns, so they sit
  * here. They stay one toggle away, with progress kept.
+ *
+ * This is about how often a problem is asked, not how hard it is. The
+ * Advanced difficulty is a separate thing (`Difficulty` in types.ts).
  */
-export const ADVANCED: ReadonlySet<string> = new Set([
+export const RARELY_ASKED: ReadonlySet<string> = new Set([
   // Textbook pattern drills
   'factory-notification-channels',
   'template-report-export',
@@ -43,6 +46,6 @@ export const ADVANCED: ReadonlySet<string> = new Set([
   'checkout-discount-rules',
 ])
 
-export function isAdvanced(problem: Problem): boolean {
-  return ADVANCED.has(problem.slug)
+export function isRarelyAsked(problem: Problem): boolean {
+  return RARELY_ASKED.has(problem.slug)
 }

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ALL_COMPANY_TAGS, companiesOf } from '../../data/companyTags'
-import { isAdvanced } from '../../problems/tiers'
+import { isRarelyAsked } from '../../problems/tiers'
 import type { CompanyTag, Difficulty } from '../../problems/types'
 
 /*
@@ -22,7 +22,7 @@ export interface SampleFacts {
 export interface LandingStats {
   /** The algorithms track, which is all on the free plan. */
   algorithms: number
-  /** Counted over the list a new visitor sees, which leaves the advanced set out. */
+  /** Counted over the list a new visitor sees, which leaves the rarely asked set out. */
   byCompany: Partial<Record<CompanyTag, number>>
   samples: Record<string, SampleFacts>
 }
@@ -31,7 +31,7 @@ let pending: Promise<LandingStats> | null = null
 
 export function loadLandingStats(): Promise<LandingStats> {
   pending ??= import('../../problems').then(({ problems }) => {
-    const shown = problems.filter((problem) => !isAdvanced(problem))
+    const shown = problems.filter((problem) => !isRarelyAsked(problem))
     const byCompany: Partial<Record<CompanyTag, number>> = {}
     for (const id of ALL_COMPANY_TAGS) {
       byCompany[id] = shown.filter((problem) => companiesOf(problem).includes(id)).length

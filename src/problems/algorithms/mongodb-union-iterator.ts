@@ -60,7 +60,7 @@ round, so it is worth one timed pass.</p>
 export const mongodbUnionIterator: Problem = {
   slug: 'mongodb-union-iterator',
   title: 'Union of Sorted Iterators',
-  difficulty: 'Medium',
+  difficulty: 'Hard',
   budgetMinutes: 35,
   companies: ['mongodb'],
   category: 'algorithm',

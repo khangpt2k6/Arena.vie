@@ -43,15 +43,15 @@ here: up to 50 items with values from 1 to 50. It shares nothing about the
 assessment beyond that.</p>
 <p>FastPrep rates it Easy and tags it Sorting and Greedy. Ranking the items
 and taking the best <code>k</code> does not give the exact answer, though:
-Example 2 is a case where it fails. The exact answer needs a small knapsack
-DP, so this site rates it Medium. The wording and the examples here are this
-site's own.</p>
+Example 2 is a case where it fails. The exact answer needs a knapsack that
+tracks both totals at once, so this site rates it Hard. The wording and the
+examples here are this site's own.</p>
 `
 
 export const servicenowMaxMinK: Problem = {
   slug: 'servicenow-max-min-k',
   title: 'Find Max Minimum Value Using K Elements',
-  difficulty: 'Medium',
+  difficulty: 'Hard',
   budgetMinutes: 35,
   companies: ['servicenow'],
   category: 'algorithm',

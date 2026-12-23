@@ -3,7 +3,7 @@ import { usePlan } from './plan'
 
 /**
  * What the free plan opens: every algorithms problem and these ten classic
- * OOP problems, the first ten of the track in catalog order. Everything else,
+ * OOP problems, the best known of the track. Everything else,
  * company tags and the companies page included, needs VIP. The interview
  * rooms are free whatever the problem in them.
  *

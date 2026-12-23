@@ -4,7 +4,7 @@ import { hidden, solution, workspace } from './files.gen'
 export const apiIdempotentRefunds = defineCodebase({
   slug: 'api-idempotent-refunds',
   title: 'API Round: Idempotent Refunds',
-  difficulty: 'Hard',
+  difficulty: 'Advanced',
   budgetMinutes: 60,
   category: 'integration',
   group: 'integration',

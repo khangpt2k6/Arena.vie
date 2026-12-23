@@ -45,7 +45,7 @@ confirmed for US interns.</p>
 export const ripplingSpreadsheet: Problem = {
   slug: 'rippling-spreadsheet',
   title: 'Spreadsheet with Formulas',
-  difficulty: 'Medium',
+  difficulty: 'Hard',
   budgetMinutes: 45,
   companies: ['rippling'],
   category: 'icf',

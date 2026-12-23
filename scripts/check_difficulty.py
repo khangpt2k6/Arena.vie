@@ -8,8 +8,10 @@ interface, twenty stubs and a judge that injects a foreign class, while the
 Hard ones were long but led you through four levels.
 
 There is no formula here that could settle a rating. This prints the signals
-next to the tag so a wrong one is obvious, and it fails only on the collapse:
-one category where every problem carries the same difficulty.
+next to the tag so a wrong one is obvious, and it fails on three things: a
+category where every problem carries the same difficulty, a group that does not
+run easiest first, and a problem rated below LeetCode's own tag for a question
+one of its core levels asks.
 
     py scripts/check_difficulty.py
 """
@@ -21,11 +23,32 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+from check_budget import LEVEL, LEVELS_START, TOP_KEY  # noqa: E402
 from problem_files import source  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "problems")
 
-ORDER = {"Easy": 0, "Medium": 1, "Hard": 2}
+ORDER = {"Easy": 0, "Medium": 1, "Hard": 2, "Advanced": 3}
+
+# LeetCode's own tag for every question a level description names. A new number
+# has to be added here, so nobody rates a level without looking the tag up.
+LEETCODE = {
+    "Easy": (
+        "1 20 121 125 136 202 243 339 349 350 387 408 543 680 703 1200 1221"
+    ),
+    "Medium": (
+        "3 8 11 15 18 36 45 55 56 57 63 64 79 98 103 117 122 142 151 186 198 199 200 "
+        "207 210 213 215 221 227 244 245 253 287 314 322 340 364 394 437 494 503 "
+        "518 621 636 694 695 739 740 743 767 787 934 945 973 1249 1268 1626 1797 "
+        "2385 2895"
+    ),
+    "Hard": (
+        "23 37 42 76 85 188 212 224 305 329 358 716 772 987 1216 1526 1944 1964 "
+        "920 2402 2926"
+    ),
+}
+LEETCODE_TAG = {int(number): tag for tag, numbers in LEETCODE.items() for number in numbers.split()}
+LEETCODE_NAMED = re.compile(r"LeetCode (\d+)(?: and (\d+))?")
 
 # Phrasing of the requirement that the judge supplies a class inheriting from
 # nothing the solver wrote. That constraint is most of what makes the pattern
@@ -65,6 +88,41 @@ def discover():
     return sorted(found, key=lambda item: item[1])
 
 
+def core_leetcode(meta):
+    """The LeetCode numbers named in the descriptions of the core levels."""
+    start = LEVELS_START.search(meta)
+    if not start:
+        return []
+    end = TOP_KEY.search(meta, start.end())
+    region = meta[start.end(): end.start() if end else len(meta)]
+    marks = list(LEVEL.finditer(region))
+    found = []
+    for index, mark in enumerate(marks):
+        chunk = region[mark.end(): marks[index + 1].start() if index + 1 < len(marks) else len(region)]
+        if re.search(r"^%sstretch: true,$" % mark.group(1), chunk, re.M):
+            continue
+        line = re.search(r"^%sdescription:\s*(.+)$" % mark.group(1), chunk, re.M)
+        for pair in LEETCODE_NAMED.findall(line.group(1) if line else ""):
+            found.extend(int(number) for number in pair if number)
+    return found
+
+
+def check_leetcode(rows):
+    """A core level that is a LeetCode question keeps at least LeetCode's tag."""
+    problems = []
+    for row in rows:
+        for number in row["leetcode"]:
+            tag = LEETCODE_TAG.get(number)
+            if tag is None:
+                problems.append("%s names LeetCode %d, which LEETCODE does not list" % (row["slug"], number))
+            elif ORDER[tag] > ORDER[row["difficulty"]]:
+                problems.append(
+                    "%s is rated %s but a core level is LeetCode %d, which is %s"
+                    % (row["slug"], row["difficulty"], number, tag)
+                )
+    return problems
+
+
 def signals(folder, slug):
     meta = read(os.path.join(folder, slug + ".ts"))
     # A review or an output quiz has no starter, reference or suite, so its
@@ -96,6 +154,7 @@ def signals(folder, slug):
         ),
         "levels": len({test["level"] for test in tests}),
         "foreign": bool(FOREIGN.search(meta)),
+        "leetcode": core_leetcode(meta),
     }
 
 
@@ -164,13 +223,13 @@ def main():
     rows.sort(key=lambda row: (ORDER[row["difficulty"]], -row["stubs"]))
 
     print(
-        "{:<7}{:<9}{:<34}{:>6}{:>5}{:>8}{:>4}  {}".format(
+        "{:<10}{:<12}{:<38}{:>6}{:>5}{:>8}{:>4}  {}".format(
             "diff", "cat", "slug", "stubs", "cls", "refLOC", "lv", "foreign class"
         )
     )
     for row in rows:
         print(
-            "{:<7}{:<9}{:<34}{:>6}{:>5}{:>8}{:>4}  {}".format(
+            "{:<10}{:<12}{:<38}{:>6}{:>5}{:>8}{:>4}  {}".format(
                 row["difficulty"],
                 row["category"],
                 row["slug"],
@@ -190,8 +249,8 @@ def main():
     for row in rows:
         counts[row["difficulty"]] = counts.get(row["difficulty"], 0) + 1
     print(
-        "\n{} problems: {} easy, {} medium, {} hard".format(
-            len(rows), counts.get("Easy", 0), counts.get("Medium", 0), counts.get("Hard", 0)
+        "\n{} problems: {}".format(
+            len(rows), ", ".join("%d %s" % (counts.get(level, 0), level.lower()) for level in ORDER)
         )
     )
 
@@ -201,6 +260,13 @@ def main():
             print("- " + line)
         raise SystemExit("the problem list does not ramp")
     print("Every group runs easiest first.")
+
+    low = check_leetcode(rows)
+    if low:
+        for line in low:
+            print("- " + line)
+        raise SystemExit("a problem is rated below LeetCode's own tag")
+    print("No problem is rated below LeetCode's tag for a question it asks.")
 
     collapsed = [
         category

@@ -64,7 +64,7 @@ Level 1 is the version to have cold.</p>
 export const microsoftStockTrading: Problem = {
   slug: 'microsoft-stock-trading',
   title: 'Best Time to Trade a Stock, Three Ways',
-  difficulty: 'Medium',
+  difficulty: 'Hard',
   budgetMinutes: 35,
   companies: ['microsoft', 'tesla', 'adobe', 'servicenow', 'meta', 'morganstanley'],
   category: 'algorithm',

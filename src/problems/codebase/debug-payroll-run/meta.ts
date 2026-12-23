@@ -4,7 +4,7 @@ import { hidden, solution, workspace } from './files.gen'
 export const debugPayrollRun = defineCodebase({
   slug: 'debug-payroll-run',
   title: 'Debug: Payroll Run',
-  difficulty: 'Hard',
+  difficulty: 'Advanced',
   budgetMinutes: 75,
   companies: ['stripe'],
   category: 'debug',

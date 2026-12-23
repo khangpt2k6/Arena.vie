@@ -55,7 +55,7 @@ where clearing levels 1 and 2 plus part of level 3 is a typical pass.</p>
 export const buildScheduler: Problem = {
   slug: 'build-scheduler',
   title: 'Build Scheduler',
-  difficulty: 'Hard',
+  difficulty: 'Advanced',
   budgetMinutes: 60,
   category: 'icf',
   group: 'simulation',

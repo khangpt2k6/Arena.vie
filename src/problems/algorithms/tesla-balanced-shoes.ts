@@ -39,8 +39,8 @@ equal and some shoes may be left over.</p>
 export const teslaBalancedShoes: Problem = {
   slug: 'tesla-balanced-shoes',
   title: 'Balanced Shoe Line',
-  difficulty: 'Easy',
-  budgetMinutes: 20,
+  difficulty: 'Medium',
+  budgetMinutes: 30,
   companies: ['tesla'],
   category: 'algorithm',
   group: 'algorithms',
@@ -82,7 +82,7 @@ limit. Can you solve it in one pass?</p>
     },
     {
       level: 2,
-      minutes: 10,
+      minutes: 20,
       title: 'Leftovers allowed',
       goal: 'Remember the balances seen since the last cut',
       description: 'The counts may differ now and shoes may stay in the bin.',

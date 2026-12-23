@@ -37,7 +37,7 @@ reject. PracHub lists the same two parts as a Rippling technical screen in
 export const ripplingOrgChartHeight: Problem = {
   slug: 'rippling-org-chart-height',
   title: 'Org Chart Height and CEO Promotions',
-  difficulty: 'Medium',
+  difficulty: 'Hard',
   budgetMinutes: 40,
   companies: ['rippling'],
   category: 'algorithm',

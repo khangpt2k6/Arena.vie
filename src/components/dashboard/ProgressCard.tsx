@@ -4,9 +4,9 @@ import { allDifficulties } from '../../problems'
 import type { Difficulty } from '../../problems/types'
 import { Owl, progressOwl } from '../Owl'
 
-const LABEL: Record<Difficulty, string> = { Easy: 'Easy', Medium: 'Med.', Hard: 'Hard' }
-const TEXT: Record<Difficulty, string> = { Easy: 'text-easy', Medium: 'text-medium', Hard: 'text-hard' }
-const FILL: Record<Difficulty, string> = { Easy: 'bg-easy', Medium: 'bg-medium', Hard: 'bg-hard' }
+const LABEL: Record<Difficulty, string> = { Easy: 'Easy', Medium: 'Med.', Hard: 'Hard', Advanced: 'Adv.' }
+const TEXT: Record<Difficulty, string> = { Easy: 'text-easy', Medium: 'text-medium', Hard: 'text-hard', Advanced: 'text-advanced' }
+const FILL: Record<Difficulty, string> = { Easy: 'bg-easy', Medium: 'bg-medium', Hard: 'bg-hard', Advanced: 'bg-advanced' }
 
 const R = 38
 const CIRCUMFERENCE = 2 * Math.PI * R

@@ -44,7 +44,7 @@ own, and the limits are smaller than LeetCode's.</p>
 export const twosigmaWordSearch: Problem = {
   slug: 'twosigma-word-search',
   title: 'Word Search, Then a Whole Word List',
-  difficulty: 'Medium',
+  difficulty: 'Hard',
   budgetMinutes: 40,
   companies: ['twosigma'],
   category: 'algorithm',

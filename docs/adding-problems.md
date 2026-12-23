@@ -125,6 +125,22 @@ ever needs active cooling, which means a partial and a complete solution agree.
 phrase that must not appear in the output at or below a level, and a phrase that must appear at the
 level that introduces it.
 
+### Difficulty
+
+Four levels: Easy, Medium, Hard, Advanced. Grade the hardest core level, not the average and not
+the length. A problem that opens Easy and ends on a Hard follow-up is Hard.
+
+- **Easy**: one familiar idea, with the rules spelled out.
+- **Medium**: one standard technique, or a few simple rules that have to work together.
+- **Hard**: an insight you would not guess, two techniques combined, or several files of someone
+  else's code with state running through them.
+- **Advanced**: an algorithm outside the usual interview kit, a LeetCode contest rating around 2400
+  or more, or a long round that stacks several Hard parts.
+
+If a core level is a LeetCode question, name its number in the level's `description` and never rate
+below LeetCode's own tag. `scripts/check_difficulty.py` holds you to that, and to each topic group
+running easiest first in `src/problems/index.ts`.
+
 ### Minutes, core and stretch
 
 Real rounds reveal parts one at a time and stop at the clock. The last parts usually get talked
@@ -620,7 +636,7 @@ Rules for a snippet:
 - An uncaught error fails `gen-quiz`. Catch it and log `error.name` instead.
 
 Quizzes take a smaller budget band than coding problems (`scripts/check_budget.py`): 5 to 10 minutes
-for Easy, 5 to 15 for Medium, 10 to 20 for Hard. They sit in the JavaScript fundamentals group and
+for Easy, 5 to 15 for Medium, 10 to 20 for Hard, 15 to 20 for Advanced. They sit in the JavaScript fundamentals group and
 follow the same easiest first ordering.
 
 ## System design
@@ -692,7 +708,7 @@ Rules for a round:
 `scripts/check_system_design.ts` (part of `npm run verify`) holds every round to that shape: all six
 stages in order, a non-empty rubric in each, at least three follow-ups, a source note, and no
 typographic dashes. Budgets use their own band in `scripts/check_budget.py`: 40 to 50 minutes for
-Easy, 45 to 60 for Medium, 50 to 60 for Hard, because the real round is one fixed slot.
+Easy, 45 to 60 for Medium, 50 to 60 for Hard, 55 to 60 for Advanced, because the real round is one fixed slot.
 
 ## 7. Register and generate
 

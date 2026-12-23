@@ -29,11 +29,12 @@ import { VipChip } from './vip/Vip'
 const GRID =
   'grid grid-cols-[20px_minmax(0,1fr)_60px_40px_28px] items-center gap-2 sm:grid-cols-[20px_minmax(0,1fr)_76px_44px_48px_28px] sm:gap-4'
 
-const DIFFICULTY_SHORT: Record<Difficulty, string> = { Easy: 'Easy', Medium: 'Med.', Hard: 'Hard' }
+const DIFFICULTY_SHORT: Record<Difficulty, string> = { Easy: 'Easy', Medium: 'Med.', Hard: 'Hard', Advanced: 'Adv.' }
 const DIFFICULTY_TEXT: Record<Difficulty, string> = {
   Easy: 'text-easy',
   Medium: 'text-medium',
   Hard: 'text-hard',
+  Advanced: 'text-advanced',
 }
 
 function minutes(value: number): string {

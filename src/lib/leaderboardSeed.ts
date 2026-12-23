@@ -61,7 +61,7 @@ const SEEDS: Seed[] = [
 ]
 
 const DAY_MS = 86_400_000
-const WEIGHT: Record<Difficulty, number> = { Easy: 0, Medium: 0.7, Hard: 1.5 }
+const WEIGHT: Record<Difficulty, number> = { Easy: 0, Medium: 0.7, Hard: 1.5, Advanced: 2.4 }
 
 /** mulberry32: small, fast, and the same sequence in every browser. */
 function generator(seed: number): () => number {

@@ -25,8 +25,8 @@ Gemini's online assessment.</p>
 export const geminiExpandString: Problem = {
   slug: 'gemini-expand-string',
   title: 'Expand a Compressed String',
-  difficulty: 'Easy',
-  budgetMinutes: 25,
+  difficulty: 'Medium',
+  budgetMinutes: 30,
   companies: ['gemini'],
   category: 'algorithm',
   group: 'algorithms',
@@ -102,7 +102,7 @@ letter followed by the length of the block, written in decimal.</p>
     },
     {
       level: 3,
-      minutes: 15,
+      minutes: 20,
       title: 'Nested repeats',
       goal: 'Turn 2[ab3[c]] into abcccabccc',
       description: 'LeetCode 394, which prep guides list for Gemini.',

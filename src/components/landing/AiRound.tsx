@@ -14,10 +14,10 @@ import { useLandingStats, type SampleFacts } from './stats'
  */
 const AI_ROUNDS: { slug: string; company?: string; fallback: SampleFacts }[] = [
   { slug: 'ai-ride-fares', fallback: { title: 'AI Round: Ride Fares', difficulty: 'Medium', budgetMinutes: 50 } },
-  { slug: 'ai-rippling-expense-policy', company: 'Rippling style', fallback: { title: 'AI Round: Expense Policy', difficulty: 'Medium', budgetMinutes: 50 } },
-  { slug: 'ai-microsoft-blob-service', company: 'Microsoft style', fallback: { title: 'AI Round: Blob Storage Service', difficulty: 'Medium', budgetMinutes: 45 } },
-  { slug: 'ai-servicenow-case-portal', company: 'ServiceNow style', fallback: { title: 'AI Round: Support Case Portal', difficulty: 'Medium', budgetMinutes: 45 } },
-  { slug: 'ai-warehouse-reservations', fallback: { title: 'AI Round: Warehouse Reservations', difficulty: 'Hard', budgetMinutes: 60 } },
+  { slug: 'ai-rippling-expense-policy', company: 'Rippling style', fallback: { title: 'AI Round: Expense Policy', difficulty: 'Hard', budgetMinutes: 50 } },
+  { slug: 'ai-microsoft-blob-service', company: 'Microsoft style', fallback: { title: 'AI Round: Blob Storage Service', difficulty: 'Hard', budgetMinutes: 45 } },
+  { slug: 'ai-servicenow-case-portal', company: 'ServiceNow style', fallback: { title: 'AI Round: Support Case Portal', difficulty: 'Hard', budgetMinutes: 45 } },
+  { slug: 'ai-warehouse-reservations', fallback: { title: 'AI Round: Warehouse Reservations', difficulty: 'Advanced', budgetMinutes: 60 } },
 ]
 
 /** The grader's five dimensions, in its order. */

@@ -39,7 +39,7 @@ answer on LeetCode. The constraints are this version's choice.</p>
 export const amazonTaskCooldown: Problem = {
   slug: 'amazon-task-cooldown',
   title: 'Task Cooldown Scheduler',
-  difficulty: 'Medium',
+  difficulty: 'Hard',
   budgetMinutes: 35,
   companies: ['amazon'],
   category: 'algorithm',

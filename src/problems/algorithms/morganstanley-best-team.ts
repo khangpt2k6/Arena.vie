@@ -31,7 +31,7 @@ the examples here are this version's own.</p>
 export const morganstanleyBestTeam: Problem = {
   slug: 'morganstanley-best-team',
   title: 'Best Team, Then Obstacle Courses',
-  difficulty: 'Medium',
+  difficulty: 'Hard',
   budgetMinutes: 45,
   companies: ['morganstanley'],
   category: 'algorithm',

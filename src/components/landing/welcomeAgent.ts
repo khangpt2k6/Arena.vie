@@ -72,10 +72,10 @@ export function normalize(text: string): string {
 
 const AI_ROUND_LINKS = [
   '- [Ride Fares](/problem/ai-ride-fares): Medium, 50 min. Start here.',
-  '- [Expense Policy](/problem/ai-rippling-expense-policy): Medium, 50 min, Rippling style.',
-  '- [Blob Storage Service](/problem/ai-microsoft-blob-service): Medium, 45 min, Microsoft style.',
-  '- [Support Case Portal](/problem/ai-servicenow-case-portal): Medium, 45 min, ServiceNow style.',
-  '- [Warehouse Reservations](/problem/ai-warehouse-reservations): Hard, 60 min.',
+  '- [Expense Policy](/problem/ai-rippling-expense-policy): Hard, 50 min, Rippling style.',
+  '- [Blob Storage Service](/problem/ai-microsoft-blob-service): Hard, 45 min, Microsoft style.',
+  '- [Support Case Portal](/problem/ai-servicenow-case-portal): Hard, 45 min, ServiceNow style.',
+  '- [Warehouse Reservations](/problem/ai-warehouse-reservations): Advanced, 60 min.',
 ].join('\n')
 
 /** A company with an AI round of its own gets that round named. */

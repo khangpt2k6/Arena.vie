@@ -4,7 +4,7 @@ import { hidden, solution, workspace } from './files.gen'
 export const aiMicrosoftBlobService = defineCodebase({
   slug: 'ai-microsoft-blob-service',
   title: 'AI Round: Blob Storage Service',
-  difficulty: 'Medium',
+  difficulty: 'Hard',
   budgetMinutes: 45,
   companies: ['microsoft'],
   category: 'ai',

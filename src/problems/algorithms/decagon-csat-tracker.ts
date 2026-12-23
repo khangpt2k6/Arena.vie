@@ -65,8 +65,8 @@ size, with time and space complexity follow-ups.</p>
 export const decagonCsatTracker: Problem = {
   slug: 'decagon-csat-tracker',
   title: 'CSAT Sliding Window Tracker',
-  difficulty: 'Easy',
-  budgetMinutes: 25,
+  difficulty: 'Medium',
+  budgetMinutes: 30,
   companies: ['decagon', 'amazon'],
   category: 'algorithm',
   group: 'algorithms',
@@ -148,7 +148,7 @@ limit. Can <code>update</code> run in O(1)?</p>
     },
     {
       level: 3,
-      minutes: 10,
+      minutes: 15,
       title: 'Percentile',
       goal: 'Only five scores exist, so count them',
       description: 'Return the score at a given percentile of the active window.',

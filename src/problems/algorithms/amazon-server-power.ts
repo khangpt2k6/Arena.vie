@@ -41,8 +41,8 @@ other way round, and a fair follow-up when you finish early.</p>
 export const amazonServerPower: Problem = {
   slug: 'amazon-server-power',
   title: 'Non-decreasing Server Power',
-  difficulty: 'Easy',
-  budgetMinutes: 25,
+  difficulty: 'Hard',
+  budgetMinutes: 35,
   companies: ['amazon'],
   category: 'algorithm',
   group: 'algorithms',
@@ -92,7 +92,7 @@ O(n)?</p>
     },
     {
       level: 2,
-      minutes: 15,
+      minutes: 25,
       title: 'Build a target',
       goal: 'Count the rises',
       description: 'LeetCode 1526: from all zeros to a target with +1 segment rounds.',

@@ -38,7 +38,7 @@ Design Search Autocomplete System. No dated MongoDB report names them.</p>
 export const amazonAutocomplete: Problem = {
   slug: 'amazon-autocomplete',
   title: 'Search Box Autocomplete',
-  difficulty: 'Medium',
+  difficulty: 'Hard',
   budgetMinutes: 45,
   companies: ['amazon', 'mongodb'],
   category: 'algorithm',

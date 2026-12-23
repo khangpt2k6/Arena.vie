@@ -103,7 +103,7 @@ at time 10, so <code>upload</code> returns <code>["a", "b", "c"]</code> at time 
 export const rateLimitedUploader: Problem = {
   slug: 'rate-limited-uploader',
   title: 'Rate Limited Uploader',
-  difficulty: 'Medium',
+  difficulty: 'Hard',
   budgetMinutes: 45,
   category: 'integration',
   group: 'integration',

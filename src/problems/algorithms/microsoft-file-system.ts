@@ -44,7 +44,7 @@ lists an Adobe question that walks a path and prints the directory tree.</p>
 export const microsoftFileSystem: Problem = {
   slug: 'microsoft-file-system',
   title: 'In-Memory File System',
-  difficulty: 'Medium',
+  difficulty: 'Hard',
   budgetMinutes: 35,
   companies: ['microsoft', 'adobe'],
   category: 'algorithm',

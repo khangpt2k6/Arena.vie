@@ -19,7 +19,7 @@ import { runnerFor, sameAnswer } from '../src/problems/leetcode'
 import { sameStdout, stdinCase } from '../src/problems/formats'
 import { declaredName, methodsAtLevel, starterUpTo, trimDraftTo } from '../src/problems/starter'
 import type { Problem, TestCase } from '../src/problems/types'
-import { ADVANCED } from '../src/problems/tiers'
+import { RARELY_ASKED } from '../src/problems/tiers'
 import { runJsCases } from './js_cases'
 import { QUIZ_SETTLE_MS, runQuizSnippet } from '../src/lib/quiz'
 
@@ -570,9 +570,9 @@ ${crashed.stderr.trim()}`,
 
 rmSync(workDir, { recursive: true, force: true })
 
-// A slug in the advanced list that no problem carries hides nothing and would
+// A slug in the rarely asked list that no problem carries hides nothing and would
 // quietly start hiding the next problem to take that name.
-for (const slug of ADVANCED) {
+for (const slug of RARELY_ASKED) {
   if (!problems.some((problem) => problem.slug === slug)) {
     failures.push({ problem: slug, test: '-', detail: 'listed in src/problems/tiers.ts but no such problem' })
   }

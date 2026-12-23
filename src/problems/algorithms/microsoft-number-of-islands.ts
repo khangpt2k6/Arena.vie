@@ -85,7 +85,7 @@ treat level 1 as likely practice rather than a known question.</p>
 export const microsoftNumberOfIslands: Problem = {
   slug: 'microsoft-number-of-islands',
   title: 'Number of Islands, Then Islands as Land Arrives',
-  difficulty: 'Medium',
+  difficulty: 'Hard',
   budgetMinutes: 40,
   companies: ['microsoft', 'doordash', 'google', 'linkedin', 'tesla', 'amazon', 'servicenow', 'meta', 'gemini'],
   category: 'algorithm',

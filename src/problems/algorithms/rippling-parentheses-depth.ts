@@ -38,7 +38,7 @@ LeetCode company list in the snehasishroy company-wise snapshot.</p>
 export const ripplingParenthesesDepth: Problem = {
   slug: 'rippling-parentheses-depth',
   title: 'Parentheses Depth, Then Longest Valid Run',
-  difficulty: 'Medium',
+  difficulty: 'Hard',
   budgetMinutes: 35,
   companies: ['rippling', 'morganstanley'],
   category: 'algorithm',

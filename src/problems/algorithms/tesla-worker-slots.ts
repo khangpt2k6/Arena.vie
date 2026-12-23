@@ -51,7 +51,7 @@ C++ and Python.</p>
 export const teslaWorkerSlots: Problem = {
   slug: 'tesla-worker-slots',
   title: 'Limited Worker Slots',
-  difficulty: 'Medium',
+  difficulty: 'Hard',
   budgetMinutes: 40,
   companies: ['tesla'],
   category: 'algorithm',

@@ -69,7 +69,7 @@ May to September 2026.</p>
 export const inMemoryDatabase: Problem = {
   slug: 'in-memory-database',
   title: 'In Memory Database',
-  difficulty: 'Medium',
+  difficulty: 'Hard',
   companies: ['hubspot', 'ziprecruiter', 'persona', 'meta'],
   budgetMinutes: 45,
   category: 'icf',

@@ -30,11 +30,16 @@ export const _progressCategoriesExhaustive: Exclude<Category, (typeof CATEGORIES
  * The hero tile is a night sky in both themes, like the banners on the list
  * page, so its colours are fixed: the lifted difficulty hues and the aurora.
  */
-const NIGHT_HUE: Record<Difficulty, string> = { Easy: '#2dd4bf', Medium: '#fbbf24', Hard: '#f87171' }
+const NIGHT_HUE: Record<Difficulty, string> = {
+  Easy: '#2dd4bf',
+  Medium: '#fbbf24',
+  Hard: '#f87171',
+  Advanced: '#f472d0',
+}
 
 // Problem rows: status, title, difficulty, levels, time, score. Levels and time drop on a phone.
 const ROW =
-  'grid h-11 grid-cols-[20px_minmax(0,1fr)_60px_44px] items-center gap-3 px-3 sm:grid-cols-[20px_minmax(0,1fr)_64px_104px_96px_48px]'
+  'grid h-11 grid-cols-[20px_minmax(0,1fr)_68px_44px] items-center gap-3 px-3 sm:grid-cols-[20px_minmax(0,1fr)_72px_104px_96px_48px]'
 
 function formatDate(value: number): string {
   return new Date(value).toLocaleString(undefined, {

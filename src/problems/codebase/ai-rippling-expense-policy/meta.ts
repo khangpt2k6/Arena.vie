@@ -4,7 +4,7 @@ import { hidden, solution, workspace } from './files.gen'
 export const aiRipplingExpensePolicy = defineCodebase({
   slug: 'ai-rippling-expense-policy',
   title: 'AI Round: Expense Policy',
-  difficulty: 'Medium',
+  difficulty: 'Hard',
   budgetMinutes: 50,
   companies: ['rippling'],
   category: 'ai',

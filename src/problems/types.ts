@@ -1,26 +1,30 @@
 import type { LanguageId } from '../lib/runtime/types'
 
 /**
- * How much the problem asks of the solver, which is not the same as how long
- * the reference solution is.
+ * How hard the hardest core part is, which is not the same as how long the
+ * problem is. A problem that opens Easy and ends on a Hard follow-up is Hard:
+ * splitting it into levels makes the start gentler, not the finish.
+ * Stretch levels do not count, since a round only talks those through.
  *
- * Weighted roughly in this order:
- *  - how much of the design is undetermined, which is not the same as the
- *    stub count: sixteen methods a statement spells out line by line ask less
- *    than eight where the class layout is yours to invent
- *  - whether the judge hands in a class that inherits from nothing they wrote,
- *    which rules out isinstance and forces them to program to the interface
- *  - how many classes they have to invent rather than being given
- *  - whether the problem is split into levels, which guides them and makes
- *    each step smaller, so a tiered problem rates easier than its length
- *  - how much of the work is an algorithm rather than object modelling
+ *  - Easy: one familiar idea, with the rules spelled out.
+ *  - Medium: one standard technique, or a few simple rules that have to work
+ *    together.
+ *  - Hard: an insight you would not guess, two techniques that have to be
+ *    combined, or several files of someone else's code with state running
+ *    through them.
+ *  - Advanced: an algorithm outside the usual interview kit (strongly
+ *    connected components, bridges, replacement selection), a LeetCode contest
+ *    rating around 2400 or more, or a long round that stacks several Hard parts.
+ *
+ * A core level that is a LeetCode question is never rated below LeetCode's own
+ * tag, and a LeetCode Medium with a contest rating past 2000 counts as Hard.
+ * scripts/check_difficulty.py enforces the first half.
  *
  * It is deliberately not a function of `category`. Rating every pattern drill
- * Easy is what this comment exists to prevent: those problems hand over an
- * interface and walk away, which is harder than a long problem that leads you
- * through it one level at a time.
+ * Easy is what that rules out: those problems hand over an interface and walk
+ * away, which is harder than its length suggests.
  */
-export type Difficulty = 'Easy' | 'Medium' | 'Hard'
+export type Difficulty = 'Easy' | 'Medium' | 'Hard' | 'Advanced'
 
 /**
  * `algorithm` is a LeetCode style function (or a small stateful class the
@@ -700,4 +704,5 @@ export const DIFFICULTY_ORDER: Record<Difficulty, number> = {
   Easy: 0,
   Medium: 1,
   Hard: 2,
+  Advanced: 3,
 }

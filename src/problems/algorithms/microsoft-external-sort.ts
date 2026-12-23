@@ -44,7 +44,7 @@ level or date for the report.</p>
 export const microsoftExternalSort: Problem = {
   slug: 'microsoft-external-sort',
   title: 'External Sort: Merge Runs That Do Not Fit in Memory',
-  difficulty: 'Medium',
+  difficulty: 'Advanced',
   budgetMinutes: 45,
   companies: ['microsoft', 'servicenow'],
   category: 'algorithm',

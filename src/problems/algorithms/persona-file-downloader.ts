@@ -51,7 +51,7 @@ interval coverage kept up to date one piece at a time.</p>
 export const personaFileDownloader: Problem = {
   slug: 'persona-file-downloader',
   title: 'File Downloader',
-  difficulty: 'Medium',
+  difficulty: 'Hard',
   budgetMinutes: 45,
   companies: ['persona'],
   category: 'algorithm',

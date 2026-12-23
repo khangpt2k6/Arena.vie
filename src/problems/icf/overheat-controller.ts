@@ -51,7 +51,7 @@ where clearing levels 1 and 2 plus part of level 3 is a typical pass.</p>
 export const overheatController: Problem = {
   slug: 'overheat-prevention-controller',
   title: 'Overheat Prevention Controller',
-  difficulty: 'Hard',
+  difficulty: 'Advanced',
   budgetMinutes: 55,
   category: 'icf',
   group: 'simulation',

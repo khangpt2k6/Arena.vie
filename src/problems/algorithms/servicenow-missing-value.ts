@@ -46,7 +46,7 @@ own.</p>
 export const servicenowMissingValue: Problem = {
   slug: 'servicenow-missing-value',
   title: 'The Single Value, Then the First Missing Positive',
-  difficulty: 'Medium',
+  difficulty: 'Hard',
   budgetMinutes: 40,
   companies: ['servicenow'],
   category: 'algorithm',

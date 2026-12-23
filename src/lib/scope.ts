@@ -1,11 +1,12 @@
 import { useMemo, useSyncExternalStore } from 'react'
 import { groupedProblems, problems } from '../problems'
-import { isAdvanced } from '../problems/tiers'
+import { isRarelyAsked } from '../problems/tiers'
 import type { Problem, TopicGroup } from '../problems/types'
 
 /**
- * Whether the list shows the advanced problems too. Off by default, so the
- * list is the intern set. Per browser, under its own key, like favorites.
+ * Whether the list shows the rarely asked problems too. Off by default, so the
+ * list is the intern set. Per browser, under its own key, like favorites. The
+ * key keeps its first name so nobody's choice resets.
  */
 const KEY = 'oop-arena.showAdvanced'
 
@@ -38,7 +39,7 @@ function get(): boolean {
   return cache
 }
 
-export function setShowAdvanced(show: boolean): void {
+export function setShowRare(show: boolean): void {
   cache = show
   try {
     localStorage.setItem(KEY, show ? '1' : '0')
@@ -48,27 +49,27 @@ export function setShowAdvanced(show: boolean): void {
   for (const listener of listeners) listener()
 }
 
-export function useShowAdvanced(): boolean {
+export function useShowRare(): boolean {
   return useSyncExternalStore(subscribe, get, get)
 }
 
 /** The problems the list, the roadmap and the counters should show right now. */
 export function useVisibleProblems(): Problem[] {
-  const show = useShowAdvanced()
-  return useMemo(() => (show ? problems : problems.filter((problem) => !isAdvanced(problem))), [show])
+  const show = useShowRare()
+  return useMemo(() => (show ? problems : problems.filter((problem) => !isRarelyAsked(problem))), [show])
 }
 
 /** The roadmap groups with only the visible problems in them. Empty groups are kept. */
 export function useVisibleGroups(): { group: TopicGroup; problems: Problem[] }[] {
-  const show = useShowAdvanced()
+  const show = useShowRare()
   return useMemo(
     () =>
       groupedProblems.map(({ group, problems: members }) => ({
         group,
-        problems: show ? members : members.filter((problem) => !isAdvanced(problem)),
+        problems: show ? members : members.filter((problem) => !isRarelyAsked(problem)),
       })),
     [show],
   )
 }
 
-export const advancedCount = problems.filter(isAdvanced).length
+export const rareCount = problems.filter(isRarelyAsked).length

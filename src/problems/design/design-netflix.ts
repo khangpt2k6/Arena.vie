@@ -4,7 +4,7 @@ import { defineSystemDesign } from './define'
 export const designNetflix: Problem = defineSystemDesign({
   slug: 'design-netflix',
   title: 'Design Netflix',
-  difficulty: 'Hard',
+  difficulty: 'Advanced',
   budgetMinutes: 60,
   companies: ['hubspot'],
   category: 'design',

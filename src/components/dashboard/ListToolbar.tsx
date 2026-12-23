@@ -5,7 +5,7 @@ import { TOPIC_GROUP_LABEL } from '../../problems/types'
 import type { Difficulty, TopicGroupId } from '../../problems/types'
 import type { ProblemStatus } from '../../lib/storage'
 import { Picker } from '../ui/Picker'
-import { advancedCount, setShowAdvanced, useShowAdvanced } from '../../lib/scope'
+import { rareCount, setShowRare, useShowRare } from '../../lib/scope'
 
 export type StatusFilter = 'all' | ProblemStatus
 export type SortKey = 'default' | 'intern' | 'difficulty' | 'time' | 'title'
@@ -33,11 +33,12 @@ const STATUS_LABEL: Record<ProblemStatus, string> = {
   solved: 'Solved',
 }
 
-const DIFFICULTY_SHORT: Record<Difficulty, string> = { Easy: 'Easy', Medium: 'Med.', Hard: 'Hard' }
+const DIFFICULTY_SHORT: Record<Difficulty, string> = { Easy: 'Easy', Medium: 'Med.', Hard: 'Hard', Advanced: 'Adv.' }
 const DIFFICULTY_TEXT: Record<Difficulty, string> = {
   Easy: 'text-easy',
   Medium: 'text-medium',
   Hard: 'text-hard',
+  Advanced: 'text-advanced',
 }
 
 const ROUND = 'btn-icon press relative w-9 shrink-0'
@@ -295,19 +296,19 @@ function SolvedRing({ solved, total }: { solved: number; total: number }) {
   )
 }
 
-function AdvancedToggle() {
-  const show = useShowAdvanced()
+function RareToggle() {
+  const show = useShowRare()
   return (
     <button
       type="button"
-      onClick={() => setShowAdvanced(!show)}
+      onClick={() => setShowRare(!show)}
       aria-pressed={show}
-      title={show ? 'Hide advanced problems' : 'Show advanced problems'}
+      title={show ? 'Hide problems intern loops rarely ask' : 'Show problems intern loops rarely ask'}
       className={`${CHIP} flex items-center gap-1.5 ${show ? CHIP_ON : CHIP_OFF}`}
     >
-      Advanced
+      Rarely asked
       <span className={`rounded-full px-1.5 text-[11px] font-bold leading-[18px] tabular-nums ${show ? 'bg-brand text-on-brand' : 'bg-surface text-muted'}`}>
-        {advancedCount}
+        {rareCount}
       </span>
     </button>
   )
@@ -384,7 +385,7 @@ export function ListToolbar({
 
       {/* Off by default: the list is the intern set. On adds the problems
           intern loops rarely ask. See src/problems/tiers.ts. */}
-      <AdvancedToggle />
+      <RareToggle />
 
       <div className="ml-auto flex items-center gap-2">
         <span className="flex items-center gap-2 text-[13px] font-semibold tabular-nums text-ink-soft">

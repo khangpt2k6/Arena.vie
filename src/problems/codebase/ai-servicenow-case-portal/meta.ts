@@ -4,7 +4,7 @@ import { hidden, solution, workspace } from './files.gen'
 export const aiServicenowCasePortal = defineCodebase({
   slug: 'ai-servicenow-case-portal',
   title: 'AI Round: Support Case Portal',
-  difficulty: 'Medium',
+  difficulty: 'Hard',
   budgetMinutes: 45,
   companies: ['servicenow'],
   category: 'ai',
