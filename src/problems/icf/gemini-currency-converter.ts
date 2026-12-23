@@ -5,62 +5,19 @@ import runnerPython from './gemini-currency-converter.runner.py?raw'
 import starterPython from './gemini-currency-converter.starter.py?raw'
 
 const description = `
-<h3>Objective</h3>
-<p>Implement one class, <code>CurrencyConverter</code>, that stores exchange
-rates and converts amounts into other currencies. Each level adds methods and
-rules to the same class.</p>
-
-<p>Implement the following class:</p>
-
+<h3>Your task</h3>
+<p>Build <code>CurrencyConverter</code>. Store exchange rates, use them to convert money, then find the best conversion route in the stretch level.</p>
+<h3>Currencies and numbers</h3>
+<ul>
+<li>Supported codes and decimal places: USD 2, EUR 2, GBP 2, JPY 0, BTC 8, ETH 8, SOL 6, USDC 6. Codes are case sensitive; the starter provides <code>PRECISION</code>.</li>
+<li>Amounts arrive as non-negative decimal strings and rates as positive decimal strings. A rate never goes from a currency to itself. Tests never provide both A-to-B and B-to-A rates.</li>
+<li>Use exact decimal arithmetic. Round only the final amount to the target currency's precision, using half up. Remove trailing zeros and any leftover decimal point. Never use exponent notation: return <code>"10000"</code>, <code>"0.1"</code>, or <code>"0"</code>.</li>
+<li>Every method returns a string. An unsupported code returns <code>"ERROR unknown currency XYZ"</code> and changes nothing. For two codes, check the source first. No method raises exceptions.</li>
+</ul>
 <pre><code>class CurrencyConverter:
     def __init__(self)</code></pre>
-
-<p>Each level lists the methods it adds. The starter defines
-<code>PRECISION</code>, the decimal places of every valid currency.</p>
-
+<p>Each level builds on the earlier levels. Implement the public methods shown in the starter; helper classes and internal structure are your choice.</p>
 <p class="note">Levels 1 and 2 are the core. Level 3 is a stretch level.</p>
-
-<h3>Currencies</h3>
-<table>
-  <tr><th>code</th><th>USD</th><th>EUR</th><th>GBP</th><th>JPY</th><th>BTC</th><th>ETH</th><th>SOL</th><th>USDC</th></tr>
-  <tr><td>decimal places</td><td>2</td><td>2</td><td>2</td><td>0</td><td>8</td><td>8</td><td>6</td><td>6</td></tr>
-</table>
-<ul>
-  <li>Only these eight codes are valid. Codes are case sensitive, so <code>usd</code> is not valid.</li>
-  <li>A method that is given any other code returns <code>"ERROR unknown currency XYZ"</code>, naming the first unknown code in its arguments, and changes nothing.</li>
-</ul>
-
-<h3>The output rule</h3>
-<p>Every amount a method returns is a string built with the
-<strong>output rule</strong>:</p>
-<ol>
-  <li>Compute the exact result. No floats, and no rounding along the way.</li>
-  <li>Round once, at the end, to the decimal places of the target currency, rounding half up (<code>ROUND_HALF_UP</code> in Python's <code>decimal</code> module).</li>
-  <li>Remove trailing zeros, and the dot if nothing is left after it. Never use an exponent.</li>
-</ol>
-
-<table>
-  <tr><th>exact result</th><th>target</th><th>returns</th></tr>
-  <tr><td><code>10000.00</code></td><td>USD</td><td><code>"10000"</code>, not <code>"10000.0"</code> and not <code>"1E+4"</code></td></tr>
-  <tr><td><code>12.4521</code></td><td>USD</td><td><code>"12.45"</code></td></tr>
-  <tr><td><code>52.676560</code></td><td>SOL</td><td><code>"52.67656"</code></td></tr>
-  <tr><td><code>0.10</code></td><td>USD</td><td><code>"0.1"</code></td></tr>
-  <tr><td><code>1.265</code></td><td>USD</td><td><code>"1.27"</code>. Half even would give <code>"1.26"</code>.</td></tr>
-  <tr><td><code>0.004</code></td><td>USD</td><td><code>"0"</code></td></tr>
-</table>
-
-<h3>Return values</h3>
-<p>Every method returns a string. No method raises an exception. A method
-that cannot do what was asked returns the error string named in its own
-section.</p>
-
-<h3>Constraints</h3>
-<ul>
-  <li>Amounts and rates arrive as strings, never as numbers.</li>
-  <li>Amounts are non-negative plain decimals such as <code>"100"</code>, <code>"0.5"</code>, <code>"12.4521"</code> or <code>"0"</code>. They can have more decimal places than the currency shows.</li>
-  <li>Rates are positive plain decimals.</li>
-  <li>A rate never goes from a currency to itself, and no test gives a rate for both <code>A B</code> and <code>B A</code>.</li>
-</ul>
 `
 
 const source = `
@@ -107,48 +64,22 @@ export const geminiCurrencyConverter: Problem = {
       goal: 'Store rates and price an amount in USD',
       description: 'Store rates and convert an amount to USD with exact formatting.',
       statement: `
-<h3>Objective</h3>
-<p>Store exchange rates and express an amount in USD using a direct rate.</p>
-
-<p>This level adds:</p>
-
+<h3>Your task</h3>
+<p>Store direct exchange rates to USD and convert amounts with those rates.</p>
 <pre><code>class CurrencyConverter:
     def rate(self, frm: str, to: str, rate: str) -&gt; str
     def to_usd(self, amount: str, frm: str) -&gt; str</code></pre>
-
-<h3>CurrencyConverter.rate(frm, to, rate)</h3>
-<p>Record that 1 <code>frm</code> is worth <code>rate</code> <code>to</code>,
-and return <code>"OK"</code>.</p>
-<p>Requirements:</p>
+<h3>Methods</h3>
 <ul>
-  <li>A later rate for the same <code>frm</code> and <code>to</code> replaces the earlier one.</li>
-  <li>Return <code>"ERROR unknown currency XYZ"</code> if either code is not valid. Check <code>frm</code> first. Store nothing.</li>
+<li><code>rate(frm, to, rate)</code>: record that 1 unit of frm is worth rate units of to. Return <code>"OK"</code>. A new rate for the same pair replaces the old one. Valid rates in this level always have USD as the target.</li>
+<li><code>to_usd(amount, frm)</code>: multiply by the direct frm-to-USD rate and format the result with USD precision. An amount already in USD needs no rate.</li>
+<li>Return <code>"ERROR no rate FRM USD"</code> if the direct rate is missing. The unsupported-currency check takes priority.</li>
+<li>For example, <code>"0.125"</code> USD returns <code>"0.13"</code>. Python's default half-even rounding would give a different answer; use half up.</li>
 </ul>
-
-<h3>CurrencyConverter.to_usd(amount, frm)</h3>
-<p>Return <code>amount</code> of <code>frm</code> in USD, using the output
-rule with USD's 2 decimal places.</p>
-<p>Requirements:</p>
-<ul>
-  <li>Multiply <code>amount</code> by the stored <code>frm</code> to <code>USD</code> rate.</li>
-  <li>If <code>frm</code> is <code>"USD"</code>, return <code>amount</code> under the output rule. No rate is needed.</li>
-  <li>Return <code>"ERROR no rate FRM USD"</code> if there is no <code>frm</code> to <code>USD</code> rate, for example <code>"ERROR no rate SOL USD"</code>.</li>
-  <li>Return <code>"ERROR unknown currency XYZ"</code> if <code>frm</code> is not valid.</li>
-</ul>
-
 <h3>Constraints</h3>
 <ul>
   <li>Every valid rate in the level 1 tests has the form <code>rate("X", "USD", r)</code>.</li>
 </ul>
-
-<h3>Important</h3>
-<p>The tests check every return value, character for character.</p>
-<ul>
-  <li>Floats are not exact: <code>round(2.675, 2)</code> is <code>2.67</code> because the float is really <code>2.67499999...</code>.</li>
-  <li>Python's <code>round</code> and the <code>decimal</code> default both round half to even. The rule here is half up, so <code>"0.125"</code> USD returns <code>"0.13"</code>.</li>
-  <li>The output never uses an exponent: <code>"100"</code>, not <code>"1E+2"</code>.</li>
-</ul>
-
 <h3>Example</h3>
 <pre><code>c = CurrencyConverter()
 
@@ -171,50 +102,22 @@ c.to_usd("5", "DOGE")                # "ERROR unknown currency DOGE"</code></pre
       goal: 'Go between any two currencies through the rates you have',
       description: 'The rates become a graph, and a rounding rule decides the last digit.',
       statement: `
-<h3>Objective</h3>
-<p>Use every rate in both directions, and chain rates to reach currencies
-with no direct rate. All level 1 rules still apply.</p>
-
-<p>This level adds:</p>
-
+<h3>Your task</h3>
+<p>Allow rates to work in reverse and connect through other currencies. Keep the earlier methods.</p>
 <pre><code>class CurrencyConverter:
     def convert(self, amount: str, frm: str, to: str) -&gt; str</code></pre>
-
-<h3>Inverse rates</h3>
+<h3>Conversion routes</h3>
 <ul>
-  <li>A rate <code>A B r</code> also gives the rate <code>B A</code>, which is <code>1 / r</code>.</li>
-  <li>Compute that inverse with 20 significant digits, rounding half even: <code>Context(prec=20, rounding=ROUND_HALF_EVEN).divide(Decimal(1), r)</code>.</li>
-  <li>Going through an inverse multiplies by that 20 digit inverse. It is <code>amount * (1 / r)</code>, not <code>amount / r</code>. The two differ in the last digit for very large amounts, and the tests follow this rule.</li>
+<li>A stored A-to-B rate r also gives a B-to-A rate. Compute that inverse with <code>Context(prec=20, rounding=ROUND_HALF_EVEN).divide(Decimal(1), r)</code>. Multiply by this stored inverse; do not divide the amount by r directly.</li>
+<li>Multiply the rates along a route without rounding the products. Round once to the target precision at the end. Use enough decimal precision for exact products of the 20-digit inverses.</li>
+<li>The connections contain no cycles in this level, so there is at most one route between two currencies.</li>
 </ul>
-
-<h3>Chains</h3>
+<h3>Methods</h3>
 <ul>
-  <li>Rates chain. With <code>SOL BTC</code> and <code>BTC USD</code>, an amount can go <code>SOL &gt; BTC &gt; USD</code> by multiplying along the path.</li>
-  <li>Every multiplication is exact. Round only once, at the end, with the output rule.</li>
-  <li>In the level 2 tests the rates never form a cycle, so there is at most one path between two currencies and the answer is unique.</li>
+<li><code>convert(amount, frm, to)</code>: return the converted amount using direct, inverse, or chained rates. When the codes are equal, simply format the amount for that currency.</li>
+<li>Return <code>"ERROR no rate FRM TO"</code> when there is no route. Unsupported codes still return the earlier error first.</li>
+<li><code>to_usd(amount, frm)</code> now behaves exactly like <code>convert(amount, frm, "USD")</code>.</li>
 </ul>
-
-<h3>CurrencyConverter.convert(amount, frm, to)</h3>
-<p>Return <code>amount</code> of <code>frm</code> in <code>to</code>, using
-the output rule with the decimal places of <code>to</code>.</p>
-<p>Requirements:</p>
-<ul>
-  <li>Use direct rates, inverse rates and chains of both.</li>
-  <li>If <code>frm</code> and <code>to</code> are the same, return <code>amount</code> under the output rule for that currency.</li>
-  <li>Return <code>"ERROR no rate FRM TO"</code> if there is no path, for example <code>"ERROR no rate USD JPY"</code>.</li>
-  <li>Return <code>"ERROR unknown currency XYZ"</code> if either code is not valid. Check <code>frm</code> first.</li>
-</ul>
-
-<h3>CurrencyConverter.to_usd(amount, frm), updated</h3>
-<p><code>to_usd</code> now uses inverse rates and chains too. It returns the
-same as <code>convert(amount, frm, "USD")</code>.</p>
-
-<h3>Important</h3>
-<p>The tests check every return value.</p>
-<p>Every multiplication along a chain must be exact. Python's default decimal
-context keeps only 28 significant digits and rounds every multiplication to
-that, which is not enough for a chain of 20 digit inverses.</p>
-<p>Format with the target currency's decimal places, not the source's.</p>
 
 <h3>Example</h3>
 <pre><code>c = CurrencyConverter()
@@ -242,43 +145,22 @@ SOL shows 6 places, so <code>6.6666666...</code> becomes
       goal: 'Find the path that pays the most',
       description: 'Cycles appear, and the direct rate is not always the one to take.',
       statement: `
-<h3>Objective</h3>
-<p>The rates can now form cycles, so two currencies can be joined by several
-paths that give different results. Find the path that pays the most. All
-level 2 rules still apply.</p>
-
-<p>This level adds:</p>
-
+<h3>Your task</h3>
+<p>Stretch: connections may contain cycles and offer several routes. Add a method that picks the route with the highest exchange-rate product.</p>
 <pre><code>class CurrencyConverter:
     def best(self, amount: str, frm: str, to: str) -&gt; str</code></pre>
-
-<h3>CurrencyConverter.best(amount, frm, to)</h3>
-<p>Return the largest amount of <code>to</code> that <code>amount</code> of
-<code>frm</code> can become, and the path that gives it, as
-<code>"RESULT via A&gt;B&gt;C"</code>.</p>
-<p>Requirements:</p>
+<h3>best(amount, frm, to)</h3>
 <ul>
-  <li>Consider every simple path from <code>frm</code> to <code>to</code>. A simple path never visits a currency twice.</li>
-  <li>Every rate works in both directions, with the inverse computed as in level 2.</li>
-  <li>Compare the exact products before rounding. The tests have no ties.</li>
-  <li><code>RESULT</code> follows the output rule with the decimal places of <code>to</code>. The path lists every currency on it, joined by <code>&gt;</code> with no spaces.</li>
-  <li>If <code>frm</code> and <code>to</code> are the same, the path is just that currency: <code>best("5", "EUR", "EUR")</code> returns <code>"5 via EUR"</code>.</li>
-  <li>Return <code>"ERROR no rate FRM TO"</code> if there is no path.</li>
-  <li>Return <code>"ERROR unknown currency XYZ"</code> if either code is not valid. Check <code>frm</code> first.</li>
+<li>Consider simple routes only: no currency may appear twice. Use the direct and inverse rates from level 2. Compare exact rate products before rounding; tests have no product ties.</li>
+<li>Return <code>"RESULT via A&gt;B&gt;C"</code>, with the amount formatted for the target currency and every currency in the route listed without spaces around <code>&gt;</code>.</li>
+<li>For equal source and target, use just that currency, such as <code>"5 via EUR"</code>. Use the earlier missing-route and unsupported-code errors.</li>
+<li>Choose by rate product even when the input amount is 0. This level calls only rate and best, with at most 8 currencies, possibly connected in every pair.</li>
 </ul>
-
 <h3>Constraints</h3>
 <ul>
   <li>The level 3 tests only call <code>rate</code> and <code>best</code>.</li>
   <li>A level 3 test uses at most 8 currencies, and in the largest test every pair of them has a rate.</li>
 </ul>
-
-<h3>Important</h3>
-<p>The tests check every return value, including the path.</p>
-<p>The best path is the one that pays the most, not the one with the fewest
-hops. With an amount of <code>0</code>, every path gives <code>0</code>, but
-the products of the rates still pick one path.</p>
-
 <h3>Example</h3>
 <pre><code>c = CurrencyConverter()
 

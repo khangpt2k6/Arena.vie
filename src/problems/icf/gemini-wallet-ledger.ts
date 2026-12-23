@@ -5,36 +5,19 @@ import runnerPython from './gemini-wallet-ledger.runner.py?raw'
 import starterPython from './gemini-wallet-ledger.starter.py?raw'
 
 const description = `
-<h3>Objective</h3>
-<p>Implement a small coin ledger in one class, <code>Ledger</code>. Each level
-adds methods or rules to the same class.</p>
-
-<p>Implement the following class:</p>
-
+<h3>Your task</h3>
+<p>Build <code>Ledger</code> to track coin balances and transaction history. Later levels make retries safe and add temporary holds for withdrawals.</p>
+<h3>Addresses, ids, and amounts</h3>
+<ul>
+<li>Addresses and transaction ids (txids) are non-empty strings without spaces and are case sensitive. An unused address has balance <code>"0"</code> and history <code>[]</code>.</li>
+<li>Amounts are valid positive decimal strings with at most 8 decimal places. Use exact arithmetic, such as <code>Decimal</code>, so 0.1 + 0.2 is exactly 0.3.</li>
+<li>Return amounts as plain decimal strings, removing trailing zeros and the unused decimal point. For example: <code>"30.1"</code>, <code>"100"</code>, and <code>"0"</code>. Never use exponent notation.</li>
+<li>No method raises exceptions. Rejected requests return the specified error string.</li>
+</ul>
 <pre><code>class Ledger:
     def __init__(self)</code></pre>
-
-<p>Each level lists the methods it adds.</p>
-
+<p>Each level builds on the earlier levels. Implement the public methods shown in the starter; helper classes and internal structure are your choice.</p>
 <p class="note">Levels 1 and 2 are the core. Level 3 is a stretch level.</p>
-
-<h3>Addresses and txids</h3>
-<ul>
-  <li>Addresses and transaction ids (txids) are non-empty strings without spaces. Case matters: <code>Alice</code> and <code>alice</code> are different addresses.</li>
-  <li>An address that was never used has a balance of <code>"0"</code> and an empty history.</li>
-</ul>
-
-<h3>Amounts</h3>
-<ul>
-  <li>Every amount is passed as a string: a positive decimal with at most 8 decimal places, such as <code>"50"</code>, <code>"0.00000001"</code>, <code>"30.10"</code> or <code>"1.50000000"</code>. Input is always well formed.</li>
-  <li>Use exact decimal arithmetic, <code>decimal.Decimal</code> in Python. <code>0.1 + 0.2</code> must come out as <code>0.3</code>.</li>
-  <li>Every amount a method returns is a string in plain decimal form: trailing zeros removed, no exponent. <code>30.10</code> is <code>"30.1"</code>, <code>100</code> is <code>"100"</code> and never <code>"1E+2"</code>, and zero is <code>"0"</code>.</li>
-</ul>
-
-<h3>Return values</h3>
-<p>No method raises an exception. A request that cannot be done returns an
-error string that starts with <code>ERROR</code>. The exact strings are listed
-with each method.</p>
 `
 
 const source = `
@@ -73,54 +56,29 @@ export const geminiWalletLedger: Problem = {
       goal: 'Move coins between addresses',
       description: 'Exact decimals and a history per address.',
       statement: `
-<h3>Objective</h3>
-<p>Create coins, move them between addresses, and report balances and
-history.</p>
-
-<p>This level adds:</p>
-
+<h3>Your task</h3>
+<p>Create coins, transfer them, and report each address's balance and history. Transaction ids are unique at this level.</p>
 <pre><code>class Ledger:
     def mint(self, txid: str, to: str, amount: str) -&gt; str
     def transfer(self, txid: str, frm: str, to: str, amount: str) -&gt; str
     def balance(self, addr: str) -&gt; str
     def history(self, addr: str) -&gt; list[str]</code></pre>
-
-<h3>Ledger.mint(txid, to, amount)</h3>
-<p>Create <code>amount</code> new coins at the address <code>to</code> and
-return <code>"OK"</code>. A mint always succeeds.</p>
-
-<h3>Ledger.transfer(txid, frm, to, amount)</h3>
-<p>Move <code>amount</code> from <code>frm</code> to <code>to</code> and
-return <code>"OK"</code>.</p>
-<p>Requirements:</p>
+<h3>Methods</h3>
 <ul>
-  <li>Return <code>"ERROR same address"</code> if <code>frm</code> and <code>to</code> are the same address.</li>
-  <li>Otherwise return <code>"ERROR insufficient funds"</code> if the balance of <code>frm</code> is less than <code>amount</code>.</li>
-  <li>The same address check comes first.</li>
-  <li>A transfer that returns an error changes nothing: no balance moves and no history line is written.</li>
-  <li>Sending the whole balance is valid and leaves <code>"0"</code>.</li>
+<li><code>mint(txid, to, amount)</code>: add new coins to the address and return <code>"OK"</code>. A mint always succeeds.</li>
+<li><code>transfer(txid, frm, to, amount)</code>: move coins and return <code>"OK"</code>. Equal addresses return <code>"ERROR same address"</code>. Otherwise insufficient balance returns <code>"ERROR insufficient funds"</code>. A rejected transfer changes neither balances nor history.</li>
+<li><code>balance(addr)</code>: return the total balance as an amount string. Sending the whole balance leaves <code>"0"</code>.</li>
+<li><code>history(addr)</code>: return entries in application order. Incoming coins use <code>"txid +amount"</code>; outgoing coins use <code>"txid -amount"</code>. Format amounts as above. Failed requests leave no entry.</li>
 </ul>
-
-<h3>Ledger.balance(addr)</h3>
-<p>Return the balance of <code>addr</code> as an amount string.</p>
-
-<h3>Ledger.history(addr)</h3>
-<p>Return the list of transactions applied to <code>addr</code>, in the order
-they were applied.</p>
+<h3>Scale</h3>
 <ul>
-  <li>Coins coming in, from a mint or a transfer in, are written <code>"txid +amount"</code>.</li>
-  <li>Coins going out are written <code>"txid -amount"</code>.</li>
-  <li>The amount uses the same plain decimal form as every other output. A transfer of <code>"30.10"</code> is written <code>"t3 -30.1"</code>.</li>
-  <li>Requests that returned an error never appear.</li>
-  <li>Return <code>[]</code> for an address with no history.</li>
+<li>Tests may send tens of thousands of requests while repeatedly checking balances.</li>
 </ul>
-
 <h3>Constraints</h3>
 <ul>
   <li>In level 1 tests every txid is unique.</li>
   <li>The largest test sends tens of thousands of requests and reads balances throughout.</li>
 </ul>
-
 <h3>Example</h3>
 <pre><code>ledger = Ledger()
 
@@ -143,41 +101,18 @@ ledger.history("carol")                           # []</code></pre>
       goal: 'Make a retry safe',
       description: 'The same txid twice must never move money twice.',
       statement: `
-<h3>Objective</h3>
-<p>Make <code>mint</code> and <code>transfer</code> safe to retry. A client
-that times out cannot tell whether its request went through, so it sends the
-same request again with the same txid. A retry must never be applied
-twice.</p>
-
-<p>This level adds no methods. It changes the rules of <code>mint</code> and
-<code>transfer</code>.</p>
-
-<h3>Replays</h3>
+<h3>Your task</h3>
+<p>Make mint and transfer safe to retry by remembering the first request and its result for each transaction id. No new methods are added.</p>
+<h3>Replay rules</h3>
 <ul>
-  <li>If a txid was already used by the same method with the same arguments, the request is a <strong>replay</strong>. Return exactly what the first request returned and change nothing.</li>
-  <li>That includes an error. A transfer that failed with <code>"ERROR insufficient funds"</code> returns the same error on replay, even if coins have arrived since.</li>
-  <li>A replay writes no history line.</li>
+<li>Same txid, same method, same arguments: return the first result without applying anything again or adding history. Remember failures too, even if the request would succeed now.</li>
+<li>Same txid but a different method or arguments: return <code>"ERROR txid conflict"</code> and change nothing. Keep the original request so it can still be replayed.</li>
+<li>Compare amounts by numeric value: <code>"1.5"</code> and <code>"1.50"</code> are equal. Compare addresses exactly. A conflict does not replace the stored original.</li>
 </ul>
-
-<h3>Conflicts</h3>
-<ul>
-  <li>If a txid was already used by a different method or with different arguments, return <code>"ERROR txid conflict"</code> and change nothing.</li>
-  <li>The original request stays stored. A later exact replay of the original still gets the original result.</li>
-  <li>A request rejected as a conflict is not stored.</li>
-</ul>
-
-<h3>Comparing requests</h3>
-<ul>
-  <li>Amounts are compared by value: <code>"1.5"</code>, <code>"1.50"</code> and <code>"1.50000000"</code> are the same amount.</li>
-  <li>Addresses are compared exactly.</li>
-  <li>Every request that reached the ledger is stored under its txid, including ones that failed with <code>"ERROR same address"</code> or <code>"ERROR insufficient funds"</code>.</li>
-</ul>
-
 <h3>Constraints</h3>
 <ul>
   <li>Level 2 tests only call the level 1 methods.</li>
 </ul>
-
 <h3>Example</h3>
 <pre><code>ledger = Ledger()
 
@@ -202,60 +137,30 @@ ledger.history("bob")                             # ["p2 +25"]</code></pre>
       goal: 'Reserve funds before they leave',
       description: 'A pending withdrawal that completes or is cancelled later.',
       statement: `
-<h3>Objective</h3>
-<p>Support pending withdrawals. A withdrawal first reserves funds with a
-<strong>hold</strong>. Later the hold either settles (the funds leave) or is
-released (the funds are free again). All level 2 rules still apply.</p>
-
-<p>This level adds:</p>
-
+<h3>Your task</h3>
+<p>Stretch: reserve coins for a pending withdrawal, then either settle it or release the reservation.</p>
 <pre><code>class Ledger:
     def hold(self, txid: str, addr: str, amount: str) -&gt; str
     def settle(self, txid: str) -&gt; str
     def release(self, txid: str) -&gt; str
     def available(self, addr: str) -&gt; str</code></pre>
-
 <h3>Available balance</h3>
 <ul>
-  <li>The available balance of an address is its balance minus the sum of its active holds.</li>
-  <li>From this level on, <code>transfer</code> and <code>hold</code> both check the available balance, not the total. A transfer for more than the available balance returns <code>"ERROR insufficient funds"</code>.</li>
-  <li><code>balance</code> still returns the total balance, holds included.</li>
+<li>Available balance is total balance minus active holds. Both transfer and hold now check this amount. The existing balance method still includes held coins.</li>
+<li>Holds do not change total balance or history until settled. Tests may keep thousands of holds active while reading available balances.</li>
 </ul>
-
-<h3>Ledger.hold(txid, addr, amount)</h3>
-<p>Reserve <code>amount</code> on <code>addr</code> and return
-<code>"OK"</code>.</p>
-<p>Requirements:</p>
+<h3>New methods</h3>
 <ul>
-  <li>Return <code>"ERROR insufficient funds"</code> if the available balance of <code>addr</code> is less than <code>amount</code>.</li>
-  <li>A hold does not change the balance and does not write a history line.</li>
-  <li>Hold txids follow the level 2 replay and conflict rules, and share one txid space with <code>mint</code> and <code>transfer</code>.</li>
-  <li>Replaying a hold after it was settled or released returns its original <code>"OK"</code> and creates nothing.</li>
+<li><code>hold(txid, addr, amount)</code>: reserve coins and return <code>"OK"</code>, or <code>"ERROR insufficient funds"</code> unchanged. It shares the txid space and replay/conflict rules with mint and transfer. Replaying a completed hold never creates a new one.</li>
+<li><code>settle(txid)</code>: complete an active hold, deduct its amount from total balance, remove it, and append <code>"txid -amount"</code> to history. Return <code>"OK"</code>.</li>
+<li><code>release(txid)</code>: remove an active hold without changing balance or history and return <code>"OK"</code>.</li>
+<li>Settle and release return <code>"ERROR unknown hold"</code> unless that txid names an active successful hold. They name the hold rather than create retryable requests; repeating either after completion returns this error.</li>
+<li><code>available(addr)</code>: return the available balance as an amount string.</li>
 </ul>
-
-<h3>Ledger.settle(txid)</h3>
-<p>Complete the active hold with this txid and return <code>"OK"</code>. The
-held amount leaves the system: the balance drops by it, the hold is removed,
-and the address's history gets <code>"txid -amount"</code> at that point.</p>
-
-<h3>Ledger.release(txid)</h3>
-<p>Cancel the active hold with this txid and return <code>"OK"</code>. The
-funds are available again. No history line is written.</p>
-
-<h3>Errors for settle and release</h3>
-<ul>
-  <li>Return <code>"ERROR unknown hold"</code> if <code>txid</code> is not an active hold: never used, a hold that failed, a mint or a transfer, or a hold already settled or released.</li>
-  <li><code>settle</code> and <code>release</code> are not keyed by txid the way requests are. They name the hold's txid, so a second <code>settle</code> of the same hold returns <code>"ERROR unknown hold"</code>.</li>
-</ul>
-
-<h3>Ledger.available(addr)</h3>
-<p>Return the available balance of <code>addr</code> as an amount string.</p>
-
 <h3>Constraints</h3>
 <ul>
   <li>The largest test keeps thousands of holds open at once and asks for available balances throughout.</li>
 </ul>
-
 <h3>Example</h3>
 <pre><code>ledger = Ledger()
 

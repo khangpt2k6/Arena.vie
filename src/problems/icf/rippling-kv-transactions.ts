@@ -10,14 +10,14 @@ import starterPython from './rippling-kv-transactions.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>Implement an in-memory key-value store, <code>KeyValueStore</code>. Each
-level adds methods or rules to the same class.</p>
-<p>Keys and values are strings. Keys are case sensitive. The empty string is a
-valid key and a valid value.</p>
-<p>Each case is two lines: the operations, then their arguments. The judge
-creates the object with the first operation and calls the rest in order. The
-expected output is the return value of each call, with <code>null</code> for
-the constructor and for methods that return nothing.</p>
+<h3>Your task</h3>
+<p>Build <code>KeyValueStore</code>, then add transactions so a group of writes can be kept or discarded together. The last level lets transactions nest.</p>
+<h3>Data</h3>
+<ul>
+<li>Keys and values are case-sensitive strings. Empty strings are valid keys and values, so an empty value must be distinguishable from a missing key.</li>
+<li>Start with an empty store and keep it across operations. Example outputs use null for Python None and for methods that return nothing.</li>
+</ul>
+<p>Each level builds on the earlier levels. Implement the public methods shown in the starter; helper classes and internal structure are your choice.</p>
 `
 
 const source = `
@@ -65,22 +65,20 @@ export const ripplingKvTransactions: Problem = {
       goal: 'A working store with exact return values',
       description: 'Store, read and delete string values.',
       statement: `
-<p>Implement the <code>KeyValueStore</code> class:</p>
+<h3>Your task</h3>
+<p>Implement the basic key-value operations.</p>
+<h3>Methods</h3>
 <ul>
-  <li><code>KeyValueStore()</code> creates an empty store.</li>
-  <li><code>void set(string key, string value)</code> stores <code>value</code> under <code>key</code>, replacing any value already there.</li>
-  <li><code>string get(string key)</code> returns the value stored under <code>key</code>. If the key is not in the store, return <code>null</code> (<code>None</code> in Python).</li>
-  <li><code>boolean delete(string key)</code> removes <code>key</code> and returns <code>true</code> if it was in the store. Otherwise, change nothing and return <code>false</code>.</li>
+<li><code>set(key, value)</code>: create or replace the value. Return <code>None</code>.</li>
+<li><code>get(key)</code>: return the stored string, or <code>None</code> for a missing key.</li>
+<li><code>delete(key)</code>: remove the key and return <code>True</code> if it existed, otherwise <code>False</code>. A key holding <code>""</code> still exists.</li>
 </ul>
-<p>A key set to <code>""</code> exists: <code>get</code> returns <code>""</code>
-for it, not <code>null</code>, and <code>delete</code> returns
-<code>true</code>.</p>
-<!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li><code>0 &lt;= key.length, value.length &lt;= 20</code>, printable ASCII.</li>
   <li>At most <code>10<sup>3</sup></code> calls per case.</li>
 </ul>
+<!-- examples -->
 `,
     },
     {
@@ -90,29 +88,27 @@ for it, not <code>null</code>, and <code>delete</code> returns
       goal: 'Changes that can be kept or thrown away together',
       description: 'Group changes so they can be applied or discarded at once.',
       statement: `
-<p>A <strong>transaction</strong> groups changes so that they are kept or
-discarded together. All level 1 rules still apply. Implement three more
-methods:</p>
+<h3>Your task</h3>
+<p>Add one transaction at a time. Its changes are visible inside the transaction before they reach the main store.</p>
+<h3>Transaction methods</h3>
 <ul>
-  <li><code>void begin()</code> opens a transaction.</li>
-  <li><code>boolean commit()</code> applies every change made in the open transaction to the store, closes the transaction and returns <code>true</code>. If no transaction is open, do nothing and return <code>false</code>.</li>
-  <li><code>boolean rollback()</code> discards every change made in the open transaction, closes it and returns <code>true</code>. If no transaction is open, do nothing and return <code>false</code>.</li>
+<li><code>begin()</code>: open a transaction and return <code>None</code>. At this level, begin is called only when none is open.</li>
+<li><code>commit()</code>: apply its writes and deletes to the main store, close it, and return <code>True</code>.</li>
+<li><code>rollback()</code>: discard its writes and deletes, close it, and return <code>True</code>.</li>
+<li>Commit and rollback return <code>False</code> if no transaction is open.</li>
 </ul>
-<p>While a transaction is open:</p>
+<h3>Reads and writes inside a transaction</h3>
 <ul>
-  <li><code>set</code> and <code>delete</code> change only the transaction. The store is untouched until <code>commit</code>.</li>
-  <li><code>get</code> sees the transaction's own writes and deletes first. A key the transaction has not touched is read from the store.</li>
-  <li><code>delete</code> returns <code>true</code> if <code>get</code> would have returned a value just before it. Deleting a key the store has returns <code>true</code> the first time and <code>false</code> the second time. After a <code>commit</code>, the key is gone from the store.</li>
+<li>Set and delete affect only the transaction. Get sees its changes first and reads untouched keys from the main store.</li>
+<li>Delete returns whether the key was visible just before the call. A transactional delete hides a main-store key, so deleting it again returns False.</li>
+<li>Without an open transaction, the level 1 operations change the main store immediately.</li>
 </ul>
-<p>With no transaction open, <code>set</code> and <code>delete</code> change the
-store immediately, as in level 1. In this level, <code>begin</code> is never
-called while a transaction is already open.</p>
-<!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li>At most one transaction is open at any time.</li>
   <li>At most <code>10<sup>3</sup></code> calls per case.</li>
 </ul>
+<!-- examples -->
 `,
     },
     {
@@ -122,28 +118,21 @@ called while a transaction is already open.</p>
       goal: 'A transaction inside a transaction, with deletes that stay deleted',
       description: 'Let transactions nest, each one committing into its parent.',
       statement: `
-<p>Transactions can now nest. Calling <code>begin</code> while a transaction
-is open opens a child transaction inside it. Children can have children of
-their own. All level 2 rules still apply to the innermost open
-transaction.</p>
+<h3>Your task</h3>
+<p>Allow begin to open a child inside the current transaction. Keep the same methods.</p>
+<h3>Nested transaction rules</h3>
 <ul>
-  <li><code>get</code> reads from the innermost open transaction outwards. The innermost transaction that set or deleted the key decides the answer. The store decides only if no open transaction touched the key.</li>
-  <li><code>set</code> and <code>delete</code> change only the innermost open transaction.</li>
-  <li><code>commit</code> closes the innermost transaction and merges its changes into its parent. Only committing the outermost transaction writes to the store. A change merged into a parent is still discarded if the parent is rolled back later.</li>
-  <li><code>rollback</code> closes only the innermost transaction and discards its changes. The enclosing transactions keep theirs.</li>
-  <li>A <code>delete</code> inside a transaction hides the key even if a parent transaction or the store has it. The key stays hidden after that transaction is committed into its parent.</li>
-  <li><code>commit</code> and <code>rollback</code> still return <code>false</code> when no transaction is open.</li>
+<li>Set and delete affect only the innermost transaction. Get searches from the innermost transaction out through its parents, then the main store. The first write or delete found decides the result.</li>
+<li>Commit merges the innermost transaction into its parent and closes it. Only committing the outermost transaction changes the main store.</li>
+<li>Rollback discards only the innermost transaction. A parent rollback also discards changes previously committed by its children.</li>
+<li>A delete must keep hiding a parent's value after child commit. Commit and rollback still return False when no transaction exists. There are at most 10 open transactions.</li>
 </ul>
-<!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li>At most 10 transactions are open at once.</li>
   <li>At most <code>10<sup>3</sup></code> calls per case.</li>
 </ul>
-<p><strong>Follow-up:</strong> what changes if several threads call the store
-at once, each with its own transactions? What may one thread see of another's
-open transaction, and what should a <code>commit</code> do if another thread
-changed a key it read?</p>
+<!-- examples -->
 `,
     },
   ],

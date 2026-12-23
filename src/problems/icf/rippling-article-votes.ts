@@ -10,17 +10,15 @@ import starterPython from './rippling-article-votes.starter.py?raw'
 const leetcode = spec as LeetCodeSpec
 
 const description = `
-<p>Implement an article vote tracker, <code>ArticleVotes</code>. Each level adds
-methods to the same class.</p>
+<h3>Your task</h3>
+<p>Build <code>ArticleVotes</code> for articles with upvotes and downvotes. Later levels add vote-change history and article rankings.</p>
+<h3>Ids and starting state</h3>
 <ul>
-  <li>Articles get ids <code>1, 2, 3, ...</code> in the order they are added.</li>
-  <li>Users are identified by a positive integer. Users are never registered: a user exists once mentioned.</li>
-  <li>Every article id passed to a method belongs to an article that was already added.</li>
+<li>Start with no articles or votes. New article ids are 1, 2, 3, ... . Users are positive integer ids and need no registration.</li>
+<li>Every article id passed to a method already exists. Different articles may have the same title.</li>
+<li>Keep the same object across operations. Example outputs show null for the constructor.</li>
 </ul>
-<p>Each case is two lines: the operations, then their arguments. The judge
-creates the object with the first operation and calls the rest in order. The
-expected output is the return value of each call, with <code>null</code> for
-the constructor.</p>
+<p>Each level builds on the earlier levels. Implement the public methods shown in the starter; helper classes and internal structure are your choice.</p>
 `
 
 const source = `
@@ -64,21 +62,19 @@ export const ripplingArticleVotes: Problem = {
       goal: 'One vote per user per article, and a running score',
       description: 'Add articles, take up and down votes, report scores.',
       statement: `
-<p>Implement the <code>ArticleVotes</code> class:</p>
+<h3>Your task</h3>
+<p>Give each user one current vote per article and maintain the article's score.</p>
+<h3>Methods</h3>
 <ul>
-  <li><code>ArticleVotes()</code> starts with no articles and no votes.</li>
-  <li><code>int addArticle(string title)</code> adds an article with a score of 0 and returns its id. The first article gets 1, the next 2, and so on. Titles may repeat; every call makes a new article.</li>
-  <li><code>int upvote(int userId, int articleId)</code> records that the user upvotes the article and returns the article's score after the call.</li>
-  <li><code>int downvote(int userId, int articleId)</code> does the same for a downvote.</li>
-  <li><code>int getScore(int articleId)</code> returns the article's score: the number of users whose vote on it is up, minus the number whose vote is down.</li>
+<li><code>addArticle(title)</code>: create an article with score 0 and return its next sequential id, even if the title repeats.</li>
+<li><code>upvote(userId, articleId)</code> and <code>downvote(userId, articleId)</code>: set the user's vote and return the article's updated score.</li>
+<li><code>getScore(articleId)</code>: return upvote count minus downvote count.</li>
 </ul>
-<p>A user has at most one vote on each article:</p>
+<h3>Voting twice</h3>
 <ul>
-  <li>A first vote moves the score by 1.</li>
-  <li>Casting the same vote again changes nothing.</li>
-  <li>Switching from up to down, or from down to up, replaces the old vote, so the score moves by 2.</li>
+<li>A first upvote adds 1; a first downvote subtracts 1. Repeating the same vote has no effect.</li>
+<li>Switching an upvote to a downvote subtracts 2; switching the other way adds 2. The new vote replaces the old one.</li>
 </ul>
-<!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li><code>1 &lt;= title.length &lt;= 50</code></li>
@@ -86,6 +82,7 @@ export const ripplingArticleVotes: Problem = {
   <li>Every <code>articleId</code> was returned by an earlier <code>addArticle</code>.</li>
   <li>At most <code>2 * 10<sup>3</sup></code> calls per case.</li>
 </ul>
+<!-- examples -->
 `,
     },
     {
@@ -95,23 +92,19 @@ export const ripplingArticleVotes: Problem = {
       goal: 'Remember the order in which a user switched votes',
       description: "Report the articles a user most recently switched their vote on.",
       statement: `
-<p>A <strong>flip</strong> is a vote that switches a user's existing vote on
-an article, from up to down or from down to up. A user's first vote on an
-article is not a flip. A repeated vote that changes nothing is not a flip.</p>
-<p>Implement <code>List[int] getLastFlips(int userId, int k)</code>. Return the
-article ids of the user's last <code>k</code> flips, most recent first.</p>
+<h3>Your task</h3>
+<p>Remember when a user changes an existing vote to its opposite. Call this a flip.</p>
+<h3><code>getLastFlips(userId, k)</code></h3>
 <ul>
-  <li>An article appears once per flip. If a user flipped the same article twice, it appears twice.</li>
-  <li>If the user has fewer than <code>k</code> flips, return all of them. If the user has none, return <code>[]</code>.</li>
-  <li>Only the user's own flips count.</li>
+<li>Return article ids from this user's last k flips, newest first. A first vote is not a flip, and repeating a vote is not a flip.</li>
+<li>Record every flip separately. An article flipped twice appears twice. Return all available flips if there are fewer than k, or <code>[]</code> if there are none.</li>
 </ul>
-<p>The common case is <code>k = 3</code>, the last three flips.</p>
-<!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li><code>1 &lt;= k &lt;= 10</code></li>
   <li>At most <code>2 * 10<sup>3</sup></code> calls per case.</li>
 </ul>
+<!-- examples -->
 `,
     },
     {
@@ -121,19 +114,19 @@ article ids of the user's last <code>k</code> flips, most recent first.</p>
       goal: 'Order every article by score, and remember each user\'s last vote',
       description: "Rank every article by score and return a user's last vote.",
       statement: `
-<p>Implement two more methods:</p>
+<h3>Your task</h3>
+<p>Add a ranking of all articles and a way to read a user's last effective vote.</p>
+<h3>New methods</h3>
 <ul>
-  <li><code>List[int] getArticlesByScore()</code> returns the id of every article, highest score first. Ties are broken by increasing id. If there are no articles, return <code>[]</code>.</li>
-  <li><code>string getUserLastVote(int userId)</code> returns the user's most recent vote that changed something, as <code>"up &lt;articleId&gt;"</code> or <code>"down &lt;articleId&gt;"</code> (for example <code>"up 3"</code>). A first vote and a flip both count. A repeated vote that changed nothing does not. If the user never voted, return <code>""</code>.</li>
+<li><code>getArticlesByScore()</code>: return all article ids by score descending, then id ascending. Return <code>[]</code> when there are no articles.</li>
+<li><code>getUserLastVote(userId)</code>: return <code>"up ARTICLE_ID"</code> or <code>"down ARTICLE_ID"</code> for the latest vote that changed the score. First votes and flips count; repeated identical votes do not. Return <code>""</code> if the user never voted.</li>
 </ul>
-<!-- examples -->
 <p><strong>Constraints:</strong></p>
 <ul>
   <li>At most 50 articles.</li>
   <li>At most <code>2 * 10<sup>3</sup></code> calls per case.</li>
 </ul>
-<p><strong>Follow-up:</strong> how would you serve the ranking if it were read
-far more often than votes change, over millions of articles?</p>
+<!-- examples -->
 `,
     },
   ],

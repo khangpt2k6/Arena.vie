@@ -5,42 +5,18 @@ import runnerPython from './in-memory-database.runner.py?raw'
 import starterPython from './in-memory-database.starter.py?raw'
 
 const description = `
-<h3>Objective</h3>
-<p>Implement an in-memory key-value store in one class, <code>Database</code>.
-Each key holds a set of named <strong>fields</strong>, and each field holds one
-string value. Each level adds methods and rules to the same class.</p>
-
-<p>Implement the following class:</p>
-
+<h3>Your task</h3>
+<p>Build <code>Database</code>, a key-value store where each key contains named fields. For example, key alice might contain field city with value Boston. Later levels add scans, expiry, and snapshots.</p>
+<h3>Data and time</h3>
+<ul>
+<li>Keys, fields, and values are non-empty strings without spaces. Keep values as strings: <code>"00042"</code> must stay <code>"00042"</code>. Field names are unique within each key.</li>
+<li>Every method takes an integer timestamp first, measured in seconds. Calls arrive in nondecreasing time order; equal timestamps are allowed.</li>
+<li>Methods never raise exceptions. Keep the same database across calls. All four levels are core.</li>
+</ul>
 <pre><code>class Database:
     def __init__(self)</code></pre>
-
-<p>Each level lists the methods it adds.</p>
-
+<p>Each level builds on the earlier levels. Implement the public methods shown in the starter; helper classes and internal structure are your choice.</p>
 <p class="note">All four levels are core.</p>
-
-<h3>Records</h3>
-<ul>
-  <li>A key holds any number of fields. A field name is unique within its key.</li>
-  <li>The same field name on two different keys is two separate fields.</li>
-  <li>Keys, field names and values are strings. A value that looks like a number is still a string: <code>"00042"</code> stays <code>"00042"</code>.</li>
-</ul>
-
-<h3>Timestamps</h3>
-<p>Every method takes <code>timestamp</code> as its first argument. It is the
-time of the call in whole seconds.</p>
-<p>Timestamps never decrease from one call to the next. Two calls can share
-the same timestamp.</p>
-
-<h3>Return values</h3>
-<p>No method raises an exception. A method that cannot do what was asked
-returns the failure value named in its own section.</p>
-
-<h3>Constraints</h3>
-<ul>
-  <li><code>timestamp</code> is an <code>int</code>.</li>
-  <li>Keys, field names and values are non-empty strings without spaces.</li>
-</ul>
 `
 
 const source = `
@@ -93,48 +69,18 @@ export const inMemoryDatabase: Problem = {
       goal: 'Set, get, delete',
       description: 'The storage layer every later level builds on.',
       statement: `
-<h3>Objective</h3>
-<p>Set, read and delete fields on a key.</p>
-
-<p>This level adds:</p>
-
+<h3>Your task</h3>
+<p>Store, read, and delete fields. Timestamps do not affect the result yet.</p>
 <pre><code>class Database:
     def set(self, timestamp: int, key: str, field: str, value: str) -&gt; None
     def get(self, timestamp: int, key: str, field: str) -&gt; str | None
     def delete(self, timestamp: int, key: str, field: str) -&gt; bool</code></pre>
-
-<p>At this level <code>timestamp</code> does not change any result.</p>
-
-<h3>Database.set(timestamp, key, field, value)</h3>
-<p>Store <code>value</code> in the field and return <code>None</code>.</p>
-<p>Requirements:</p>
+<h3>Methods</h3>
 <ul>
-  <li>Create the key if it does not exist.</li>
-  <li>If the field already exists, replace its value.</li>
+<li><code>set(timestamp, key, field, value)</code>: create or replace the field, creating its key if needed. Return <code>None</code>.</li>
+<li><code>get(timestamp, key, field)</code>: return the stored string, or <code>None</code> if the key or field is missing.</li>
+<li><code>delete(timestamp, key, field)</code>: remove the field and return <code>True</code>. Return <code>False</code> if it is missing, including after an earlier delete.</li>
 </ul>
-
-<h3>Database.get(timestamp, key, field)</h3>
-<p>Return the value of the field.</p>
-<p>Requirements:</p>
-<ul>
-  <li>Return <code>None</code> if the key does not exist.</li>
-  <li>Return <code>None</code> if the key has no such field.</li>
-</ul>
-
-<h3>Database.delete(timestamp, key, field)</h3>
-<p>Remove the field and return <code>True</code>.</p>
-<p>Requirements:</p>
-<ul>
-  <li>Return <code>False</code> if the key does not exist.</li>
-  <li>Return <code>False</code> if the key has no such field.</li>
-</ul>
-
-<h3>Important</h3>
-<p>The tests check the return value of every <code>get</code> and
-<code>delete</code>.</p>
-<p>A failed <code>delete</code> returns <code>False</code>, not
-<code>None</code>. A second <code>delete</code> of the same field returns
-<code>False</code>.</p>
 
 <h3>Example</h3>
 <pre><code>db = Database()
@@ -153,43 +99,17 @@ db.delete(4, "k", "b")      # True</code></pre>
       goal: 'Read a whole key back',
       description: 'Two read methods with one ordering rule.',
       statement: `
-<h3>Objective</h3>
-<p>Read all the fields of a key, in order.</p>
-
-<p>This level adds:</p>
-
+<h3>Your task</h3>
+<p>List the fields of a key, optionally filtered by their prefix. Timestamps still have no effect.</p>
 <pre><code>class Database:
     def scan(self, timestamp: int, key: str) -&gt; list[str]
     def scan_by_prefix(self, timestamp: int, key: str, prefix: str) -&gt; list[str]</code></pre>
-
-<p>At this level <code>timestamp</code> does not change any result.</p>
-
-<h3>Ordering</h3>
-<p>Both methods sort fields by name in ascending string order. Names are
-compared as text, not as numbers, so <code>"f1"</code>, <code>"f10"</code> and
-<code>"f2"</code> come in exactly that order.</p>
-
-<h3>Database.scan(timestamp, key)</h3>
-<p>Return one entry for every field of the key.</p>
-<p>Requirements:</p>
+<h3>New methods</h3>
 <ul>
-  <li>Each entry is the string <code>f"{field}({value})"</code>, for example <code>"name(alice)"</code>.</li>
-  <li>If the key does not exist or has no fields, return <code>[]</code>.</li>
+<li><code>scan(timestamp, key)</code>: return every field as <code>"field(value)"</code>, for example <code>"name(alice)"</code>.</li>
+<li><code>scan_by_prefix(timestamp, key, prefix)</code>: return the same entries, keeping only field names that start with prefix. A name equal to the prefix matches too.</li>
+<li>Sort both lists by field name in ascending string order: f1, f10, f2. Return <code>[]</code> if the key is missing, has no fields, or has no matches.</li>
 </ul>
-
-<h3>Database.scan_by_prefix(timestamp, key, prefix)</h3>
-<p>Return the same entries as <code>scan</code>, keeping only fields whose name
-starts with <code>prefix</code>.</p>
-<p>Requirements:</p>
-<ul>
-  <li>A field whose name equals <code>prefix</code> is included.</li>
-  <li>If no field matches, return <code>[]</code>.</li>
-</ul>
-
-<h3>Important</h3>
-<p>The tests check every return value, including the order of the list.</p>
-<p>A key whose fields have all been deleted returns <code>[]</code>, the same
-as a key that was never written.</p>
 
 <h3>Example</h3>
 <pre><code>db = Database()
@@ -208,41 +128,20 @@ db.scan_by_prefix(2, "k", "al")    # ["alpha(1)"]</code></pre>
       goal: 'Data that removes itself',
       description: 'A lifespan per field, and every read has to respect it.',
       statement: `
-<h3>Objective</h3>
-<p>Store fields that expire after a given number of seconds.</p>
-
-<p>This level adds:</p>
-
+<h3>Your task</h3>
+<p>Add fields that disappear after a fixed time-to-live (TTL), measured in seconds.</p>
 <pre><code>class Database:
     def set_with_ttl(self, timestamp: int, key: str, field: str, value: str, ttl: int) -&gt; None</code></pre>
-
-<h3>Expiry</h3>
+<h3>set_with_ttl(timestamp, key, field, value, ttl)</h3>
 <ul>
-  <li>A field written with <code>set_with_ttl</code> at time <code>t</code> expires at <code>t + ttl</code>. It is alive at times before <code>t + ttl</code> and gone at <code>t + ttl</code> and after.</li>
-  <li>A field written with <code>set</code> never expires.</li>
-  <li>Whether a field is alive is decided from the <code>timestamp</code> of each call. Nothing is removed in the background.</li>
-  <li>An expired field is invisible to every method: <code>get</code> returns <code>None</code>, <code>delete</code> returns <code>False</code>, and <code>scan</code> and <code>scan_by_prefix</code> leave it out.</li>
+<li>Create or replace the field and return <code>None</code>. Its expiry is <code>timestamp + ttl</code>, where ttl is an integer at least 1.</li>
+<li>The field is visible before its expiry and missing at the expiry timestamp itself and afterwards. Every earlier method must respect this: get returns None, delete returns False, and scans omit it.</li>
+<li>Overwriting with set_with_ttl replaces both value and expiry. Overwriting with ordinary set removes the expiry. Check time when a method is called; no background timer is needed.</li>
 </ul>
-
-<h3>Database.set_with_ttl(timestamp, key, field, value, ttl)</h3>
-<p>Store <code>value</code> in the field with an expiry of
-<code>timestamp + ttl</code>, and return <code>None</code>.</p>
-<p>Requirements:</p>
-<ul>
-  <li>Create the key if it does not exist.</li>
-  <li>If the field already exists, replace its value and its expiry. The new expiry counts from this call's <code>timestamp</code>.</li>
-  <li>A later <code>set</code> on the same field replaces the value and removes the expiry.</li>
-</ul>
-
 <h3>Constraints</h3>
 <ul>
   <li><code>ttl</code> is an <code>int</code> of at least <code>1</code>.</li>
 </ul>
-
-<h3>Important</h3>
-<p>The tests check every return value.</p>
-<p>A field is already gone at exactly <code>t + ttl</code>.</p>
-
 <h3>Example</h3>
 <pre><code>db = Database()
 
@@ -260,49 +159,26 @@ db.get(20, "k", "a")                     # None</code></pre>
       goal: 'Snapshots that survive time travel',
       description: 'Save the whole store and replay it later.',
       statement: `
-<h3>Objective</h3>
-<p>Save the whole database and restore it later.</p>
-
-<p>This level adds:</p>
-
+<h3>Your task</h3>
+<p>Save snapshots of the database and restore an earlier snapshot while preserving each field's remaining lifetime.</p>
 <pre><code>class Database:
     def backup(self, timestamp: int) -&gt; int
     def restore(self, timestamp: int, time_to_restore: int) -&gt; int</code></pre>
-
-<h3>Database.backup(timestamp)</h3>
-<p>Save a snapshot of the database and return the number of keys saved.</p>
-<p>Requirements:</p>
+<h3>backup(timestamp)</h3>
 <ul>
-  <li>Save only the fields that are alive at <code>timestamp</code>.</li>
-  <li>Save only the keys that have at least one alive field.</li>
-  <li>For each saved field, record its value and how many seconds it has left (its expiry minus <code>timestamp</code>). A field without an expiry is saved without one.</li>
-  <li>Every call saves a new snapshot, tagged with <code>timestamp</code>. Earlier snapshots are kept.</li>
+<li>Save every currently visible field, keeping its value and remaining TTL. Fields without expiry stay permanent. Omit keys with no visible fields.</li>
+<li>Return the number of keys saved. Tag the snapshot with this timestamp and keep earlier snapshots too.</li>
 </ul>
-
-<h3>Database.restore(timestamp, time_to_restore)</h3>
-<p>Replace the database with a saved snapshot and return the number of keys in
-it.</p>
-<p>Requirements:</p>
+<h3>restore(timestamp, time_to_restore)</h3>
 <ul>
-  <li>Use the latest snapshot whose tag is at or before <code>time_to_restore</code>. If several snapshots share that tag, use the one saved last.</li>
-  <li>If there is no such snapshot, return <code>0</code> and change nothing.</li>
-  <li>Remove every key and field, then load the snapshot. Keys and fields written after the snapshot are gone.</li>
-  <li>A field saved with <code>r</code> seconds left expires at <code>timestamp + r</code>, counted from this call's <code>timestamp</code>.</li>
-  <li>A field saved without an expiry has no expiry.</li>
-  <li>The snapshots are kept after a restore.</li>
+<li>Choose the latest snapshot at or before time_to_restore. For equal snapshot timestamps, choose the one saved last. The target time is never later than the call time.</li>
+<li>Replace the entire current database with that snapshot and return its key count. A field saved with r seconds remaining now expires at <code>timestamp + r</code>. Keep all snapshots for future restores.</li>
+<li>If no suitable snapshot exists, return <code>0</code> without changing anything. For example, a field saved with 5 seconds left and restored at 100 expires at 105, regardless of its original expiry.</li>
 </ul>
-
 <h3>Constraints</h3>
 <ul>
   <li><code>time_to_restore</code> is never later than <code>timestamp</code>.</li>
 </ul>
-
-<h3>Important</h3>
-<p>The tests check every return value.</p>
-<p>A snapshot stores the time each field had left, not the time it was going
-to expire. On restore, that remaining time counts from the restore call's
-<code>timestamp</code>.</p>
-
 <h3>Example</h3>
 <pre><code>db = Database()
 

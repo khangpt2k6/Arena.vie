@@ -5,51 +5,18 @@ import runnerPython from './gemini-portfolio-pnl.runner.py?raw'
 import starterPython from './gemini-portfolio-pnl.starter.py?raw'
 
 const description = `
-<h3>Objective</h3>
-<p>Implement one class, <code>Portfolio</code>, that tracks crypto trades for
-many users and reports prices and profit. Each level adds methods and rules to
-the same class.</p>
-
-<p>Implement the following class:</p>
-
+<h3>Your task</h3>
+<p>Build <code>Portfolio</code> to track users' crypto purchases and sales. First report average purchase prices, then holdings and realized profit or loss. The last level adds trading fees.</p>
+<h3>Inputs and output</h3>
+<ul>
+<li>Assets are exactly BTC, ETH, LTC, and XLM. Check the asset first in every method that takes one. Unsupported codes return <code>"ERROR unsupported asset ASSET"</code> and change nothing.</li>
+<li>Users are tokens without spaces. Quantities and prices arrive as positive decimal strings with at most 8 decimal places. Use <code>Decimal</code> from the strings and retain exact values.</li>
+<li>Every method returns a string. Dollar results have exactly 2 decimals, rounded half up (away from zero at a tie). Return <code>"0.00"</code> for rounded zero, including negative zero. The largest test has 20,000 commands.</li>
+</ul>
 <pre><code>class Portfolio:
     def __init__(self)</code></pre>
-
-<p>Each level lists the methods it adds. Every method returns a string.</p>
-
+<p>Each level builds on the earlier levels. Implement the public methods shown in the starter; helper classes and internal structure are your choice.</p>
 <p class="note">Levels 1 and 2 are the core. Level 3 is a stretch level.</p>
-
-<h3>Commands</h3>
-<p>The runner creates one <code>Portfolio</code>, reads one command per line,
-calls the matching method and prints the string it returns. Each level's
-table names its commands.</p>
-
-<h3>Numbers</h3>
-<ul>
-  <li>Quantities and prices are passed to your methods as the raw strings from the input, such as <code>"0.00012345"</code> or <code>"65000.5"</code>. You choose the number type.</li>
-  <li>They are positive decimals with at most 8 decimal places, and can carry trailing zeros (<code>"1.50000000"</code>).</li>
-  <li>Use <code>Decimal</code>, built from the string. A <code>float</code> fails the tests.</li>
-  <li>Keep every value exact and round only when you return it.</li>
-</ul>
-
-<h3>Assets</h3>
-<ul>
-  <li>The supported assets are <code>BTC</code>, <code>ETH</code>, <code>LTC</code> and <code>XLM</code>, matched exactly.</li>
-  <li>Anything else, such as <code>DOGE</code>, <code>btc</code> or <code>USDT</code>, returns <code>"ERROR unsupported asset ASSET"</code> with the asset as given, and records nothing.</li>
-  <li>This check comes first in every method that takes an asset.</li>
-</ul>
-
-<h3>Dollar amounts</h3>
-<ul>
-  <li>Dollar amounts are returned with exactly 2 decimals, rounded half up (half away from zero). <code>10.005</code> returns <code>"10.01"</code> and <code>-0.005</code> returns <code>"-0.01"</code>.</li>
-  <li>A value that rounds to zero returns <code>"0.00"</code>, never <code>"-0.00"</code>.</li>
-</ul>
-
-<h3>Constraints</h3>
-<ul>
-  <li>User names are short tokens without spaces, such as <code>alice</code> or <code>desk3</code>.</li>
-  <li>The largest test has 20,000 commands.</li>
-</ul>
 `
 
 const source = `
@@ -86,46 +53,22 @@ export const geminiPortfolioPnl: Problem = {
       goal: 'Record trades, average the buys',
       description: "Record trades and report a user's average buy price.",
       statement: `
-<h3>Objective</h3>
-<p>Record buys and sells, and report a user's average buy price in an
-asset.</p>
-
-<p>This level adds:</p>
-
+<h3>Your task</h3>
+<p>Record buys and sells, and report the average price of all purchases of an asset by a user.</p>
 <pre><code>class Portfolio:
     def buy(self, user: str, asset: str, qty: str, price: str) -&gt; str
     def sell(self, user: str, asset: str, qty: str, price: str) -&gt; str
     def avg_buy_price(self, user: str, asset: str) -&gt; str</code></pre>
-
-<table>
-  <tr><th>Command</th><th>Method</th></tr>
-  <tr><td><code>BUY user asset qty price</code></td><td><code>buy</code></td></tr>
-  <tr><td><code>SELL user asset qty price</code></td><td><code>sell</code></td></tr>
-  <tr><td><code>AVGBUY user asset</code></td><td><code>avg_buy_price</code></td></tr>
-</table>
-
-<h3>Portfolio.buy(user, asset, qty, price)</h3>
-<p>Record that <code>user</code> bought <code>qty</code> of <code>asset</code>
-at <code>price</code> dollars each, and return <code>"OK"</code>.</p>
-
-<h3>Portfolio.sell(user, asset, qty, price)</h3>
-<p>Record the sale and return <code>"OK"</code>.</p>
+<h3>Methods</h3>
 <ul>
-  <li>The tests at this level never sell more than the user holds. The only check at this level is the asset.</li>
+<li><code>buy(user, asset, qty, price)</code>: record the purchase and return <code>"OK"</code>.</li>
+<li><code>sell(user, asset, qty, price)</code>: record the sale and return <code>"OK"</code>. This level guarantees the user owns enough to sell; only the asset check is needed.</li>
+<li><code>avg_buy_price(user, asset)</code>: return <code>sum(buy price * buy quantity) / sum(buy quantity)</code> as a dollar string. Include every purchase ever made, even if later sold. Sells do not change this average. Return <code>"NONE"</code> if there are no purchases.</li>
 </ul>
-
-<h3>Portfolio.avg_buy_price(user, asset)</h3>
-<p>Return sum(price * qty) / sum(qty) over every buy that user ever made in
-that asset, as a dollar amount.</p>
+<h3>Example of rounding</h3>
 <ul>
-  <li>Sells do not change it.</li>
-  <li>Return <code>"NONE"</code> if the user has no buys in that asset.</li>
+<li>Two equal-sized purchases at 10.00 and 10.01 average to 10.005. Return <code>"10.01"</code>.</li>
 </ul>
-
-<h3>Important</h3>
-<p>Round the exact quotient once. <code>(10.00 + 10.01) / 2</code> is
-<code>10.005</code> and returns <code>"10.01"</code>, not
-<code>"10.00"</code>.</p>
 
 <h3>Example</h3>
 <pre><code>BUY alice BTC 0.5 60000        OK
@@ -147,52 +90,21 @@ AVGBUY bob ETH                 3000.11</code></pre>
       goal: 'Sell oldest first, track profit',
       description: 'Sell lots oldest first and report cumulative profit or loss.',
       statement: `
-<h3>Objective</h3>
-<p>Turn every buy into a lot, consume lots oldest first on a sell, and report
-holdings and realized profit. All level 1 rules still apply unless replaced
-below.</p>
-
-<p>This level adds:</p>
-
+<h3>Your task</h3>
+<p>Treat each buy as a separate lot of coins. On a sale, consume the oldest lots first, using part of the last lot if needed.</p>
 <pre><code>class Portfolio:
     def position(self, user: str, asset: str) -&gt; str
     def realized_pnl(self, user: str) -&gt; str</code></pre>
-
-<table>
-  <tr><th>Command</th><th>Method</th></tr>
-  <tr><td><code>POSITION user asset</code></td><td><code>position</code></td></tr>
-  <tr><td><code>PNL user</code></td><td><code>realized_pnl</code></td></tr>
-</table>
-
-<h3>Lots</h3>
+<h3>Updated sell</h3>
 <ul>
-  <li>Every buy opens a <strong>lot</strong>: its price and its quantity.</li>
-  <li>A sell consumes that user's open lots of that asset, oldest first. It can use up several lots and take part of the last one.</li>
-  <li>If the sell quantity is larger than the user's open quantity in that asset, <code>sell</code> returns <code>"ERROR insufficient ASSET"</code> and changes nothing. This includes a user who never bought it.</li>
-  <li>The asset check still comes first.</li>
-  <li><code>avg_buy_price</code> does not change. It still averages every buy ever made.</li>
+<li>If the user has less open quantity than requested, return <code>"ERROR insufficient ASSET"</code> and leave every lot unchanged. Check the asset before checking quantity.</li>
+<li>For each lot portion sold, add <code>(sell price - lot price) * quantity</code> to realized profit. The earlier avg_buy_price still uses all historical purchases.</li>
 </ul>
-
-<h3>Portfolio.position(user, asset)</h3>
-<p>Return the open quantity: the sum of what is left in the user's open lots
-of that asset.</p>
+<h3>New methods</h3>
 <ul>
-  <li>Return it as a plain decimal with trailing zeros removed and no exponent: <code>1.50000000</code> returns <code>"1.5"</code> and <code>100</code> returns <code>"100"</code>.</li>
-  <li>If nothing is open, return <code>"0"</code>.</li>
+<li><code>position(user, asset)</code>: return the remaining quantity as a plain decimal string with trailing zeros removed and no exponent. Return <code>"0"</code> for no holdings.</li>
+<li><code>realized_pnl(user)</code>: return total realized profit or loss across all assets as a dollar string. A user with no sales returns <code>"0.00"</code>.</li>
 </ul>
-
-<h3>Portfolio.realized_pnl(user)</h3>
-<p>Return the user's realized profit or loss as a dollar amount: the sum, over
-every lot portion a sell consumed, of (sell price - lot price) * quantity
-consumed, across all assets.</p>
-<ul>
-  <li>A user with no sells returns <code>"0.00"</code>.</li>
-</ul>
-
-<h3>Important</h3>
-<p>A rejected sell leaves every lot as it was.</p>
-<p>A position never uses exponent notation: <code>100</code> returns
-<code>"100"</code>, not <code>"1E+2"</code>.</p>
 
 <h3>Example</h3>
 <pre><code>BUY trader ETH 10 20           OK
@@ -215,42 +127,21 @@ POSITION trader ETH            8</code></pre>
       goal: 'Cost basis of what is still open',
       description: 'Average cost accounting and a taker fee on every trade.',
       statement: `
-<h3>Objective</h3>
-<p>Report the average cost of the open lots, and charge a taker fee on every
-trade. All level 2 rules still apply.</p>
-
-<p>This level adds:</p>
-
+<h3>Your task</h3>
+<p>Stretch: report the cost of the remaining holdings and apply a configurable fee to future trades.</p>
 <pre><code>class Portfolio:
     def avg_cost(self, user: str, asset: str) -&gt; str
     def set_fee(self, bps: int) -&gt; str</code></pre>
-
-<table>
-  <tr><th>Command</th><th>Method</th></tr>
-  <tr><td><code>AVGCOST user asset</code></td><td><code>avg_cost</code></td></tr>
-  <tr><td><code>FEE bps</code></td><td><code>set_fee</code>, with <code>bps</code> passed as an <code>int</code></td></tr>
-</table>
-
-<h3>Portfolio.avg_cost(user, asset)</h3>
-<p>Return sum(lot price * open quantity) / sum(open quantity) over the lots
-still open, as a dollar amount.</p>
+<h3>New methods</h3>
 <ul>
-  <li>If nothing is open, return <code>"NONE"</code>.</li>
+<li><code>avg_cost(user, asset)</code>: return <code>sum(lot price * remaining quantity) / sum(remaining quantity)</code> over open lots, formatted as dollars. Return <code>"NONE"</code> when nothing remains.</li>
+<li><code>set_fee(bps)</code>: set the global fee and return <code>"OK"</code>. The fee starts at 0; bps is an integer from 0 to 1000. One basis point is 1/10000.</li>
 </ul>
-
-<h3>Portfolio.set_fee(bps)</h3>
-<p>Set the taker fee in basis points and return <code>"OK"</code>.</p>
+<h3>How fees affect costs</h3>
 <ul>
-  <li><code>bps</code> is an integer from 0 to 1000. The fee starts at 0.</li>
-  <li>The fee is global. It applies to every later buy and sell, never to lots that are already open.</li>
-  <li>A buy's fee goes into the lot's cost: the lot price becomes price * (1 + bps / 10000).</li>
-  <li>A sell's fee reduces the proceeds: the sell price used for P&amp;L becomes price * (1 - bps / 10000).</li>
-  <li><code>realized_pnl</code> and <code>avg_cost</code> use these effective prices. <code>avg_buy_price</code> keeps using the raw trade prices.</li>
+<li>A later buy stores an effective lot price of <code>price * (1 + bps / 10000)</code>. A later sale uses proceeds of <code>price * (1 - bps / 10000)</code>.</li>
+<li>Use effective prices for avg_cost and realized_pnl. Keep raw purchase prices for avg_buy_price. Changing the fee never changes the cost of an existing lot.</li>
 </ul>
-
-<h3>Important</h3>
-<p>A lot's effective cost is fixed when it is bought. A later fee change does
-not change the cost of lots already open.</p>
 
 <h3>Example</h3>
 <pre><code>BUY carol BTC 1 100            OK

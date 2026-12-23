@@ -5,47 +5,18 @@ import runnerPython from './build-scheduler.runner.py?raw'
 import starterPython from './build-scheduler.starter.py?raw'
 
 const description = `
-<h3>Objective</h3>
-<p>Implement the scheduler for a build pipeline. Steps are submitted by name.
-The scheduler picks which step runs next and runs one step at a time to
-completion. Each level adds methods and rules to the same class.</p>
-
-<p>You are given a clock by the test harness. You must use this clock as-is:</p>
-
-<pre><code>clock.now()            # returns the current time, an int
-clock.advance(units)   # moves time forward by units, returns the new time</code></pre>
-
-<p>Time starts at <code>0</code> and moves only when the scheduler calls
-<code>clock.advance</code>. <code>clock.advance</code> raises
-<code>ValueError</code> for a negative number of units. There is no other
-clock.</p>
-
-<p>Implement the following class:</p>
-
+<h3>Your task</h3>
+<p>Build <code>BuildScheduler(clock)</code> for a pipeline such as compile, test, and deploy. It runs one job at a time. Later levels add dependencies, retries, and a replaceable retry policy.</p>
+<h3>Jobs and time</h3>
+<ul>
+<li>A job has a unique name, a non-negative integer duration, and an integer priority. Higher priority runs first; equal priorities use submission order.</li>
+<li>Use the supplied <code>clock.now()</code> and <code>clock.advance(units)</code>. Time starts at 0 and moves only when your scheduler advances it. Never advance by a negative amount.</li>
+<li>Looking up a missing job raises <code>ValueError("unknown job")</code>. Names are non-empty strings without spaces. There are at most a few thousand jobs.</li>
+</ul>
 <pre><code>class BuildScheduler:
     def __init__(self, clock)</code></pre>
-
-<p>Each level lists the methods it adds.</p>
-
+<p>Each level builds on the earlier levels. Implement the public methods shown in the starter; helper classes and internal structure are your choice.</p>
 <p class="note">Levels 1 to 3 are the core. Level 4 is a stretch level.</p>
-
-<h3>Steps</h3>
-<ul>
-  <li>A step has a name, a duration and a priority.</li>
-  <li>No two steps have the same name. Names are compared exactly.</li>
-  <li>A larger priority number is more urgent.</li>
-</ul>
-
-<h3>Errors</h3>
-<p>A method that looks up a step by name raises
-<code>ValueError("unknown job")</code> when no step has that name.</p>
-
-<h3>Constraints</h3>
-<ul>
-  <li>Durations are <code>int</code>s of <code>0</code> or more. Priorities are <code>int</code>s.</li>
-  <li>Names are non-empty strings without spaces.</li>
-  <li>At most a few thousand steps are submitted.</li>
-</ul>
 `
 
 const source = `
@@ -78,59 +49,24 @@ export const buildScheduler: Problem = {
       goal: 'One step at a time, most urgent first',
       description: 'Run queued steps in priority order and move the clock as they finish.',
       statement: `
-<h3>Objective</h3>
-<p>Queue steps and run them one at a time, most urgent first.</p>
-
-<p>This level adds:</p>
-
+<h3>Your task</h3>
+<p>Queue jobs and run them one at a time in priority order.</p>
 <pre><code>class BuildScheduler:
     def submit(self, name: str, duration: int, priority: int) -&gt; int
     def step(self) -&gt; str
     def status(self, name: str) -&gt; str
     def report(self) -&gt; list</code></pre>
-
-<h3>Rules</h3>
+<h3>Methods</h3>
 <ul>
-  <li>A step is <code>"waiting"</code> until it runs. After it runs it is <code>"done"</code>. A step runs once.</li>
-  <li>The next step to run is the waiting step with the largest priority. Between equal priorities, the step submitted first runs first.</li>
-  <li>Running a step advances the clock by the step's duration. Nothing else advances the clock.</li>
-  <li>Steps can be submitted at any time, including after other steps have run.</li>
+<li><code>submit(name, duration, priority)</code>: add a <code>"waiting"</code> job and return the number of unfinished jobs, including it. Reusing any submitted name raises <code>ValueError("duplicate job")</code>. More jobs may be submitted after earlier ones finish.</li>
+<li><code>step()</code>: run the highest-priority waiting job, advance the clock by its duration, mark it <code>"done"</code>, and return <code>"run NAME FINISHED_AT"</code>. With no waiting job, return <code>"idle"</code> without advancing time.</li>
+<li><code>status(name)</code>: return <code>"waiting"</code> or <code>"done"</code>.</li>
+<li><code>report()</code>: return <code>"NAME STATE"</code> for each job in submission order, or <code>[]</code> when empty.</li>
 </ul>
-
-<h3>BuildScheduler.submit(name, duration, priority)</h3>
-<p>Add a waiting step and return the number of submitted steps that are not
-done, the new step included.</p>
-<p>Requirements:</p>
+<h3>Clock rule</h3>
 <ul>
-  <li>Raise <code>ValueError("duplicate job")</code> if a step with this name was already submitted.</li>
+<li>A run advances time by its duration. Other methods do not move time. Tests also limit the number of calls to <code>clock.advance</code>.</li>
 </ul>
-
-<h3>BuildScheduler.step()</h3>
-<p>Run the next step to completion and return what happened.</p>
-<p>Requirements:</p>
-<ul>
-  <li>Advance the clock by the step's duration, then mark the step done.</li>
-  <li>Return <code>f"run {name} {finished_at}"</code>, where <code>finished_at</code> is the clock time after the step ran.</li>
-  <li>If no step is waiting, return <code>"idle"</code> and leave the clock alone.</li>
-</ul>
-
-<h3>BuildScheduler.status(name)</h3>
-<p>Return the state of the step: <code>"waiting"</code> or
-<code>"done"</code>.</p>
-
-<h3>BuildScheduler.report()</h3>
-<p>Return one entry per step, in the order the steps were submitted.</p>
-<p>Requirements:</p>
-<ul>
-  <li>Each entry is <code>f"{name} {state}"</code>, for example <code>"compile done"</code>.</li>
-  <li>With no steps, return <code>[]</code>.</li>
-</ul>
-
-<h3>Important</h3>
-<p>The tests check every return value, the clock time, and how many times
-<code>clock.advance</code> was called (against an upper limit).</p>
-<p><code>submit</code> returns the number of steps that are not done, not the
-number of steps submitted. The two differ once a step has run.</p>
 
 <h3>Example</h3>
 <pre><code>scheduler = BuildScheduler(clock)
@@ -154,51 +90,22 @@ clock.now()                         # 6</code></pre>
       goal: 'A step that cannot run until another one has',
       description: 'Let a step wait on other steps, and refuse a loop.',
       statement: `
-<h3>Objective</h3>
-<p>Let a step wait for other steps to finish before it runs.</p>
-
-<p>This level adds:</p>
-
+<h3>Your task</h3>
+<p>Add dependencies: a job may run only after all its prerequisites finish successfully.</p>
 <pre><code>class BuildScheduler:
     def require(self, name: str, prerequisite: str) -&gt; int
     def ready(self) -&gt; list</code></pre>
-
-<h3>Prerequisites</h3>
+<h3>New methods</h3>
 <ul>
-  <li>A step can have any number of prerequisites. It can run only when every prerequisite is done.</li>
-  <li>A step that is not done and has a prerequisite that is not done is <code>"blocked"</code>. <code>step()</code> never runs a blocked step, whatever its priority.</li>
-  <li>A done step stays done. Adding a prerequisite to it does not change its state.</li>
-  <li><code>submit</code> still returns the number of steps that are not done. Blocked steps count.</li>
-  <li><code>status</code> and <code>report</code> now show one of <code>"waiting"</code>, <code>"blocked"</code> or <code>"done"</code>.</li>
+<li><code>require(name, prerequisite)</code>: record the dependency and return the job's number of distinct prerequisites. Repeating the same dependency has no effect.</li>
+<li>Raise <code>ValueError("unknown job")</code> if either name is missing. Raise <code>ValueError("cycle")</code> if the new dependency leads back to the job, including a dependency on itself. Reject it without changing the graph.</li>
+<li><code>ready()</code>: return runnable job names, highest priority first and submission order for ties. Return <code>[]</code> if none can run.</li>
 </ul>
-
-<h3>BuildScheduler.require(name, prerequisite)</h3>
-<p>Record that <code>name</code> cannot run until <code>prerequisite</code> is
-done. Return the number of distinct prerequisites <code>name</code> now
-has.</p>
-<p>Requirements:</p>
+<h3>Changes to existing methods</h3>
 <ul>
-  <li>Raise <code>ValueError("unknown job")</code> if either name does not exist.</li>
-  <li>Raise <code>ValueError("cycle")</code> if <code>prerequisite</code> is <code>name</code> itself.</li>
-  <li>Raise <code>ValueError("cycle")</code> if <code>prerequisite</code> already waits on <code>name</code>, directly or through other steps.</li>
-  <li>Recording the same prerequisite again changes nothing. It is counted once.</li>
+<li>An unfinished job is <code>"blocked"</code> while any prerequisite is unfinished; otherwise it is <code>"waiting"</code>. A done job stays done, even if a prerequisite is added later.</li>
+<li><code>step()</code> skips blocked jobs. <code>status</code> and <code>report</code> show the new state, and <code>submit</code> counts blocked jobs as unfinished.</li>
 </ul>
-
-<h3>BuildScheduler.ready()</h3>
-<p>Return the names of the steps that can run now, in the order
-<code>step()</code> would run them.</p>
-<p>Requirements:</p>
-<ul>
-  <li>A step can run now when its state is <code>"waiting"</code>.</li>
-  <li>Sort by priority, largest first, then by submission order.</li>
-  <li>If no step can run, return <code>[]</code>.</li>
-</ul>
-
-<h3>Important</h3>
-<p>The tests check every return value.</p>
-<p>A cycle can close through several steps. When <code>c</code> waits on
-<code>b</code> and <code>b</code> waits on <code>a</code>,
-<code>require("a", "c")</code> raises <code>ValueError("cycle")</code>.</p>
 
 <h3>Example</h3>
 <pre><code>scheduler = BuildScheduler(clock)
@@ -223,72 +130,35 @@ scheduler.step()                       # "run deploy 4"</code></pre>
       goal: 'A step that comes back broken, and a clock that has to skip ahead',
       description: 'Give a broken step another go after a wait, and give up on it eventually.',
       statement: `
-<h3>Objective</h3>
-<p>Retry a step that fails after a growing wait, and give up after three
-runs.</p>
-
-<p>This level adds:</p>
-
+<h3>Your task</h3>
+<p>Retry failed jobs after a short delay. Stop a job after its third failed attempt.</p>
 <pre><code>class BuildScheduler:
     def flaky(self, name: str, failures: int) -&gt; int
     def attempts(self, name: str) -&gt; int</code></pre>
-
-<h3>Failing runs</h3>
+<h3>New methods</h3>
 <ul>
-  <li><code>flaky</code> sets how many of a step's coming runs fail. Each run that starts while that number is above <code>0</code> fails and lowers it by <code>1</code>. Any other run succeeds.</li>
-  <li>A failed run still advances the clock by the step's duration.</li>
-  <li>After a failed run, let <code>n</code> be the number of runs the step has had. If <code>n</code> is <code>3</code>, the step is <code>"failed"</code> and never runs again.</li>
-  <li>Otherwise the step waits <code>2 ** (n - 1)</code> units: <code>1</code> after its first run, <code>2</code> after its second. It can run again once the clock reaches the clock time after the failed run plus the wait.</li>
-  <li>A step in its wait is <code>"backoff"</code>. It stays <code>"backoff"</code> until its next run starts, even after the wait is over.</li>
+<li><code>flaky(name, failures)</code>: set how many upcoming attempts will fail, replacing the old setting, and return <code>failures</code>. It is a non-negative integer.</li>
+<li><code>attempts(name)</code>: return how many times the job ran, including failures.</li>
 </ul>
-
-<h3>Skipped steps</h3>
+<h3>Failure and dependency states</h3>
 <ul>
-  <li>A step that is not done and not failed checks its prerequisites in the order they were recorded. The first prerequisite that is not done decides its state. If that prerequisite is <code>"failed"</code> or <code>"skipped"</code>, the step is <code>"skipped"</code>. Otherwise it is <code>"blocked"</code>.</li>
-  <li>If every prerequisite is done, the step is <code>"waiting"</code> or <code>"backoff"</code> as described above.</li>
-  <li>A skipped step never runs.</li>
-  <li><code>submit</code> now returns the number of steps that are not done, not failed and not skipped.</li>
+<li>Every attempt uses the full duration. A forced failure consumes one of the job's remaining failures.</li>
+<li>After attempt 1 fails, wait 1 time unit; after attempt 2 fails, wait 2. The wait starts when the failed attempt finishes. A third failure makes the job <code>"failed"</code>.</li>
+<li>A retrying job remains <code>"backoff"</code> until it runs again, even after its wait expires. It can run once the clock reaches its retry time.</li>
+<li>For a job not already done or failed, inspect prerequisites in the order they were added. The first one that is not done determines the state: <code>"skipped"</code> if it failed or was skipped, otherwise <code>"blocked"</code>. If all are done, use waiting or backoff.</li>
+<li><code>submit</code> counts jobs except done, failed, and skipped. <code>ready()</code> includes waiting jobs and retries whose wait has ended, using the earlier priority order.</li>
 </ul>
-
-<h3>Choosing the next run</h3>
+<h3>step() now</h3>
 <ul>
-  <li>A step can run now when it is <code>"waiting"</code>, or when it is <code>"backoff"</code> and its wait is over. <code>ready()</code> returns these steps.</li>
-  <li>Steps that can run now are ordered as before: priority, largest first, then submission order.</li>
-  <li>A step in <code>"backoff"</code> whose wait is not over does not hold up other steps.</li>
+<li>Run the first ready job. If none is ready but a backoff job exists, jump to the earliest retry time in one clock advance, then choose the first ready job.</li>
+<li>Return <code>"run NAME FINISHED_AT"</code> for success, <code>"retry NAME NEXT_RUN_AT"</code> for a retry, or <code>"fail NAME FINISHED_AT"</code> for a final failure. Return <code>"idle"</code> if nothing can run or retry.</li>
+<li>Time may reach tens of millions of units. Jump directly to retry times; advancing one unit at a time exceeds the allowed clock-call limit.</li>
 </ul>
-
-<h3>BuildScheduler.step()</h3>
-<p>Run the next step and return what happened.</p>
-<p>Requirements:</p>
-<ul>
-  <li>If a step can run now, run the first one in <code>ready()</code> order.</li>
-  <li>If no step can run now but a step is in <code>"backoff"</code>, advance the clock to the earliest time a wait ends, in one call to <code>clock.advance</code>. Then run the first step that can run at that time.</li>
-  <li>A successful run returns <code>f"run {name} {finished_at}"</code>.</li>
-  <li>A failed run that will be retried returns <code>f"retry {name} {next_run_at}"</code>, where <code>next_run_at</code> is the time the wait ends.</li>
-  <li>A failed third run returns <code>f"fail {name} {finished_at}"</code>.</li>
-  <li>If no step can run and none is in <code>"backoff"</code>, return <code>"idle"</code>.</li>
-</ul>
-
-<h3>BuildScheduler.flaky(name, failures)</h3>
-<p>Set the number of coming runs of the step that fail, replacing any earlier
-value, and return <code>failures</code>.</p>
-
-<h3>BuildScheduler.attempts(name)</h3>
-<p>Return how many times the step has run, failed runs included.</p>
-
 <h3>Constraints</h3>
 <ul>
   <li><code>failures</code> is an <code>int</code> of <code>0</code> or more.</li>
   <li>The clock can reach tens of millions of units.</li>
 </ul>
-
-<h3>Important</h3>
-<p>The tests check every return value, the clock time, and how many times
-<code>clock.advance</code> was called (against an upper limit).</p>
-<p>Moving the clock to a wait's end one unit at a time goes over the limit on
-<code>clock.advance</code> calls and fails the test, even though it reaches
-the right time.</p>
-
 <h3>Example</h3>
 <pre><code>scheduler = BuildScheduler(clock)
 
@@ -315,58 +185,22 @@ clock to 3, and runs <code>build</code> until 5.</p>
       goal: 'The waiting rule arrives from outside, as an object',
       description: 'Take the backoff rule from the caller instead of deciding it yourself.',
       statement: `
-<h3>Objective</h3>
-<p>Take the retry rule for a step from an object passed in by the caller.
-All level 3 rules still apply unless replaced below.</p>
-
-<p>The tests pass in rule objects of classes you have not seen. A rule has one
-method, and it is the only thing you may use:</p>
-
-<pre><code>rule.next_delay(attempt)   # returns an int, or None</code></pre>
-
-<p><code>attempt</code> is the number of runs the step has had. The result is
-the number of units to wait before the next run, or <code>None</code> for no
-more runs.</p>
-
-<p>This level adds:</p>
-
+<h3>Your task</h3>
+<p>Stretch: let the caller supply an object that decides when a job retries.</p>
 <pre><code>class BuildScheduler:
     def policy(self, name: str, rule) -&gt; int
     def plan(self, name: str) -&gt; list</code></pre>
-
-<h3>Rules</h3>
+<h3>The policy interface</h3>
 <ul>
-  <li>After a failed run, the scheduler calls <code>next_delay(n)</code> on the step's rule, where <code>n</code> is the number of runs the step has had.</li>
-  <li>If it returns <code>None</code>, the step is <code>"failed"</code> and <code>step()</code> returns <code>f"fail {name} {finished_at}"</code>.</li>
-  <li>Otherwise the step is <code>"backoff"</code> for that many units, and <code>step()</code> returns <code>f"retry {name} {next_run_at}"</code>.</li>
-  <li>A step that was never given a rule uses the level 3 rule: <code>next_delay(n)</code> is <code>None</code> when <code>n &gt;= 3</code>, and <code>2 ** (n - 1)</code> otherwise.</li>
-  <li>Do not rely on anything about a rule object except <code>next_delay</code>: not its class, not its fields.</li>
+<li>The object exposes <code>next_delay(attempt)</code>. Pass the number of attempts so far. It returns a delay in time units, or <code>None</code> to stop retrying.</li>
+<li>After failure, use this answer instead of the fixed three-attempt rule. A delay produces backoff and the same retry output; <code>None</code> produces failed and the same failure output.</li>
+<li>Use only this method. The tests pass policy objects with different classes and fields. A job without a custom policy keeps the level 3 rule.</li>
 </ul>
-
-<h3>BuildScheduler.policy(name, rule)</h3>
-<p>Give the step a rule and return the number of distinct steps that have been
-given a rule.</p>
-<p>Requirements:</p>
+<h3>New methods</h3>
 <ul>
-  <li>A new rule replaces the step's earlier rule.</li>
-  <li>Giving the same step a rule again does not change the count.</li>
+<li><code>policy(name, rule)</code>: install or replace the policy. Return the number of distinct jobs that have received a custom policy.</li>
+<li><code>plan(name)</code>: collect <code>next_delay(1)</code>, <code>next_delay(2)</code>, and so on, stopping before the first <code>None</code> or after 8 delays. The default plan is <code>[1, 2]</code>.</li>
 </ul>
-
-<h3>BuildScheduler.plan(name)</h3>
-<p>Return the waits the step's rule asks for, starting from its first run.</p>
-<p>Requirements:</p>
-<ul>
-  <li>Call <code>next_delay(1)</code>, <code>next_delay(2)</code> and so on, and collect the results.</li>
-  <li>Stop at the first <code>None</code>. It is not part of the list.</li>
-  <li>Stop after <code>8</code> values even if the rule has not returned <code>None</code>.</li>
-  <li>If <code>next_delay(1)</code> is <code>None</code>, return <code>[]</code>.</li>
-</ul>
-
-<h3>Important</h3>
-<p>The tests check every return value, the clock time, and how many times
-<code>clock.advance</code> was called (against an upper limit).</p>
-<p>A step without a rule behaves exactly as at level 3. Its
-<code>plan</code> is <code>[1, 2]</code>.</p>
 
 <h3>Example</h3>
 <pre><code>scheduler = BuildScheduler(clock)

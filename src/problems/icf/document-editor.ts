@@ -5,30 +5,17 @@ import runnerPython from './document-editor.runner.py?raw'
 import starterPython from './document-editor.starter.py?raw'
 
 const description = `
-<h3>Objective</h3>
-<p>Implement a text editor in one class, <code>TextEditor</code>. Each level
-adds methods and rules to the same class.</p>
-
-<p>Implement the following class:</p>
-
-<pre><code>class TextEditor:
-    def __init__(self)</code></pre>
-
-<p>Each level lists the methods it adds.</p>
-
-<p class="note">Levels 1 to 3 are the core. Level 4 is a stretch level.</p>
-
+<h3>Your task</h3>
+<p>Build <code>TextEditor</code>. Start with typing and backspace, then add a clipboard, undo/redo, and multiple documents.</p>
 <h3>Text and cursor</h3>
 <ul>
-  <li>The editor works on a document. A document holds one string, its text. A new document has the text <code>""</code>.</li>
-  <li>The <strong>cursor</strong> is a position between two characters, counted from <code>0</code>. Position <code>0</code> is before the first character and <code>len(text)</code> is after the last one.</li>
-  <li>A new document has its cursor at <code>0</code>.</li>
-  <li>Every character takes one position, spaces included.</li>
+<li>Start with an empty string and cursor position 0. The cursor sits between characters: 0 is before the text and <code>len(text)</code> is after it. Spaces count as characters.</li>
+<li>Keep the same editor across calls. Methods return strings or booleans as specified and never raise exceptions.</li>
 </ul>
-
-<h3>Return values</h3>
-<p>No method raises an exception. Each method returns the value named in its
-own section.</p>
+<pre><code>class TextEditor:
+    def __init__(self)</code></pre>
+<p>Each level builds on the earlier levels. Implement the public methods shown in the starter; helper classes and internal structure are your choice.</p>
+<p class="note">Levels 1 to 3 are the core. Level 4 is a stretch level.</p>
 `
 
 const source = `
@@ -72,59 +59,28 @@ export const documentEditor: Problem = {
       goal: 'Append, move, delete',
       description: 'One document, one cursor, and the three calls every later level builds on.',
       statement: `
-<h3>Objective</h3>
-<p>Type text at the cursor, move the cursor and delete characters.</p>
-
-<p>This level adds:</p>
-
+<h3>Your task</h3>
+<p>Edit one document. All three methods return the complete text after the call.</p>
 <pre><code>class TextEditor:
     def append(self, text: str) -&gt; str
     def move(self, position: int) -&gt; str
     def delete(self, count: int) -&gt; str</code></pre>
-
-<p>A new <code>TextEditor</code> holds one empty document with the cursor at
-<code>0</code>. Every method on this level returns the whole text of the
-document after the call.</p>
-
-<h3>TextEditor.append(text)</h3>
-<p>Insert <code>text</code> at the cursor and return the whole text.</p>
-<p>Requirements:</p>
+<h3>Methods</h3>
 <ul>
-  <li>The characters after the cursor move right to make room. Nothing is overwritten.</li>
-  <li>The cursor moves to just after the inserted text.</li>
+<li><code>append(text)</code>: insert at the cursor, keeping the characters to its right. Move the cursor to the end of the inserted text.</li>
+<li><code>move(position)</code>: place the cursor there without changing text. Clamp values below 0 to 0 and values beyond the text to <code>len(text)</code>.</li>
+<li><code>delete(count)</code>: backspace up to <code>count</code> characters before the cursor. Move the cursor left by the number removed. Leave all characters after it alone.</li>
 </ul>
-
-<h3>TextEditor.move(position)</h3>
-<p>Move the cursor to <code>position</code> and return the whole text,
-unchanged.</p>
-<p>Requirements:</p>
+<h3>Inputs</h3>
 <ul>
-  <li>A position below <code>0</code> moves the cursor to <code>0</code>.</li>
-  <li>A position above <code>len(text)</code> moves the cursor to <code>len(text)</code>.</li>
+<li>Inserted text is non-empty and has no line breaks. Positions are integers; <code>count &gt;= 1</code>.</li>
 </ul>
-
-<h3>TextEditor.delete(count)</h3>
-<p>Remove up to <code>count</code> characters just before the cursor, the way
-backspace does, and return the whole text.</p>
-<p>Requirements:</p>
-<ul>
-  <li>If fewer than <code>count</code> characters are before the cursor, remove all of them. With the cursor at <code>0</code>, nothing is removed.</li>
-  <li>Characters after the cursor are never removed.</li>
-  <li>The cursor moves back by the number of characters removed.</li>
-</ul>
-
 <h3>Constraints</h3>
 <ul>
   <li><code>text</code> is a non-empty string. It can contain spaces but no line breaks.</li>
   <li><code>position</code> is an <code>int</code>. It can be negative or larger than <code>len(text)</code>.</li>
   <li><code>count</code> is an <code>int</code> of at least <code>1</code>.</li>
 </ul>
-
-<h3>Important</h3>
-<p>The tests check the return value of every call.</p>
-<p><code>append</code> inserts at the cursor, not at the end of the text. After
-<code>move</code>, the next <code>append</code> lands at the new position.</p>
-
 <h3>Example</h3>
 <pre><code>editor = TextEditor()
 
@@ -145,89 +101,30 @@ text, so <code>delete(5)</code> removes <code>"world"</code>.</p>
       goal: 'Select, copy, cut, paste',
       description: 'A selected range that the level 1 calls now replace.',
       statement: `
-<h3>Objective</h3>
-<p>Select a range of the text, and copy, cut and paste it.</p>
-
-<p>This level adds:</p>
-
+<h3>Your task</h3>
+<p>Add selection, copy, cut, and paste. A selection is <code>text[start:end]</code>, with the end excluded.</p>
 <pre><code>class TextEditor:
     def select(self, start: int, end: int) -&gt; str
     def copy(self) -&gt; str
     def cut(self) -&gt; str
     def paste(self) -&gt; str</code></pre>
-
-<h3>Selection</h3>
+<h3>New methods</h3>
 <ul>
-  <li>A selection is the characters from index <code>start</code> up to, but not including, index <code>end</code>: <code>text[start:end]</code>. It always holds at least one character.</li>
-  <li>At most one selection is active at a time. A new document has none.</li>
-  <li>While a selection is active, the cursor is at its end.</li>
-  <li>The selection ends on the next call to <code>append</code>, <code>delete</code>, <code>move</code>, <code>select</code> or <code>cut</code>, and on a <code>paste</code> when the clipboard is not empty.</li>
-  <li><code>copy</code> never ends the selection. A <code>paste</code> with an empty clipboard does not end it either.</li>
+<li><code>select(start, end)</code>: clamp both positions to the document, replace any old selection, move the cursor to end, and return the selected text. Equal endpoints clear the selection and return <code>""</code>. Inputs satisfy <code>start &lt;= end</code>.</li>
+<li><code>copy()</code>: replace the clipboard with the selected text and return it. Keep the selection active. With no selection, return the unchanged clipboard.</li>
+<li><code>cut()</code>: copy the selection, remove it, put the cursor at its start, and clear the selection. Return the whole text. With no selection, change nothing, including the clipboard.</li>
+<li><code>paste()</code>: insert the clipboard using the append rule and return the whole text. An empty clipboard changes nothing, including the selection. Pasting never empties the clipboard.</li>
 </ul>
-
-<h3>Clipboard</h3>
+<h3>How selection changes editing</h3>
 <ul>
-  <li>The clipboard holds one string. It starts as <code>""</code>.</li>
-  <li>Only <code>copy</code> and <code>cut</code> change the clipboard. Each one replaces its whole content.</li>
-  <li><code>paste</code> does not empty the clipboard. The same text can be pasted any number of times.</li>
+<li>While a selection is active, the cursor is at its end. <code>append</code> replaces it with the new text; <code>delete</code> removes exactly the selection regardless of count. Both clear it.</li>
+<li><code>move</code> clears the selection before moving. Selecting again replaces it. Copy leaves it active.</li>
+<li>The clipboard starts empty. Only copy and cut change it. The text on it may be pasted repeatedly.</li>
 </ul>
-
-<h3>append, delete and move with a selection</h3>
-<ul>
-  <li><code>append(text)</code> replaces the selected characters with <code>text</code>. The cursor moves to just after the inserted text.</li>
-  <li><code>delete(count)</code> removes exactly the selected characters, whatever <code>count</code> is. The cursor moves to where the selection started.</li>
-  <li><code>move(position)</code> ends the selection without changing the text, then moves the cursor as before.</li>
-  <li>With no active selection, all three behave exactly as on level 1.</li>
-</ul>
-
-<h3>TextEditor.select(start, end)</h3>
-<p>Select <code>text[start:end]</code> and return the selected characters.</p>
-<p>Requirements:</p>
-<ul>
-  <li>Clamp <code>start</code> and <code>end</code> into <code>0</code> to <code>len(text)</code> first, the same way <code>move</code> clamps.</li>
-  <li>The cursor moves to <code>end</code>.</li>
-  <li>Any earlier selection ends. The new one replaces it.</li>
-  <li>If <code>start</code> equals <code>end</code> after clamping, no selection is active afterwards. Return <code>""</code>.</li>
-  <li>The text does not change.</li>
-</ul>
-
-<h3>TextEditor.copy()</h3>
-<p>Put the selected characters on the clipboard and return the clipboard.</p>
-<p>Requirements:</p>
-<ul>
-  <li>The selection stays active. The text and the cursor do not change.</li>
-  <li>If no selection is active, the clipboard does not change. Return it as it is, which is <code>""</code> if nothing was copied or cut yet.</li>
-</ul>
-
-<h3>TextEditor.cut()</h3>
-<p>Put the selected characters on the clipboard, remove them from the text,
-and return the whole text.</p>
-<p>Requirements:</p>
-<ul>
-  <li>The cursor moves to where the selection started, and the selection ends.</li>
-  <li>If no selection is active, nothing changes, the clipboard included. Return the text.</li>
-</ul>
-
-<h3>TextEditor.paste()</h3>
-<p>Insert the clipboard at the cursor and return the whole text.</p>
-<p>Requirements:</p>
-<ul>
-  <li>This works like <code>append(clipboard)</code>. If a selection is active, the clipboard replaces the selected characters. The cursor moves to just after the inserted text.</li>
-  <li>If the clipboard is empty, nothing changes and any selection stays active. Return the text.</li>
-</ul>
-
 <h3>Constraints</h3>
 <ul>
   <li><code>start</code> and <code>end</code> are <code>int</code> values with <code>start &lt;= end</code>. Either can be negative or larger than <code>len(text)</code>.</li>
 </ul>
-
-<h3>Important</h3>
-<p>The tests check the return value of every call. <code>select</code> returns
-the selected characters and <code>copy</code> returns the clipboard. Every other
-method returns the whole text.</p>
-<p><code>copy</code> does not end the selection. An <code>append</code> right
-after <code>copy</code> replaces the selected characters.</p>
-
 <h3>Example</h3>
 <pre><code>editor = TextEditor()
 
@@ -248,56 +145,23 @@ editor.append("dog")                # "quick brown dog"</code></pre>
       goal: 'Reverse and reapply changes',
       description: 'A history of every change, with the cursor restored.',
       statement: `
-<h3>Objective</h3>
-<p>Undo and redo changes to the text.</p>
-
-<p>This level adds:</p>
-
+<h3>Your task</h3>
+<p>Add undo and redo for text edits. Cursor movement, selection, and copying are not edits.</p>
 <pre><code>class TextEditor:
     def undo(self) -&gt; str
     def redo(self) -&gt; str</code></pre>
-
-<h3>Changes</h3>
+<h3>What goes into history</h3>
 <ul>
-  <li>A change is a call to <code>append</code>, <code>delete</code>, <code>cut</code> or <code>paste</code> that removes or inserts at least one character.</li>
-  <li>Every <code>append</code> is a change.</li>
-  <li>These calls are not changes: <code>delete</code> with no selection and the cursor at <code>0</code>, <code>cut</code> with no selection, and <code>paste</code> with an empty clipboard.</li>
-  <li><code>move</code>, <code>select</code> and <code>copy</code> are never changes.</li>
-  <li>A call that is not a change is not recorded, and it does not clear the redo history.</li>
+<li>Record append, delete, cut, and paste only when they insert or remove characters. Even replacing a selection with identical text is an edit.</li>
+<li>A delete at cursor 0 without a selection, a cut without a selection, and a paste with an empty clipboard do not enter history or clear redo.</li>
+<li>A new edit clears redo. Undo and redo never change the clipboard.</li>
 </ul>
-
-<h3>History</h3>
+<h3>New methods</h3>
 <ul>
-  <li><code>undo</code> reverses the most recent change that has not been undone. Repeated calls reverse earlier and earlier changes, back to the first one.</li>
-  <li><code>redo</code> reapplies the change that was most recently undone. Repeated calls reapply the undone changes in the order they were first made.</li>
-  <li>A new change clears the redo history. <code>redo</code> then has nothing to reapply until the next <code>undo</code>.</li>
-  <li><code>undo</code> and <code>redo</code> never change the clipboard.</li>
+<li><code>undo()</code>: restore the text and cursor from immediately before the latest edit that has not been undone. Clear any selection; do not restore a selection removed by that edit. Return the whole text.</li>
+<li><code>redo()</code>: restore the text and cursor from immediately after the most recently undone edit. Clear any selection and return the whole text.</li>
+<li>If there is nothing to undo or redo, return the text and preserve everything, including cursor and selection. Repeated calls walk through earlier edits or reapply them in their original order.</li>
 </ul>
-
-<h3>TextEditor.undo()</h3>
-<p>Reverse the most recent change and return the whole text.</p>
-<p>Requirements:</p>
-<ul>
-  <li>The text and the cursor become exactly what they were just before that change ran. The cursor goes back there even if it was moved after the change.</li>
-  <li>For a change that replaced or removed a selection, the cursor was at the end of that selection.</li>
-  <li>Any active selection ends. A selection that the change removed does not come back.</li>
-  <li>If there is no change to reverse, nothing changes: the text, the cursor and any selection stay as they are. Return the text.</li>
-</ul>
-
-<h3>TextEditor.redo()</h3>
-<p>Reapply the most recently undone change and return the whole text.</p>
-<p>Requirements:</p>
-<ul>
-  <li>The text and the cursor become exactly what they were just after that change first ran.</li>
-  <li>Any active selection ends.</li>
-  <li>If there is nothing to reapply, nothing changes: the text, the cursor and any selection stay as they are. Return the text.</li>
-</ul>
-
-<h3>Important</h3>
-<p>The tests check the return value of every call.</p>
-<p><code>undo</code> restores the cursor as well as the text. An
-<code>append</code> right after <code>undo</code> lands where the cursor was
-before the undone change, not where <code>move</code> last put it.</p>
 
 <h3>Example</h3>
 <pre><code>editor = TextEditor()
@@ -323,55 +187,26 @@ redo history, so the first <code>redo</code> changes nothing.</p>
       goal: 'Create and switch documents',
       description: 'State per document, and one clipboard shared by all of them.',
       statement: `
-<h3>Objective</h3>
-<p>Keep several documents open and switch between them.</p>
-
-<p>This level adds:</p>
-
+<h3>Your task</h3>
+<p>Stretch: keep several documents open. Each has its own text, cursor, selection, and undo/redo history.</p>
 <pre><code>class TextEditor:
     def create(self, name: str) -&gt; bool
     def switch(self, name: str) -&gt; bool</code></pre>
-
-<h3>Documents</h3>
+<h3>New methods</h3>
 <ul>
-  <li>The editor holds any number of documents. Each one has a unique name.</li>
-  <li>A new <code>TextEditor</code> starts with one empty document named <code>"main"</code>, and <code>"main"</code> is active.</li>
-  <li>Exactly one document is active at a time. Every method from levels 1 to 3 works on the active document only.</li>
-  <li>Each document keeps its own text, cursor, selection and history. A call on one document never changes another.</li>
-  <li>The clipboard is shared by all documents. Text copied or cut in one document can be pasted into any document.</li>
+<li><code>create(name)</code>: add an empty document with cursor 0, no selection, and no history. Return <code>True</code>, or <code>False</code> if the name already exists. Do not switch documents.</li>
+<li><code>switch(name)</code>: make that document active and return <code>True</code>. Return <code>False</code> for a missing name. Switching to the current document succeeds without changing anything.</li>
 </ul>
-
-<h3>TextEditor.create(name)</h3>
-<p>Add a new empty document called <code>name</code> and return
-<code>True</code>.</p>
-<p>Requirements:</p>
+<h3>Shared and separate state</h3>
 <ul>
-  <li>The new document has the text <code>""</code>, the cursor at <code>0</code>, no selection and no history.</li>
-  <li>The active document does not change.</li>
-  <li>Return <code>False</code> if a document called <code>name</code> already exists, <code>"main"</code> included. Change nothing.</li>
+<li>The initial document is named <code>"main"</code> and starts active. All earlier methods act only on the active document.</li>
+<li>Switching preserves each document exactly as it was. Undo affects only the active document.</li>
+<li>The clipboard is shared: text copied in one document can be pasted into another. Document names are non-empty strings without spaces.</li>
 </ul>
-
-<h3>TextEditor.switch(name)</h3>
-<p>Make the document called <code>name</code> the active document and return
-<code>True</code>.</p>
-<p>Requirements:</p>
-<ul>
-  <li>The document that was active keeps its text, cursor, selection and history exactly as they are. Switching back to it continues from that state.</li>
-  <li>Switching to the document that is already active returns <code>True</code> and changes nothing.</li>
-  <li>Return <code>False</code> if no document is called <code>name</code>. The active document does not change.</li>
-</ul>
-
 <h3>Constraints</h3>
 <ul>
   <li><code>name</code> is a non-empty string without spaces.</li>
 </ul>
-
-<h3>Important</h3>
-<p>The tests check the return value of every call.</p>
-<p><code>undo</code> works on the history of the active document only. It never
-reverses a change made in another document, even when that change is the most
-recent one overall.</p>
-
 <h3>Example</h3>
 <pre><code>editor = TextEditor()
 

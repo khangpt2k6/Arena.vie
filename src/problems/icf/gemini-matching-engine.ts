@@ -5,46 +5,21 @@ import runnerPython from './gemini-matching-engine.runner.py?raw'
 import starterPython from './gemini-matching-engine.starter.py?raw'
 
 const description = `
-<h3>Objective</h3>
-<p>Implement the matching engine of a crypto exchange in one class,
-<code>MatchingEngine</code>. Orders arrive one line at a time. The engine
-matches each order against the orders already <strong>resting</strong> in the
-book and reports every trade.</p>
-
-<p>Implement the following class:</p>
-
+<h3>Your task</h3>
+<p>Build <code>MatchingEngine</code>, the part of an exchange that pairs buy and sell orders. An unmatched order waits in an order book until a later order can trade with it.</p>
+<h3>Input and interface</h3>
+<ul>
+<li><code>process(line)</code> receives one order as <code>OrderID Side Instrument Quantity Price</code>. Fields are separated by spaces or tabs. Side is BUY or SELL; instrument is a token such as BTCUSD.</li>
+<li>Order ids are unique letters/digits and never reused. Quantity and price are positive integers up to 10^9. Inputs are well formed.</li>
+<li>Return a list of trade strings from process. <code>remaining()</code> returns the orders still waiting. The runner handles the special BOOK command; it is not passed to process.</li>
+<li>The largest test has 20,000 orders with thousands waiting at once. Choose a structure that avoids scanning the entire book for every match.</li>
+</ul>
 <pre><code>class MatchingEngine:
     def __init__(self)
     def process(self, line: str) -&gt; list[str]
     def remaining(self) -&gt; list[str]</code></pre>
-
-<p>How you split the work into classes is up to you.</p>
-
+<p>Each level builds on the earlier levels. Implement the public methods shown in the starter; helper classes and internal structure are your choice.</p>
 <p class="note">Level 1 is the core. Level 2 is a stretch level.</p>
-
-<h3>Order lines</h3>
-<p>An order line has five fields:</p>
-<pre><code>OrderID Side Instrument Quantity Price</code></pre>
-<ul>
-  <li>Fields are separated by one or more spaces or tabs.</li>
-  <li><code>OrderID</code> is a unique token of letters and digits.</li>
-  <li><code>Side</code> is <code>BUY</code> or <code>SELL</code>.</li>
-  <li><code>Instrument</code> is a token such as <code>BTCUSD</code>.</li>
-  <li><code>Quantity</code> and <code>Price</code> are positive integers up to 10^9.</li>
-</ul>
-
-<h3>How the tests run</h3>
-<ul>
-  <li>The runner creates one <code>MatchingEngine</code> and calls <code>process(line)</code> for every non-blank input line, in order.</li>
-  <li>It prints each string <code>process</code> returns, one per line.</li>
-  <li>An input line that is exactly <code>BOOK</code> is not passed to <code>process</code>. The runner prints <code>BOOK</code>, then each string <code>remaining()</code> returns. Every test ends with one.</li>
-</ul>
-
-<h3>Constraints</h3>
-<ul>
-  <li>Inputs are well formed. Order ids are never reused.</li>
-  <li>The largest test feeds 20,000 orders, and thousands of them rest in the book at once.</li>
-</ul>
 `
 
 const source = `
@@ -82,40 +57,20 @@ export const geminiMatchingEngine: Problem = {
       goal: 'Match with price-time priority',
       description: 'Match orders, trade at the resting price, print the book.',
       statement: `
-<h3>Objective</h3>
-<p>Match limit orders with price-time priority and report what is left in the
-book.</p>
-
-<h3>MatchingEngine.process(line)</h3>
-<p>Take one order line, match it, and return the trades it caused, in the order
-they happened. If nothing trades, return <code>[]</code>.</p>
-<p>Requirements:</p>
+<h3>Your task</h3>
+<p>Match ordinary limit orders, then report the orders still waiting.</p>
+<h3>process(line): matching rules</h3>
 <ul>
-  <li>Each instrument has its own book. Orders never match across instruments.</li>
-  <li>Resting orders rank by price first: the highest <code>BUY</code> price and the lowest <code>SELL</code> price are best. Between equal prices, the order that arrived first is first.</li>
-  <li>An incoming order matches the best resting order on the other side of its instrument while the prices cross. An incoming <code>BUY</code> needs a price greater than or equal to the best <code>SELL</code> price. An incoming <code>SELL</code> needs a price less than or equal to the best <code>BUY</code> price.</li>
-  <li>Each match fills the smaller of the two open quantities and returns one string: <code>"TRADE Instrument IncomingOrderID RestingOrderID Quantity Price"</code>.</li>
-  <li>The trade price is always the resting order's price.</li>
-  <li>A partly filled resting order keeps its place in the queue with the smaller quantity.</li>
-  <li>Whatever is left of the incoming order rests in the book at its own price.</li>
+<li>Each instrument has a separate book. A buy can trade with a sell only when the buy price is at least the sell price.</li>
+<li>An incoming buy takes the lowest-priced waiting sell. An incoming sell takes the highest-priced waiting buy. Equal prices use arrival order.</li>
+<li>Trade the smaller remaining quantity at the waiting order's price. Return <code>"TRADE Instrument IncomingOrderID RestingOrderID Quantity Price"</code> for each match, in match order.</li>
+<li>Continue while the incoming order has quantity left and another price-compatible order exists. A partly filled waiting order keeps its position. Any incoming remainder waits at its own price. With no trades, return <code>[]</code>.</li>
 </ul>
-
-<h3>MatchingEngine.remaining()</h3>
-<p>Return every resting order as
-<code>"OrderID Side Instrument RemainingQty Price"</code>.</p>
-<p>Requirements:</p>
+<h3>remaining(): output order</h3>
 <ul>
-  <li>Books come in the order each instrument first appeared in an order line, even when that order no longer rests.</li>
-  <li>Within a book, every <code>SELL</code> order comes first, then every <code>BUY</code> order.</li>
-  <li>Within a side, orders come in arrival order. Not price order.</li>
-  <li>Fully filled orders are gone. An empty book returns <code>[]</code>.</li>
+<li>Each entry is <code>"OrderID Side Instrument RemainingQty Price"</code>. Fully filled orders are excluded.</li>
+<li>List instruments in first-seen order, even if their first order was filled. Within each instrument, list all sells then all buys. Within each side, use arrival order, not price order. Return <code>[]</code> for an empty book.</li>
 </ul>
-
-<h3>Important</h3>
-<p>The book is ranked by price for matching but printed in arrival order,
-sells before buys.</p>
-<p>The 20,000 order test is too large to scan every resting order to find the
-best one.</p>
 
 <h3>Example</h3>
 <pre><code>12345 BUY BTCUSD 5 10000       (rests)
@@ -143,41 +98,20 @@ there, then 2 at the next bid, 9971.</p>
       goal: 'IOC, FOK, maker-or-cancel and CANCEL',
       description: "The order options Gemini's own API supports, plus cancelling a resting order.",
       statement: `
-<h3>Objective</h3>
-<p>Support the execution options of Gemini's order API, and cancels. There
-are no new methods: <code>process</code> accepts two new kinds of line. All
-level 1 rules still apply.</p>
-
+<h3>Your task</h3>
+<p>Stretch: accept cancellation and an optional sixth field on orders. The same two methods handle everything.</p>
 <h3>Execution options</h3>
-<p>Gemini has no market orders. Every order carries a limit price, plus an
-optional execution option. An order line may now have a sixth field:</p>
 <ul>
-  <li><code>IOC</code> (immediate or cancel): match what you can, then drop the rest. It never rests.</li>
-  <li><code>FOK</code> (fill or kill): if the whole quantity can fill right now at prices within the limit, fill it. Otherwise do nothing at all and return no trades.</li>
-  <li><code>MOC</code> (maker or cancel, also called post only): if it would match any resting order, drop it and return no trades. Otherwise it rests like a plain limit order.</li>
-  <li>No sixth field means a plain limit order, exactly as in level 1.</li>
+<li><code>IOC</code> (immediate or cancel): trade as much as possible now, then discard any remainder.</li>
+<li><code>FOK</code> (fill or kill): trade only if the entire incoming quantity can fill now within its price limit. Otherwise return <code>[]</code> and leave the book unchanged. Check before making any trade.</li>
+<li><code>MOC</code> (maker or cancel): discard the order if it could trade immediately. Otherwise let it wait like an ordinary order.</li>
+<li>Without a sixth field, use the level 1 rules. All orders still have a limit price.</li>
 </ul>
-
-<h3>Cancels</h3>
-<p>A new line type:</p>
-<pre><code>CANCEL OrderID</code></pre>
+<h3>Cancellation and book reports</h3>
 <ul>
-  <li>Remove that order from the book and return <code>[]</code>.</li>
-  <li>If the order is unknown, already filled or already cancelled, change nothing and return <code>[]</code>.</li>
-  <li>An order that never rested (an <code>IOC</code> remainder, a killed <code>FOK</code>, a dropped <code>MOC</code>) counts as unknown.</li>
+<li><code>process("CANCEL OrderID")</code> removes a waiting order and returns <code>[]</code>. Missing, filled, discarded, and already-cancelled ids have no effect.</li>
+<li>Reports exclude discarded and cancelled orders. A waiting MOC prints without its option. An instrument counts as first seen even if its first order was discarded.</li>
 </ul>
-
-<h3>remaining()</h3>
-<ul>
-  <li>Dropped, killed and cancelled orders never appear.</li>
-  <li>A resting <code>MOC</code> order prints like any other order, without the option.</li>
-  <li>An instrument still counts as appeared from its first order line, even if that order was killed or dropped.</li>
-</ul>
-
-<h3>Important</h3>
-<p>A <code>FOK</code> decides before it changes the book. Quantity priced
-beyond its limit, and quantity that was cancelled, does not count toward
-filling it.</p>
 
 <h3>Example</h3>
 <pre><code>a1 SELL BTCUSD 5 100           (rests)

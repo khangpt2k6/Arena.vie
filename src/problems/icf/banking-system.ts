@@ -5,41 +5,19 @@ import runnerPython from './banking-system.runner.py?raw'
 import starterPython from './banking-system.starter.py?raw'
 
 const description = `
-<h3>Objective</h3>
-<p>Implement a simple banking system in one class, <code>Bank</code>. Each
-level adds methods and rules to the same class.</p>
-
-<p>Implement the following class:</p>
-
+<h3>Your task</h3>
+<p>Build <code>Bank</code>, an in-memory bank. Start with accounts and transfers, then add spending reports and delayed cashback. The last level adds account merging and balance history.</p>
+<h3>Before you start</h3>
+<ul>
+<li>A new account has balance <code>0</code>. Account ids are non-empty strings without spaces.</li>
+<li>Money is a non-negative integer. No currency conversion or floating point arithmetic is needed.</li>
+<li>The first argument of every method is a timestamp in whole seconds. Calls arrive in time order; equal timestamps are allowed.</li>
+<li>Use the same bank across calls. Return the value specified for each method; no method raises an exception. <code>None</code>, <code>False</code>, and <code>0</code> mean different things.</li>
+</ul>
 <pre><code>class Bank:
     def __init__(self)</code></pre>
-
-<p>Each level lists the methods it adds.</p>
-
+<p>Each level builds on the earlier levels. Implement the public methods shown in the starter; helper classes and internal structure are your choice.</p>
 <p class="note">Levels 1 to 3 are the core. Level 4 is a stretch level.</p>
-
-<h3>Accounts</h3>
-<p>An account has a string id and an integer balance. A new account has a
-balance of <code>0</code>.</p>
-
-<h3>Timestamps</h3>
-<p>Every method takes <code>timestamp</code> as its first argument. It is the
-time of the call in whole seconds.</p>
-<p>Timestamps never decrease from one call to the next. Two calls can share
-the same timestamp.</p>
-
-<h3>Return values</h3>
-<p>No method raises an exception. A method that cannot do what was asked
-returns the failure value named in its own section.</p>
-<p><code>None</code>, <code>False</code> and <code>0</code> are different
-results. Return exactly the one the method's section names.</p>
-
-<h3>Constraints</h3>
-<ul>
-  <li><code>timestamp</code> is an <code>int</code>.</li>
-  <li>Every amount is an <code>int</code> of <code>0</code> or more. There are no floats and no cents.</li>
-  <li>Account ids are non-empty strings without spaces.</li>
-</ul>
 `
 
 const source = `
@@ -90,49 +68,18 @@ export const bankingSystem: Problem = {
       goal: 'Create, deposit, move money',
       description: 'The ledger every later level is built on.',
       statement: `
-<h3>Objective</h3>
-<p>Open accounts, deposit money into them and transfer money between them.</p>
-
-<p>This level adds:</p>
-
+<h3>Your task</h3>
+<p>Create accounts and move money between them.</p>
 <pre><code>class Bank:
     def create_account(self, timestamp: int, account_id: str) -&gt; bool
     def deposit(self, timestamp: int, account_id: str, amount: int) -&gt; int | None
     def transfer(self, timestamp: int, source_id: str, target_id: str, amount: int) -&gt; int | None</code></pre>
-
-<h3>Bank.create_account(timestamp, account_id)</h3>
-<p>Create a new account with a balance of <code>0</code> and return
-<code>True</code>.</p>
-<p>Requirements:</p>
+<h3>Methods</h3>
 <ul>
-  <li>Return <code>False</code> if an account with this id was created before. Change nothing.</li>
+<li><code>create_account(timestamp, account_id)</code>: create an account with balance 0 and return <code>True</code>. If that id was created before, return <code>False</code>.</li>
+<li><code>deposit(timestamp, account_id, amount)</code>: add the amount and return the new balance. Return <code>None</code> for a missing account. Depositing 0 is a valid way to read the balance.</li>
+<li><code>transfer(timestamp, source_id, target_id, amount)</code>: move the amount and return the source account's remaining balance. Return <code>None</code> if either account is missing, the ids are the same, or the source cannot afford it. A rejected transfer changes neither account. Transferring the whole balance returns <code>0</code>.</li>
 </ul>
-
-<h3>Bank.deposit(timestamp, account_id, amount)</h3>
-<p>Add <code>amount</code> to the account and return the new balance.</p>
-<p>Requirements:</p>
-<ul>
-  <li>Return <code>None</code> if the account does not exist.</li>
-  <li>A deposit of <code>0</code> is valid. It changes nothing and returns the current balance.</li>
-</ul>
-
-<h3>Bank.transfer(timestamp, source_id, target_id, amount)</h3>
-<p>Move <code>amount</code> from the source account to the target account and
-return the source balance after the transfer.</p>
-<p>Requirements:</p>
-<ul>
-  <li>Return <code>None</code> if either account does not exist.</li>
-  <li>Return <code>None</code> if <code>source_id</code> and <code>target_id</code> are the same.</li>
-  <li>Return <code>None</code> if the source balance is less than <code>amount</code>.</li>
-  <li>A transfer that returns <code>None</code> changes nothing. There are no partial transfers.</li>
-  <li>Transferring the whole balance is valid and returns <code>0</code>.</li>
-</ul>
-
-<h3>Important</h3>
-<p>The tests call the methods in order and check every return value.</p>
-<p>A failed <code>create_account</code> returns <code>False</code>. A failed
-<code>deposit</code> or <code>transfer</code> returns <code>None</code>.
-Returning <code>False</code> from <code>transfer</code> fails the test.</p>
 
 <h3>Example</h3>
 <pre><code>bank = Bank()
@@ -152,42 +99,20 @@ bank.transfer(5, "alice", "bob", 200)    # 500</code></pre>
       goal: 'Rank accounts by money sent out',
       description: 'A derived total that has to stay correct forever.',
       statement: `
-<h3>Objective</h3>
-<p>Rank accounts by how much money they have sent out.</p>
-
-<p>This level adds:</p>
-
+<h3>Your task</h3>
+<p>Add a report of the accounts that have sent the most money. Keep the earlier methods working.</p>
 <pre><code>class Bank:
     def top_spenders(self, timestamp: int, n: int) -&gt; list[str]</code></pre>
-
-<h3>Outgoing total</h3>
-<p>Every account has an outgoing total. It is the sum of all amounts the
-account has sent with a successful <code>transfer</code>. A new account has an
-outgoing total of <code>0</code>.</p>
-<p>Deposits and money received from other accounts do not change the
-outgoing total.</p>
-
-<h3>Bank.top_spenders(timestamp, n)</h3>
-<p>Return the <code>n</code> accounts with the largest outgoing totals.</p>
-<p>Requirements:</p>
+<h3>top_spenders(timestamp, n)</h3>
 <ul>
-  <li>Each entry is the string <code>f"{account_id}({outgoing})"</code>, for example <code>"acc1(2500)"</code>.</li>
-  <li>Sort by outgoing total, largest first. Between equal totals, sort by account id in ascending string order.</li>
-  <li>Every account is ranked, including accounts with an outgoing total of <code>0</code>.</li>
-  <li>If there are fewer than <code>n</code> accounts, return all of them.</li>
-  <li>If there are no accounts, return <code>[]</code>.</li>
+<li>Return up to <code>n</code> strings in the form <code>"account_id(outgoing)"</code>, such as <code>"alice(300)"</code>. Include accounts that have sent 0.</li>
+<li>Outgoing is the sum of successful transfers sent by the account. Deposits, received money, and rejected transfers do not count.</li>
+<li>Sort by outgoing amount from largest to smallest, then by account id in ascending string order. Return <code>[]</code> if there are no accounts. <code>n &gt;= 1</code>.</li>
 </ul>
-
 <h3>Constraints</h3>
 <ul>
   <li><code>n</code> is at least <code>1</code>.</li>
 </ul>
-
-<h3>Important</h3>
-<p>The tests check every return value, including the order of the list.</p>
-<p>Only money that leaves an account counts. Adding a deposit or an incoming
-transfer to the total gives the wrong ranking.</p>
-
 <h3>Example</h3>
 <pre><code>bank = Bank()
 
@@ -210,53 +135,22 @@ bank.top_spenders(6, 3)            # ["c(500)", "a(300)", "b(100)"]</code></pre>
       goal: 'Money that arrives later',
       description: 'A scheduled refund that must land at the right second.',
       statement: `
-<h3>Objective</h3>
-<p>Make payments that return 2 percent cashback one day later.</p>
-
-<p>This level adds:</p>
-
+<h3>Your task</h3>
+<p>Add payments that return 2% cashback one day later. Payments also count as outgoing spending.</p>
 <pre><code>class Bank:
     def pay(self, timestamp: int, account_id: str, amount: int) -&gt; str | None
     def get_payment_status(self, timestamp: int, account_id: str, payment: str) -&gt; str | None</code></pre>
-
-<h3>Cashback</h3>
+<h3>New methods</h3>
 <ul>
-  <li>Every successful payment earns a cashback of <code>amount * 2 // 100</code> (2 percent, rounded down). A cashback of <code>0</code> is still a cashback.</li>
-  <li>The cashback is credited to the paying account at exactly <code>t + 86400</code>, where <code>t</code> is the timestamp of the payment.</li>
-  <li>A call at <code>t + 86400</code> or later sees the cashback in the balance. A call at <code>t + 86399</code> does not.</li>
-  <li>The cashback is credited even if no call happens at that exact second. Every method, the level 1 and level 2 methods included, first credits every cashback that is due at or before its own timestamp, then does its own work.</li>
-  <li>A cashback does not change the outgoing total.</li>
+<li><code>pay(timestamp, account_id, amount)</code>: deduct the amount and return <code>"payment1"</code>, <code>"payment2"</code>, and so on across the whole bank. Return <code>None</code> for a missing account or insufficient funds. A rejection changes nothing and uses no payment number.</li>
+<li><code>get_payment_status(timestamp, account_id, payment)</code>: return <code>"IN_PROGRESS"</code> before cashback is credited and <code>"CASHBACK_RECEIVED"</code> afterwards. Return <code>None</code> if the account or payment is missing, or the payment belongs to someone else.</li>
 </ul>
-
-<h3>Bank.pay(timestamp, account_id, amount)</h3>
-<p>Withdraw <code>amount</code> from the account and return a new payment
-id.</p>
-<p>Requirements:</p>
+<h3>When cashback happens</h3>
 <ul>
-  <li>Payment ids are <code>"payment1"</code>, <code>"payment2"</code>, <code>"payment3"</code> and so on, numbered in order across the whole bank.</li>
-  <li>Return <code>None</code> if the account does not exist.</li>
-  <li>Return <code>None</code> if the balance is less than <code>amount</code>.</li>
-  <li>A failed payment changes nothing and does not use up a payment number.</li>
-  <li>The amount counts toward the account's outgoing total, the same as a transfer.</li>
+<li>A payment made at <code>t</code> earns <code>amount * 2 // 100</code> at exactly <code>t + 86400</code>. Even a cashback of 0 changes the payment status.</li>
+<li>Before any method does its normal work, credit all cashback due at or before that call's timestamp. This also applies to the earlier methods. No call is needed at the exact due second.</li>
+<li>Cashback increases the balance but does not increase outgoing spending. For example, paying 5000 at tick 3 returns 100 at tick 86403.</li>
 </ul>
-
-<h3>Bank.get_payment_status(timestamp, account_id, payment)</h3>
-<p>Return <code>"IN_PROGRESS"</code> if the payment's cashback has not been
-credited yet, and <code>"CASHBACK_RECEIVED"</code> if it has.</p>
-<p>Requirements:</p>
-<ul>
-  <li>Return <code>None</code> if the account does not exist.</li>
-  <li>Return <code>None</code> if no payment has the id <code>payment</code>.</li>
-  <li>Return <code>None</code> if the payment belongs to a different account.</li>
-</ul>
-
-<h3>Important</h3>
-<p>The tests check every return value. They read balances with
-<code>deposit(timestamp, account_id, 0)</code>, including after a cashback is
-due.</p>
-<p>Every method must credit due cashback before it does its own work. This
-applies to <code>deposit</code>, <code>transfer</code> and
-<code>top_spenders</code> as well as the new methods.</p>
 
 <h3>Example</h3>
 <pre><code>bank = Bank()
@@ -277,54 +171,27 @@ bank.get_payment_status(5, "a", "payment1")    # "IN_PROGRESS"</code></pre>
       goal: 'Fold one account into another and read the past',
       description: 'Everything the earlier levels track has to move together.',
       statement: `
-<h3>Objective</h3>
-<p>Merge one account into another, and read an account's balance at a past
-time.</p>
-
-<p>This level adds:</p>
-
+<h3>Your task</h3>
+<p>Stretch: merge a second account into a first account, and answer questions about past balances.</p>
 <pre><code>class Bank:
     def merge_accounts(self, timestamp: int, account_id_1: str, account_id_2: str) -&gt; bool
     def get_balance(self, timestamp: int, account_id: str, time_at: int) -&gt; int | None</code></pre>
-
-<h3>Bank.merge_accounts(timestamp, account_id_1, account_id_2)</h3>
-<p>Merge the second account into the first and return <code>True</code>.</p>
-<p>Requirements:</p>
+<h3>merge_accounts(timestamp, account_id_1, account_id_2)</h3>
 <ul>
-  <li>Return <code>False</code> if either account does not exist, or if the two ids are the same. Change nothing.</li>
-  <li>Add the second account's balance to the first account's balance.</li>
-  <li>Add the second account's outgoing total to the first account's outgoing total.</li>
-  <li>Every payment of the second account now belongs to the first. A cashback that is still due is credited to the first account. <code>get_payment_status</code> answers for these payments with the first account's id, and returns <code>None</code> with the second account's id.</li>
-  <li>The second account is removed. Every method treats its id as an account that does not exist, and <code>top_spenders</code> no longer lists it.</li>
-  <li>The second id stays used. <code>create_account</code> with that id returns <code>False</code>.</li>
+<li>Return <code>False</code> without changing anything if either account is missing or the ids are equal. Otherwise return <code>True</code>.</li>
+<li>Add the second account's balance and outgoing total to the first. Transfer ownership of all its payments, including pending cashback, to the first.</li>
+<li>Remove the second account from current operations and rankings. Its id cannot be created again. Payment status queries must now use the first account's id.</li>
 </ul>
-
-<h3>Balance history</h3>
+<h3>get_balance(timestamp, account_id, time_at)</h3>
 <ul>
-  <li>The balance of an account at time <code>t</code> is its balance after every change made at or before <code>t</code>.</li>
-  <li>A cashback changes the balance at its due time, <code>t + 86400</code>, even when the call that credits it comes later.</li>
-  <li>A merge changes the first account's balance at the merge timestamp.</li>
+<li>Return the balance after all changes at or before <code>time_at</code>. The query time is never later than the call's timestamp.</li>
+<li>Return <code>None</code> if the account did not exist at that time: it was not yet created, never existed, or had already been merged away. An earlier balance of a merged-away account can still be queried.</li>
+<li>Record cashback at its original due time, even if a later call processes it. Record a merge at the merge timestamp.</li>
 </ul>
-
-<h3>Bank.get_balance(timestamp, account_id, time_at)</h3>
-<p>Return the balance the account had at time <code>time_at</code>.</p>
-<p>Requirements:</p>
-<ul>
-  <li>Return <code>None</code> if no account with this id was ever created.</li>
-  <li>Return <code>None</code> if <code>time_at</code> is before the account was created.</li>
-  <li>For an account that was merged away at time <code>m</code>, return <code>None</code> when <code>time_at &gt;= m</code>. For an earlier <code>time_at</code>, return its balance at that time.</li>
-</ul>
-
 <h3>Constraints</h3>
 <ul>
   <li><code>time_at</code> is never later than <code>timestamp</code>.</li>
 </ul>
-
-<h3>Important</h3>
-<p>The tests check every return value.</p>
-<p>In the balance history, a cashback takes effect at its due time, not at
-the timestamp of the call that credited it.</p>
-
 <h3>Example</h3>
 <pre><code>bank = Bank()
 
