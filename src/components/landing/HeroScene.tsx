@@ -3,7 +3,8 @@ import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { useResolvedTheme } from '../../hooks/useTheme'
 
 const DIR = '/landing/hero3d'
-const POSTER = `${DIR}/arena-poster.webp`
+const NAME = 'hexring'
+const POSTER = `${DIR}/${NAME}-poster.webp`
 
 /**
  * Safari, and every iOS browser since they all run on WebKit, decodes VP9 but
@@ -18,14 +19,15 @@ function pickSource(theme: 'light' | 'dark'): string {
   const ios = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)
   const webkit = ios || (/AppleWebKit/.test(ua) && !/Chrome|Chromium|Android/.test(ua))
   const vp9 = document.createElement('video').canPlayType('video/webm; codecs="vp09.00.10.08"') !== ''
-  return !webkit && vp9 ? `${DIR}/arena.webm` : `${DIR}/arena-${theme}.mp4`
+  return !webkit && vp9 ? `${DIR}/${NAME}.webm` : `${DIR}/${NAME}-${theme}.mp4`
 }
 
 /**
- * The hero's 3D piece: a glossy violet arena with the lime star ring turning
- * over it. Rendered in Blender (design/hero3d/build_scene.py) as a seamless
- * loop, so the page ships a short video and no 3D engine. It fills whatever
- * box its parent gives it. Decorative, hence aria-hidden.
+ * The hero's 3D piece: a small amphitheatre in glazed cobalt with gold trim,
+ * a coral ball on its stage, and the logo's hexagon as a polished gold ring
+ * turning over it. Rendered in Blender (design/hero3d/build_scene.py) as a
+ * seamless loop, so the page ships a short video and no 3D engine. It fills
+ * whatever box its parent gives it. Decorative, hence aria-hidden.
  *
  * The poster is the loop's first frame, so it is up at once and the video
  * takes over without a jump. With reduced motion asked for, the poster is all
