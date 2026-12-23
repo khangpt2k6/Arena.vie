@@ -3,12 +3,15 @@ class Partner:
 
     def __init__(self, name, x, y):
         self.name = name
-        self.x = x
-        self.y = y
+        self._x = x
+        self._y = y
         self.order = None
 
     def distance(self, x, y):
-        return abs(self.x - x) + abs(self.y - y)
+        return abs(self._x - x) + abs(self._y - y)
+
+    def move_to(self, x, y):
+        self._x, self._y = x, y
 
 
 class Order:
@@ -54,8 +57,6 @@ class Dispatcher:
         return order.id
 
     def add_partner(self, name, x, y):
-        if name in self._partners:
-            return False
         partner = Partner(name, x, y)
         self._partners[name] = partner
         self._take_next(partner)
@@ -76,10 +77,7 @@ class Dispatcher:
         return best.name
 
     def _get(self, order_id):
-        order = self._orders.get(order_id)
-        if order is None:
-            raise ValueError('unknown order')
-        return order
+        return self._orders[order_id]
 
     def deliver(self, order_id, x, y):
         order = self._get(order_id)
@@ -88,7 +86,7 @@ class Dispatcher:
         order.status = 'delivered'
         partner = order.partner
         partner.order = None
-        partner.x, partner.y = x, y
+        partner.move_to(x, y)
         return self._take_next(partner)
 
     def cancel(self, order_id):

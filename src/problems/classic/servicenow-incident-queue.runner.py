@@ -35,28 +35,10 @@ for _raw in TEST_INPUT.strip().splitlines():
     elif _cmd == 'Resolve':
         emit('resolve %s %s' % (
             _parts[1], 'true' if desk.resolve(_parts[1]) else 'false'))
-    elif _cmd == 'TryResolve':
-        try:
-            desk.resolve(_parts[1])
-            emit('tryresolve ok')
-        except ValueError as _exc:
-            emit('tryresolve error %s' % _exc)
     elif _cmd == 'Who':
         emit('who %s %s' % (_parts[1], _who(desk.assignee(_parts[1]))))
-    elif _cmd == 'TryWho':
-        try:
-            desk.assignee(_parts[1])
-            emit('trywho ok')
-        except ValueError as _exc:
-            emit('trywho error %s' % _exc)
     elif _cmd == 'Queue':
         emit('queue %s %s' % (_parts[1], _ids(desk.queue(_parts[1]))))
-    elif _cmd == 'TryQueue':
-        try:
-            desk.queue(_parts[1])
-            emit('tryqueue ok')
-        except ValueError as _exc:
-            emit('tryqueue error %s' % _exc)
     elif _cmd == 'Waiting':
         emit('waiting %s' % _ids(desk.unassigned()))
     elif _cmd == 'Overdue':

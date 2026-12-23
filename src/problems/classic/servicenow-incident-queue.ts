@@ -5,17 +5,20 @@ import runnerPython from './servicenow-incident-queue.runner.py?raw'
 import starterPython from './servicenow-incident-queue.starter.py?raw'
 
 const description = `
-<h3>The idea</h3>
-<p>You build the help desk behind an IT ticketing product. Someone reports a
-problem, an <strong>incident</strong>. The desk decides which <strong>team</strong>
-owns it from its category, then hands it to the <strong>agent</strong> on that
-team with the least work. The person who reports it never knows the team, so
-the routing is the desk's job.</p>
-
-<p>This problem has two parts, like the real interview. Part 1 is routing and
-assignment. Part 2 is the follow-up the interviewer asks next, and it opens once
-Part 1 passes.</p>
-
+<h3>Your task</h3>
+<p>Build <code>IncidentDesk</code> for an IT help desk. Route each ticket to a team, assign the least busy agent on that team, and show their queue. The follow-up adds deadlines.</p>
+<h3>Terms and ordering</h3>
+<ul>
+<li>An incident is a ticket. Its category chooses its team; its agent is the person assigned to it. It stays open until resolved.</li>
+<li>Priorities are 1 to 4, with 1 most urgent. The integer at is its opening time and is non-negative. Opening times may arrive in any order.</li>
+<li>Queue order is priority ascending, then opening time ascending, then incident id in string order.</li>
+<li>Names and ids are non-empty tokens. Agent names are unique. Resolve and assignee always name an existing incident; queue always names an existing agent.</li>
+</ul>
+<h3>Two common checks</h3>
+<ul>
+<li>Reject a reused incident id and a priority outside 1 to 4. The tests do not combine both errors in one call.</li>
+<li>Focus on routes, agents, ticket state, and load balancing. No database, background worker, or production incident platform is required.</li>
+</ul>
 <pre><code>class IncidentDesk:
     def __init__(self)
     def add_route(self, category, team) -&gt; None
@@ -25,20 +28,7 @@ Part 1 passes.</p>
     def assignee(self, incident_id) -&gt; str | None
     def queue(self, agent) -&gt; list[str]
     def unassigned(self) -&gt; list[str]</code></pre>
-
-<h3>Words</h3>
-<ul>
-  <li>Categories, teams, agents and incident ids are non-empty strings with no spaces, compared exactly.</li>
-  <li>Priority is a whole number. <code>1</code> is the most urgent, <code>4</code> the least.</li>
-  <li><code>at</code> is the tick the incident was opened, a whole number, 0 or more. Ticks can come in any order.</li>
-  <li>An incident is <strong>open</strong> until it is resolved.</li>
-  <li><strong>Most urgent first</strong> means: lower priority number first, then the smaller <code>at</code>, then the smaller incident id (plain string order).</li>
-</ul>
-
-<h3>Rules for every part</h3>
-<ul>
-  <li>The tests check every return value and the exact message of every <code>ValueError</code>.</li>
-</ul>
+<p>Part 1 is the main exercise. Part 2 is one follow-up using the same objects. Explain which class owns each piece of state as you code.</p>
 `
 
 export const servicenowIncidentQueue: Problem = {
@@ -79,51 +69,25 @@ Talk through why each class owns what it owns.</p>
       goal: 'Routes, agents, assignment and queues',
       description: 'Send each incident to the right team and the least busy agent on it.',
       statement: `
-<h3>Part 1: route and assign</h3>
-<p>Build the desk. It starts with no routes, no agents and no incidents.</p>
-
-<h3>add_route(category, team)</h3>
-<p>From now on, incidents of <code>category</code> go to <code>team</code>.
-Adding a route for a category that already has one replaces it. Incidents
-already opened keep the team they got.</p>
-
-<h3>add_agent(agent, team)</h3>
-<p>Put <code>agent</code> on <code>team</code> and return <code>True</code>.</p>
+<h3>Your task</h3>
+<p>Start with no routes, agents, or incidents. Route new tickets and assign them within their team.</p>
+<h3>Configuration</h3>
 <ul>
-  <li>If an agent with that name already exists, on any team, return <code>False</code> and change nothing.</li>
-  <li>A new agent takes <strong>every</strong> open incident of their team that has no agent yet.</li>
+<li><code>add_route(category, team)</code>: set or replace the category's route and return <code>None</code>. Existing tickets keep their original team.</li>
+<li><code>add_agent(agent, team)</code>: register the new agent and return <code>True</code>. They take every currently open, unassigned ticket on their team. Tickets already assigned stay where they are.</li>
 </ul>
-
-<h3>open(incident_id, category, priority, at)</h3>
-<p>Open a new incident and return the agent who gets it, or <code>None</code>.</p>
-<p>Check these in order and raise the first one that applies:</p>
+<h3>Ticket methods</h3>
 <ul>
-  <li>The id is already used, open or resolved: <code>ValueError('incident already exists')</code>.</li>
-  <li><code>priority</code> is not 1, 2, 3 or 4: <code>ValueError('priority must be 1 to 4')</code>.</li>
+<li><code>open(incident_id, category, priority, at)</code>: create the ticket and return its agent's name, or <code>None</code> when waiting. Reused ids raise <code>ValueError('incident already exists')</code>; invalid priority raises <code>ValueError('priority must be 1 to 4')</code>. Either rejection changes nothing.</li>
+<li>Use the configured team, or <code>'triage'</code> when the category has no route. Choose the team's agent with fewest open tickets, breaking ties by name. A team with no agents keeps its ticket waiting; it does not borrow an agent from triage.</li>
+<li><code>resolve(incident_id)</code>: close an open ticket and return <code>True</code>. Already resolved returns <code>False</code>. Waiting tickets may also be resolved. Resolved tickets no longer contribute to agent load.</li>
+<li><code>assignee(incident_id)</code>: return the agent name or <code>None</code> if it was never assigned. Resolving keeps the recorded assignee.</li>
 </ul>
-<p>Then route it:</p>
+<h3>Lists</h3>
 <ul>
-  <li>The team is the one routed for <code>category</code>. A category with no route goes to the team named <code>'triage'</code>.</li>
-  <li>The agent is the one on that team with the fewest open incidents. A tie goes to the smaller name.</li>
-  <li>If the team has no agents, the incident waits with no agent and <code>open</code> returns <code>None</code>. It does not go to another team.</li>
+<li><code>queue(agent)</code>: return that agent's open ticket ids in queue order.</li>
+<li><code>unassigned()</code>: return open ticket ids with no agent in the same order. Both methods return <code>[]</code> when empty.</li>
 </ul>
-
-<h3>resolve(incident_id)</h3>
-<p>Close the incident. Return <code>True</code> if it was open, <code>False</code>
-if it was already resolved. An unknown id raises <code>ValueError('unknown incident')</code>.
-A waiting incident can be resolved too.</p>
-
-<h3>assignee(incident_id)</h3>
-<p>The agent who has the incident, or <code>None</code> if it never got one.
-Resolving does not clear it. An unknown id raises <code>ValueError('unknown incident')</code>.</p>
-
-<h3>queue(agent)</h3>
-<p>The ids of the agent's open incidents, most urgent first. <code>[]</code> if
-none. An unknown agent raises <code>ValueError('unknown agent')</code>.</p>
-
-<h3>unassigned()</h3>
-<p>The ids of the open incidents with no agent, most urgent first. <code>[]</code> if none.</p>
-
 <h3>Example</h3>
 <pre><code>desk = IncidentDesk()
 desk.add_route('network', 'netops')
@@ -147,27 +111,15 @@ desk.assignee('i3')                 # 'dan'</code></pre>
       goal: 'Find the incidents past their deadline',
       description: 'The follow-up: every priority gets a deadline, and the desk reports the late ones.',
       statement: `
-<h3>Part 2: SLA deadlines</h3>
-<p>The interviewer's follow-up: "Customers pay for a service level. An urgent
-incident has to be fixed fast. Show me which incidents are late."</p>
-
-<h3>The deadline</h3>
+<h3>Your task</h3>
+<p>Follow-up: report open tickets whose service deadline has been reached. Add <code>overdue(at)</code>.</p>
+<h3>Deadlines</h3>
 <ul>
-  <li>Every incident gets a deadline when it opens: <code>at</code> plus the SLA for its priority.</li>
-  <li>The SLA in ticks is: priority 1 is <code>4</code>, priority 2 is <code>8</code>, priority 3 is <code>24</code>, priority 4 is <code>72</code>.</li>
-  <li>An incident opened at tick 10 with priority 2 has deadline 18.</li>
+<li>Deadline equals opening time plus the allowance for the ticket's priority: priority 1 gets 4 ticks, 2 gets 8, 3 gets 24, and 4 gets 72.</li>
+<li>Return open ticket ids with <code>deadline &lt;= at</code>, ordered by deadline then id. Return <code>[]</code> if there are none.</li>
+<li>Include unassigned tickets. Exclude resolved tickets, even if they were resolved late. A ticket opened at 10 with priority 2 becomes overdue at 18.</li>
+<li>All Part 1 methods keep working. This method reports lateness only; it does not escalate tickets or change priorities.</li>
 </ul>
-
-<h3>overdue(at)</h3>
-<p>Return the ids of the incidents that are still open and whose deadline is
-at or before <code>at</code>. Order them by deadline, then by id. <code>[]</code>
-if none.</p>
-<ul>
-  <li>A resolved incident is never overdue, however late it was resolved.</li>
-  <li>A waiting incident with no agent can be overdue. That is usually the worst kind.</li>
-  <li>Nothing else changes. Every Part 1 method works as before.</li>
-</ul>
-
 <h3>Example</h3>
 <pre><code>desk = IncidentDesk()
 desk.add_route('network', 'netops')
@@ -231,7 +183,8 @@ keep it on the Incident. <code>overdue</code> is then a filter and a sort:</p>
   <li>A waiting incident is included. Nobody owning it is the reason it is late.</li>
 </ul>
 
-<h3>What else they might ask</h3>
+<h3>Optional discussion after the exercise</h3>
+<p>These are conversation topics only; no extra implementation is required.</p>
 <ul>
   <li><strong>Escalation.</strong> When an incident passes its deadline, raise its priority or hand it to a lead. Where does that run, if nothing runs between calls?</li>
   <li><strong>An agent leaves.</strong> Their open incidents go back to the team and are spread out again.</li>

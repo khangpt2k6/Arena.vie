@@ -1,8 +1,8 @@
 """Hidden cases for servicenow-incident-queue.
 
 Commands: New | Route category team | Agent name team |
-Open id category priority at | TryOpen ... | Resolve id | TryResolve id |
-Who id | TryWho id | Queue agent | TryQueue agent | Waiting | Overdue at
+Open id category priority at | TryOpen ... | Resolve id |
+Who id | Queue agent | Waiting | Overdue at
 
 Part 2 adds overdue, so a case that sends an Overdue line is level 2 and
 every other case is level 1.
@@ -19,13 +19,18 @@ def run(rng, with_overdue):
         if rng.random() < 0.8:
             lines.append("Route %s %s" % (category, rng.choice(TEAMS)))
     opened = []
+    agents = set()
     used = 0
     tick = 0
     for _step in range(rng.randint(18, 32)):
         roll = rng.random()
         tick += rng.randint(0, 3)
         if roll < 0.12:
-            lines.append("Agent %s %s" % (rng.choice(AGENTS), rng.choice(TEAMS)))
+            available = [agent for agent in AGENTS if agent not in agents]
+            if available:
+                agent = rng.choice(available)
+                agents.add(agent)
+                lines.append("Agent %s %s" % (agent, rng.choice(TEAMS)))
         elif roll < 0.45:
             incident = "i%d" % used
             used += 1
@@ -49,9 +54,8 @@ def run(rng, with_overdue):
         elif roll < 0.92 and with_overdue:
             lines.append("Overdue %d" % (tick + rng.choice([0, 2, 5, 10, 30, 80])))
         else:
-            agent = rng.choice(AGENTS)
-            known = any(line.startswith("Agent %s " % agent) for line in lines)
-            lines.append(("Queue %s" if known else "TryQueue %s") % agent)
+            if agents:
+                lines.append("Queue %s" % rng.choice(sorted(agents)))
     for agent in AGENTS:
         if any(line.startswith("Agent %s " % agent) for line in lines):
             lines.append("Queue %s" % agent)

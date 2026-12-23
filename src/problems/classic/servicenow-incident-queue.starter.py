@@ -11,7 +11,7 @@ class IncidentDesk:
         raise NotImplementedError
 
     def add_agent(self, agent: str, team: str) -> bool:
-        """Add an agent to a team. False if the name is taken."""
+        """Add a new agent to a team, then return True. Names are unique."""
         raise NotImplementedError
 
     def open(self, incident_id: str, category: str, priority: int, at: int) -> str | None:

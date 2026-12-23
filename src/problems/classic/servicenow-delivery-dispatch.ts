@@ -5,16 +5,19 @@ import runnerPython from './servicenow-delivery-dispatch.runner.py?raw'
 import starterPython from './servicenow-delivery-dispatch.starter.py?raw'
 
 const description = `
-<h3>The idea</h3>
-<p>You run dispatch for a food delivery app. A customer places an
-<strong>order</strong> at a restaurant. Dispatch gives it to the nearest free
-delivery <strong>partner</strong>. If nobody is free, the order waits in line
-until someone is.</p>
-
-<p>This problem has two parts, like the real interview. Part 1 is matching and
-the waiting line. Part 2 is the follow-up the interviewer asks next, and it
-opens once Part 1 passes.</p>
-
+<h3>Your task</h3>
+<p>Build <code>Dispatcher(reach)</code> for food deliveries. Each order needs one delivery partner. Assign a free partner when possible; otherwise keep the order waiting. The follow-up limits how far partners may travel to a restaurant.</p>
+<h3>Partners, orders, and distance</h3>
+<ul>
+<li>A partner is free or carries one order. An order is waiting, assigned, delivered, or cancelled. Place uses restaurant coordinates; deliver uses the customer's drop-off coordinates.</li>
+<li>Coordinates are integers, including negatives. Distance is <code>abs(x1 - x2) + abs(y1 - y2)</code>. A partner moves only when completing a delivery.</li>
+<li>Reach is non-negative. Partner names are unique non-empty tokens. Every lookup names an order already placed; no unknown-id or duplicate-partner checks are needed.</li>
+</ul>
+<h3>Two common checks</h3>
+<ul>
+<li>An order id cannot be reused, including after delivery or cancellation. Only an assigned order can be delivered.</li>
+<li>Focus on Order and Partner state and a shared assignment helper. No routing service, database, or concurrency implementation is required.</li>
+</ul>
 <pre><code>class Dispatcher:
     def __init__(self, reach)
     def add_partner(self, name, x, y) -&gt; bool
@@ -24,21 +27,7 @@ opens once Part 1 passes.</p>
     def status(self, order_id) -&gt; str
     def partner_of(self, order_id) -&gt; str | None
     def free(self) -&gt; list[str]</code></pre>
-
-<h3>The map</h3>
-<ul>
-  <li>Places are points <code>(x, y)</code> with whole number coordinates. They can be negative.</li>
-  <li>The distance between two points is <code>|x1 - x2| + |y1 - y2|</code>, like walking city blocks.</li>
-  <li><code>reach</code> is a whole number, 0 or more. Part 2 uses it.</li>
-</ul>
-
-<h3>Partners and orders</h3>
-<ul>
-  <li>A partner is <strong>free</strong> or carries exactly one order. A partner stays where they are until they deliver.</li>
-  <li>An order is <code>'waiting'</code>, <code>'assigned'</code>, <code>'delivered'</code> or <code>'cancelled'</code>. It starts waiting or assigned and only moves forward.</li>
-  <li>Names and order ids are non-empty strings with no spaces, compared exactly.</li>
-  <li>The tests check every return value and the exact message of every <code>ValueError</code>.</li>
-</ul>
+<p>Part 1 is the main exercise. Part 2 is one follow-up using the same objects. Explain which class owns each piece of state as you code.</p>
 `
 
 export const servicenowDeliveryDispatch: Problem = {
@@ -80,58 +69,22 @@ what it owns while you write it.</p>
       goal: 'Nearest free partner, a waiting line, deliver and cancel',
       description: 'Give each order to the nearest free partner, and let waiting orders go out as partners free up.',
       statement: `
-<h3>Part 1: match and queue</h3>
-<p>Build the dispatcher. It starts with no partners and no orders.</p>
-
-<h3>Part 1 rule</h3>
+<h3>Your task</h3>
+<p>Assign the nearest free partner and keep a waiting queue. Part 1 uses a reach large enough for every match.</p>
+<h3>Assignment rule</h3>
 <ul>
-  <li>Every Part 1 test passes a <code>reach</code> larger than any distance in that test, so reach never stops a match. You can store it and ignore it for now.</li>
+<li>A newly placed order chooses the nearest free partner, breaking distance ties by partner name.</li>
+<li>Whenever a partner becomes free by joining, delivering, or cancellation, assign them the oldest waiting order, using placement order. If none waits, they stay free.</li>
 </ul>
-
-<h3>The one rule that runs everywhere</h3>
-<p>Whenever a partner <strong>becomes free</strong> (they are added, they
-deliver, or their order is cancelled) they take the <strong>oldest</strong>
-waiting order, the one placed first. If no order is waiting they stay free.</p>
-
-<h3>add_partner(name, x, y)</h3>
-<p>Add a free partner at <code>(x, y)</code> and return <code>True</code>. If the
-name is taken, return <code>False</code> and change nothing.</p>
-
-<h3>place(order_id, x, y)</h3>
-<p>Place an order at a restaurant at <code>(x, y)</code>. Return the name of the
-partner who gets it, or <code>None</code>.</p>
+<h3>Methods</h3>
 <ul>
-  <li>If the id is already used, by any order, raise <code>ValueError('order already exists')</code>.</li>
-  <li>The order goes to the free partner nearest the restaurant. A tie goes to the smaller name. The order is now <code>'assigned'</code>.</li>
-  <li>If no partner is free, the order is <code>'waiting'</code> and <code>place</code> returns <code>None</code>.</li>
+<li><code>add_partner(name, x, y)</code>: add the new partner, let them take a waiting order if any, and return <code>True</code>.</li>
+<li><code>place(order_id, x, y)</code>: create the order at this restaurant. Return the assigned partner's name, or <code>None</code> and leave it waiting. Reusing an id raises <code>ValueError('order already exists')</code> unchanged.</li>
+<li><code>deliver(order_id, x, y)</code>: complete the assigned order and move its partner to the drop-off point. The partner immediately takes the oldest waiting order. Return that next order's id, or <code>None</code>. A non-assigned order raises <code>ValueError('order is not out for delivery')</code> unchanged.</li>
+<li><code>cancel(order_id)</code>: cancel a waiting or assigned order and return <code>True</code>. For an assigned order, free its partner at their current position and run the waiting-order rule. Already delivered or cancelled orders return <code>False</code>.</li>
+<li><code>status(order_id)</code>: return its status string. <code>partner_of(order_id)</code>: return the assigned or delivering partner's name; return <code>None</code> for waiting or cancelled orders.</li>
+<li><code>free()</code>: return free partner names sorted alphabetically, or <code>[]</code>.</li>
 </ul>
-
-<h3>deliver(order_id, x, y)</h3>
-<p>The partner drops the order at the customer's door, <code>(x, y)</code>.</p>
-<ul>
-  <li>Unknown id: <code>ValueError('unknown order')</code>.</li>
-  <li>The order is not <code>'assigned'</code>: <code>ValueError('order is not out for delivery')</code>.</li>
-  <li>Otherwise the order is <code>'delivered'</code>, the partner now stands at <code>(x, y)</code> and is free, and they take the oldest waiting order. Return that order's id, or <code>None</code>.</li>
-</ul>
-
-<h3>cancel(order_id)</h3>
-<ul>
-  <li>Unknown id: <code>ValueError('unknown order')</code>.</li>
-  <li>A waiting order becomes <code>'cancelled'</code>. Return <code>True</code>.</li>
-  <li>An assigned order becomes <code>'cancelled'</code>, and its partner is free where they stand, and takes the oldest waiting order. Return <code>True</code>.</li>
-  <li>A delivered or cancelled order does not change. Return <code>False</code>.</li>
-</ul>
-
-<h3>status(order_id) and partner_of(order_id)</h3>
-<ul>
-  <li><code>status</code> returns the order's state.</li>
-  <li><code>partner_of</code> returns the partner who carries or delivered the order. It returns <code>None</code> for a waiting or cancelled order.</li>
-  <li>Both raise <code>ValueError('unknown order')</code> for an unknown id.</li>
-</ul>
-
-<h3>free()</h3>
-<p>The names of the free partners, sorted. <code>[]</code> if none.</p>
-
 <h3>Example</h3>
 <pre><code>hub = Dispatcher(100)
 hub.add_partner('ann', 0, 0)    # True
@@ -155,20 +108,15 @@ hub.partner_of('o1')            # None</code></pre>
       goal: 'A partner too far away never takes the order',
       description: 'The follow-up: a partner only takes an order they can reach in time.',
       statement: `
-<h3>Part 2: only partners in reach</h3>
-<p>The interviewer's follow-up: "We promise delivery in 30 minutes. A partner
-across town cannot make that, so they should not get the order, even if they
-are the only one free."</p>
-<p>The methods stay the same. One rule is new.</p>
-
-<h3>What changes</h3>
+<h3>Your task</h3>
+<p>Follow-up: a partner can take an order only when the restaurant is within reach. Keep all methods.</p>
+<h3>Update the two matching points</h3>
 <ul>
-  <li>A partner can only take an order whose restaurant is within <code>reach</code> of where the partner stands: distance <code>&lt;= reach</code>.</li>
-  <li><code>place</code> picks the nearest free partner <strong>in reach</strong>, ties by name. If none is in reach, the order waits, even when partners are free.</li>
-  <li>A partner who becomes free takes the oldest waiting order <strong>in reach</strong>. Older orders out of reach are skipped and keep waiting.</li>
-  <li>So free partners and waiting orders can now exist at the same time. Nothing re-checks them later on its own: a waiting order only goes out when <code>place</code> or "becomes free" finds it.</li>
+<li>Place chooses the nearest free partner with distance <code>&lt;= reach</code>, still breaking ties by name. Without a match, the order waits.</li>
+<li>A partner who becomes free takes the oldest waiting order within reach. Skip older out-of-reach orders; leave them waiting.</li>
+<li>A distance exactly equal to reach is allowed. Reach 0 means the partner and restaurant must be at the same point.</li>
+<li>Free partners and waiting orders may coexist. Assignment happens only during the methods above; no background matching or automatic travel is required.</li>
 </ul>
-
 <h3>Example</h3>
 <pre><code>hub = Dispatcher(5)
 hub.add_partner('ann', 0, 0)    # True
@@ -227,7 +175,8 @@ the test is always true, which is why Part 1 could ignore it.</p>
   <li>Free partners and waiting orders can sit side by side now. That is correct: nothing in reach means nothing happens until the next place or delivery.</li>
 </ul>
 
-<h3>What else they might ask</h3>
+<h3>Optional discussion after the exercise</h3>
+<p>These are conversation topics only; no extra implementation is required.</p>
 <ul>
   <li><strong>Two orders race for one partner.</strong> In one process this cannot happen. Across servers, the claim has to be atomic: a conditional update like <code>UPDATE partners SET order_id = ? WHERE id = ? AND order_id IS NULL</code>, and the loser tries the next partner.</li>
   <li><strong>Picked up.</strong> Add a state between assigned and delivered. Cancel is allowed before pickup only.</li>

@@ -5,16 +5,20 @@ import runnerPython from './meeting-scheduler.runner.py?raw'
 import starterPython from './meeting-scheduler.starter.py?raw'
 
 const description = `
-<h3>The idea</h3>
-<p>An office has meeting rooms of different sizes. People ask for a room for a
-meeting: a start time, an end time and a number of people. You build the
-scheduler that picks the room. Two meetings in one room never overlap, and a
-meeting of three should not take the big room while a small one is free.</p>
-
-<p>This problem has two parts, like the real interview. Part 1 is booking and
-cancelling. Part 2 is the follow-up the interviewer asks next, and it opens once
-Part 1 passes.</p>
-
+<h3>Your task</h3>
+<p>Build <code>Scheduler</code> for office meeting rooms. Choose the smallest room that fits a meeting and has no time conflict. The follow-up lets a meeting move without losing its original booking when the move fails.</p>
+<h3>Rooms and time</h3>
+<ul>
+<li>Each room has an id, a positive capacity, and its own bookings. The starter includes Room, but the tests call Scheduler; you choose Room's helper methods.</li>
+<li>Times are integers and may be negative. Meetings use <code>[start, end)</code>: one ending at 10 does not conflict with another starting at 10.</li>
+<li>Two meetings overlap when <code>start1 &lt; end2 and start2 &lt; end1</code>. A room fits if capacity is at least the attendee count and no booking overlaps.</li>
+<li>Choose the fitting room with smallest capacity, breaking ties by room id. This choice is separate from the ordering of report lists.</li>
+</ul>
+<h3>Input guarantees and two checks</h3>
+<ul>
+<li>Room ids are unique, capacities and attendee counts are positive integers, and ids are non-empty strings. Cancel and move name active meetings; schedule names an existing room.</li>
+<li>Check only an already-active meeting id and an invalid time range (<code>end &lt;= start</code>). Lack of room capacity or a time conflict is a normal booking outcome.</li>
+</ul>
 <pre><code>class Room:
     def __init__(self, room_id, capacity)
 
@@ -25,30 +29,7 @@ class Scheduler:
     def cancel(self, meeting_id) -&gt; bool
     def availability(self, start, end, attendees) -&gt; list[str]
     def schedule(self, room_id) -&gt; list[str]</code></pre>
-
-<p>The tests never call <code>Room</code> directly. Give it any methods you like.</p>
-
-<h3>Time</h3>
-<ul>
-  <li>Times are integers. <code>9</code> means hour 9. Times can be 0 or negative.</li>
-  <li>A meeting from <code>start</code> to <code>end</code> takes the half open interval <code>[start, end)</code>: it includes <code>start</code> but not <code>end</code>. So a meeting from 9 to 10 and one from 10 to 11 do not overlap.</li>
-  <li>Two meetings overlap when <code>start1 &lt; end2</code> and <code>start2 &lt; end1</code>.</li>
-</ul>
-
-<h3>Which room wins</h3>
-<ul>
-  <li>A room <strong>can take</strong> a meeting when its capacity is at least the number of attendees and none of its meetings overlaps the meeting's time.</li>
-  <li>The <strong>chosen room</strong> is the room with the smallest capacity that can take the meeting. On a tie, the room id that sorts first wins.</li>
-  <li>So a meeting of 4 goes to a free room of 4 before a free room of 10, even if the room of 10 was added first.</li>
-</ul>
-
-<h3>Rules for every part</h3>
-<ul>
-  <li><code>capacity</code> is an integer, 0 or more. A room of capacity 0 can take no meeting.</li>
-  <li><code>start</code>, <code>end</code> and <code>attendees</code> are integers.</li>
-  <li>Room ids and meeting ids are non-empty strings.</li>
-  <li>The tests check the return value of every call.</li>
-</ul>
+<p>Part 1 is the main exercise. Part 2 is one follow-up using the same objects. Explain which class owns each piece of state as you code.</p>
 `
 
 export const meetingScheduler: Problem = {
@@ -84,45 +65,16 @@ conflict check is the same.</p>
       goal: 'The smallest free room wins',
       description: 'Add rooms, book meetings into the smallest room that fits, cancel them, and list what is free.',
       statement: `
-<h3>Part 1: book and cancel</h3>
-<p>Build the scheduler. Add rooms, book meetings into the chosen room, cancel
-them, and answer two questions about the calendar.</p>
-
-<h3>add_room(room_id, capacity)</h3>
-<p>Add a room and return <code>True</code>.</p>
+<h3>Your task</h3>
+<p>Add rooms, book meetings, and report calendars. Start with no rooms or bookings.</p>
+<h3>Methods</h3>
 <ul>
-  <li>If a room with <code>room_id</code> already exists, return <code>False</code> and change nothing.</li>
+<li><code>add_room(room_id, capacity)</code>: add the room and return <code>True</code>. The id is guaranteed to be new.</li>
+<li><code>book(meeting_id, start, end, attendees)</code>: choose a room and return its id. Return <code>None</code> unchanged for a duplicate active meeting id, an invalid time range, or no suitable room. A cancelled meeting id may be reused.</li>
+<li><code>cancel(meeting_id)</code>: remove this active meeting, free its time, and return <code>True</code>.</li>
+<li><code>availability(start, end, attendees)</code>: return all suitable room ids sorted by id, without changing bookings. Return <code>[]</code> for an invalid time range or no matches.</li>
+<li><code>schedule(room_id)</code>: return <code>"meeting_id start-end"</code> strings ordered by start, then end, then meeting id. Return <code>[]</code> for an empty room.</li>
 </ul>
-
-<h3>book(meeting_id, start, end, attendees)</h3>
-<p>Put the meeting in the chosen room. Return that room's id.</p>
-<p>Return <code>None</code> and change nothing when:</p>
-<ul>
-  <li><code>meeting_id</code> is already booked.</li>
-  <li><code>end &lt;= start</code>.</li>
-  <li><code>attendees &lt;= 0</code>.</li>
-  <li>No room can take the meeting.</li>
-</ul>
-<p>A cancelled meeting's id can be booked again.</p>
-
-<h3>cancel(meeting_id)</h3>
-<p>Remove the meeting and free its time. Return <code>True</code> if a meeting
-was removed, <code>False</code> if no meeting has that id.</p>
-
-<h3>availability(start, end, attendees)</h3>
-<p>Return the ids of every room that can take a meeting like that, sorted.</p>
-<ul>
-  <li>Return <code>[]</code> if <code>end &lt;= start</code> or <code>attendees &lt;= 0</code>.</li>
-  <li>It only looks. Nothing changes.</li>
-</ul>
-
-<h3>schedule(room_id)</h3>
-<p>Return the room's meetings as <code>'&lt;meeting_id&gt; &lt;start&gt;-&lt;end&gt;'</code> strings, for example <code>'m1 9-10'</code>.</p>
-<ul>
-  <li>Sort by start, then by end, then by meeting id.</li>
-  <li>Return <code>[]</code> for a room with no meetings and for a room id that does not exist.</li>
-</ul>
-
 <h3>Example</h3>
 <pre><code>app = Scheduler()
 app.add_room('big', 10)      # True
@@ -142,29 +94,16 @@ app.availability(9, 10, 2)   # ['small']</code></pre>
       goal: 'move, and leave no trace when it fails',
       description: 'The follow-up: one more method, to reschedule a meeting safely.',
       statement: `
-<h3>Part 2: move a meeting</h3>
-<p>The interviewer's follow-up: "Meetings get rescheduled all the time. Add a
-way to move a meeting to a new time. If the new time does not work, the meeting
-must stay exactly where it was."</p>
-
+<h3>Your task</h3>
+<p>Follow-up: add <code>move(meeting_id, start, end)</code> to reschedule an active meeting.</p>
 <pre><code>def move(self, meeting_id, start, end) -&gt; str | None</code></pre>
-
-<h3>What changes</h3>
+<h3>Moving a meeting</h3>
 <ul>
-  <li><code>move</code> gives the meeting a new time and returns the id of the room that holds it afterwards.</li>
-  <li>The room is picked again with the same rule as <code>book</code>, over all rooms, using the meeting's own attendee count. It can land in a different room even when its old room is still free.</li>
-  <li>The meeting does not clash with itself. A meeting from 9 to 12 can move to 10 to 11 in the same room.</li>
-  <li>Return <code>None</code> and change nothing if no meeting has that id, or if <code>end &lt;= start</code>.</li>
-  <li>If no room can take the new time, return <code>None</code>. The meeting keeps its old room and old time, and that time stays taken.</li>
+<li>Keep its attendee count and choose the best room again using the earlier rule. It may move to a different room even if its old room would fit.</li>
+<li>Ignore this meeting's own old booking while checking conflicts. A meeting from 9 to 12 can move to 10 to 11 in the same room.</li>
+<li>On success, update its time and room and return the room id. For an invalid range or no suitable room, return <code>None</code> and preserve the original booking exactly.</li>
+<li>The important design question is how to try a move without losing the meeting if the new slot is unavailable.</li>
 </ul>
-
-<h3>Why this is harder</h3>
-<p>The quick idea is <code>cancel</code> and then <code>book</code>. That loses
-the meeting when the new time does not fit. Booking first and cancelling after
-is no better: the meeting is still in its old slot, so it clashes with itself.
-You have to take the meeting out, try the new time, and put it back untouched if
-nothing fits.</p>
-
 <h3>Example</h3>
 <pre><code>app = Scheduler()
 app.add_room('a', 4)       # True
@@ -213,8 +152,8 @@ free room instead of the smallest, and forgetting the tie break on room id.</p>
 
 <h3>Part 2: take it out, try, put it back</h3>
 <pre><code>def move(self, meeting_id, start, end):
-    booking = self._meetings.get(meeting_id)
-    if booking is None or end &lt;= start:
+    booking = self._meetings[meeting_id]
+    if end &lt;= start:
         return None
     original = booking.room
     original.detach(booking)                 # so it cannot block itself
@@ -233,7 +172,8 @@ free room instead of the smallest, and forgetting the tie break on room id.</p>
   <li>The Part 1 design is what makes this short: a booking that knows its room, and a room that can attach and detach a booking.</li>
 </ul>
 
-<h3>What else they might ask</h3>
+<h3>Optional discussion after the exercise</h3>
+<p>These are conversation topics only; no extra implementation is required.</p>
 <ul>
   <li><strong>Recurring meetings.</strong> Store every occurrence, or one rule plus exceptions. The trade is storage against the cost of checking for a clash.</li>
   <li><strong>People's calendars.</strong> A person becomes a second thing that cannot be in two meetings at once, so booking has to check rooms and people.</li>

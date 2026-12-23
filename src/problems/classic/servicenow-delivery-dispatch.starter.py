@@ -5,7 +5,7 @@ class Dispatcher:
         raise NotImplementedError
 
     def add_partner(self, name: str, x: int, y: int) -> bool:
-        """Add a free partner at (x, y). False if the name is taken."""
+        """Add a new partner at (x, y), then return True. Names are unique."""
         raise NotImplementedError
 
     def place(self, order_id: str, x: int, y: int) -> str | None:

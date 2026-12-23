@@ -5,16 +5,19 @@ import runnerPython from './concert-seat-booking.runner.py?raw'
 import starterPython from './concert-seat-booking.starter.py?raw'
 
 const description = `
-<h3>The idea</h3>
-<p>You run the box office for one concert. A fan picks a seat and
-<strong>holds</strong> it while they pay. When they pay, they
-<strong>confirm</strong> and the seat is <strong>booked</strong>. The rule that
-matters most: a seat is never sold twice.</p>
-
-<p>This problem has two parts, like the real interview. Part 1 is the basic
-box office. Part 2 is the follow-up the interviewer asks next, and it opens once
-Part 1 passes.</p>
-
+<h3>Your task</h3>
+<p>Build <code>BoxOffice(rows, per_row, price, hold_ticks)</code> for one concert. A customer holds a seat while paying, then confirms the purchase. Your main job is to model those state changes without selling a seat twice.</p>
+<h3>Seats and state</h3>
+<ul>
+<li>Rows are A through Z; seats in each row start at 1. For example, B3 is row B, seat 3. Seating order is row first, then numeric seat number.</li>
+<li>Every seat costs the same integer price and starts <code>'free'</code>. A hold makes it <code>'held'</code>; a confirmed purchase makes it permanently <code>'booked'</code>.</li>
+<li>A hold made at tick at ends at <code>at + hold_ticks</code>. Part 1 keeps calls before expiry; Part 2 adds expired holds.</li>
+</ul>
+<h3>Input guarantees</h3>
+<ul>
+<li>The constructor receives 1 to 26 rows, at least 1 seat per row, a non-negative price, and positive hold_ticks. Seat labels always exist, holder names are non-empty, and timestamps are non-negative integers in nondecreasing order.</li>
+<li>Implement only the two checks below: an unavailable seat cannot be held, and a purchase needs the customer's own live hold. Other malformed inputs are outside this exercise.</li>
+</ul>
 <pre><code>class BoxOffice:
     def __init__(self, rows, per_row, price, hold_ticks)
     def hold(self, seat, holder, at) -&gt; int
@@ -25,29 +28,7 @@ Part 1 passes.</p>
     def available(self, at) -&gt; int
     def revenue(self) -&gt; int
     def rows(self, at) -&gt; list[str]</code></pre>
-
-<h3>Seats</h3>
-<ul>
-  <li>Rows are named by one letter, starting at <code>A</code>. Seats in a row are numbered from <code>1</code>.</li>
-  <li>A seat label is the row letter, then the seat number. The third seat of row <code>B</code> is <code>'B3'</code>.</li>
-  <li>Seating order is row <code>A</code> first, then <code>B</code>, and so on. Inside a row, seat <code>1</code> comes first.</li>
-  <li>Every seat costs <code>price</code>.</li>
-  <li>A seat is <code>'free'</code>, <code>'held'</code> (someone holds it) or <code>'booked'</code> (someone bought it). A booked seat stays booked forever.</li>
-</ul>
-
-<h3>Time</h3>
-<ul>
-  <li>Time is a whole number of ticks. Every call passes the current tick as <code>at</code>. The class has no clock of its own.</li>
-  <li><code>hold_ticks</code> is how long a hold lasts. A hold placed at tick <code>at</code> ends at tick <code>at + hold_ticks</code>.</li>
-</ul>
-
-<h3>Rules for every part</h3>
-<ul>
-  <li><code>rows</code> and <code>per_row</code> are whole numbers, 1 or more.</li>
-  <li><code>price</code> and <code>at</code> are 0 or more. <code>hold_ticks</code> is 1 or more.</li>
-  <li>Holders are non-empty strings, compared exactly.</li>
-  <li>The tests check every return value and the exact message of every <code>ValueError</code>.</li>
-</ul>
+<p>Part 1 is the main exercise. Part 2 is one follow-up using the same objects. Explain which class owns each piece of state as you code.</p>
 `
 
 export const concertSeatBooking: Problem = {
@@ -89,60 +70,25 @@ November 2025).</p>
       goal: 'The box office and its reports',
       description: 'Hold seats, sell them, give them back, and report on the house.',
       statement: `
-<h3>Part 1: hold, confirm, release</h3>
-<p>Build the box office. In this part a hold stays until it is confirmed or
-released.</p>
-
-<h3>BoxOffice(rows, per_row, price, hold_ticks)</h3>
-<p>Create <code>rows</code> rows of <code>per_row</code> seats. Every seat starts free.</p>
+<h3>Your task</h3>
+<p>Implement holds, purchases, releases, and reports. The two checks protect the normal booking flow; no constructor or unknown-seat validation is required.</p>
+<h3>Booking methods</h3>
 <ul>
-  <li>If <code>rows</code> is more than 26, raise <code>ValueError('rows must be at most 26')</code>. There are only 26 letters.</li>
+<li><code>hold(seat, holder, at)</code>: hold the seat and return <code>at + hold_ticks</code>. Renewing your own hold resets its end time. If it is booked or another customer holds it, raise <code>ValueError('seat unavailable')</code> without changing anything.</li>
+<li><code>confirm(seat, holder, at)</code>: turn this customer's live hold into a booking, add price to revenue, and return price. Without their own live hold, raise <code>ValueError('no live hold to confirm')</code>.</li>
+<li><code>release(seat, holder, at)</code>: remove that customer's hold and return <code>True</code>. If they have no live hold, return <code>False</code>. Releasing never undoes a booking.</li>
 </ul>
-
-<h3>hold(seat, holder, at)</h3>
-<p>Give <code>holder</code> a hold on <code>seat</code>. Return the tick the hold ends, <code>at + hold_ticks</code>.</p>
-<p>Check these in order and raise the first one that applies:</p>
-<ul>
-  <li>No such seat: <code>ValueError('unknown seat')</code>.</li>
-  <li>The seat is booked: <code>ValueError('seat is already booked')</code>.</li>
-  <li>Someone else holds it: <code>ValueError('seat is held by someone else')</code>.</li>
-</ul>
-<p>If <code>holder</code> already holds the seat, the hold is renewed and its end moves to <code>at + hold_ticks</code>.</p>
-
-<h3>confirm(seat, holder, at)</h3>
-<p>Sell <code>seat</code> to <code>holder</code>. Return the price paid.</p>
-<p>Check these in order and raise the first one that applies:</p>
-<ul>
-  <li>No such seat: <code>ValueError('unknown seat')</code>.</li>
-  <li>The seat is booked: <code>ValueError('seat is already booked')</code>.</li>
-  <li><code>holder</code> does not hold it: <code>ValueError('no live hold to confirm')</code>. That covers a free seat and a seat someone else holds.</li>
-</ul>
-<p>On success the hold turns into a booking and <code>price</code> is added to revenue.</p>
-
-<h3>release(seat, holder, at)</h3>
-<p>Drop the hold <code>holder</code> has on <code>seat</code>. Return <code>True</code> if a hold was dropped.</p>
-<ul>
-  <li>No such seat: raise <code>ValueError('unknown seat')</code>.</li>
-  <li>If <code>holder</code> does not hold the seat, return <code>False</code> and change nothing. That covers a free seat, a seat someone else holds, and a booked seat.</li>
-  <li>After a release the seat is free, and anyone can hold it.</li>
-</ul>
-
-<h3>status(seat, at)</h3>
-<p>Return <code>'free'</code>, <code>'held'</code> or <code>'booked'</code>. No such seat: raise <code>ValueError('unknown seat')</code>.</p>
-
 <h3>Reports</h3>
 <ul>
-  <li><code>seats_of(holder, at)</code> returns the labels of the seats <code>holder</code> has booked or holds, in seating order. <code>[]</code> if none.</li>
-  <li><code>available(at)</code> returns how many seats are free.</li>
-  <li><code>revenue()</code> returns <code>price</code> times the number of seats sold. A hold adds nothing.</li>
-  <li><code>rows(at)</code> returns one string per row, row <code>A</code> first: the row letter, one space, then one mark per seat from seat <code>1</code>. The marks are <code>'.'</code> free, <code>'h'</code> held and <code>'B'</code> booked. Row <code>A</code> with four seats and seat 2 booked is <code>'A .B..'</code>.</li>
+<li><code>status(seat, at)</code>: return <code>'free'</code>, <code>'held'</code>, or <code>'booked'</code>.</li>
+<li><code>seats_of(holder, at)</code>: return this customer's held and booked seat labels in seating order, or <code>[]</code>.</li>
+<li><code>available(at)</code>: return the number of free seats. <code>revenue()</code>: return the total from confirmed purchases only.</li>
+<li><code>rows(at)</code>: return one string per row, such as <code>'A .hB'</code>. Use . for free, h for held, and B for booked, with seats in numeric order.</li>
 </ul>
-
-<h3>Part 1 rule</h3>
+<h3>For this part</h3>
 <ul>
-  <li>No test reaches the end of a hold. Every <code>at</code> is before the end of every hold still in place. So a hold only goes away when it is confirmed or released.</li>
+<li>All calls occur before any outstanding hold expires, so a hold remains until confirmed or released.</li>
 </ul>
-
 <h3>Example</h3>
 <pre><code>office = BoxOffice(2, 3, 50, 5)
 office.rows(0)                  # ['A ...', 'B ...']
@@ -165,29 +111,15 @@ office.available(3)             # 5</code></pre>
       goal: 'A hold ends at its end tick',
       description: 'The follow-up: the same methods, with holds that run out.',
       statement: `
-<h3>Part 2: holds run out</h3>
-<p>The interviewer's follow-up: "Fans hold a seat and then close the tab. That
-seat is blocked forever. Make a hold run out if it is not confirmed in
-time."</p>
-<p>The methods stay the same. One rule is new.</p>
-
-<h3>What changes</h3>
+<h3>Your task</h3>
+<p>Follow-up: a customer may abandon payment. Let their hold expire so someone else can use the seat. No methods are added.</p>
+<h3>The new rule</h3>
 <ul>
-  <li>A hold is <strong>live</strong> while <code>at</code> is before its end: <code>at &lt; end</code>, where <code>end</code> is the tick <code>hold</code> returned.</li>
-  <li>At the end tick itself the hold is gone. With <code>hold_ticks=5</code>, a hold placed at tick 0 is live at tick 4 and gone at tick 5.</li>
-  <li>A hold that is not live counts as no hold at all, in every method. The seat reads as free, anyone can hold it, and the old holder can no longer confirm it (<code>'no live hold to confirm'</code>) or release it (<code>False</code>).</li>
-  <li>Renewing your own live hold still moves its end to <code>at + hold_ticks</code>.</li>
-  <li>Ticks can come in any order. Only the end and the <code>at</code> of the call matter. A hold placed at tick 10 that ends at 15 is live at ticks 0, 12 and 14, and gone at 15 and 20.</li>
-  <li>A booking never runs out.</li>
+<li>A hold is live only while <code>at &lt; end</code>. At the end tick itself, treat the seat as free unless it was booked.</li>
+<li>Every method must use this rule: status and reports show the seat as free, another customer may hold it, confirming the expired hold raises the existing no-live-hold error, and releasing it returns False.</li>
+<li>Renewing your own live hold still moves its end to <code>at + hold_ticks</code>. Bookings never expire.</li>
+<li>For example, a hold placed at tick 0 for 5 ticks is live at 4 and expired at 5. Check expiry during calls; no timer or background process is needed.</li>
 </ul>
-
-<h3>Why this is harder</h3>
-<p>In Part 1 a hold could be a plain "seat to holder" entry that only
-<code>confirm</code> and <code>release</code> ever removed. Now every hold needs
-its end tick, and every method has to ask "is this hold still live at
-<code>at</code>?" before trusting it. Nothing runs between calls, so you cannot
-clear out old holds on a timer. Check the end when you read the hold.</p>
-
 <h3>Example</h3>
 <pre><code>office = BoxOffice(1, 3, 20, 4)
 office.hold('A1', 'ann', 0)     # 4
@@ -203,8 +135,8 @@ office.seats_of('bob', 4)       # ['A1']</code></pre>
   ],
   hints: [
     'Part 1: a seat has two kinds of claim. A hold can be dropped, a booking is forever. Keep them in two dicts, seat to holder. A seat in neither is free, so free needs no storage.',
-    'Check booked before held, in every method. A sold seat is never a hold.',
-    'Build the set of seat labels once, in the constructor, and write the unknown seat check as one small helper. Every method then raises the same error the same way.',
+    'Reject a hold when the seat is booked or held by someone else. Confirm only the current holder. Those are the two checks this exercise requires.',
+    'Build the seat labels once in seating order so all reports use the same order. Inputs already guarantee that a requested seat exists.',
     'Part 2: store the end tick next to the holder. Write one helper that returns who holds a seat at tick at, or None when the hold has ended. Let every method ask it, so they all agree about the end tick.',
     'Part 2: do not sweep old holds out. A hold whose end is at or before at is simply treated as gone when you read it.',
   ],
@@ -215,10 +147,7 @@ dropped. A booking is forever. Give each its own dict, seat to holder, and
 let free be a seat that is in neither.</p>
 
 <pre><code>def confirm(self, seat, holder, at):
-    self._require_seat(seat)
-    if seat in self._booked:
-        raise ValueError('seat is already booked')
-    if self._holds.get(seat) != holder:
+    if self._holder(seat, at) != holder:
         raise ValueError('no live hold to confirm')
     del self._holds[seat]
     self._booked[seat] = holder
@@ -227,8 +156,8 @@ let free be a seat that is in neither.</p>
 
 <ul>
   <li><code>confirm</code> is the only place a seat moves from one dict to the other. Keeping that move in one method is what stops a seat being held and booked at once.</li>
-  <li>Test <code>_booked</code> first everywhere. A sold seat is not a hold, so asking about holds first gives the wrong error.</li>
-  <li>Build the labels once in the constructor, as a list in seating order and a set for the unknown seat check. <code>seats_of</code>, <code>available</code> and <code>rows</code> walk the list, and the check is O(1).</li>
+  <li>A booked seat has no hold left. The same live-holder helper can protect confirmation in both parts.</li>
+  <li>Build labels once in seating order. <code>seats_of</code>, <code>available</code>, and <code>rows</code> walk that list. Seat labels are guaranteed valid, so no lookup validation is needed.</li>
   <li>A running revenue total is simpler than counting bookings every time. A hold never touches it.</li>
 </ul>
 <p>The common slip is <code>release</code> raising for a seat you do not hold.
@@ -255,7 +184,8 @@ helper that every method asks:</p>
 method that trusted "the seat is in <code>_holds</code>" now has to ask the
 helper instead.</p>
 
-<h3>What else they might ask</h3>
+<h3>Optional discussion after the exercise</h3>
+<p>These are conversation topics only; no extra implementation is required.</p>
 <ul>
   <li><strong>Two fans confirming at the same moment.</strong> Nothing here is thread safe. Say where the check and the write must happen together: a lock per seat, or a unique constraint in the database.</li>
   <li><strong>Best available seats.</strong> Hold three seats side by side in one row. That is a search for a run of free seats, on top of the same model.</li>

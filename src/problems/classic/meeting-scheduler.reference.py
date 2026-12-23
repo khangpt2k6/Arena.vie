@@ -51,8 +51,6 @@ class Scheduler:
         self._meetings = {}
 
     def add_room(self, room_id: str, capacity: int) -> bool:
-        if room_id in self._rooms:
-            return False
         self._rooms[room_id] = Room(room_id, capacity)
         return True
 
@@ -70,7 +68,7 @@ class Scheduler:
         return min(rooms, key=lambda room: (room.capacity, room.id))
 
     def book(self, meeting_id: str, start: int, end: int, attendees: int):
-        if meeting_id in self._meetings or end <= start or attendees <= 0:
+        if meeting_id in self._meetings or end <= start:
             return None
         room = self._best(start, end, attendees)
         if room is None:
@@ -81,24 +79,21 @@ class Scheduler:
         return room.id
 
     def cancel(self, meeting_id: str) -> bool:
-        booking = self._meetings.pop(meeting_id, None)
-        if booking is None:
-            return False
+        booking = self._meetings.pop(meeting_id)
         booking.room.detach(booking)
         return True
 
     def availability(self, start: int, end: int, attendees: int) -> list:
-        if end <= start or attendees <= 0:
+        if end <= start:
             return []
         return sorted(room.id for room in self._candidates(start, end, attendees))
 
     def schedule(self, room_id: str) -> list:
-        room = self._rooms.get(room_id)
-        return [] if room is None else room.timetable()
+        return self._rooms[room_id].timetable()
 
     def move(self, meeting_id: str, start: int, end: int):
-        booking = self._meetings.get(meeting_id)
-        if booking is None or end <= start:
+        booking = self._meetings[meeting_id]
+        if end <= start:
             return None
         original = booking.room
         # Out of its room first, so the meeting cannot block its own move.

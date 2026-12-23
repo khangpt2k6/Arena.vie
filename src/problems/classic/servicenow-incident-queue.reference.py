@@ -4,15 +4,15 @@ class Incident:
     def __init__(self, incident_id, team, priority, opened, deadline):
         self.id = incident_id
         self.team = team
-        self.priority = priority
-        self.opened = opened
+        self._priority = priority
+        self._opened = opened
         self.deadline = deadline
         self.agent = None
         self.open = True
 
     def order(self):
         """How a queue sorts: most urgent first, then oldest, then id."""
-        return (self.priority, self.opened, self.id)
+        return (self._priority, self._opened, self.id)
 
 
 class IncidentDesk:
@@ -35,8 +35,6 @@ class IncidentDesk:
         self._routes[category] = team
 
     def add_agent(self, agent, team):
-        if agent in self._agents:
-            return False
         self._agents[agent] = team
         # A new agent picks up everything their team had waiting.
         for incident in self._incidents.values():
@@ -66,10 +64,7 @@ class IncidentDesk:
         return incident.agent
 
     def _get(self, incident_id):
-        incident = self._incidents.get(incident_id)
-        if incident is None:
-            raise ValueError('unknown incident')
-        return incident
+        return self._incidents[incident_id]
 
     def resolve(self, incident_id):
         incident = self._get(incident_id)
@@ -85,8 +80,6 @@ class IncidentDesk:
         return [incident.id for incident in sorted(incidents, key=key)]
 
     def queue(self, agent):
-        if agent not in self._agents:
-            raise ValueError('unknown agent')
         mine = [incident for incident in self._incidents.values()
                 if incident.open and incident.agent == agent]
         return self._sorted_ids(mine, Incident.order)

@@ -1,8 +1,7 @@
 """Hidden cases for servicenow-delivery-dispatch.
 
 Commands: New reach | Partner name x y | Place id x y | TryPlace id x y |
-Deliver id x y | TryDeliver id x y | Cancel id | TryCancel id |
-Status id | TryStatus id | Who id | Free
+Deliver id x y | TryDeliver id x y | Cancel id | Status id | Who id | Free
 
 Part 1 runs use reach 100 and keep every point within 20 of the origin, so
 no distance can pass 80 and reach never stops a match. Part 2 runs use a
@@ -20,12 +19,17 @@ def point(rng):
 def run(rng, reach):
     lines = ["New %d" % reach]
     placed = []
+    partners = set()
     used = 0
     for _step in range(rng.randint(20, 34)):
         roll = rng.random()
         if roll < 0.14:
-            x, y = point(rng)
-            lines.append("Partner %s %d %d" % (rng.choice(NAMES), x, y))
+            available = [name for name in NAMES if name not in partners]
+            if available:
+                name = rng.choice(available)
+                partners.add(name)
+                x, y = point(rng)
+                lines.append("Partner %s %d %d" % (name, x, y))
         elif roll < 0.48:
             x, y = point(rng)
             order = "o%d" % used
