@@ -65,46 +65,48 @@ export function PrepAgent() {
           </ul>
         </div>
 
-        <div ref={reveal} data-reveal className="l-card l-owl-card [--i:1]">
-          <div className="flex items-center gap-3">
-            <span className="coach-avatar">
-              <Owl mood="idea" size={34} motion="none" className="max-w-none" />
-            </span>
-            <div className="min-w-0">
-              <p className="l-owl-name">Owl</p>
-              <p className="flex items-center gap-1.5 text-[13px] text-muted">
-                <span aria-hidden="true" className="l-online" />
-                Online
-              </p>
+        <div className="l-orbs">
+          <div ref={reveal} data-reveal className="l-card l-owl-card [--i:1]">
+            <div className="flex items-center gap-3">
+              <span className="coach-avatar">
+                <Owl mood="idea" size={34} motion="none" className="max-w-none" />
+              </span>
+              <div className="min-w-0">
+                <p className="l-owl-name">Owl</p>
+                <p className="flex items-center gap-1.5 text-[13px] text-muted">
+                  <span aria-hidden="true" className="l-online" />
+                  Online
+                </p>
+              </div>
             </div>
-          </div>
 
-          <ol aria-label="An example exchange" className="mt-5 grid gap-2.5 text-[14px] leading-[1.55]">
-            <li className="l-owl-you">Stuck on stage 2. Can you give me the fix?</li>
-            <li className="l-owl-bot">
-              The README says half up. What does <code>round(4612.5)</code> return in Python?
-            </li>
-            <li className="l-owl-you">4612... oh, banker's rounding.</li>
-            <li className="l-owl-bot">
-              Correct. <code>money.py</code> already has a helper for that.
-            </li>
-          </ol>
+            <ol aria-label="An example exchange" className="mt-5 grid gap-2.5 text-[14px] leading-[1.55]">
+              <li className="l-owl-you">Stuck on stage 2. Can you give me the fix?</li>
+              <li className="l-owl-bot">
+                The README says half up. What does <code>round(4612.5)</code> return in Python?
+              </li>
+              <li className="l-owl-you">4612... oh, banker's rounding.</li>
+              <li className="l-owl-bot">
+                Correct. <code>money.py</code> already has a helper for that.
+              </li>
+            </ol>
 
-          <p className="mt-6 text-[13px] font-bold text-muted">Ask Owl</p>
-          <div className="mt-2.5 grid gap-2">
-            {PROMPTS.map((prompt) => (
-              <button
-                key={prompt}
-                type="button"
-                className="coach-starter text-left"
-                onClick={() => {
-                  track('landing_cta', { cta: 'owl_prompt' })
-                  openOwl(prompt)
-                }}
-              >
-                {prompt}
-              </button>
-            ))}
+            <p className="mt-6 text-[13px] font-bold text-muted">Ask Owl</p>
+            <div className="mt-2.5 grid gap-2">
+              {PROMPTS.map((prompt) => (
+                <button
+                  key={prompt}
+                  type="button"
+                  className="coach-starter text-left"
+                  onClick={() => {
+                    track('landing_cta', { cta: 'owl_prompt' })
+                    openOwl(prompt)
+                  }}
+                >
+                  {prompt}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </div>

@@ -77,7 +77,7 @@ export function AiRound() {
           </div>
         </div>
 
-        <div ref={reveal} data-reveal className="mt-16 sm:mt-20">
+        <div ref={reveal} data-reveal className="l-glow mt-16 sm:mt-20">
           <h3 className="l-h3">Choose an assessment</h3>
           {/* One swipeable row on a phone, so five cards do not become a long
               column; a grid from 640px. */}
