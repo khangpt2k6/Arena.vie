@@ -1,23 +1,6 @@
-import type { CSSProperties } from 'react'
-import { Link } from 'react-router-dom'
-import { track } from '../../lib/analytics'
 import { AgentDemo } from './AgentDemo'
-import { ArrowRight } from './icons'
+import { AssessmentDeck } from './AssessmentDeck'
 import { reveal } from './motion'
-import { useLandingStats, type SampleFacts } from './stats'
-
-/*
- * The AI-assisted rounds on the site, with their facts as a fallback for the
- * moment before the registry loads. The registry's facts win once it is in,
- * so a retitled problem never shows a stale name for long.
- */
-const AI_ROUNDS: { slug: string; company?: string; fallback: SampleFacts }[] = [
-  { slug: 'ai-ride-fares', fallback: { title: 'AI Round: Ride Fares', difficulty: 'Medium', budgetMinutes: 50 } },
-  { slug: 'ai-rippling-expense-policy', company: 'Rippling style', fallback: { title: 'AI Round: Expense Policy', difficulty: 'Hard', budgetMinutes: 50 } },
-  { slug: 'ai-microsoft-blob-service', company: 'Microsoft style', fallback: { title: 'AI Round: Blob Storage Service', difficulty: 'Hard', budgetMinutes: 45 } },
-  { slug: 'ai-servicenow-case-portal', company: 'ServiceNow style', fallback: { title: 'AI Round: Support Case Portal', difficulty: 'Hard', budgetMinutes: 45 } },
-  { slug: 'ai-warehouse-reservations', fallback: { title: 'AI Round: Warehouse Reservations', difficulty: 'Advanced', budgetMinutes: 60 } },
-]
 
 const STEPS: { title: string; body: string }[] = [
   {
@@ -36,13 +19,13 @@ const STEPS: { title: string; body: string }[] = [
 
 /**
  * How the AI-assisted round works: the three moves a candidate makes beside
- * the product playing one back (AgentDemo), and the rounds to try it on.
+ * the product playing one back (AgentDemo), and the rounds to try it on
+ * (AssessmentDeck).
  * Every claim is something CodebasePage, AgentPanel and ScorecardPanel do.
  *
  * The demo is the one picture here: nothing is stacked on it or behind it.
  */
 export function AiRound() {
-  const stats = useLandingStats()
   return (
     <section id="ai-round" aria-labelledby="ai-round-title" className="l-section">
       <div className="l-wrap">
@@ -77,40 +60,11 @@ export function AiRound() {
           </div>
         </div>
 
-        <div ref={reveal} data-reveal className="l-glow mt-16 sm:mt-20">
-          <h3 className="l-h3">Choose an assessment</h3>
-          {/* One swipeable row on a phone, so five cards do not become a long
-              column; a grid from 640px. */}
-          <ul className="scroll-strip -mx-5 mt-5 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-3 pt-1 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-3 xl:grid-cols-5">
-            {AI_ROUNDS.map((round, index) => {
-              const facts = stats?.samples[round.slug] ?? round.fallback
-              return (
-                <li
-                  key={round.slug}
-                  ref={reveal}
-                  data-reveal
-                  style={{ '--i': index } as CSSProperties}
-                  className="w-[72%] shrink-0 snap-start sm:w-auto"
-                >
-                  <Link
-                    to={`/problem/${round.slug}`}
-                    onClick={() => track('landing_cta', { cta: 'ai_round_card', slug: round.slug })}
-                    className="l-card l-round-card"
-                  >
-                    <span className="l-round-card-title">{facts.title.replace(/^AI Round:\s*/, '')}</span>
-                    <span className="l-round-card-sub">{round.company ?? 'Original'}</span>
-                    <span className="l-round-card-foot">
-                      <span className="l-tag">{facts.difficulty}</span>
-                      <span className="text-muted">{facts.budgetMinutes} min</span>
-                      <span className="l-round-card-go">
-                        <ArrowRight />
-                      </span>
-                    </span>
-                  </Link>
-                </li>
-              )
-            })}
-          </ul>
+        <div className="l-deck-box mt-16 sm:mt-24">
+          <h3 ref={reveal} data-reveal className="l-h3 l-h3-lg">
+            Choose an assessment
+          </h3>
+          <AssessmentDeck />
         </div>
       </div>
     </section>
