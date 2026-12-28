@@ -10,7 +10,6 @@ const ANCHORS = [
   { href: '#ai-round', label: 'Assessment' },
   { href: '#agent', label: 'AI Prep Assistant' },
   { href: '#rounds', label: 'Interview Stages' },
-  { href: '#pro', label: 'Pricing' },
 ]
 
 /**

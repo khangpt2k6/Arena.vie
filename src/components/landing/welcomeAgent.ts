@@ -339,7 +339,7 @@ const INTENTS: Intent[] = [
     reply: () => ({
       intent: 'pricing',
       text: `**Free:** mock interview rooms, every algorithms problem and 10 classic OOP problems.\n\n**VIP, one payment of ${VIP_PRICE}:** everything else. No subscription.`,
-      actions: [{ label: 'See pricing', to: '#pro' }],
+      actions: [{ label: 'See VIP', to: '/vip' }],
       suggestions: ['Start an assessment', 'What is an AI-assisted interview?'],
     }),
   },

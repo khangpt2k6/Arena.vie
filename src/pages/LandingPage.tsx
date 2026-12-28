@@ -8,7 +8,6 @@ import { PrepAgent } from '../components/landing/PrepAgent'
 import { WelcomeBot } from '../components/landing/WelcomeBot'
 import { MockInterviews } from '../components/landing/MockInterviews'
 import { CompanyPatterns } from '../components/landing/CompanyPatterns'
-import { Pricing } from '../components/landing/Pricing'
 import { Faq } from '../components/landing/Faq'
 import { LandingFooter } from '../components/landing/LandingFooter'
 import { FinalCall } from '../components/landing/FinalCall'
@@ -63,7 +62,6 @@ export function LandingPage() {
         <RoundSwitcher />
         <MockInterviews />
         <CompanyPatterns />
-        <Pricing />
         <Faq />
         <FinalCall />
       </main>

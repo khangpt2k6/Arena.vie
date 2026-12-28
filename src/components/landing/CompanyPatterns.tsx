@@ -1,22 +1,20 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { track } from '../../lib/analytics'
 import { ALL_COMPANY_TAGS, COMPANY_TAGS } from '../../data/companyTags'
 import { CompanyTagMark } from '../companies/CompanyTagMark'
+import { useReducedMotion } from '../../hooks/useReducedMotion'
+import { CompanyBelt } from './CompanyBelt'
 import { useLandingStats } from './stats'
 import { NOT_AFFILIATED } from './copy'
 import { reveal } from './motion'
 
 type CompanyId = (typeof ALL_COMPANY_TAGS)[number]
 
-interface Chip {
-  id: CompanyId
-  name: string
-  count: number
-}
-
-/** How many chips show before the "+N more" one. */
+/** How many chips the still list shows before "See all". */
 const VISIBLE = 12
+const LIST_ID = 'company-chips'
+const LIST_LABEL = 'Filter problems by company'
 
 /*
  * Logos that are a wordmark rather than a square mark get a wide tile so the
@@ -47,17 +45,16 @@ function ChipLogo({ id }: { id: CompanyId }) {
 }
 
 /** One company as a link to the problem list filtered to it. */
-function CompanyChip({ company }: { company: Chip }) {
+function CompanyChip({ id }: { id: CompanyId }) {
   return (
     <li>
       <Link
-        to={`/problems?company=${company.id}`}
-        onClick={() => track('landing_cta', { cta: 'company', company: company.id })}
+        to={`/problems?company=${id}`}
+        onClick={() => track('landing_cta', { cta: 'company', company: id })}
         className="l-co"
       >
-        <ChipLogo id={company.id} />
-        {company.name}
-        <span className="l-co-count">{company.count}</span>
+        <ChipLogo id={id} />
+        {COMPANY_TAGS[id].name}
       </Link>
     </li>
   )
@@ -68,56 +65,63 @@ function CompanyChip({ company }: { company: Chip }) {
  * public reports a problem follows, not an endorsement, so the disclaimer sits
  * right under them and again in the footer.
  *
- * Set centred, unlike the sections around it. The twelve companies with the
- * most problems show; the rest open from a "+N more" chip.
+ * Set centred, unlike the sections around it. Every company rides a two-row
+ * belt, most problems first; "See all" lays them out still, to find one by
+ * name. Under reduced motion there is no belt, just the first twelve.
  */
 export function CompanyPatterns() {
   const [expanded, setExpanded] = useState(false)
-  // Counted over the list a new visitor sees (see stats.ts), so the number on
-  // a chip is the number of rows the link opens on. Before the registry is in,
-  // the chips wait rather than show names with no count.
+  const still = useReducedMotion()
+  // Counted over the list a new visitor sees (see stats.ts), so no chip opens
+  // on an empty list. Until the registry is in, the chips wait.
   const stats = useLandingStats()
-  const companies = stats
-    ? ALL_COMPANY_TAGS.map((id) => ({ id, name: COMPANY_TAGS[id].name, count: stats.byCompany[id] ?? 0 }))
-        .filter((company) => company.count > 0)
-        .sort((a, b) => b.count - a.count)
-    : []
-  const hidden = companies.length - VISIBLE
-  const shown = expanded || hidden <= 1 ? companies : companies.slice(0, VISIBLE)
+  const chips = useMemo(() => {
+    const count = (id: CompanyId) => stats?.byCompany[id] ?? 0
+    return ALL_COMPANY_TAGS.filter((id) => count(id) > 0)
+      .sort((a, b) => count(b) - count(a))
+      .map((id) => <CompanyChip key={id} id={id} />)
+  }, [stats])
+  const canExpand = !still || chips.length > VISIBLE
 
   return (
     <section aria-labelledby="companies-title" className="l-section">
-      <div className="l-wrap l-co-wrap">
+      <div className="l-wrap">
         <div ref={reveal} data-reveal className="l-co-head">
           <h2 id="companies-title" className="l-h2">
             Modeled on publicly reported interview formats
           </h2>
           <p className="l-lede">Some problems follow interview formats that candidates describe in public write-ups.</p>
         </div>
-
-        {companies.length > 0 && (
-          <ul id="company-chips" ref={reveal} data-reveal aria-label="Filter problems by company" className="l-co-list [--i:1]">
-            {shown.map((company) => (
-              <CompanyChip key={company.id} company={company} />
-            ))}
-            {hidden > 1 && (
-              <li>
-                <button
-                  type="button"
-                  className="l-co l-co-more"
-                  aria-expanded={expanded}
-                  aria-controls="company-chips"
-                  onClick={() => setExpanded((open) => !open)}
-                >
-                  {expanded ? 'Show fewer' : `+${hidden} more`}
-                </button>
-              </li>
-            )}
-          </ul>
-        )}
-
-        <p className="l-co-note">{NOT_AFFILIATED}</p>
       </div>
+
+      {chips.length > 0 && (
+        <>
+          <div ref={reveal} data-reveal className="l-co-body [--i:1]">
+            {expanded || still ? (
+              <ul id={LIST_ID} aria-label={LIST_LABEL} className="l-wrap l-co-list">
+                {expanded ? chips : chips.slice(0, VISIBLE)}
+              </ul>
+            ) : (
+              <CompanyBelt id={LIST_ID} label={LIST_LABEL}>
+                {chips}
+              </CompanyBelt>
+            )}
+          </div>
+          {canExpand && (
+            <button
+              type="button"
+              className="l-link l-co-all"
+              aria-expanded={expanded}
+              aria-controls={LIST_ID}
+              onClick={() => setExpanded((open) => !open)}
+            >
+              {expanded ? 'Show fewer' : `See all ${chips.length} companies`}
+            </button>
+          )}
+        </>
+      )}
+
+      <p className="l-wrap l-co-note">{NOT_AFFILIATED}</p>
     </section>
   )
 }

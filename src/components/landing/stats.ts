@@ -20,8 +20,6 @@ export interface SampleFacts {
 }
 
 export interface LandingStats {
-  /** The algorithms track, which is all on the free plan. */
-  algorithms: number
   /** Counted over the list a new visitor sees, which leaves the rarely asked set out. */
   byCompany: Partial<Record<CompanyTag, number>>
   samples: Record<string, SampleFacts>
@@ -44,8 +42,7 @@ export function loadLandingStats(): Promise<LandingStats> {
         budgetMinutes: problem.budgetMinutes,
       }
     }
-    const algorithms = problems.filter((problem) => problem.category === 'algorithm').length
-    return { algorithms, byCompany, samples }
+    return { byCompany, samples }
   })
   return pending
 }
