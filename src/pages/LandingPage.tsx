@@ -2,7 +2,6 @@ import { useEffect } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 import { LandingHeader } from '../components/landing/LandingHeader'
 import { Hero } from '../components/landing/Hero'
-import { StageTape } from '../components/landing/StageTape'
 import { RoundSwitcher } from '../components/landing/RoundSwitcher'
 import { AiRound } from '../components/landing/AiRound'
 import { PrepAgent } from '../components/landing/PrepAgent'
@@ -59,7 +58,6 @@ export function LandingPage() {
       <LandingHeader />
       <main id="main">
         <Hero />
-        <StageTape />
         <AiRound />
         <PrepAgent />
         <RoundSwitcher />

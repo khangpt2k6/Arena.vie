@@ -37,12 +37,6 @@ export function LandingFooter() {
           <p>Anonymous usage analytics. No code or form contents are collected.</p>
         </div>
       </div>
-      {/* The name once more, solid on an ink strip and as wide as the page, cut by the bottom edge. */}
-      <div aria-hidden="true" className="l-foot-strip">
-        <span className="l-foot-giant">
-          Arena<span>.vie</span>
-        </span>
-      </div>
     </footer>
   )
 }

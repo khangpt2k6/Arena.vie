@@ -10,7 +10,10 @@ const WelcomePanel = lazy(loadPanel)
 
 /** Dismissed for this tab only; a new visit gets the hello again. */
 const TEASER_KEY = 'oop-arena.welcome-teaser'
-const TEASER_DELAY_MS = 2600
+/** How far down the page, in screens, before the hello may show. */
+const TEASER_AFTER = 0.8
+/** Then it leaves by itself, so it never sits on what is being read. */
+const TEASER_FOR_MS = 7000
 
 function teaserDismissed(): boolean {
   try {
@@ -30,8 +33,9 @@ function dismissTeaser(): void {
 
 /**
  * Owl's welcome on the landing page: a launcher in the corner, a one line
- * hello a moment after the page settles, and the chat itself on a click or
- * when a section asks for it (owlBus). The hello never opens the panel on
+ * hello once the visitor has scrolled past the first screen (which has its own
+ * way to Owl), and the chat itself on a click or when a section asks for it
+ * (owlBus). The hello never opens the panel on
  * its own; a visitor who came to read is left to read.
  */
 export function WelcomeBot() {
@@ -42,12 +46,27 @@ export function WelcomeBot() {
 
   useEffect(() => {
     if (teaserDismissed()) return
-    const timer = window.setTimeout(() => {
+    const check = () => {
+      if (window.scrollY < window.innerHeight * TEASER_AFTER) return
+      window.removeEventListener('scroll', check)
+      // Dismissed meanwhile, by opening the chat from a button.
+      if (teaserDismissed()) return
       setTeaser(true)
       void loadPanel()
-    }, TEASER_DELAY_MS)
-    return () => window.clearTimeout(timer)
+    }
+    window.addEventListener('scroll', check, { passive: true })
+    check()
+    return () => window.removeEventListener('scroll', check)
   }, [])
+
+  useEffect(() => {
+    if (!teaser) return
+    const timer = window.setTimeout(() => {
+      setTeaser(false)
+      dismissTeaser()
+    }, TEASER_FOR_MS)
+    return () => window.clearTimeout(timer)
+  }, [teaser])
 
   useEffect(
     () =>

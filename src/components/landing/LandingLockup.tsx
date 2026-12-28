@@ -2,7 +2,7 @@
  * The owl logo with "Arena.vie" set beside it, for the landing page's header
  * and footer.
  *
- * The name is in the display face (Lilita One) in the page's ink, and ".vie"
+ * The name is in the page's display face in the page's ink, and ".vie"
  * takes the accent. Both follow the theme, so the same lockup works on the
  * white page and the dark one.
  *

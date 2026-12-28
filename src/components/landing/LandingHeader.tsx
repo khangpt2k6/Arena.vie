@@ -21,7 +21,7 @@ const ANCHORS = [
  * destinations. The anchors drop off below lg; the call to action never does.
  *
  * The bar is solid and sits above the hero, never over it. `solid` only
- * draws the ink rule under it once the page has scrolled.
+ * draws the hairline under it once the page has scrolled.
  *
  * Sign in is the app's own AccountMenu, so signing in here is the same flow
  * as everywhere else. Without Supabase there is nothing to sign in to and it

@@ -5,8 +5,6 @@ import { ALL_COMPANY_TAGS, COMPANY_TAGS } from '../../data/companyTags'
 import { CompanyTagMark } from '../companies/CompanyTagMark'
 import { useLandingStats } from './stats'
 import { NOT_AFFILIATED } from './copy'
-import { Spark } from './icons'
-import { Morph } from './Morph'
 import { reveal } from './motion'
 
 type CompanyId = (typeof ALL_COMPANY_TAGS)[number]
@@ -70,9 +68,8 @@ function CompanyChip({ company }: { company: Chip }) {
  * public reports a problem follows, not an endorsement, so the disclaimer sits
  * right under them and again in the footer.
  *
- * Set centred, unlike the sections around it, with a small coral morph
- * turning at the end of the heading like a last glyph. The twelve companies
- * with the most problems show; the rest open from a "+N more" chip.
+ * Set centred, unlike the sections around it. The twelve companies with the
+ * most problems show; the rest open from a "+N more" chip.
  */
 export function CompanyPatterns() {
   const [expanded, setExpanded] = useState(false)
@@ -92,15 +89,8 @@ export function CompanyPatterns() {
     <section aria-labelledby="companies-title" className="l-section">
       <div className="l-wrap l-co-wrap">
         <div ref={reveal} data-reveal className="l-co-head">
-          <p className="l-eyebrow l-kicker">
-            <Spark className="l-eyebrow-spark" />
-            Company-specific preparation
-          </p>
           <h2 id="companies-title" className="l-h2">
             Modeled on publicly reported interview formats
-            <span aria-hidden="true" className="l-co-glyph">
-              <Morph shapes={['circle', 'flower', 'triangle']} hole={0.5} color="var(--l-hot)" period={3.5} spin={16} delay={0.5} />
-            </span>
           </h2>
           <p className="l-lede">Some problems follow interview formats that candidates describe in public write-ups.</p>
         </div>

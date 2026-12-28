@@ -5,8 +5,6 @@ import { track } from '../../lib/analytics'
 import { useLandingStats } from './stats'
 import { BrowserFrame, shotSources } from './BrowserFrame'
 import { LoopVideo, PlayToggle } from './LoopVideo'
-import { Spark } from './icons'
-import { Morph } from './Morph'
 import { reveal, useInView } from './motion'
 import { ROUNDS } from './rounds'
 import type { Round } from './rounds'
@@ -234,10 +232,7 @@ function RoundTabs({ onView }: { onView: OnView }) {
             <SampleLink round={round} />
           </div>
         </div>
-        <div className="l-stage-art mt-7 lg:mt-0">
-          <div aria-hidden="true" className="l-stage-morph">
-            <Morph shapes={['flower', 'squircle', 'triangle', 'blob']} hole={0.3} color="var(--l-brand)" period={3.9} spin={-7} delay={2.6} />
-          </div>
+        <div className="mt-7 lg:mt-0">
           <RoundStage active={active} previous={previous} visited={visited} />
         </div>
       </div>
@@ -262,10 +257,6 @@ export function RoundSwitcher() {
       <div className="l-wrap">
         <div ref={reveal} data-reveal className="l-head-split">
           <div>
-            <p className="l-eyebrow l-kicker">
-              <Spark className="l-eyebrow-spark" />
-              Interview stages
-            </p>
             <h2 id="rounds-title" className="l-h2">
               Eight interview stages, one platform
             </h2>

@@ -1,8 +1,6 @@
 import { Link } from 'react-router-dom'
 import { track } from '../../lib/analytics'
 import { BrowserFrame, shotSources } from './BrowserFrame'
-import { Spark } from './icons'
-import { Morph } from './Morph'
 import { reveal } from './motion'
 
 // Cropped to the lobby cards by scripts/capture_landing.py.
@@ -30,9 +28,8 @@ const STEPS = [
  * /interview/history.
  *
  * Layered rather than side by side: the photograph runs the full width of
- * the page, the steps come up over its lower left in an ink card, and the
- * lobby capture overlaps its lower right edge. A sun ring sits on the
- * photograph's top corner and a coral "Live" sticker on the other.
+ * the page, the steps come up over its lower left in a navy card, and the
+ * lobby capture overlaps its lower right edge.
  */
 export function MockInterviews() {
   return (
@@ -40,10 +37,6 @@ export function MockInterviews() {
       <div className="l-wrap">
         <div ref={reveal} data-reveal className="l-head-split">
           <div>
-            <p className="l-eyebrow l-kicker">
-              <Spark className="l-eyebrow-spark" />
-              Mock interviews
-            </p>
             <h2 id="mock-title" className="l-h2">
               Run a mock interview with a peer
             </h2>
@@ -64,16 +57,10 @@ export function MockInterviews() {
               decoding="async"
               className="l-photo"
             />
-            <div aria-hidden="true" className="l-mock-ring">
-              <Morph shapes={['squircle', 'star4', 'pill', 'clover']} hole={0.44} period={3.3} spin={-9} delay={1.1} />
-            </div>
-            <span aria-hidden="true" className="l-sticker l-sticker-hot l-mock-sticker">
-              Live
-            </span>
           </div>
 
           <div className="l-mock-over">
-            <div ref={reveal} data-reveal className="l-card l-ink-card l-mock-steps [--i:1]">
+            <div ref={reveal} data-reveal className="l-card l-ink-card [--i:1]">
               <ol className="l-steplist">
                 {STEPS.map((step, index) => (
                   <li key={step.title}>

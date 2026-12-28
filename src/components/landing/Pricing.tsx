@@ -1,8 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useLandingStats } from './stats'
 import { ADMIN_CONTACT, VIP_OPEN_TO_ALL, VIP_PRICE } from '../../lib/vipInfo'
-import { Check, Spark } from './icons'
-import { Morph } from './Morph'
+import { Check } from './icons'
 import { reveal } from './motion'
 
 const free = (algorithms: number | null) => [
@@ -22,9 +21,8 @@ const VIP = [
 /**
  * Free and VIP, and the way to buy.
  *
- * The second deep blue band. VIP is the featured plan: a white card with
- * the price set huge and a sun sticker on its edge. Free sits quieter under
- * the heading. A coral morph rises from the band's lower left edge.
+ * On the pale tint. VIP is the featured plan, with its price set large; Free
+ * sits quieter under the heading.
  *
  * Buying happens in the app (/vip), which needs a signed in account so the
  * payment lands on it. This section only says what each plan holds and
@@ -36,17 +34,9 @@ const VIP = [
 export function Pricing() {
   const stats = useLandingStats()
   return (
-    <section id="pro" aria-labelledby="pro-title" className="l-section l-deep">
-      <div aria-hidden="true" className="l-pro-morph">
-        <Morph shapes={['blob', 'star4', 'squircle', 'flower']} hole={0.4} color="var(--l-hot)" period={3.7} spin={-6} delay={2.4} />
-      </div>
-
+    <section id="pro" aria-labelledby="pro-title" className="l-section l-tint">
       <div className="l-wrap relative grid gap-14 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:items-center lg:gap-16">
         <div ref={reveal} data-reveal>
-          <p className="l-eyebrow l-kicker">
-            <Spark className="l-eyebrow-spark" />
-            Pricing
-          </p>
           <h2 id="pro-title" className="l-h2">
             {VIP_OPEN_TO_ALL ? 'Full access is free during the trial.' : `Free to start. ${VIP_PRICE} for full access.`}
           </h2>
@@ -67,9 +57,9 @@ export function Pricing() {
         </div>
 
         <div ref={reveal} data-reveal className="l-card l-plan l-plan-featured [--i:1]">
-          <span className="l-sticker l-sticker-pop l-ribbon">Full access</span>
           <h3 className="l-h3 flex flex-wrap items-center gap-2.5">
             VIP
+            <span className="l-tag l-tag-on">Full access</span>
             {!VIP_OPEN_TO_ALL && <span className="l-tag">{VIP_PRICE} one-time</span>}
           </h3>
           <p aria-hidden={!VIP_OPEN_TO_ALL} className="l-price">
