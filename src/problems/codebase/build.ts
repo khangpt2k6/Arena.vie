@@ -31,6 +31,11 @@ export function encodeWorkspace(files: Record<string, string>): string {
   return `__WORKSPACE__ = ${JSON.stringify(files)}\n`
 }
 
+/** A Windows checkout hands `?raw` files over with CRLF, which every diff would then show. */
+function lineFeeds(files: Record<string, string>): Record<string, string> {
+  return Object.fromEntries(Object.entries(files).map(([path, text]) => [path, text.replace(/\r\n/g, '\n')]))
+}
+
 /** Test function names in one file, in the order they are defined. */
 function testNames(source: string): string[] {
   return [...source.matchAll(/^def (test_\w+)\(/gm)].map((match) => match[1])
@@ -88,7 +93,10 @@ export function codebaseCases(workspace: CodebaseWorkspace): TestCase[] {
  * judge.ts, verify.ts and the console exactly as they are.
  */
 export function defineCodebase(authored: Authored): Problem {
-  const { files, solution, hidden, open, category, group, ...meta } = authored
+  const { files: _files, solution: _solution, hidden: _hidden, open, category, group, ...meta } = authored
+  const files = lineFeeds(authored.files)
+  const solution = lineFeeds(authored.solution)
+  const hidden = lineFeeds(authored.hidden)
   const workspace: CodebaseWorkspace = {
     files,
     solution,
