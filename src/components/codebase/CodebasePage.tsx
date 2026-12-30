@@ -1,7 +1,7 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { problems } from '../../problems'
-import { encodeWorkspace } from '../../problems/codebase/build'
+import { encodeWorkspace } from '../../problems/codebase/grading'
 import type { Problem } from '../../problems/types'
 import { getRuntime, prewarm } from '../../lib/runtime'
 import { judge } from '../../lib/judge'
@@ -10,7 +10,9 @@ import { clearDraft, getDraft, getProgress, recordSubmission, saveDraft } from '
 import { useProblemProgress } from '../../hooks/useProgress'
 import { useLeaveGuard } from '../../hooks/useLeaveGuard'
 import { useAuth } from '../../lib/auth'
-import { isSupabaseConfigured } from '../../lib/supabase'
+import { useSignInWall } from '../../lib/access'
+import { hasRook } from '../../lib/rook'
+import { useTape } from '../../lib/replay/useTape'
 import { highlightCodeBlocks, handleCodeCopy } from '../../lib/highlight'
 import { SignInPanel } from '../SignInPanel'
 import { ProblemClock } from '../ProblemClock'
@@ -24,6 +26,8 @@ import { ResultsPanel } from './ResultsPanel'
 import { Terminal } from './Terminal'
 import { AssistantPanel } from './AssistantPanel'
 import type { AgentWorkspace } from './AgentPanel'
+import { OfferPane } from './OfferPane'
+import type { Offer } from './OfferPane'
 import { ScorecardPanel } from './ScorecardPanel'
 import { gradeRequest } from '../../lib/ai/grade'
 import { loadChat, saveChat } from '../../lib/ai/assistant'
@@ -38,6 +42,10 @@ const WorkspaceEditor = lazy(() => import('./WorkspaceEditor'))
 const CARD = 'h-full min-h-0 min-w-0 overflow-hidden rounded-xl border border-line bg-surface'
 const GUTTERS = '[&_.split-gutter[data-axis=x]]:w-2 [&_.split-gutter[data-axis=y]]:h-2'
 const SOLUTION = 'solution:'
+/** The tab a waiting diff is read in. */
+const OFFER = 'offer:'
+/** The candidate counts as typing this long after a key, and nothing takes the editor away meanwhile. */
+const TYPING_MS = 3000
 const COMMAND_TIMEOUT_MS = 10000
 
 type Panel = 'terminal' | 'results' | 'notes' | 'assistant' | 'scorecard'
@@ -77,7 +85,7 @@ export function CodebasePage({ problem }: { problem: Problem }) {
   const navigate = useNavigate()
   const progress = useProblemProgress(problem.slug)
   const { session } = useAuth()
-  const locked = isSupabaseConfigured && !session
+  const locked = useSignInWall()
   const runtime = getRuntime('python')
   // An AI-assisted round puts the assistant beside the editor, the way the
   // interview does. In chat it reads files and answers; as an agent it can
@@ -107,6 +115,9 @@ export function CodebasePage({ problem }: { problem: Problem }) {
   const [agentBusy, setAgentBusy] = useState(false)
   // The files as last submitted this sitting, so the leave warning knows what is new.
   const [submittedDraft, setSubmittedDraft] = useState<string | null>(null)
+  const [offer, setOffer] = useState<Offer | null>(null)
+  // The recorded round behind the last submit, for the review link.
+  const [reviewId, setReviewId] = useState<string | null>(null)
   // Bumped by Reset: remounts the assistant and the terminal so the round starts clean.
   const [round, setRound] = useState(0)
   const saveTimer = useRef<number | undefined>(undefined)
@@ -117,6 +128,9 @@ export function CodebasePage({ problem }: { problem: Problem }) {
   filesRef.current = files
   // Runs of pytest or python this sitting, for the scorecard's verification read.
   const testRuns = useRef(0)
+  const typedAt = useRef(0)
+  const beforeOffer = useRef<string | null>(null)
+  const tape = useTape(problem.slug, starter, files)
 
   useEffect(() => {
     prewarm('python')
@@ -155,11 +169,35 @@ export function CodebasePage({ problem }: { problem: Problem }) {
   const nextProblem = problems[index + 1]
   const editorial = useMemo(() => highlightCodeBlocks(problem.editorial), [problem])
 
-  const openFile = useCallback((key: string) => {
-    setTabs((current) => (current.includes(key) ? current : [...current, key]))
-    setActive(key)
-    if (window.matchMedia('(max-width: 759px)').matches) setExplorerOpen(false)
+  /** Brings a tab to the front because the candidate asked for it, which the recording notes. */
+  const show = useCallback(
+    (key: string) => {
+      setActive(key)
+      if (key !== OFFER && !key.startsWith(SOLUTION)) tape.note((recorder) => recorder.opened(key))
+    },
+    [tape],
+  )
+
+  const openFile = useCallback(
+    (key: string) => {
+      setTabs((current) => (current.includes(key) ? current : [...current, key]))
+      show(key)
+      if (window.matchMedia('(max-width: 759px)').matches) setExplorerOpen(false)
+    },
+    [show],
+  )
+
+  // A new diff comes to the front unless somebody is in the middle of a line,
+  // and once it is answered the tab that was open before comes back.
+  const onOffer = useCallback((next: Offer | null) => {
+    setOffer(next)
+    setActive((current) => {
+      if (!next) return current === OFFER ? beforeOffer.current : current
+      if (current !== OFFER) beforeOffer.current = current
+      return Date.now() - typedAt.current > TYPING_MS ? OFFER : current
+    })
   }, [])
+  const showOffer = useCallback(() => setActive(OFFER), [])
 
   const closeTab = (key: string) => {
     const next = tabs.filter((entry) => entry !== key)
@@ -197,9 +235,11 @@ export function CodebasePage({ problem }: { problem: Problem }) {
       if (locked) return { output: 'Sign in to run code.\n', code: 1 }
       if (!runtime.runCommand) return { output: 'This runtime has no terminal.\n', code: 1 }
       testRuns.current += 1
-      return runtime.runCommand({ files, command: line, timeoutMs: COMMAND_TIMEOUT_MS })
+      const ran = await runtime.runCommand({ files, command: line, timeoutMs: COMMAND_TIMEOUT_MS })
+      tape.note((recorder) => recorder.ran('you', line, ran.code, ran.output))
+      return ran
     },
-    [files, locked, runtime],
+    [files, locked, runtime, tape],
   )
 
   const agentWorkspace = useMemo<AgentWorkspace>(
@@ -269,6 +309,8 @@ export function CodebasePage({ problem }: { problem: Problem }) {
         onCase: (entry) => setLive((current) => [...current, entry]),
       })
       setResult(outcome)
+      tape.note((recorder) => recorder.submitted(outcome.passed, outcome.total))
+      setReviewId(await tape.keep())
       recordSubmission(problem.slug, {
         at: Date.now(),
         language: 'python',
@@ -297,7 +339,7 @@ export function CodebasePage({ problem }: { problem: Problem }) {
       setJudging(false)
       setProgressLabel('')
     }
-  }, [files, judging, locked, problem, runtime, starter])
+  }, [files, judging, locked, problem, runtime, starter, tape])
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -318,7 +360,10 @@ export function CodebasePage({ problem }: { problem: Problem }) {
     }
     setConfirming(null)
     if (what === 'reset') {
-      setFiles({ ...starter })
+      const fresh = { ...starter }
+      tape.restart(fresh)
+      setFiles(fresh)
+      setReviewId(null)
       setTabs(workspace.open.filter((path) => path in starter))
       setActive(workspace.open[0] ?? null)
       clearDraft(problem.slug, 'python')
@@ -336,6 +381,7 @@ export function CodebasePage({ problem }: { problem: Problem }) {
       setPanel('terminal')
     } else {
       setSolutionShown(true)
+      tape.note((recorder) => recorder.peeked())
       const keys = Object.keys(workspace.solution).sort().map((path) => SOLUTION + path)
       setTabs((current) => [...current, ...keys.filter((key) => !current.includes(key))])
       setActive(keys[0] ?? null)
@@ -343,8 +389,9 @@ export function CodebasePage({ problem }: { problem: Problem }) {
     }
   }
 
+  const showsOffer = active === OFFER && offer !== null
   const activeIsSolution = active?.startsWith(SOLUTION) ?? false
-  const activePath = active ? (activeIsSolution ? active.slice(SOLUTION.length) : active) : null
+  const activePath = active && !showsOffer ? (activeIsSolution ? active.slice(SOLUTION.length) : active) : null
   const activeExists = activePath !== null && (activeIsSolution ? activePath in workspace.solution : activePath in files)
   const showMarkdown = activeExists && !activeIsSolution && activePath!.endsWith('.md') && !source.has(activePath!)
   const hasMain = 'main.py' in files
@@ -487,7 +534,7 @@ export function CodebasePage({ problem }: { problem: Problem }) {
             key={key}
             className={`group flex shrink-0 items-center border-r border-line ${selected ? 'bg-surface text-ink shadow-[inset_0_-2px_0_var(--color-brand)]' : 'text-muted hover:text-ink'}`}
           >
-            <button type="button" onClick={() => setActive(key)} className="flex h-full items-center gap-1.5 pr-1 pl-3 text-[12.5px]" title={isSolution ? `${path} (solution)` : path}>
+            <button type="button" onClick={() => show(key)} className="flex h-full items-center gap-1.5 pr-1 pl-3 text-[12.5px]" title={isSolution ? `${path} (solution)` : path}>
               <span className={isSolution ? 'italic' : changed.has(path) ? 'text-medium' : ''}>{basename(path)}</span>
               {isSolution && <span className="text-[10.5px] font-semibold text-medium">solution</span>}
             </button>
@@ -504,6 +551,16 @@ export function CodebasePage({ problem }: { problem: Problem }) {
           </div>
         )
       })}
+      {offer && (
+        <button
+          type="button"
+          onClick={showOffer}
+          className={`flex shrink-0 items-center gap-1.5 border-r border-line px-3 text-[12.5px] font-semibold ${showsOffer ? 'bg-surface text-ink shadow-[inset_0_-2px_0_var(--color-brand)]' : 'text-brand-dark hover:text-ink'}`}
+        >
+          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-brand" aria-hidden />
+          Edit to {basename(offer.change.path)}
+        </button>
+      )}
     </div>
   )
 
@@ -535,7 +592,9 @@ export function CodebasePage({ problem }: { problem: Problem }) {
         </div>
       )}
       <div className="relative min-h-0 flex-1">
-        {!activeExists ? (
+        {showsOffer ? (
+          <OfferPane offer={offer} now={files[offer.change.path]} rook={hasRook(problem.slug) && offer.change.id.startsWith('rook:')} />
+        ) : !activeExists ? (
           <div className="grid h-full place-items-center px-6 text-center text-[13px] text-muted">
             Open a file from the explorer.
           </div>
@@ -556,6 +615,7 @@ export function CodebasePage({ problem }: { problem: Problem }) {
               value={activeIsSolution ? workspace.solution[activePath!] : files[activePath!]}
               onChange={(text) => {
                 if (activeIsSolution || locked) return
+                typedAt.current = Date.now()
                 setFiles((current) => ({ ...current, [activePath!]: text }))
               }}
               readOnly={activeIsSolution || locked}
@@ -584,7 +644,10 @@ export function CodebasePage({ problem }: { problem: Problem }) {
       tabs={tabs.filter((key) => !key.startsWith(SOLUTION))}
       signedIn={Boolean(session)}
       workspace={agentWorkspace}
+      tape={tape}
       onBusyChange={setAgentBusy}
+      onOffer={phone ? undefined : onOffer}
+      onShowOffer={phone ? undefined : showOffer}
     />
   ) : null
 
@@ -636,7 +699,9 @@ export function CodebasePage({ problem }: { problem: Problem }) {
             onBusy={setTerminalBusy}
           />
         </div>
-        {panel === 'results' && <ResultsPanel result={result} live={live} running={judging} progress={progressLabel} />}
+        {panel === 'results' && (
+          <ResultsPanel result={result} live={live} running={judging} progress={progressLabel} reviewHref={reviewId ? `/replay/${reviewId}` : undefined} assisted={assisted} />
+        )}
         {panel === 'assistant' && assistant}
         {panel === 'scorecard' && (
           <ScorecardPanel slug={problem.slug} assisted={assisted} signedIn={Boolean(session)} result={result} build={buildGrade} />
@@ -736,6 +801,14 @@ export function CodebasePage({ problem }: { problem: Problem }) {
       <Celebration
         details={celebration}
         onClose={() => setCelebration(null)}
+        onReview={
+          assisted && reviewId
+            ? () => {
+                setCelebration(null)
+                navigate(`/replay/${reviewId}`)
+              }
+            : undefined
+        }
         onNext={
           nextProblem
             ? () => {

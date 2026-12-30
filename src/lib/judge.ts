@@ -1,8 +1,9 @@
 import { getRuntime } from './runtime'
-import type { LanguageId } from './runtime/types'
+import type { LanguageId, LanguageRuntime } from './runtime/types'
 import type { Problem, TestCase } from '../problems/types'
 import { runnerFor, sameAnswer } from '../problems/leetcode'
 import { sameStdout, stdinCase } from '../problems/formats'
+import { PASSED, decodeWorkspace, gradingFiles } from '../problems/codebase/grading'
 
 export type CaseStatus = 'passed' | 'failed' | 'error' | 'timeout'
 
@@ -129,6 +130,15 @@ export async function judge(options: JudgeOptions): Promise<JudgeResult> {
     }
   }
 
+  const together = problem.workspace && runtime.engine ? await judgeTogether(problem, userCode, tests, runtime) : null
+  if (together) {
+    for (const [index, entry] of together.cases.entries()) {
+      onProgress?.(index + 1, tests.length)
+      onCase?.(entry, index + 1, tests.length)
+    }
+    return summed(tests, together.cases, together.timeMs)
+  }
+
   const timeoutMs = problem.timeoutMs ?? DEFAULT_TIMEOUT_MS
   const cases: CaseResult[] = []
   let totalTimeMs = 0
@@ -197,6 +207,51 @@ export async function judge(options: JudgeOptions): Promise<JudgeResult> {
     if (status === 'timeout') break
   }
 
+  return summed(tests, cases, totalTimeMs)
+}
+
+/** Plenty for the slowest repository on a slow phone, and still an end to a hang. */
+const TOGETHER_MS = 30_000
+
+/**
+ * Grades a repository in one go: the same files against every test, which is
+ * about ten times faster than a fresh folder per test. Null when a test ran out
+ * of time or the runtime went down, and then the caller takes them one at a
+ * time, which says which test it was.
+ */
+async function judgeTogether(
+  problem: Problem,
+  userCode: string,
+  tests: TestCase[],
+  runtime: LanguageRuntime,
+): Promise<{ cases: CaseResult[]; timeMs: number } | null> {
+  const files = decodeWorkspace(userCode)
+  if (!files) return null
+  const started = performance.now()
+  let results: Record<string, string>
+  try {
+    await runtime.ensureReady()
+    results = await runtime.engine!('suite', { files, tests: gradingFiles(problem.workspace!) }, TOGETHER_MS)
+  } catch {
+    return null
+  }
+  const timeMs = Math.round(performance.now() - started)
+  const reports = tests.map((test) => results[test.input])
+  if (reports.some((report) => report === undefined || report.endsWith('Timed out'))) return null
+  return {
+    timeMs,
+    cases: tests.map((test, index) => ({
+      test,
+      status: reports[index] === PASSED ? 'passed' : 'failed',
+      actual: reports[index],
+      debug: '',
+      stderr: '',
+      timeMs: Math.round(timeMs / tests.length),
+    })),
+  }
+}
+
+function summed(tests: TestCase[], cases: CaseResult[], totalTimeMs: number): JudgeResult {
   const passed = cases.filter((entry) => entry.status === 'passed').length
   const firstFailure = cases.find((entry) => entry.status !== 'passed')
 

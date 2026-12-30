@@ -17,6 +17,10 @@ import { AgentChat } from './AgentPanel'
 import { COLUMN, Chip, Composer, EmptyState, ICONS, Icon, IconButton, TimelineItem, UserPrompt, shortModel } from './assistantUi'
 import type { Starter } from './assistantUi'
 import type { AgentWorkspace } from './AgentPanel'
+import type { Offer } from './OfferPane'
+import { hasRook } from '../../lib/rook'
+import type { Tape } from '../../lib/replay/useTape'
+import { Rook } from '../Rook'
 
 const FENCE = /<pre><code(?: class="language-([\w-]+)")?>([\s\S]*?)<\/code><\/pre>/g
 
@@ -67,12 +71,53 @@ type Mode = 'chat' | 'agent'
 
 const MODE_KEY = 'oop-arena.ai-mode'
 
-function loadMode(): Mode {
+function loadMode(fallback: Mode): Mode {
   try {
-    return localStorage.getItem(MODE_KEY) === 'agent' ? 'agent' : 'chat'
+    const saved = localStorage.getItem(MODE_KEY)
+    return saved === 'agent' || saved === 'chat' ? saved : fallback
   } catch {
-    return 'chat'
+    return fallback
   }
+}
+
+/** Who the agent is: Rook, the same for everybody, or a live model. */
+type AgentChoice = 'rook' | 'live'
+
+const AGENT_KEY = 'oop-arena.ai-agent-kind'
+
+function loadAgentChoice(): AgentChoice {
+  try {
+    return localStorage.getItem(AGENT_KEY) === 'live' ? 'live' : 'rook'
+  } catch {
+    return 'rook'
+  }
+}
+
+function AgentPicker({ value, onPick }: { value: AgentChoice; onPick: (next: AgentChoice) => void }) {
+  const options: { key: AgentChoice; name: string; about: string }[] = [
+    { key: 'rook', name: 'Rook', about: 'Scripted. Same edits and same mistakes for everyone, so scores compare. No key, no sign in.' },
+    { key: 'live', name: 'Live model', about: 'A real model. Every round is different.' },
+  ]
+  return (
+    <div className="animate-slide-in mx-3 mt-2 grid grid-cols-2 gap-2" role="radiogroup" aria-label="Which agent">
+      {options.map((option) => (
+        <button
+          key={option.key}
+          type="button"
+          role="radio"
+          aria-checked={value === option.key}
+          onClick={() => onPick(option.key)}
+          className={`press flex flex-col gap-1 rounded-xl border p-2.5 text-left ${value === option.key ? 'border-brand-ring bg-brand-soft' : 'border-line hover:bg-surface-alt'}`}
+        >
+          <span className="flex items-center gap-1.5 text-[12.5px] font-bold text-ink">
+            {option.key === 'rook' ? <Rook size={18} /> : <Icon path={ICONS.spark} className="h-4 w-4 text-muted" />}
+            {option.name}
+          </span>
+          <span className="text-[11.5px] leading-snug text-muted">{option.about}</span>
+        </button>
+      ))}
+    </div>
+  )
 }
 
 const STARTERS: Starter[] = [
@@ -172,7 +217,10 @@ export function AssistantPanel({
   tabs,
   signedIn,
   workspace,
+  tape,
   onBusyChange,
+  onOffer,
+  onShowOffer,
 }: {
   slug: string
   title: string
@@ -181,8 +229,13 @@ export function AssistantPanel({
   tabs: string[]
   signedIn: boolean
   workspace: AgentWorkspace
+  /** The recording of this round. */
+  tape: Tape
   /** Whether the agent is mid-run, for the page's leave warning. */
   onBusyChange?: (busy: boolean) => void
+  /** Told about each diff waiting for an answer, so the page can show it at full size. */
+  onOffer?: (offer: Offer | null) => void
+  onShowOffer?: () => void
 }) {
   const [messages, setMessages] = useState<AssistMessage[]>(() => loadChat(slug))
   const [input, setInput] = useState('')
@@ -193,7 +246,10 @@ export function AssistantPanel({
   const [editingSettings, setEditingSettings] = useState(false)
   const [share, setShare] = useState<Share>('open')
   const [confirmClear, setConfirmClear] = useState(false)
-  const [mode, setMode] = useState<Mode>(loadMode)
+  const scripted = hasRook(slug)
+  const [mode, setMode] = useState<Mode>(() => loadMode(scripted ? 'agent' : 'chat'))
+  const [agent, setAgent] = useState<AgentChoice>(loadAgentChoice)
+  const rook = scripted && agent === 'rook'
   const [agentClears, setAgentClears] = useState(0)
   const [full, setFull] = useState(false)
   const abort = useRef<AbortController | null>(null)
@@ -226,6 +282,7 @@ export function AssistantPanel({
     const content = text.trim()
     if (!content || busy || blocked || tooBig) return
     const history = [...messages, { role: 'user' as const, content: content.slice(0, ASSIST_LIMITS.messageChars), at: Date.now() }]
+    tape.note((recorder) => recorder.asked(content, 'chat'))
     setMessages(history)
     setInput('')
     setError('')
@@ -244,6 +301,7 @@ export function AssistantPanel({
         controller.signal,
       )
       setModel(answer.model)
+      tape.note((recorder) => recorder.said(answer.text))
       setMessages((current) => [...current, { role: 'assistant', content: answer.text, at: Date.now() }])
     } catch (caught) {
       if (controller.signal.aborted) {
@@ -317,16 +375,32 @@ export function AssistantPanel({
 
       {editingSettings && (
         <div className={COLUMN}>
-          <Settings
-            initial={settings}
-            onCancel={() => setEditingSettings(false)}
-            onSave={(next) => {
-              setSettings(next)
-              saveAiSettings(next)
-              setEditingSettings(false)
-              setError('')
-            }}
-          />
+          {mode === 'agent' && scripted && (
+            <AgentPicker
+              value={agent}
+              onPick={(next) => {
+                setAgent(next)
+                try {
+                  localStorage.setItem(AGENT_KEY, next)
+                } catch {
+                  /* Blocked. The choice lasts for this visit. */
+                }
+                if (next === 'rook') setEditingSettings(false)
+              }}
+            />
+          )}
+          {!(mode === 'agent' && rook) && (
+            <Settings
+              initial={settings}
+              onCancel={() => setEditingSettings(false)}
+              onSave={(next) => {
+                setSettings(next)
+                saveAiSettings(next)
+                setEditingSettings(false)
+                setError('')
+              }}
+            />
+          )}
         </div>
       )}
 
@@ -336,12 +410,16 @@ export function AssistantPanel({
           slug={slug}
           title={title}
           workspace={workspace}
+          rook={rook}
+          tape={tape}
           settings={settings}
-          blocked={blocked}
+          blocked={rook ? null : blocked}
           model={model}
           onModel={setModel}
           onOpenSettings={() => setEditingSettings(true)}
           onBusyChange={onBusyChange}
+          onOffer={onOffer}
+          onShowOffer={full ? undefined : onShowOffer}
           clearSignal={agentClears}
         />
       </div>

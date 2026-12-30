@@ -66,9 +66,17 @@ export interface LanguageRuntime {
   runCommand?(request: CommandRequest): Promise<CommandResult>
   /** Underlines for the editor. Optional because only the Python runtime has it. */
   lint?(code: string): Promise<Diagnostic[]>
+  /**
+   * Asks the review engine about a whole repository. See py/engine.py for the
+   * payloads and answers. Rejects when it fails or runs out of time. Optional
+   * because only the Python runtime has it.
+   */
+  engine?<T>(op: EngineOp, payload: unknown, timeoutMs: number): Promise<T>
   /** Drops the underlying worker so the next run starts clean. */
   reset(): void
 }
+
+export type EngineOp = 'grade' | 'suite' | 'explain' | 'prove'
 
 /** One underline. Lines and columns are 1-based, columns in UTF-16 units, as Monaco counts. */
 export interface Diagnostic {

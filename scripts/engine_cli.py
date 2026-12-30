@@ -5,6 +5,7 @@ One JSON request per line on stdin, one JSON answer per line on stdout:
   {"call": "grade",   "payload": {...}}   the review engine, see engine.py
   {"call": "explain", "payload": {...}}
   {"call": "command", "payload": {"files": {...}, "command": "pytest"}}
+  {"call": "one_by_one", ...}   every test the way the judge falls back to
 """
 
 import json
@@ -22,8 +23,8 @@ def answer(request):
     payload = request["payload"]
     if request["call"] == "command":
         return json.loads(workspace.run_command(json.dumps(payload["files"]), payload["command"]))
-    if request["call"] == "suite":
-        return engine.run_graded_suite(payload["files"], payload["tests"])
+    if request["call"] == "one_by_one":
+        return {node: workspace.run_graded_test(payload["files"], payload["tests"], node) for node in payload["nodes"]}
     return json.loads(getattr(engine, request["call"] + "_json")(json.dumps(payload)))
 
 

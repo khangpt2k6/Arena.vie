@@ -2,6 +2,7 @@
 import harnessSource from './py/harness.py?raw'
 import analyzerSource from './py/analyzer.py?raw'
 import workspaceSource from './py/workspace.py?raw'
+import engineSource from './py/engine.py?raw'
 import lintSource from './py/lint.py?raw'
 import { PY_IMPORTS } from '../../problems/leetcode'
 
@@ -16,6 +17,9 @@ type Incoming =
   | { type: 'analyze'; id: number; userCode: string; starterCode?: string; functional?: boolean }
   | { type: 'command'; id: number; files: string; command: string }
   | { type: 'lint'; id: number; userCode: string }
+  | { type: 'engine'; id: number; op: EngineOp; payload: string }
+
+type EngineOp = 'grade' | 'suite' | 'explain' | 'prove'
 
 interface PyModule {
   oop_arena_run?: (a: string, b: string, c: string) => string
@@ -25,12 +29,18 @@ interface PyModule {
   run_command?: (files: string, command: string) => string
   lint?: (source: string) => string
   set_prelude?: (source: string) => void
+  grade_json?: (payload: string) => string
+  suite_json?: (payload: string) => string
+  explain_json?: (payload: string) => string
+  prove_json?: (payload: string) => string
 }
 
 let harness: PyModule | null = null
 let analyzer: PyModule | null = null
 let workspace: PyModule | null = null
 let linter: PyModule | null = null
+let engine: PyModule | null = null
+let importEngine: (() => PyModule) | null = null
 let booting: Promise<void> | null = null
 
 const ctx = self as unknown as DedicatedWorkerGlobalScope
@@ -52,12 +62,15 @@ async function boot(): Promise<void> {
       py.FS.writeFile(`${MODULE_DIR}/oop_analyzer.py`, analyzerSource, { encoding: 'utf8' })
       py.FS.writeFile(`${MODULE_DIR}/oop_workspace.py`, workspaceSource, { encoding: 'utf8' })
       py.FS.writeFile(`${MODULE_DIR}/oop_lint.py`, lintSource, { encoding: 'utf8' })
+      py.FS.writeFile(`${MODULE_DIR}/oop_engine.py`, engineSource, { encoding: 'utf8' })
       py.runPython(`import sys\nsys.path.insert(0, ${JSON.stringify(MODULE_DIR)})`)
       harness = py.pyimport('oop_harness')
       analyzer = py.pyimport('oop_analyzer')
       workspace = py.pyimport('oop_workspace')
       linter = py.pyimport('oop_lint')
       linter!.set_prelude!(PY_IMPORTS)
+      // Only a repository round needs the review engine, so it loads on first use.
+      importEngine = () => py.pyimport('oop_engine') as PyModule
     })().catch((error) => {
       booting = null
       throw error
@@ -93,6 +106,9 @@ ctx.onmessage = async (event: MessageEvent<Incoming>) => {
       post({ type: 'runResult', id, payload: raw })
     } else if (message.type === 'lint') {
       post({ type: 'lintResult', id, payload: linter!.lint!(message.userCode) })
+    } else if (message.type === 'engine') {
+      engine ??= importEngine!()
+      post({ type: 'engineResult', id, payload: engine[`${message.op}_json`]!(message.payload) })
     } else if (message.type === 'command') {
       // A codebase problem's terminal: the files are written into a fresh
       // folder, one shell line runs there, and the folder is thrown away.

@@ -6,6 +6,7 @@
  * was cut short, picks up exactly where it stood.
  */
 import type { AssistMessage, ToolCall } from '../ai/assistant'
+import { writeOutcome } from '../ai/loop'
 import { applyEdits } from './edits'
 import type { RookScript, RookStage, RookStep, RookTake } from './types'
 
@@ -33,10 +34,11 @@ function outcomes(history: AssistMessage[]): { take: string; outcome: Outcome }[
   for (const message of history) {
     for (const call of message.tool_calls ?? []) {
       const take = takeOf(call.id)
-      const result = results.get(call.id)
-      if (!take || result === undefined) continue
-      const landed = result.startsWith('The candidate accepted') || result.startsWith('Applied without review') || result.startsWith('No change')
-      found.push({ take, outcome: landed ? 'accepted' : 'rejected' })
+      if (!take) continue
+      const outcome = writeOutcome(results.get(call.id))
+      // A diff that was never answered is offered again, not counted as a no.
+      if (outcome === 'pending' || outcome === 'stopped' || outcome === 'failed') continue
+      found.push({ take, outcome: outcome === 'rejected' ? 'rejected' : 'accepted' })
     }
   }
   return found

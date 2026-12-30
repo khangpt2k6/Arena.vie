@@ -6,7 +6,7 @@
  * every change and works out what moved, so an edit made through the explorer,
  * the terminal or the editor is recorded the same way and none can be missed.
  */
-import { apply, baseFiles, patchOf, patched, patchesBetween } from './patch'
+import { apply, baseFiles, merge, patchOf, patchesBetween } from './patch'
 import type { AgentKind, Files, Patch, Replay, ReplayEvent } from './types'
 
 /** Typing in one file inside this window is one event, so a replay is not one frame per key. */
@@ -33,13 +33,13 @@ export function freshReplay(slug: string, starter: Files, files: Files, now: num
 /** The files as they stand after every event. */
 export function filesAtEnd(replay: Replay, starter: Files): Files {
   let files = baseFiles(starter, replay.base)
-  const offers = new Map<string, Patch>()
+  const offers = new Map<string, { patch: Patch; was: string | undefined }>()
   for (const event of replay.events) {
     if (event.k === 'edit') files = apply(files, event.p)
-    else if (event.k === 'diff') offers.set(event.id, event.p)
+    else if (event.k === 'diff') offers.set(event.id, { patch: event.p, was: files[event.p.path] })
     else if (event.k === 'call' && event.yes) {
       const offer = offers.get(event.id)
-      if (offer) files = apply(files, offer)
+      if (offer) files = merge(files, offer.patch, offer.was)
     }
   }
   return files
@@ -52,7 +52,7 @@ export class Recorder {
   private clock: number
   private lastAt: number
   private burst: { path: string; before: string | undefined; startedAt: number } | null = null
-  private offers = new Map<string, { patch: Patch; after: string | undefined; shownAt: number }>()
+  private offers = new Map<string, { patch: Patch; was: string | undefined; shownAt: number }>()
   private readonly changed: (replay: Replay) => void
   private readonly now: () => number
 
@@ -138,10 +138,11 @@ export class Recorder {
 
   /** The diff is on screen. The clock for reading it starts now. */
   proposed(id: string, path: string, after: string, why: string, agent: AgentKind, take?: string): void {
-    const patch = patchOf(path, this.files[path], after)
+    const was = this.files[path]
+    const patch = patchOf(path, was, after)
     if (!patch) return
     this.replay = { ...this.replay, agent }
-    this.offers.set(id, { patch, after, shownAt: this.now() })
+    this.offers.set(id, { patch, was, shownAt: this.now() })
     this.push({ k: 'diff', id, p: patch, why: why.slice(0, TEXT_LIMIT), ...(take ? { take } : {}) })
   }
 
@@ -155,13 +156,7 @@ export class Recorder {
     this.offers.delete(id)
     const ms = Math.max(0, Math.round(this.now() - offer.shownAt))
     this.push({ k: 'call', id, yes, ...(auto ? { auto: 1 as const } : {}), ms: auto ? 0 : ms })
-    if (yes) {
-      const text = patched(this.files[offer.patch.path], offer.patch)
-      const next = { ...this.files }
-      if (text === undefined) delete next[offer.patch.path]
-      else next[offer.patch.path] = text
-      this.files = next
-    }
+    if (yes) this.files = merge(this.files, offer.patch, offer.was)
   }
 
   ran(by: 'you' | 'agent', cmd: string, code: number, output: string): void {

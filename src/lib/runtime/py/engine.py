@@ -98,43 +98,58 @@ def broken_files(files):
 
 
 class Importer:
-    """Imports the snapshot's modules from memory instead of from the folder."""
+    """Imports the snapshot's modules from memory instead of from the folder.
+
+    It looks where a real import would, in the same order: a grading test may
+    put its own folder first on sys.path, to be sure it gets its own copy of
+    something the solver can edit.
+    """
 
     def __init__(self, files, root):
         self.files = files
         self.root = root
-        self.modules = {}
+        self.loaded = {}
         self.folders = set()
         for path in files:
-            if not path.endswith(".py"):
-                continue
-            parts = path[:-3].split("/")
-            package = parts[-1] == "__init__"
-            self.modules[".".join(parts[:-1] if package else parts)] = (path, package)
+            parts = path.split("/")
             for depth in range(1, len(parts)):
-                self.folders.add(".".join(parts[:depth]))
-        self.names = set(self.modules) | self.folders
+                self.folders.add("/".join(parts[:depth]))
+        self.inside = {root: "", "": ""}
 
-    def find_spec(self, name, _path=None, _target=None):
-        if name in self.modules:
-            path, package = self.modules[name]
-            full = os.path.join(self.root, *path.split("/"))
-            spec = importlib.machinery.ModuleSpec(name, self, origin=full, is_package=package)
-            spec.has_location = True
-            if package:
-                spec.submodule_search_locations = [os.path.dirname(full)]
-            return spec
-        if name in self.folders:
-            spec = importlib.machinery.ModuleSpec(name, None, is_package=True)
-            spec.submodule_search_locations = [os.path.join(self.root, *name.split("."))]
-            return spec
+    def _prefix(self, entry):
+        """A sys.path entry as a folder of the snapshot, "" for its top, None outside it."""
+        if entry not in self.inside:
+            relative = os.path.relpath(entry, self.root).replace(os.sep, "/") if os.path.isabs(entry) else None
+            self.inside[entry] = relative + "/" if relative in self.folders else None
+        return self.inside[entry]
+
+    def find_spec(self, name, path=None, _target=None):
+        last = name.rpartition(".")[2]
+        for entry in sys.path if path is None else path:
+            prefix = self._prefix(entry)
+            if prefix is None:
+                continue
+            for found, package in ((prefix + last + "/__init__.py", True), (prefix + last + ".py", False)):
+                if found in self.files:
+                    self.loaded[name] = found
+                    full = os.path.join(self.root, *found.split("/"))
+                    spec = importlib.machinery.ModuleSpec(name, self, origin=full, is_package=package)
+                    spec.has_location = True
+                    if package:
+                        spec.submodule_search_locations = [os.path.dirname(full)]
+                    return spec
+            if prefix + last in self.folders:
+                self.loaded[name] = None
+                spec = importlib.machinery.ModuleSpec(name, None, is_package=True)
+                spec.submodule_search_locations = [os.path.join(self.root, *(prefix + last).split("/"))]
+                return spec
         return None
 
     def create_module(self, _spec):
         return None
 
     def exec_module(self, module):
-        path = self.modules[module.__spec__.name][0]
+        path = os.path.relpath(module.__spec__.origin, self.root).replace(os.sep, "/")
         exec(module_code(path, self.files[path]), module.__dict__)
 
 
@@ -156,10 +171,11 @@ def checkout(files):
 
 def forget(root):
     """Drop every module imported from the checkout, so the next test starts clean."""
-    importer = next((finder for finder in sys.meta_path if isinstance(finder, Importer) and finder.root == root), None)
     names = [name for name in sys.modules if name.startswith("_arena_test_")]
-    if importer is not None:
-        names += [name for name in importer.names if name in sys.modules and ws._lives_in(sys.modules[name], root)]
+    for finder in sys.meta_path:
+        if isinstance(finder, Importer) and finder.root == root:
+            names += finder.loaded
+            finder.loaded = {}
     for name in names:
         sys.modules.pop(name, None)
 
@@ -256,6 +272,7 @@ def run_suite(root, tests, watch):
     Yields (node id, passed, report, lines hit).
     """
     until = time.perf_counter() + SUITE_SECONDS
+    search = list(sys.path)
     for path, source in tests.items():
         names = None
         index = 0
@@ -286,6 +303,7 @@ def run_suite(root, tests, watch):
                 outcome, report = "failed", "E   Timed out" if slow else ws._failure_text(error, root)
             finally:
                 forget(root)
+                sys.path[:] = search
             if outcome != "passed" and "TooLong" in report:
                 report = "E   Timed out"
             yield node, outcome == "passed", "" if outcome == "passed" else report or outcome.upper(), sorted(watch.hit)
@@ -312,6 +330,11 @@ def run_graded_suite(files, tests):
             if results.get(name, "PASSED") == "PASSED":
                 results[name] = "PASSED" if ok else report
     return results
+
+
+def suite_json(payload):
+    request = json.loads(payload)
+    return json.dumps(run_graded_suite(request["files"], request["tests"]))
 
 
 def grade(files, tests, watch=None):

@@ -8,9 +8,14 @@
  * are known, so the review has to find all of them and nothing else.
  *
  *   npx tsx --import ./scripts/register-hooks.mjs scripts/check_rook.ts [slug] [--marks]
+ *
+ * To hear what Rook answers, talk to it. A message that starts with "+" merges
+ * whatever Rook proposes in that turn, any other message turns it down.
+ *
+ *   npx tsx --import ./scripts/register-hooks.mjs scripts/check_rook.ts <slug> --talk "+fix stage 1" "why does it fail?"
  */
 import type { Problem } from '../src/problems/types'
-import { gradingFiles } from '../src/problems/codebase/build'
+import { gradingFiles } from '../src/problems/codebase/grading'
 import { agentLoop } from '../src/lib/ai/loop'
 import type { AgentHost, Think } from '../src/lib/ai/loop'
 import type { AssistMessage } from '../src/lib/ai/assistant'
@@ -33,7 +38,8 @@ const PROBLEMS: Record<string, () => Promise<Problem>> = {
 }
 
 const args = process.argv.slice(2)
-const only = args.filter((entry) => !entry.startsWith('--'))
+const talkAt = args.indexOf('--talk')
+const only = args.slice(0, talkAt < 0 ? undefined : talkAt).filter((entry) => !entry.startsWith('--'))
 const showMarks = args.includes('--marks')
 const failures: string[] = []
 
@@ -147,10 +153,48 @@ async function play(script: RookScript, problem: Problem, engine: Engine, player
   return recorder.replay
 }
 
+/** The registered script, or one still being written. */
+async function scriptOf(slug: string): Promise<RookScript> {
+  const known = await loadRook(slug)
+  if (known) return known
+  return ((await import(new URL(`../src/problems/codebase/${slug}/rook.ts`, import.meta.url).href)) as { rook: RookScript }).rook
+}
+
+async function talk(slug: string, prompts: string[]): Promise<void> {
+  const script = await scriptOf(slug)
+  const engine = new Engine()
+  let files: Files = { ...(await PROBLEMS[slug]()).workspace!.files }
+  let history: AssistMessage[] = []
+  for (const line of prompts) {
+    const merges = line.startsWith('+')
+    const content = line.replace(/^\+/, '')
+    console.log(`\nYOU    ${content}`)
+    const host: AgentHost = {
+      paths: () => Object.keys(files),
+      read: (path) => files[path],
+      run: (command) => engine.command(files, command),
+      propose: async (change) => {
+        console.log(`DIFF   ${change.path} (${takeOf(change.id)}): ${change.reason}  ${merges ? 'MERGED' : 'REJECTED'}`)
+        if (merges) files = { ...files, [change.path]: change.after }
+        return merges
+      },
+    }
+    const think: Think = async (messages) => {
+      const move = rookMove(script, messages, { read: (path) => files[path] })
+      if (move.content) console.log(`ROOK   ${move.content}`)
+      for (const call of move.toolCalls) if (call.function.name !== 'write_file') console.log(`       ${call.function.name} ${call.function.arguments}`)
+      return { ...move, model: 'rook' }
+    }
+    const done = await agentLoop({ history: [...history, { role: 'user', content }], host, think, onUpdate: () => {}, signal: new AbortController().signal })
+    history = done.history
+  }
+  engine.close()
+}
+
 async function check(slug: string): Promise<string[]> {
   const report: string[] = []
   const fail = (message: string) => failures.push(`${slug}: ${message}`)
-  const script = (await loadRook(slug))!
+  const script = await scriptOf(slug)
   const problem = await PROBLEMS[slug]()
   const workspace = problem.workspace!
   const tests = gradingFiles(workspace)
@@ -270,6 +314,11 @@ async function targetsOf(files: Files, written: Map<string, Set<number>>): Promi
     }
   }
   return found
+}
+
+if (talkAt >= 0) {
+  await talk(only[0], args.slice(talkAt + 1))
+  process.exit(0)
 }
 
 const slugs = only.length ? only : ROOK_SLUGS

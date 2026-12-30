@@ -72,10 +72,13 @@ export function Celebration({
   details,
   onClose,
   onNext,
+  onReview,
 }: {
   details: CelebrationDetails | null
   onClose: () => void
   onNext?: () => void
+  /** Set when the round was recorded, which makes its review the thing to do next. */
+  onReview?: () => void
 }) {
   const [visible, setVisible] = useState(false)
 
@@ -207,10 +210,15 @@ export function Celebration({
             </button>
           ) : (
             onNext && (
-              <button type="button" onClick={onNext} className="btn-amber press h-10">
+              <button type="button" onClick={onNext} className={`${onReview ? 'btn-outline' : 'btn-brand'} press h-10`}>
                 Next problem
               </button>
             )
+          )}
+          {onReview && (
+            <button type="button" onClick={onReview} className="btn-brand press h-10">
+              Review this round
+            </button>
           )}
         </div>
       </div>

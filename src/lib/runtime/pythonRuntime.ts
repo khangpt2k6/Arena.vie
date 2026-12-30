@@ -3,6 +3,7 @@ import type {
   CommandRequest,
   CommandResult,
   Diagnostic,
+  EngineOp,
   LanguageRuntime,
   RunRequest,
   RunResult,
@@ -201,6 +202,11 @@ class PythonRuntime implements LanguageRuntime {
   async lint(code: string): Promise<Diagnostic[]> {
     await this.ensureReady()
     return JSON.parse(await this.dispatch({ type: 'lint', userCode: code }, null)) as Diagnostic[]
+  }
+
+  async engine<T>(op: EngineOp, payload: unknown, timeoutMs: number): Promise<T> {
+    await this.ensureReady()
+    return JSON.parse(await this.dispatch({ type: 'engine', op, payload: JSON.stringify(payload) }, timeoutMs)) as T
   }
 
   reset(): void {

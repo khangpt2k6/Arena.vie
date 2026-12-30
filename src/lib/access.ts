@@ -1,5 +1,20 @@
 import type { Category, Problem } from '../problems/types'
+import { useAuth } from './auth'
 import { usePlan } from './plan'
+import { isSupabaseConfigured } from './supabase'
+
+/**
+ * Whether somebody without an account can edit, run and submit. Their work
+ * stays in this browser until they sign in, and comes with them when they do.
+ * Turn it off to put the sign in card back over the editor.
+ */
+export const GUESTS_CAN_CODE = true
+
+/** Whether this reader has to sign in before touching code. */
+export function useSignInWall(): boolean {
+  const { session } = useAuth()
+  return !GUESTS_CAN_CODE && isSupabaseConfigured && !session
+}
 
 /**
  * What the free plan opens: every algorithms problem and these ten classic

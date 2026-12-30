@@ -2,13 +2,18 @@ import { useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent, ReactNode } from 'react'
 import { loadAgentChat, runAgent, saveAgentChat, settle, toolArgs, writeOutcome } from '../../lib/ai/agent'
 import type { AgentHost, ProposedWrite } from '../../lib/ai/agent'
+import { AFTER_A_NO, agentLoop } from '../../lib/ai/loop'
+import { loadRook, rookThink, takeOf } from '../../lib/rook'
+import type { Tape } from '../../lib/replay/useTape'
 import { ASSIST_LIMITS } from '../../lib/ai/assistant'
 import type { AiSettings, AssistMessage, ToolCall } from '../../lib/ai/assistant'
-import { lineDiff } from './diff'
+import { Rook } from '../Rook'
+import { DiffCount, DiffView } from '../diff/DiffView'
+import { ClashNote, landing } from './OfferPane'
+import type { Decision, Offer } from './OfferPane'
 import { Answer, modelLabel } from './AssistantPanel'
 import { COLUMN, Chip, Composer, EmptyState, ICONS, Icon, TimelineItem, UserPrompt } from './assistantUi'
-import type { Starter } from './assistantUi'
-import type { Dot } from './assistantUi'
+import type { Dot, Starter } from './assistantUi'
 
 /** The page's side of the agent: its files and its runtime. Writes land only after Accept. */
 export interface AgentWorkspace {
@@ -24,36 +29,28 @@ const STARTERS: Starter[] = [
   { icon: ICONS.book, label: 'Explain Stage 1 first', prompt: 'Explain how the code for Stage 1 fits together before we change it.' },
 ]
 
+/** Rook finds its place by stage, so its starters name one. */
+const ROOK_STARTERS: Starter[] = [
+  { icon: ICONS.book, label: 'Explain Stage 1 first', prompt: 'Explain Stage 1 before we change anything.' },
+  { icon: ICONS.wrench, label: 'Start on Stage 1', prompt: 'Do Stage 1.' },
+  { icon: ICONS.search, label: 'What fails right now?', prompt: 'Run the tests. What fails, and why?' },
+]
+
+/** Files that decide what counts as right. Auto-edit never covers them. */
+const ALWAYS_ASK = /^(tests\/|README\.md$)/
+
 /** Lines shown of a tool's output before "+N lines". */
 const PREVIEW_LINES = 4
 
-function DiffLines({ before, after, max = 'max-h-72' }: { before: string; after: string; max?: string }) {
-  const lines = lineDiff(before, after)
-  const added = lines.filter((line) => line.startsWith('+ ')).length
-  const removed = lines.filter((line) => line.startsWith('- ')).length
+function DiffLines({ path, before, after, max = 'max-h-72' }: { path: string; before: string; after: string; max?: string }) {
   return (
     <div className="overflow-hidden rounded-md border border-line">
-      <div className="border-b border-line bg-surface-alt/60 px-2.5 py-1 font-mono text-[10.5px] text-muted">
-        <span className="text-easy">+{added}</span> <span className="text-hard">-{removed}</span>
+      <div className="border-b border-line bg-surface-alt/60 px-2.5 py-0.5">
+        <DiffCount before={before} after={after} />
       </div>
-      <pre className={`${max} overflow-auto px-2.5 py-1.5 font-mono text-[11.5px] leading-[1.5]`}>
-        {lines.map((line, index) => (
-          <div
-            key={index}
-            className={
-              line.startsWith('+ ')
-                ? 'bg-easy/10 text-easy'
-                : line.startsWith('- ')
-                  ? 'bg-hard/10 text-hard'
-                  : line === '@@'
-                    ? 'text-muted'
-                    : 'text-ink-soft'
-            }
-          >
-            {line || ' '}
-          </div>
-        ))}
-      </pre>
+      <div className={`${max} overflow-auto`}>
+        <DiffView path={path} before={before} after={after} numbers={false} className="text-[11.5px]!" />
+      </div>
     </div>
   )
 }
@@ -123,15 +120,23 @@ function stepView(call: ToolCall, result: string | undefined, diff: { before: st
     }
     default: {
       const outcome = writeOutcome(result)
-      const label = { pending: 'waiting for you', accepted: 'accepted', 'auto-accepted': 'auto-accepted', rejected: 'rejected', unchanged: 'no change' }[outcome]
+      const label = {
+        pending: 'waiting for you',
+        accepted: 'accepted',
+        'auto-accepted': 'auto-accepted',
+        rejected: 'rejected',
+        unchanged: 'no change',
+        failed: 'did not work',
+        stopped: 'not answered',
+      }[outcome]
       return {
-        dot: outcome === 'pending' ? 'ask' : outcome === 'rejected' ? 'fail' : 'ok',
+        dot: outcome === 'pending' ? 'ask' : outcome === 'rejected' || outcome === 'failed' ? 'fail' : outcome === 'stopped' ? 'text' : 'ok',
         verb: 'Edit',
         target: `${path ?? '?'}  (${label})`,
         body: (
           <div className="mt-1 flex flex-col gap-1">
             {reason && <p className="text-[12px] text-muted">{reason}</p>}
-            {outcome !== 'pending' && (diff ? <DiffLines {...diff} max="max-h-48" /> : content !== undefined && <InOut output={content} />)}
+            {outcome !== 'pending' && (diff ? <DiffLines path={path ?? ''} {...diff} max="max-h-48" /> : content !== undefined && <InOut output={content} />)}
           </div>
         ),
       }
@@ -159,12 +164,27 @@ function seconds(ms: number): string {
 }
 
 /** The edit permission prompt, the way a coding agent asks before touching a file. */
-function Permission({ change, onDecide }: { change: ProposedWrite; onDecide: (choice: 'yes' | 'always' | 'no') => void }) {
-  const options: { key: 'yes' | 'always' | 'no'; label: string }[] = [
+function Permission({
+  change,
+  now,
+  rook,
+  onDecide,
+  onShow,
+}: {
+  change: ProposedWrite
+  /** The file as it stands, which the candidate may have edited since. */
+  now: string | undefined
+  rook: boolean
+  onDecide: (choice: Decision) => void
+  /** Brings up the full size diff in the editor. Without it the diff is shown here. */
+  onShow?: () => void
+}) {
+  const options: { key: Decision; label: string }[] = [
     { key: 'yes', label: 'Yes' },
     { key: 'always', label: "Yes, and don't ask again this session" },
-    { key: 'no', label: 'No, and tell the agent what to do instead' },
+    { key: 'no', label: `No, and tell ${rook ? 'Rook' : 'the agent'} what to do instead` },
   ]
+  const { before, after, clash } = landing(change, now)
   return (
     <div className="animate-slide-in flex flex-col gap-2 rounded-lg border border-brand-ring bg-surface p-2.5 shadow-sm">
       <div className="text-[12.5px] text-ink">
@@ -172,7 +192,17 @@ function Permission({ change, onDecide }: { change: ProposedWrite; onDecide: (ch
         <span className="font-mono text-[11.5px]">{change.path}</span>
         {change.reason && <p className="mt-0.5 text-[12px] text-muted">{change.reason}</p>}
       </div>
-      <DiffLines before={change.before ?? ''} after={change.after} />
+      {onShow ? (
+        <button type="button" onClick={onShow} className="press flex items-center gap-2 rounded-md border border-line px-2.5 py-1.5 text-left text-[12px] font-semibold text-brand-dark hover:bg-surface-alt">
+          <span className="flex-1">Read the diff</span>
+          <DiffCount before={before} after={after} />
+        </button>
+      ) : (
+        <>
+          <DiffLines path={change.path} before={before} after={after} />
+          {clash && <ClashNote />}
+        </>
+      )}
       <p className="text-[12.5px] font-semibold text-ink">Do you want to make this edit?</p>
       <div className="flex flex-col gap-1">
         {options.map((option, index) => (
@@ -201,17 +231,24 @@ export function AgentChat({
   slug,
   title,
   workspace,
+  rook,
+  tape,
   settings,
   blocked,
   model,
   onModel,
   onOpenSettings,
   onBusyChange,
+  onOffer,
+  onShowOffer,
   clearSignal,
 }: {
   slug: string
   title: string
   workspace: AgentWorkspace
+  /** Whether the scripted agent answers rather than a live model. */
+  rook: boolean
+  tape: Tape
   settings: AiSettings
   /** Why nothing can be sent with these settings, or null. */
   blocked: string | null
@@ -220,6 +257,10 @@ export function AgentChat({
   onModel: (model: string) => void
   onOpenSettings: () => void
   onBusyChange?: (busy: boolean) => void
+  /** Told about each diff that needs an answer, and null once it has one. */
+  onOffer?: (offer: Offer | null) => void
+  /** Brings the full size diff to the front. Without it diffs are read in the panel. */
+  onShowOffer?: () => void
   /** Bumped by the panel's Clear button. */
   clearSignal: number
 }) {
@@ -273,6 +314,7 @@ export function AgentChat({
     const content = text.trim().slice(0, ASSIST_LIMITS.messageChars)
     if (!content || busy || blocked) return
     const history = [...settle(messages), { role: 'user' as const, content, at: Date.now() }]
+    tape.note((recorder) => recorder.asked(content, 'agent'))
     setMessages(history)
     setInput('')
     setError('')
@@ -281,46 +323,53 @@ export function AgentChat({
     const controller = new AbortController()
     abort.current = controller
     let latest = history
-    let pendingCall = ''
     const host: AgentHost = {
       paths: () => workspace.paths(),
       read: (path) => workspace.read(path),
-      run: (command) => workspace.run(command),
+      run: async (command) => {
+        const result = await workspace.run(command)
+        tape.note((recorder) => recorder.ran('agent', command, result.code, result.output))
+        return result
+      },
       propose: (change) => {
-        const id = pendingCall
-        const remember = () => setDiffs((current) => ({ ...current, [id]: { before: change.before ?? '', after: change.after } }))
-        if (autoRef.current) {
+        const remember = () => setDiffs((current) => ({ ...current, [change.id]: { before: change.before ?? '', after: change.after } }))
+        remember()
+        tape.note((recorder) => recorder.proposed(change.id, change.path, change.after, change.reason, rook ? 'rook' : 'live', takeOf(change.id)))
+        if (autoRef.current && !ALWAYS_ASK.test(change.path)) {
+          // Before the write, so the recorder does not take it for typing.
+          tape.note((recorder) => recorder.decided(change.id, true, true))
           workspace.write(change.path, change.after)
-          remember()
           return Promise.resolve('auto' as const)
         }
         return new Promise<boolean>((resolve) => {
           if (controller.signal.aborted) return resolve(false)
-          setPending({
-            change,
-            resolve: (accepted) => {
-              if (accepted) remember()
-              resolve(accepted)
-            },
-          })
+          setPending({ change, resolve })
         })
       },
     }
+    const turn = {
+      history,
+      host,
+      signal: controller.signal,
+      onUpdate: (next: AssistMessage[]) => {
+        latest = next
+        const last = next[next.length - 1]
+        if (last.role === 'assistant') {
+          tape.note((recorder) => {
+            recorder.said(last.content)
+            const [call] = last.tool_calls ?? []
+            const path = call?.function.name === 'read_file' ? toolArgs(call).path : undefined
+            if (path) recorder.looked(path)
+          })
+        }
+        setMessages(next)
+      },
+    }
     try {
-      const done = await runAgent({
-        problem: title,
-        readme: workspace.read('README.md'),
-        history,
-        settings,
-        host,
-        signal: controller.signal,
-        onUpdate: (next) => {
-          latest = next
-          const last = next[next.length - 1]
-          if (last.role === 'assistant' && last.tool_calls?.length) pendingCall = last.tool_calls[0].id
-          setMessages(next)
-        },
-      })
+      const script = rook ? await loadRook(slug) : null
+      const done = script
+        ? await agentLoop({ ...turn, think: rookThink(script, (path) => workspace.read(path)) })
+        : await runAgent({ ...turn, problem: title, readme: workspace.read('README.md'), settings })
       if (done.model) onModel(done.model)
     } catch (caught) {
       if (controller.signal.aborted) setMessages([...settle(latest), { role: 'assistant', content: '*(stopped)*', at: Date.now() }])
@@ -342,14 +391,23 @@ export function AgentChat({
     setPending(null)
   }
 
-  const decide = (choice: 'yes' | 'always' | 'no') => {
+  const decide = (choice: Decision) => {
     if (!pending) return
-    if (choice !== 'no') workspace.write(pending.change.path, pending.change.after)
+    const { change } = pending
+    tape.note((recorder) => recorder.decided(change.id, choice !== 'no'))
+    if (choice !== 'no') workspace.write(change.path, landing(change, workspace.read(change.path)).after)
     if (choice === 'always') setAutoAccept(true)
     pending.resolve(choice !== 'no')
     setPending(null)
     if (choice === 'no') window.setTimeout(() => field.current?.focus(), 0)
   }
+  const decideRef = useRef(decide)
+  decideRef.current = decide
+
+  useEffect(() => {
+    onOffer?.(pending ? { change: pending.change, decide: (choice) => decideRef.current(choice) } : null)
+  }, [onOffer, pending])
+  useEffect(() => () => onOffer?.(null), [onOffer])
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === 'Escape' && busy) {
@@ -365,6 +423,8 @@ export function AgentChat({
   }
 
   const results = new Map(messages.filter((m) => m.role === 'tool').map((m) => [m.tool_call_id, m.content]))
+  // The turn ended on a no, so the next message is about what to do instead.
+  const turnedDown = !busy && messages.at(-1)?.role === 'assistant' && messages.at(-2)?.role === 'tool' && writeOutcome(messages.at(-2)?.content) === 'rejected'
 
   // The timeline, flattened: every agent item in a turn shares one rail.
   const rows: ReactNode[] = []
@@ -412,10 +472,13 @@ export function AgentChat({
         <div className={`${COLUMN} h-full`}>
           {messages.length === 0 && !busy ? (
             <EmptyState
-              title="Hand the agent a task"
-              hint="It reads, runs tests and asks before editing."
-              starters={STARTERS}
+              mark={rook ? <Rook size={52} /> : undefined}
+              title={rook ? 'Rook writes the code. You decide what ships.' : 'Hand the agent a task'}
+              hint={rook ? 'It is right most of the time. Passing the visible tests is not proof.' : 'It reads, runs tests and asks before editing.'}
+              starters={rook ? ROOK_STARTERS : STARTERS}
               onPick={(prompt) => {
+                // Rook costs nothing to ask, so its starters go straight out.
+                if (rook) return void send(prompt)
                 setInput(prompt)
                 field.current?.focus()
               }}
@@ -425,7 +488,7 @@ export function AgentChat({
               {rows}
               {pending && (
                 <TimelineItem dot="ask" last>
-                  <Permission change={pending.change} onDecide={decide} />
+                  <Permission change={pending.change} now={workspace.read(pending.change.path)} rook={rook} onDecide={decide} onShow={onShowOffer} />
                 </TimelineItem>
               )}
               {busy && !pending && (
@@ -448,6 +511,15 @@ export function AgentChat({
       </div>
 
       <div className={`${COLUMN} shrink-0 px-3 pt-1 pb-3`}>
+        {turnedDown && !blocked && (
+          <div className="mb-2 flex flex-wrap gap-1.5">
+            {AFTER_A_NO.map((reply) => (
+              <Chip key={reply.label} onClick={() => void send(reply.prompt)} title={reply.prompt}>
+                {reply.label}
+              </Chip>
+            ))}
+          </div>
+        )}
         {blocked ? (
           <button
             type="button"
@@ -464,7 +536,7 @@ export function AgentChat({
             onStop={stop}
             busy={busy}
             inputRef={field}
-            placeholder={busy ? 'Working...' : 'Ask the agent...'}
+            placeholder={busy ? 'Working...' : rook ? 'Tell Rook what to do...' : 'Ask the agent...'}
             chips={
               <>
                 <Chip
@@ -475,8 +547,9 @@ export function AgentChat({
                   <Icon path={autoAccept ? ICONS.bolt : ICONS.hand} className="h-3 w-3" filled={autoAccept} />
                   {autoAccept ? 'Auto-edit' : 'Ask first'}
                 </Chip>
-                <Chip onClick={onOpenSettings} title="Model and key settings">
-                  <span className="truncate">{modelLabel(model, settings)}</span>
+                <Chip onClick={onOpenSettings} title={rook ? 'Rook, the scripted agent. Click to switch to a live model.' : 'Model and key settings'}>
+                  {rook && <Rook size={14} />}
+                  <span className="truncate">{rook ? 'Rook' : modelLabel(model, settings)}</span>
                 </Chip>
               </>
             }

@@ -72,12 +72,27 @@ export interface Starter {
 }
 
 /** The empty panel: one line of title, one of help, and a few starters. */
-export function EmptyState({ title, hint, starters, onPick }: { title: string; hint: string; starters: Starter[]; onPick: (prompt: string) => void }) {
+export function EmptyState({
+  title,
+  hint,
+  starters,
+  onPick,
+  mark,
+}: {
+  title: string
+  hint: string
+  starters: Starter[]
+  onPick: (prompt: string) => void
+  /** Drawn in place of the plain spark. */
+  mark?: ReactNode
+}) {
   return (
     <div className="flex h-full flex-col items-center justify-center gap-4 px-2 py-6 text-center">
-      <div className="grid h-10 w-10 place-items-center rounded-xl bg-brand-soft text-brand">
-        <Icon path={ICONS.spark} className="h-5 w-5" />
-      </div>
+      {mark ?? (
+        <div className="grid h-10 w-10 place-items-center rounded-xl bg-brand-soft text-brand">
+          <Icon path={ICONS.spark} className="h-5 w-5" />
+        </div>
+      )}
       <div>
         <h3 className="text-[15px] font-bold text-ink">{title}</h3>
         <p className="mt-1 text-[12.5px] text-muted">{hint}</p>

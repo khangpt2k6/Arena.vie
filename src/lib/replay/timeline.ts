@@ -5,8 +5,8 @@
  * been, which is what lets a review say what a "no" saved or cost.
  */
 import { fullDiff } from '../review'
-import { apply, baseFiles, fingerprint } from './patch'
-import type { Files, Patch, Replay, ReplayEvent } from './types'
+import { apply, baseFiles, fingerprint, merge } from './patch'
+import type { Files, Replay, ReplayEvent } from './types'
 
 /** A pause this long between edits ends one stretch of typing and starts another. */
 const HAND_PAUSE_MS = 60_000
@@ -30,7 +30,7 @@ export interface CallMoment extends MomentBase {
   path: string
   why: string
   take?: string
-  /** The one file, as it was and as the agent wanted it. */
+  /** The one file, as it was when the call was made and with the diff in it. */
   was: string
   offered: string
   isNew: boolean
@@ -81,7 +81,7 @@ export function buildTimeline(replay: Replay, starter: Files): Timeline {
   let turn = 0
   const asks = ['']
   const moments: Moment[] = []
-  const offers = new Map<string, { event: Extract<ReplayEvent, { k: 'diff' }>; was: string; isNew: boolean }>()
+  const offers = new Map<string, { event: Extract<ReplayEvent, { k: 'diff' }>; was: string | undefined }>()
   let hand: { from: number; at: number; t: number; before: Files; paths: Set<string> } | null = null
 
   const closeHand = () => {
@@ -113,7 +113,7 @@ export function buildTimeline(replay: Replay, starter: Files): Timeline {
     // Reading along does not end a stretch of typing. Anything else does.
     if (event.k === 'open' || event.k === 'look' || event.k === 'say') return
     if (event.k === 'diff') {
-      offers.set(event.id, { event, was: files[event.p.path] ?? '', isNew: !(event.p.path in files) })
+      offers.set(event.id, { event, was: files[event.p.path] })
       return
     }
     closeHand()
@@ -123,10 +123,11 @@ export function buildTimeline(replay: Replay, starter: Files): Timeline {
     } else if (event.k === 'call') {
       const offer = offers.get(event.id)
       if (!offer) return
-      const patch: Patch = offer.event.p
-      const ifMerged = apply(files, patch)
-      const offered = ifMerged[patch.path] ?? ''
-      const { lines, changed } = addedLines(offer.was, offered)
+      const { path } = offer.event.p
+      const ifMerged = merge(files, offer.event.p, offer.was)
+      const was = files[path] ?? ''
+      const offered = ifMerged[path] ?? ''
+      const { lines, changed } = addedLines(was, offered)
       moments.push({
         kind: 'call',
         at,
@@ -136,12 +137,12 @@ export function buildTimeline(replay: Replay, starter: Files): Timeline {
         yes: event.yes,
         auto: Boolean(event.auto),
         ms: event.ms,
-        path: patch.path,
+        path,
         why: offer.event.why,
         ...(offer.event.take ? { take: offer.event.take } : {}),
-        was: offer.was,
+        was,
         offered,
-        isNew: offer.isNew,
+        isNew: !(path in files),
         before: files,
         after: event.yes ? ifMerged : files,
         ifMerged,

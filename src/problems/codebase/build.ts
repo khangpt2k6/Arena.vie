@@ -1,11 +1,6 @@
 import workspaceSource from '../../lib/runtime/py/workspace.py?raw'
 import type { CodebaseWorkspace, Problem, TestCase } from '../types'
-
-/** Where the grading copies of the hidden test files are written. */
-export const HIDDEN_DIR = 'judge'
-
-/** What the judge prints for a grading test that passes. */
-export const PASSED = 'PASSED'
+import { HIDDEN_DIR, PASSED, encodeWorkspace, gradingFiles, testNames } from './grading'
 
 type Authored = Omit<
   Problem,
@@ -20,47 +15,14 @@ type Authored = Omit<
   group?: Problem['group']
 }
 
-/**
- * The solver's files as Python source, which is what the judge runs as the
- * submission. The runner reads `__WORKSPACE__` back out of the namespace.
- *
- * JSON is used as the literal because a JSON string of strings is also a
- * valid Python expression: the same escapes, no booleans, no nulls.
- */
-export function encodeWorkspace(files: Record<string, string>): string {
-  return `__WORKSPACE__ = ${JSON.stringify(files)}\n`
-}
-
 /** A Windows checkout hands `?raw` files over with CRLF, which every diff would then show. */
 function lineFeeds(files: Record<string, string>): Record<string, string> {
   return Object.fromEntries(Object.entries(files).map(([path, text]) => [path, text.replace(/\r\n/g, '\n')]))
 }
 
-/** Test function names in one file, in the order they are defined. */
-function testNames(source: string): string[] {
-  return [...source.matchAll(/^def (test_\w+)\(/gm)].map((match) => match[1])
-}
-
 /** `test_fee_is_capped_per_loan` reads as `fee is capped per loan`. */
 function humanize(name: string): string {
   return name.replace(/^test_/, '').replace(/_/g, ' ')
-}
-
-/**
- * Every grading test file, keyed by the path it is written to.
- *
- * The visible tests are graded from the copy the problem ships, not from the
- * solver's workspace, so editing a test cannot change the grade.
- */
-export function gradingFiles(workspace: CodebaseWorkspace): Record<string, string> {
-  const graded: Record<string, string> = {}
-  for (const [path, source] of Object.entries(workspace.files)) {
-    if (path.startsWith('tests/') && testNames(source).length > 0) graded[path] = source
-  }
-  for (const [path, source] of Object.entries(workspace.hidden)) {
-    graded[`${HIDDEN_DIR}/${path}`] = source
-  }
-  return graded
 }
 
 /** One case per test function. Visible tests are the samples. */

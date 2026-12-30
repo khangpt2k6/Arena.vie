@@ -39,8 +39,7 @@ import {
   setPreferredLanguage,
 } from '../lib/storage'
 import { useProblemProgress } from '../hooks/useProgress'
-import { useAuth } from '../lib/auth'
-import { isSupabaseConfigured } from '../lib/supabase'
+import { useSignInWall } from '../lib/access'
 import { SignInPanel } from '../components/SignInPanel'
 import { ProblemClock } from '../components/ProblemClock'
 import { Celebration } from '../components/Celebration'
@@ -252,10 +251,7 @@ export function ProblemPage() {
   // One problem's script output means nothing on the next.
   useEffect(() => setFileRun(null), [slug])
 
-  const { session } = useAuth()
-  // A build with no Supabase credentials has no way to sign anyone in, so it
-  // stays the local only app it has always been rather than locking everyone out.
-  const locked = isSupabaseConfigured && !session
+  const locked = useSignInWall()
   const starter = problem?.starter[language] ?? ''
   const supported = runtime.status !== 'unavailable' && Boolean(problem?.runner[language])
 

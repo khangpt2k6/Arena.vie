@@ -35,13 +35,40 @@ export function patched(text: string | undefined, patch: Patch): string | undefi
   return source.slice(0, patch.at) + patch.ins + source.slice(patch.at + patch.del)
 }
 
+function withText(files: Files, path: string, text: string | undefined): Files {
+  const next = { ...files }
+  if (text === undefined) delete next[path]
+  else next[path] = text
+  return next
+}
+
 /** The files with one patch applied. The input is left alone. */
 export function apply(files: Files, patch: Patch): Files {
-  const next = { ...files }
-  const text = patched(files[patch.path], patch)
-  if (text === undefined) delete next[patch.path]
-  else next[patch.path] = text
-  return next
+  return withText(files, patch.path, patched(files[patch.path], patch))
+}
+
+/**
+ * What a diff leaves in its file when the candidate kept typing while it was
+ * on screen. `was` is the file the diff was written against, `now` the file as
+ * it stands. Edits elsewhere in the file are kept. Where both touched the same
+ * text the diff wins, and `clash` says so, so the page can warn before a yes.
+ */
+export function land(offer: Patch, was: string | undefined, now: string | undefined): { text: string | undefined; clash: boolean } {
+  if (now === was) return { text: patched(was, offer), clash: false }
+  const mine = patchOf(offer.path, was, now)
+  if (mine && !mine.gone && !mine.born && !offer.gone && !offer.born) {
+    const samePoint = mine.at === offer.at && mine.del === 0 && offer.del === 0
+    if (mine.at + mine.del <= offer.at && !samePoint) {
+      return { text: patched(now, { ...offer, at: offer.at + mine.ins.length - mine.del }), clash: false }
+    }
+    if (offer.at + offer.del <= mine.at && !samePoint) return { text: patched(now, offer), clash: false }
+  }
+  return { text: patched(was, offer), clash: Boolean(now?.trim()) || !offer.born }
+}
+
+/** The files once a diff is accepted, whatever happened to its file in the meantime. */
+export function merge(files: Files, offer: Patch, was: string | undefined): Files {
+  return withText(files, offer.path, land(offer, was, files[offer.path]).text)
 }
 
 /** Every file that differs, as patches. */

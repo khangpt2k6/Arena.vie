@@ -43,6 +43,10 @@ export class Engine {
     return this.ask('suite', { files, tests })
   }
 
+  oneByOne(files: Files, tests: Files, nodes: string[]): Promise<Record<string, string>> {
+    return this.ask('one_by_one', { files, tests, nodes })
+  }
+
   prove(files: Files, setup: string, call: string): Promise<string> {
     return this.ask('prove', { files, setup, call })
   }

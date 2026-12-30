@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import type { CaseResult, JudgeResult } from '../../lib/judge'
 
 interface Props {
@@ -5,6 +6,10 @@ interface Props {
   live: CaseResult[]
   running: boolean
   progress: string
+  /** The recorded round, once it is saved. */
+  reviewHref?: string
+  /** Whether an agent took part, so there are calls to review. */
+  assisted?: boolean
 }
 
 const VERDICT: Record<JudgeResult['status'], { label: string; tone: string }> = {
@@ -26,7 +31,7 @@ function report(result: CaseResult): string {
   return (result.actual || result.stderr || '').trim()
 }
 
-export function ResultsPanel({ result, live, running, progress }: Props) {
+export function ResultsPanel({ result, live, running, progress, reviewHref, assisted }: Props) {
   const cases = result?.cases ?? live
   if (!running && cases.length === 0) {
     return (
@@ -51,6 +56,23 @@ export function ResultsPanel({ result, live, running, progress }: Props) {
           {result ? `${result.passed}/${result.total} tests passed` : progress}
         </span>
       </div>
+
+      {reviewHref && !running && (
+        <Link
+          to={reviewHref}
+          className="press mb-3 flex items-center gap-3 rounded-xl bg-night px-4 py-3 text-night-ink hover:bg-night-2"
+        >
+          <span className="min-w-0 flex-1">
+            <span className="block text-[13.5px] font-bold">Review this round</span>
+            <span className="block text-[12px] text-night-muted">
+              {assisted ? 'Every edit you accepted or turned down, checked against the hidden tests.' : 'How the hidden tests moved with each change you made.'}
+            </span>
+          </span>
+          <svg viewBox="0 0 16 16" className="h-4 w-4 shrink-0" fill="none" aria-hidden>
+            <path d="M6 3.5 10.5 8 6 12.500" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </Link>
+      )}
 
       {failed.map((entry) => (
         <div key={entry.test.id} className="mb-2.5 overflow-hidden rounded-lg border border-hard/25">

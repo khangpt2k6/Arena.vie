@@ -1,4 +1,6 @@
+import type { Think } from '../ai/loop'
 import type { TakeTruth } from '../replay/verdict'
+import { rookMove } from './brain'
 import type { RookScript } from './types'
 
 export { rookMove, takeOf } from './brain'
@@ -31,4 +33,35 @@ export function truthsOf(script: RookScript): (take: string) => TakeTruth | unde
     }
   }
   return (take) => truths.get(take)
+}
+
+/** Long enough to read as work, short enough not to be waited on. */
+function pace(move: ReturnType<typeof rookMove>): number {
+  const [call] = move.toolCalls
+  if (!call) return 700
+  return call.function.name === 'write_file' ? 1300 : 450
+}
+
+function pause(ms: number, signal: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const stop = () => {
+      clearTimeout(timer)
+      reject(new DOMException('Stopped', 'AbortError'))
+    }
+    if (signal.aborted) return stop()
+    const timer = setTimeout(() => {
+      signal.removeEventListener('abort', stop)
+      resolve()
+    }, ms)
+    signal.addEventListener('abort', stop, { once: true })
+  })
+}
+
+/** Rook as the mind behind the shared agent loop. */
+export function rookThink(script: RookScript, read: (path: string) => string | undefined): Think {
+  return async (history, signal) => {
+    const move = rookMove(script, history, { read })
+    await pause(pace(move), signal)
+    return { ...move, model: 'rook' }
+  }
 }

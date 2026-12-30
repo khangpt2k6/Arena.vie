@@ -6,6 +6,7 @@
  * come from the editor, writes wait for the candidate to accept the diff, and
  * commands go to the same Python runtime as the terminal.
  */
+import { normalizePath } from '../../components/codebase/workspaceState'
 import type { AssistMessage, ToolCall } from './assistant'
 
 export interface ProposedWrite {
@@ -33,10 +34,18 @@ export type Think = (
   signal: AbortSignal,
 ) => Promise<{ content: string; toolCalls: ToolCall[]; model?: string }>
 
+/** One tap answers for after a no. Typing the reason is better, and stays possible. */
+export const AFTER_A_NO = [
+  { label: 'It has a bug', prompt: 'There is a bug in that edit. Find it and try again.' },
+  { label: 'Not what I asked', prompt: 'That is not what I asked for. Try again.' },
+  { label: 'Too much', prompt: 'Too much. Make the smallest change that does it.' },
+]
+
 const MAX_STEPS = 16
 const TOOL_OUTPUT_CHARS = 12_000
 
-export const ALLOWED_COMMAND = /^(pytest|python)(\s|$)/
+/** A test run or one of the project's own scripts. Nothing passed on the command line is run as code. */
+export const ALLOWED_COMMAND = /^(pytest|python3? -m pytest|python3? [\w./-]+\.py)(\s|$)/
 
 /** Head and tail of a long text. A test run's summary is at the end, so keep both. */
 export function clip(text: string, max: number): string {
@@ -61,17 +70,36 @@ export function toolArgs(call: ToolCall): { path?: string; content?: string; rea
   return { path: text('path'), content: text('content'), reason: text('reason'), command: text('command') }
 }
 
-/** How a write ended, read back from its tool result. */
-export function writeOutcome(result: string | undefined): 'pending' | 'accepted' | 'auto-accepted' | 'rejected' | 'unchanged' {
+export type WriteOutcome = 'pending' | 'accepted' | 'auto-accepted' | 'rejected' | 'unchanged' | 'failed' | 'stopped'
+
+/**
+ * How a write ended, read back from its tool result. A diff still on screen
+ * when the candidate pressed Stop, or left the page, was never answered, so it
+ * is "stopped" and not a rejection.
+ */
+export function writeOutcome(result: string | undefined): WriteOutcome {
   if (result === undefined) return 'pending'
   if (result.startsWith('Applied without review')) return 'auto-accepted'
   if (result.startsWith('The candidate accepted')) return 'accepted'
+  if (result.startsWith('The candidate rejected')) return 'rejected'
   if (result.startsWith('No change')) return 'unchanged'
-  return 'rejected'
+  return result.startsWith('Error:') ? 'failed' : 'stopped'
 }
 
-async function runTool(call: ToolCall, host: AgentHost): Promise<string> {
-  const { path, content, reason, command } = toolArgs(call)
+/** Settles with the work, or throws as soon as the candidate presses Stop. */
+function unlessStopped<T>(work: Promise<T>, signal: AbortSignal): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const stop = () => reject(new DOMException('Stopped', 'AbortError'))
+    if (signal.aborted) return stop()
+    signal.addEventListener('abort', stop, { once: true })
+    work.then(resolve, reject).finally(() => signal.removeEventListener('abort', stop))
+  })
+}
+
+async function runTool(call: ToolCall, host: AgentHost, signal: AbortSignal): Promise<string> {
+  const { path: asked, content, reason, command } = toolArgs(call)
+  const path = asked === undefined ? undefined : normalizePath(asked)
+  if (path === null) return `Error: ${asked} is not a path inside the project.`
   switch (call.function.name) {
     case 'list_files':
       return host.paths().sort().join('\n') || '(no files)'
@@ -92,8 +120,8 @@ async function runTool(call: ToolCall, host: AgentHost): Promise<string> {
     }
     case 'run_command': {
       const line = (command ?? '').trim()
-      if (!ALLOWED_COMMAND.test(line)) return 'Error: only pytest and python <file> can be run here.'
-      const { output, code } = await host.run(line)
+      if (!ALLOWED_COMMAND.test(line)) return 'Error: only pytest and python <file>.py can be run here.'
+      const { output, code } = await unlessStopped(host.run(line), signal)
       return `exit code ${code}\n${clip(output, TOOL_OUTPUT_CHARS)}`
     }
     default:
@@ -142,7 +170,7 @@ export async function agentLoop({
     })
     if (calls.length === 0) return { history: messages, model }
     for (const call of calls) {
-      const result = await runTool(call, host)
+      const result = await runTool(call, host, signal)
       if (signal.aborted) throw new DOMException('Stopped', 'AbortError')
       push({ role: 'tool', tool_call_id: call.id, content: result })
       // A rejected edit hands control back. Models told to stop and ask still
