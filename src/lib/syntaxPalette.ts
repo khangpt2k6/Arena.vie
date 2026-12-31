@@ -39,7 +39,7 @@ export const SYNTAX: Record<ThemeName, Record<TokenId, string>> = {
     str: '#a31515',
     kw: '#0000ff',
     const: '#0000ff',
-    num: '#098658',
+    num: '#087b50',
     fn: '#795e26',
     call: '#795e26',
     bi: '#795e26',

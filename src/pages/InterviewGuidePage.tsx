@@ -1,7 +1,7 @@
 import { useId, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { problems } from '../problems'
 import { useProgress } from '../hooks/useProgress'
+import { tally, useVisibleProblems } from '../lib/scope'
 import { PageHeader } from '../components/ui/PageHeader'
 import { DIMENSIONS, SHARE_TOTAL, SLOT_MINUTES } from '../lib/interviewGuide'
 import type { Dimension, DimensionId } from '../lib/interviewGuide'
@@ -218,8 +218,8 @@ export function InterviewGuidePage() {
   // Which row the reader is on. It dims the rest of the ring and the flow.
   const [lit, setLit] = useState<DimensionId | null>(null)
 
-  const solved = problems.filter((problem) => progress[problem.slug]?.status === 'solved').length
-  const solvedShare = problems.length ? solved / problems.length : 0
+  const { solved, total } = tally(useVisibleProblems(), progress)
+  const solvedShare = total ? solved / total : 0
   const dim = (id: DimensionId) => (lit && lit !== id ? 'opacity-25' : 'opacity-100')
 
   return (
@@ -433,7 +433,7 @@ export function InterviewGuidePage() {
             Practise
           </h2>
           <p className="text-[13px] font-semibold tabular-nums text-muted">
-            {solved} of {problems.length} solved
+            {solved} of {total} solved
           </p>
         </div>
         <div className="flex flex-wrap gap-2 sm:ml-auto">

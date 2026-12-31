@@ -45,7 +45,8 @@ export function AccountMenu() {
   }
 
   return (
-    <div ref={boxRef} className="relative">
+    // A round's bar has no room for it on a narrow screen. The list, one tap away, has it.
+    <div ref={boxRef} className="relative max-md:in-[[data-workspace]]:hidden">
       <button
         type="button"
         onClick={() => {
@@ -55,7 +56,7 @@ export function AccountMenu() {
         aria-expanded={open}
         aria-label={session && profile ? `Account: ${profile.name}` : undefined}
         title={session?.user.email ?? undefined}
-        className={`btn-icon press relative ${session ? '' : 'px-3.5'}`}
+        className={`btn-icon press relative ${session ? '' : 'px-3 whitespace-nowrap sm:px-3.5'}`}
       >
         {session && profile ? (
           <>
@@ -173,7 +174,7 @@ export function AccountMenu() {
                 </span>
                 <div className="min-w-0">
                   <div className="text-[16px] font-bold tracking-[-0.01em] text-ink">Welcome to Arena.vie</div>
-                  <p className="mt-0.5 text-[12.5px] leading-[1.35] text-muted">Sign in to run code and sync your progress.</p>
+                  <p className="mt-0.5 text-[12.5px] leading-[1.35] text-muted">Sign in to save your progress across devices.</p>
                 </div>
               </div>
               <SignInPanel compact />

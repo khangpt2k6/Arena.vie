@@ -1,9 +1,11 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { Link } from 'react-router-dom'
 import { ALL_COMPANY_TAGS, COMPANY_TAGS, companiesOf } from '../../data/companyTags'
 import type { CompanyTag, Problem } from '../../problems/types'
 import { CompanyTagMark } from '../companies/CompanyTagMark'
 import { toggleSavedCompany, useSavedCompanies } from '../../lib/savedCompanies'
+import { useEdgeFade } from '../ui/useEdgeFade'
 
 function Bookmark({ id, saved }: { id: CompanyTag; saved: boolean }) {
   return (
@@ -55,6 +57,8 @@ export function CompanyBar({
   const panel = useRef<HTMLDivElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
   const [place, setPlace] = useState<{ top: number; left: number } | null>(null)
+  const strip = useRef<HTMLDivElement>(null)
+  const { onScroll, style: fade } = useEdgeFade(strip)
 
   /*
    * The panel is portalled to the body and fixed under the trigger. Inside the
@@ -79,6 +83,12 @@ export function CompanyBar({
     }
   }, [open])
 
+  // The panel takes the focus with it when it goes, so hand it back first.
+  const shut = () => {
+    trigger.current?.focus({ preventScroll: true })
+    setOpen(false)
+  }
+
   useEffect(() => {
     if (!open) return
     const close = (event: MouseEvent) => {
@@ -87,7 +97,7 @@ export function CompanyBar({
       setOpen(false)
     }
     const escape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false)
+      if (event.key === 'Escape') shut()
     }
     document.addEventListener('mousedown', close)
     document.addEventListener('keydown', escape)
@@ -109,118 +119,140 @@ export function CompanyBar({
 
   const pick = (id: CompanyTag | null) => {
     onPick(id)
-    setOpen(false)
+    shut()
     setQuery('')
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by company">
-      <span className="mr-1 text-[13px] font-semibold text-muted">Companies</span>
-      {inBar.map((id) => {
-        const on = id === active
-        return (
-          <span key={id} className="flex items-center gap-0.5">
+    <div
+      className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2"
+      role="group"
+      aria-label="Filter by company"
+    >
+      {/* One line at every width, and what does not fit scrolls. The padding keeps the focus rings whole. */}
+      <div
+        ref={strip}
+        onScroll={onScroll}
+        className="scroll-strip -m-1 min-w-0 overflow-x-auto p-1"
+        style={{ scrollbarWidth: 'none', ...fade }}
+      >
+        <div className="flex w-max items-center gap-2">
+          <div ref={box}>
             <button
+              ref={trigger}
               type="button"
-              onClick={() => onPick(on ? null : id)}
-              aria-pressed={on}
-              title={COMPANY_TAGS[id].rounds}
-              className={`press flex h-8 items-center gap-2 rounded-full border pl-1.5 pr-3 text-[13px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand ${
-                on
-                  ? 'border-brand-ring bg-brand-soft text-brand-dark'
-                  : 'border-line bg-surface text-ink-soft hover:border-line-strong hover:text-ink'
-              }`}
+              onClick={() => setOpen((value) => !value)}
+              aria-expanded={open}
+              aria-haspopup="dialog"
+              className="press flex h-8 items-center gap-1.5 rounded-full border border-line-strong bg-surface px-3 text-[13px] font-semibold text-ink-soft outline-none transition-colors hover:border-brand hover:text-brand focus-visible:ring-2 focus-visible:ring-brand"
             >
-              <CompanyTagMark id={id} size={22} />
-              {COMPANY_TAGS[id].name}
-              <span
-                className={`rounded-full px-1.5 text-[11px] font-semibold leading-[18px] tabular-nums ${
-                  on ? 'bg-surface text-brand-dark' : 'bg-surface-alt text-muted'
-                }`}
-              >
-                {counts.get(id)}
-              </span>
+              <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden>
+                <circle cx="7" cy="7" r="4.5" />
+                <path d="m10.5 10.5 3 3" />
+              </svg>
+              All companies
+              <span className="rounded-full bg-surface-alt px-1.5 text-[11px] leading-[18px] tabular-nums text-muted">{all.length}</span>
+              <svg viewBox="0 0 16 16" className={`h-3 w-3 transition-transform ${open ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d="m4 6 4 4 4-4" />
+              </svg>
             </button>
-            <Bookmark id={id} saved={saved.has(id)} />
-          </span>
-        )
-      })}
 
-      <div ref={box} className="relative">
-        <button
-          ref={trigger}
-          type="button"
-          onClick={() => setOpen((value) => !value)}
-          aria-expanded={open}
-          aria-haspopup="dialog"
-          className="press flex h-8 items-center gap-1.5 rounded-full border border-dashed border-line-strong px-3 text-[13px] font-semibold text-ink-soft outline-none transition-colors hover:border-brand hover:text-brand focus-visible:ring-2 focus-visible:ring-brand"
-        >
-          <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden>
-            <circle cx="7" cy="7" r="4.5" />
-            <path d="m10.5 10.5 3 3" />
-          </svg>
-          All companies
-          <span className="rounded-full bg-surface-alt px-1.5 text-[11px] leading-[18px] tabular-nums text-muted">{all.length}</span>
-          <svg viewBox="0 0 16 16" className={`h-3 w-3 transition-transform ${open ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-            <path d="m4 6 4 4 4-4" />
-          </svg>
-        </button>
+            {open && place && createPortal(
+              <div
+                ref={panel}
+                role="dialog"
+                aria-label="All companies"
+                className="animate-pop-in fixed z-[60] w-[min(20rem,calc(100vw-2rem))] origin-top-left rounded-2xl border border-line bg-surface p-2 shadow-float"
+                style={{ top: place.top, left: place.left }}
+              >
+                <input
+                  autoFocus
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  onKeyDown={(event) => {
+                    // Enter takes the top match, so typing "ms" then Enter is a filter.
+                    if (event.key === 'Enter' && matches[0]) pick(matches[0])
+                  }}
+                  placeholder="Search companies"
+                  aria-label="Search companies"
+                  className="h-9 w-full rounded-xl border border-input bg-surface px-3 text-[13.5px] text-ink outline-none placeholder:text-muted focus:border-brand focus:ring-2 focus:ring-brand-ring"
+                />
+                <ul className="mt-1.5 max-h-[300px] overflow-y-auto">
+                  {active && !needle && (
+                    <li>
+                      <button
+                        type="button"
+                        onClick={() => pick(null)}
+                        className="press flex h-9 w-full items-center rounded-lg px-2 text-left text-[13px] font-semibold text-muted outline-none hover:bg-surface-alt hover:text-ink focus-visible:ring-2 focus-visible:ring-brand"
+                      >
+                        Clear company filter
+                      </button>
+                    </li>
+                  )}
+                  {matches.map((id) => (
+                    <li key={id} className="flex items-center">
+                      <button
+                        type="button"
+                        onClick={() => pick(id === active ? null : id)}
+                        aria-pressed={id === active}
+                        className={`press flex h-9 min-w-0 flex-1 items-center gap-2.5 rounded-lg px-2 text-left text-[13.5px] font-semibold outline-none hover:bg-surface-alt focus-visible:ring-2 focus-visible:ring-brand ${
+                          id === active ? 'text-brand' : 'text-ink'
+                        }`}
+                      >
+                        <CompanyTagMark id={id} size={22} />
+                        <span className="truncate">{COMPANY_TAGS[id].name}</span>
+                        <span className="ml-auto font-mono text-[11.5px] font-semibold text-muted">{counts.get(id)}</span>
+                      </button>
+                      <Bookmark id={id} saved={saved.has(id)} />
+                    </li>
+                  ))}
+                  {matches.length === 0 && <li className="px-2 py-3 text-[13px] text-muted">No company matches "{query}".</li>}
+                </ul>
+              </div>,
+              document.body,
+            )}
+          </div>
 
-        {open && place && createPortal(
-          <div
-            ref={panel}
-            role="dialog"
-            aria-label="All companies"
-            className="animate-pop-in fixed z-[60] w-[min(20rem,calc(100vw-2rem))] origin-top-left rounded-2xl border border-line bg-surface p-2 shadow-float"
-            style={{ top: place.top, left: place.left }}
-          >
-            <input
-              autoFocus
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              onKeyDown={(event) => {
-                // Enter takes the top match, so typing "ms" then Enter is a filter.
-                if (event.key === 'Enter' && matches[0]) pick(matches[0])
-              }}
-              placeholder="Search companies"
-              aria-label="Search companies"
-              className="h-9 w-full rounded-xl border border-input bg-surface px-3 text-[13.5px] text-ink outline-none placeholder:text-muted focus:border-brand focus:ring-2 focus:ring-brand-ring"
-            />
-            <ul className="mt-1.5 max-h-[300px] overflow-y-auto">
-              {active && !needle && (
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => pick(null)}
-                    className="press flex h-9 w-full items-center rounded-lg px-2 text-left text-[13px] font-semibold text-muted outline-none hover:bg-surface-alt hover:text-ink focus-visible:ring-2 focus-visible:ring-brand"
-                  >
-                    Clear company filter
-                  </button>
-                </li>
-              )}
-              {matches.map((id) => (
-                <li key={id} className="flex items-center">
-                  <button
-                    type="button"
-                    onClick={() => pick(id === active ? null : id)}
-                    aria-pressed={id === active}
-                    className={`press flex h-9 min-w-0 flex-1 items-center gap-2.5 rounded-lg px-2 text-left text-[13.5px] font-semibold outline-none hover:bg-surface-alt focus-visible:ring-2 focus-visible:ring-brand ${
-                      id === active ? 'text-brand' : 'text-ink'
+          {inBar.map((id) => {
+            const on = id === active
+            return (
+              <span key={id} className="flex items-center gap-0.5">
+                <button
+                  type="button"
+                  onClick={() => onPick(on ? null : id)}
+                  aria-pressed={on}
+                  title={COMPANY_TAGS[id].rounds}
+                  className={`press flex h-8 items-center gap-2 rounded-full border pl-1.5 pr-3 text-[13px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand ${
+                    on
+                      ? 'border-brand-ring bg-brand-soft text-brand-dark'
+                      : 'border-line bg-surface text-ink-soft hover:border-line-strong hover:text-ink'
+                  }`}
+                >
+                  <CompanyTagMark id={id} size={22} />
+                  {COMPANY_TAGS[id].name}
+                  <span
+                    className={`rounded-full px-1.5 text-[11px] font-semibold leading-[18px] tabular-nums ${
+                      on ? 'bg-surface text-brand-dark' : 'bg-surface-alt text-muted'
                     }`}
                   >
-                    <CompanyTagMark id={id} size={22} />
-                    <span className="truncate">{COMPANY_TAGS[id].name}</span>
-                    <span className="ml-auto font-mono text-[11.5px] font-semibold text-muted">{counts.get(id)}</span>
-                  </button>
-                  <Bookmark id={id} saved={saved.has(id)} />
-                </li>
-              ))}
-              {matches.length === 0 && <li className="px-2 py-3 text-[13px] text-muted">No company matches "{query}".</li>}
-            </ul>
-          </div>,
-          document.body,
-        )}
+                    {counts.get(id)}
+                  </span>
+                </button>
+                {(on || saved.has(id)) && <Bookmark id={id} saved={saved.has(id)} />}
+              </span>
+            )
+          })}
+        </div>
       </div>
+
+      {active && (
+        <Link
+          to={`/loop/${active}`}
+          className="rounded-md text-[13px] font-semibold text-brand-dark outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand"
+        >
+          The {COMPANY_TAGS[active].name} loop, round by round
+        </Link>
+      )}
     </div>
   )
 }

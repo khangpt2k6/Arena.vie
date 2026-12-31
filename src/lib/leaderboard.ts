@@ -1,5 +1,4 @@
-import { supabase } from './supabase'
-import { avatarFrom, type AvatarBackground, type AvatarFace } from './profile'
+import type { AvatarBackground, AvatarFace } from './profile'
 import type { Difficulty, Problem } from '../problems/types'
 import type { ProblemProgress } from './storage'
 
@@ -7,7 +6,7 @@ import type { ProblemProgress } from './storage'
  * The leaderboard: who has solved the most, weighed by difficulty.
  *
  * Three sources feed one list. Real accounts come from the `leaderboard` RPC
- * (supabase/migrations/20261110000000_leaderboard.sql), the seed roster in
+ * (hooks/useBoard.ts, supabase/migrations/20261110000000_leaderboard.sql), the seed roster in
  * leaderboardSeed.ts fills the board while the site is young, and the person
  * looking is built from the progress their own browser holds, so they are on
  * the board even signed out or before the RPC exists.
@@ -124,36 +123,4 @@ export function selfEntrant(
     solves,
     me: true,
   }
-}
-
-interface BoardRow {
-  id: string
-  name: string | null
-  avatar: Record<string, unknown> | null
-  solved: [string, number][] | null
-  is_me: boolean
-}
-
-/** A name for an account that never picked one. The address never leaves the server. */
-function anonymousName(id: string): string {
-  const number = parseInt(id.slice(0, 6), 16) % 9000
-  return `Night owl ${1000 + (Number.isFinite(number) ? number : 0)}`
-}
-
-/**
- * Every account with a solve, best first. An empty list when there is no
- * backend, nobody is signed in, or the function has not been deployed yet:
- * the board still draws from the seed roster and the reader's own progress.
- */
-export async function fetchBoard(limit = 100): Promise<Entrant[]> {
-  if (!supabase) return []
-  const { data, error } = await supabase.rpc('leaderboard', { p_limit: limit })
-  if (error || !Array.isArray(data)) return []
-  return (data as BoardRow[]).map((row) => ({
-    id: row.id,
-    name: row.name?.trim() || anonymousName(row.id),
-    ...avatarFrom(row.avatar),
-    solves: (row.solved ?? []).map(([slug, seconds]) => [slug, seconds * 1000] as const),
-    me: row.is_me,
-  }))
 }

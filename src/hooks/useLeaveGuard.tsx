@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Owl } from '../components/Owl'
+import { Modal } from '../components/ui/Modal'
 
 /**
  * Asks before leaving a round in progress.
@@ -44,51 +45,33 @@ export function useLeaveGuard(active: boolean, detail: string): ReactNode {
     }
   }, [active])
 
-  useEffect(() => {
-    if (!target) return
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setTarget(null)
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [target])
-
   if (!target) return null
+  const stay = () => setTarget(null)
   return (
-    <div
-      className="animate-backdrop-in fixed inset-0 z-[70] grid place-items-center bg-[rgb(4_10_8/0.42)] px-4 backdrop-blur-[3px]"
-      onClick={() => setTarget(null)}
-      role="presentation"
-    >
-      <div
-        role="alertdialog"
-        aria-modal="true"
-        aria-labelledby="leave-title"
-        onClick={(event) => event.stopPropagation()}
-        className="animate-pop-in relative w-full max-w-sm rounded-[20px] border border-line bg-surface p-6 text-center shadow-float"
-      >
-        <Owl mood="surprised" size={64} motion="pop" eager className="mx-auto -mt-1 mb-2" />
-        <h2 id="leave-title" className="text-[17px] font-bold text-ink">
+    <Modal labelledBy="leave-title" onClose={stay} className="max-w-sm">
+      <div className="p-6 text-center">
+        <Owl mood="surprised" size={64} motion="pop" eager className="-mt-1 mb-2" />
+        <h2 id="leave-title" className="text-[17px] font-bold">
           Leave this round?
         </h2>
         <p className="mt-1.5 text-[13px] leading-[1.5] text-muted">{detail}</p>
-        <div className="mt-5 flex gap-2">
+        {/* Reversed, so the focus lands on the answer that loses nothing. */}
+        <div className="mt-5 flex flex-row-reverse gap-2">
+          <button type="button" onClick={stay} className="btn-amber press h-10 flex-1 text-[13px]">
+            Keep working
+          </button>
           <button
             type="button"
             onClick={() => {
-              const next = target
-              setTarget(null)
-              navigate(next)
+              stay()
+              navigate(target)
             }}
             className="btn-outline press h-10 flex-1 text-[13px]"
           >
             Leave
           </button>
-          <button type="button" autoFocus onClick={() => setTarget(null)} className="btn-amber press h-10 flex-1 text-[13px]">
-            Keep working
-          </button>
         </div>
       </div>
-    </div>
+    </Modal>
   )
 }

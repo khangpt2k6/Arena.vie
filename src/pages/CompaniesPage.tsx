@@ -1,11 +1,14 @@
-import { useMemo } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useMemo, useRef } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import { CATEGORIES, companies } from '../data/companies'
 import type { CompanyCategory } from '../data/companies'
+import { companiesOf } from '../data/companyTags'
+import { useVisibleProblems } from '../lib/scope'
 import { CompanyCard } from '../components/companies/CompanyCard'
 import { TechIcon } from '../components/companies/TechChip'
 import { PageHeader } from '../components/ui/PageHeader'
 import { EmptyState } from '../components/ui/EmptyState'
+import { useEdgeFade } from '../components/ui/useEdgeFade'
 
 const PILL =
   'press flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[13px] font-semibold outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-brand'
@@ -50,10 +53,20 @@ export default function CompaniesPage() {
     return counts
   }, [])
 
+  // Another set than the cards: some companies here have no problem yet, and
+  // some with problems have no card.
+  const problems = useVisibleProblems()
+  const practiced = useMemo(() => new Set(problems.flatMap(companiesOf)).size, [problems])
+
+  const kinds = useRef<HTMLDivElement>(null)
+  const kindsFade = useEdgeFade(kinds)
+  const techs = useRef<HTMLDivElement>(null)
+  const techsFade = useEdgeFade(techs)
+
   const pickTech = (name: string) => set('tech', tech === name ? null : name)
 
   return (
-    <div className="mx-auto max-w-[1280px] px-4 pb-16">
+    <div className="mx-auto max-w-[1280px] px-4 pb-24">
       <PageHeader
         title="Companies"
         count={shown.length}
@@ -81,7 +94,19 @@ export default function CompaniesPage() {
         }
       />
 
-      <div className="scroll-strip -mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1">
+      <p className="-mt-2 mb-4 text-[13.5px] text-muted sm:-mt-3">
+        What each one asks for in its postings.{' '}
+        <Link to="/problems" className="font-semibold text-brand-dark hover:underline">
+          Practice problems cover {practiced} companies
+        </Link>
+      </p>
+
+      <div
+        ref={kinds}
+        onScroll={kindsFade.onScroll}
+        className="scroll-strip -mx-4 flex gap-1.5 overflow-x-auto px-4 py-1"
+        style={kindsFade.style}
+      >
         {([null, ...CATEGORIES] as (CompanyCategory | null)[]).map((value) => {
           const on = category === value
           return (
@@ -101,8 +126,13 @@ export default function CompaniesPage() {
         })}
       </div>
 
-      <div className="scroll-strip -mx-4 mt-4 flex items-center gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
-        <span className="mr-1 shrink-0 text-[11px] font-bold tracking-wide text-muted uppercase">Most asked</span>
+      <div
+        ref={techs}
+        onScroll={techsFade.onScroll}
+        className="scroll-strip -mx-4 mt-2 flex items-center gap-1.5 overflow-x-auto px-4 py-1 sm:flex-wrap sm:overflow-visible"
+        style={techsFade.style}
+      >
+        <span className="mr-1 shrink-0 text-[12px] font-semibold text-muted">Most asked</span>
         {MOST_ASKED.map(([name, count]) => {
           const on = tech === name
           return (

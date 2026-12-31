@@ -50,7 +50,7 @@ const CHIP =
 const CHIP_ON = 'border-brand-ring bg-brand-soft text-brand-dark'
 const CHIP_OFF = 'border-line bg-surface-alt/70 hover:border-line-strong hover:bg-surface-alt'
 
-/** Closes on a click outside the box or on Escape. */
+/** Closes on a click outside the box, or on Escape, which puts the focus back on the box's own button. */
 function useDismiss(box: RefObject<HTMLElement | null>, open: boolean, close: () => void) {
   useEffect(() => {
     if (!open) return
@@ -58,7 +58,9 @@ function useDismiss(box: RefObject<HTMLElement | null>, open: boolean, close: ()
       if (box.current && !box.current.contains(event.target as Node)) close()
     }
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') close()
+      if (event.key !== 'Escape') return
+      box.current?.querySelector('button')?.focus()
+      close()
     }
     document.addEventListener('mousedown', onDown)
     document.addEventListener('keydown', onKey)
@@ -281,17 +283,20 @@ function SolvedRing({ solved, total }: { solved: number; total: number }) {
   return (
     <svg viewBox="0 0 18 18" className="h-[18px] w-[18px] -rotate-90" aria-hidden>
       <circle cx="9" cy="9" r={r} fill="none" stroke="currentColor" strokeWidth="2" className="text-line" />
-      <circle
-        cx="9"
-        cy="9"
-        r={r}
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeDasharray={`${share * length} ${length}`}
-        className="text-brand transition-[stroke-dasharray] duration-700"
-      />
+      {/* A round cap draws a dot even at nothing. */}
+      {solved > 0 && (
+        <circle
+          cx="9"
+          cy="9"
+          r={r}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeDasharray={`${share * length} ${length}`}
+          className="text-brand transition-[stroke-dasharray] duration-700"
+        />
+      )}
     </svg>
   )
 }
@@ -388,7 +393,8 @@ export function ListToolbar({
       <RareToggle />
 
       <div className="ml-auto flex items-center gap-2">
-        <span className="flex items-center gap-2 text-[13px] font-semibold tabular-nums text-ink-soft">
+        {/* The progress card holds this on a wide screen. */}
+        <span className="flex items-center gap-2 text-[13px] font-semibold tabular-nums text-ink-soft xl:hidden">
           <SolvedRing solved={solved} total={total} />
           <span>
             <span className="text-ink">{solved}</span>/{total} Solved

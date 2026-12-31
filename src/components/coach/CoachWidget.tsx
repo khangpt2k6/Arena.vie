@@ -6,10 +6,13 @@ import type { AssistMessage } from '../../lib/ai/assistant'
 import { coachRequest, coachScope } from '../../lib/ai/coach'
 import { useAuth } from '../../lib/auth'
 import { usePlan } from '../../lib/plan'
+import { openSignIn } from '../../lib/signIn'
+import { isSupabaseConfigured } from '../../lib/supabase'
 import { handleCodeCopy } from '../../lib/highlight'
+import { route } from '../landing/welcomeAgent'
 import { Markdown } from './Markdown'
 import { Owl } from '../Owl'
-import { Sparkle } from '../brand/Sparkle'
+import { owlAway, setOwlOpen, useOwlOpen } from './owl'
 
 const PROBLEM_STARTERS = ['Give me a small hint', 'Review my code', 'What is the time complexity?', 'What will the interviewer ask next?']
 const GENERAL_STARTERS = [
@@ -19,30 +22,42 @@ const GENERAL_STARTERS = [
   'Gợi ý lộ trình luyện 2 tuần cho mình',
 ]
 
-function Spark({ className = '' }: { className?: string }) {
-  return <Sparkle size={10} className={`text-brand ${className}`} />
+/** What somebody without an account can ask: the landing's router has the answers written down. */
+const GUEST_STARTERS = ['What is an AI-assisted interview?', 'Which round should I start with?', 'How is it scored?']
+
+/** The router's answer to one of them. Its buttons that lead to a page become links. */
+function prepared(question: string): string {
+  const reply = route(question)?.reply
+  const links = (reply?.actions ?? []).filter((action) => action.to.startsWith('/')).map((action) => `[${action.label}](${action.to})`)
+  return [reply?.text ?? '', ...links].join('\n\n')
 }
 
 /**
- * Ask Owl, the prep agent: a chat in the corner of every app page.
+ * Ask Owl, the prep agent: a chat beside every app page.
  *
  * On a problem it knows the statement, the unlocked levels and the solver's
  * draft, and coaches with hints before answers. Anywhere else it recommends
  * problems from the catalog and explains the site. Each problem keeps its own
- * thread, the rest of the app shares one.
+ * thread, the rest of the app shares one. A guest gets the prepared answers.
+ *
+ * It opens from the corner, or where the corner is taken from AskOwl.
  */
 export function CoachWidget() {
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const { session } = useAuth()
+  const signedIn = Boolean(session)
   const plan = usePlan()
   const scope = useMemo(() => coachScope(pathname), [pathname])
-  const [open, setOpen] = useState(false)
+  const away = owlAway(pathname)
+  const open = useOwlOpen() && !away
   const [messages, setMessages] = useState<AssistMessage[]>(() => loadChat(scope.key))
   const [draft, setDraft] = useState('')
   const [streaming, setStreaming] = useState<string | null>(null)
   const [error, setError] = useState('')
   const abortRef = useRef<AbortController | null>(null)
+  const cornerRef = useRef<HTMLButtonElement>(null)
+  const panelRef = useRef<HTMLElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
 
@@ -59,23 +74,32 @@ export function CoachWidget() {
     if (list) list.scrollTop = list.scrollHeight
   }, [messages, streaming, open])
 
+  // The focus comes in with the panel and goes back to the launcher it was
+  // opened from. The one in the corner is off the page while the panel is
+  // open, which leaves the focus on the body, and a new button after. Signing
+  // in takes the pressed button away, so then it comes in again, to the chat.
   useEffect(() => {
     if (!open) return
-    inputRef.current?.focus()
-    const onKey = (event: globalThis.KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false)
+    const launcher = document.activeElement
+    ;(inputRef.current ?? panelRef.current)?.focus()
+    return () => {
+      const back = launcher === document.body ? cornerRef.current : launcher
+      if (back instanceof HTMLElement) back.focus()
     }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [open])
+  }, [open, signedIn])
+
+  useEffect(() => {
+    if (away) setOwlOpen(false)
+  }, [away])
 
   useEffect(() => () => abortRef.current?.abort(), [])
 
-  // The rooms and the AI rounds have their own chat, and every pixel of the screen is spoken for.
-  if (scope.problem?.workspace || /^\/interview\/(?!history)[^/]+/.test(pathname)) return null
+  if (away) return null
 
   const settings = loadAiSettings()
-  const notReady = aiReadiness(settings, Boolean(session))
+  const guest = isSupabaseConfigured && settings.mode === 'server' && !signedIn
+  const problem = guest ? undefined : scope.problem
+  const notReady = aiReadiness(settings, signedIn)
   const locked = settings.mode === 'server' && plan.status === 'ready' && !plan.vip && !plan.admin
   const busy = streaming !== null
 
@@ -105,6 +129,19 @@ export function CoachWidget() {
     }
   }
 
+  const answerGuest = (question: string) => {
+    const now = Date.now()
+    const next: AssistMessage[] = [
+      ...messages,
+      { role: 'user', content: question, at: now },
+      { role: 'assistant', content: prepared(question), at: now },
+    ]
+    setMessages(next)
+    saveChat(scope.key, next)
+    // The button that was pressed is gone.
+    panelRef.current?.focus()
+  }
+
   const stop = () => abortRef.current?.abort()
 
   const clear = () => {
@@ -130,20 +167,43 @@ export function CoachWidget() {
     }
   }
 
-  const starters = scope.problem ? PROBLEM_STARTERS : GENERAL_STARTERS
+  const starters = guest
+    ? GUEST_STARTERS.filter((question) => !messages.some((message) => message.content === question))
+    : locked || notReady || messages.length > 0
+      ? []
+      : problem
+        ? PROBLEM_STARTERS
+        : GENERAL_STARTERS
 
   if (!open) {
-    return (
-      <button type="button" onClick={() => setOpen(true)} className="coach-launcher press" aria-label="Ask Owl, the interview prep agent" title="Ask Owl">
-        <span className="coach-launcher-ring" aria-hidden="true" />
-        <Owl mood="idea" size={40} motion="none" eager className="relative max-w-none" />
-        <Spark className="absolute -top-0.5 right-0" />
+    // A round has the launcher in its bar. Under xl the site header has it,
+    // because there the corner is over the end of a page's rows.
+    return scope.problem ? null : (
+      <button
+        ref={cornerRef}
+        type="button"
+        onClick={() => setOwlOpen(true)}
+        className="coach-launcher press max-xl:hidden!"
+        aria-label="Ask Owl, the interview prep agent"
+        aria-haspopup="dialog"
+        title="Ask Owl"
+      >
+        <Owl mood="idea" size={40} motion="none" eager className="max-w-none" />
       </button>
     )
   }
 
   return (
-    <section role="dialog" aria-label="Ask Owl" className="coach-panel animate-pop-in">
+    <section
+      ref={panelRef}
+      role="dialog"
+      aria-label="Ask Owl"
+      tabIndex={-1}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') setOwlOpen(false)
+      }}
+      className="coach-panel animate-pop-in outline-none"
+    >
       <header className="coach-head">
         <span className="coach-avatar" aria-hidden="true">
           <Owl mood="idea" size={34} motion="none" eager className="max-w-none" />
@@ -154,7 +214,7 @@ export function CoachWidget() {
             <span className="coach-beta">beta</span>
           </div>
           <div className="truncate text-[11.5px] text-muted" title={scope.label}>
-            {scope.problem ? `Coaching you on ${scope.label}` : 'Your interview prep agent'}
+            {problem ? `Coaching you on ${scope.label}` : 'Your interview prep agent'}
           </div>
         </div>
         {messages.length > 0 && (
@@ -164,34 +224,25 @@ export function CoachWidget() {
             </svg>
           </button>
         )}
-        <button type="button" onClick={() => setOpen(false)} className="coach-icon" aria-label="Close" title="Close (Esc)">
+        <button type="button" onClick={() => setOwlOpen(false)} className="coach-icon" aria-label="Close" title="Close (Esc)">
           <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
             <path d="M4 4l8 8M12 4l-8 8" />
           </svg>
         </button>
       </header>
 
-      <div ref={listRef} className="coach-body" onClick={onBodyClick}>
+      <div ref={listRef} className="coach-body" onClick={onBodyClick} aria-live="polite">
         {messages.length === 0 && !busy && (
-          <div className="coach-empty">
-            <Owl mood={scope.problem ? 'thinking' : 'wink'} size={72} motion="pop" eager className="mx-auto" />
-            <p className="mt-2 text-center text-[14px] font-bold text-ink">
-              {scope.problem ? 'Stuck? Ask me for a nudge.' : 'Hi, I am Owl.'}
+          <div className="coach-empty text-center">
+            <Owl mood={problem ? 'thinking' : 'wink'} size={72} motion="pop" eager />
+            <p className="mt-2 text-[14px] font-bold text-ink">
+              {problem ? 'Stuck? Ask me for a nudge.' : 'Hi, I am Owl.'}
             </p>
-            <p className="mx-auto mt-1 max-w-[17rem] text-center text-[12.5px] leading-5 text-muted">
-              {scope.problem
+            <p className="mx-auto mt-1 max-w-[17rem] text-[12.5px] leading-5 text-muted">
+              {problem
                 ? 'I can see the statement and your code. I give hints before answers, so you still learn it.'
                 : 'Ask how the AI-assisted round is graded, what to practice, or for a plan before your loop.'}
             </p>
-            {!locked && !notReady && (
-              <div className="mt-4 flex flex-col gap-1.5">
-                {starters.map((starter) => (
-                  <button key={starter} type="button" onClick={() => void send(starter)} className="coach-starter">
-                    {starter}
-                  </button>
-                ))}
-              </div>
-            )}
           </div>
         )}
 
@@ -222,14 +273,31 @@ export function CoachWidget() {
         )}
 
         {error && <p className="coach-error">{error}</p>}
+
+        {!busy && starters.length > 0 && (
+          <div className="flex flex-col gap-1.5">
+            {starters.map((starter) => (
+              <button key={starter} type="button" onClick={() => (guest ? answerGuest(starter) : void send(starter))} className="coach-starter">
+                {starter}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {locked ? (
         <div className="coach-gate">
           <p className="text-[12.5px] leading-5 text-ink-soft">Ask Owl is part of VIP, along with every locked track.</p>
-          <Link to="/vip" onClick={() => setOpen(false)} className="btn-amber press h-9 px-3.5 text-[13px]">
+          <Link to="/vip" onClick={() => setOwlOpen(false)} className="btn-amber press h-9 px-3.5 text-[13px]">
             Unlock VIP
           </Link>
+        </div>
+      ) : guest ? (
+        <div className="coach-gate">
+          <p className="text-[12.5px] leading-5 text-ink-soft">Your own questions go to a live model.</p>
+          <button type="button" onClick={() => openSignIn('Sign in to chat with Owl')} className="btn-brand press h-9 px-3.5 text-[13px]">
+            Sign in to chat
+          </button>
         </div>
       ) : notReady ? (
         <div className="coach-gate">
@@ -250,7 +318,7 @@ export function CoachWidget() {
             onKeyDown={onKeyDown}
             rows={1}
             maxLength={4000}
-            placeholder={scope.problem ? 'Ask about this problem...' : 'Ask Owl anything...'}
+            placeholder={problem ? 'Ask about this problem...' : 'Ask Owl anything...'}
             className="coach-input"
             aria-label="Message Owl"
           />

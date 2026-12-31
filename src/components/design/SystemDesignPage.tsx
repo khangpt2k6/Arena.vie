@@ -7,6 +7,8 @@ import { useProblemProgress } from '../../hooks/useProgress'
 import { useAuth } from '../../lib/auth'
 import { aiReadiness, loadAiSettings, saveAiSettings, streamAssist } from '../../lib/ai/assistant'
 import type { AiSettings } from '../../lib/ai/assistant'
+import { openSignIn } from '../../lib/signIn'
+import { isSupabaseConfigured } from '../../lib/supabase'
 import { ProblemClock } from '../ProblemClock'
 import { Celebration } from '../Celebration'
 import type { CelebrationDetails } from '../Celebration'
@@ -114,7 +116,7 @@ function StageEditor({ stage, number, value, onChange }: { stage: DesignStage; n
         rows={stage.id === 'requirements' || stage.id === 'high-level' ? 7 : 5}
         spellCheck
         placeholder="Write it the way you would say it out loud: short lines, numbers where they matter."
-        className="w-full resize-y rounded-lg border border-line bg-surface-alt/60 px-3 py-2 text-[13.5px] leading-[1.6] text-ink outline-none placeholder:text-muted/60 focus:border-brand"
+        className="w-full resize-y rounded-lg border border-line bg-surface-alt/60 px-3 py-2 text-[13.5px] leading-[1.6] text-ink outline-none placeholder:text-muted focus:border-brand"
       />
     </section>
   )
@@ -187,6 +189,7 @@ export function SystemDesignPage({ problem }: { problem: Problem }) {
   const written = spec.stages.filter((stage) => draft.answers[stage.id]?.trim()).length
   const solved = progress?.status === 'solved'
   const blocked = aiReadiness(settings, Boolean(session))
+  const needsAccount = settings.mode === 'server' && !session && isSupabaseConfigured
 
   const setAnswer = (stage: DesignStageId, text: string) => {
     setDraft((current) => ({ ...current, answers: { ...current.answers, [stage]: text } }))
@@ -486,15 +489,25 @@ export function SystemDesignPage({ problem }: { problem: Problem }) {
         </div>
       )}
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" onClick={askFeedback} disabled={Boolean(blocked) || streaming || written === 0} className="btn-amber press h-9 px-4">
-          {streaming ? 'Reading your answer...' : feedback ? 'Ask again' : 'Get feedback'}
-        </button>
+        {needsAccount ? (
+          <button type="button" onClick={() => openSignIn('Sign in to get feedback')} className="btn-amber press h-9 px-4">
+            Sign in
+          </button>
+        ) : (
+          <button type="button" onClick={askFeedback} disabled={Boolean(blocked) || streaming || written === 0} className="btn-amber press h-9 px-4">
+            {streaming ? 'Reading your answer...' : feedback ? 'Ask again' : 'Get feedback'}
+          </button>
+        )}
         {streaming && (
           <button type="button" onClick={() => abort.current?.abort()} className="btn-outline press h-9 px-3">
             Stop
           </button>
         )}
-        {blocked && <span className="text-[12px] text-muted">{blocked}</span>}
+        {blocked && (
+          <span className="text-[12px] text-muted">
+            {needsAccount ? 'A live model needs an account, or a key of your own.' : blocked}
+          </span>
+        )}
         {!blocked && written === 0 && <span className="text-[12px] text-muted">Write at least one stage first.</span>}
       </div>
       {feedbackError && <p className="rounded-lg border border-hard/40 bg-hard/5 px-3 py-2 text-[12.5px] text-hard">{feedbackError}</p>}
@@ -507,7 +520,7 @@ export function SystemDesignPage({ problem }: { problem: Problem }) {
   )
 
   const statement = (
-    <main className={`${CARD} shrink-0 lg:h-full lg:overflow-y-auto`}>
+    <section aria-label="Statement" className={`${CARD} shrink-0 lg:h-full lg:overflow-y-auto`}>
       <div className="px-4 py-4 sm:px-5">
         <div className="mb-2 flex flex-wrap items-center gap-2">
           <h1 className="text-[19px] font-bold text-ink">{problem.title}</h1>
@@ -556,7 +569,7 @@ export function SystemDesignPage({ problem }: { problem: Problem }) {
           </details>
         )}
       </div>
-    </main>
+    </section>
   )
 
   // Folded, the statement leaves a thin strip behind so it is one click away

@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
-import { useVisibleGroups } from '../lib/scope'
+import { tally, useVisibleGroups } from '../lib/scope'
 import type { Problem, TopicGroup, TopicGroupId } from '../problems/types'
 import { useProgress } from '../hooks/useProgress'
-import { Sparkle } from './brand/Sparkle'
+import { useEdgeFade } from './ui/useEdgeFade'
 
 /**
  * The roadmap drawn as the dependency graph it already is.
@@ -16,7 +16,8 @@ import { Sparkle } from './brand/Sparkle'
  * Nothing is locked. Hovering a group dims everything it does not depend on,
  * which is the whole prerequisite story without a line of prose on the card.
  * Each line fills in brand colour as far as the group it leaves is solved, and
- * the lines out of the current group carry a slow marching dash.
+ * the lines out of the current group carry a slow marching dash. That group is
+ * the one open slab on the map, so the eye lands on what to do next.
  */
 
 export interface GroupStat {
@@ -31,21 +32,16 @@ export function useGroupStats(): { stats: GroupStat[]; current: TopicGroupId | n
   const progress = useProgress()
   const groups = useVisibleGroups()
   return useMemo(() => {
-    const stats = groups.map(({ group, problems }) => ({
-      group,
-      problems,
-      total: problems.length,
-      solved: problems.filter((problem) => progress[problem.slug]?.status === 'solved').length,
-    }))
+    const stats = groups.map(({ group, problems }) => ({ group, problems, ...tally(problems, progress) }))
     const current = stats.find((stat) => stat.total > 0 && stat.solved < stat.total)?.group.id ?? null
     return { stats, current }
   }, [groups, progress])
 }
 
-/** The soft green ping on whatever is current. Reduced motion stops it with everything else. */
+/** The soft ping on whatever is current. Reduced motion stops it with everything else. */
 export const PULSE: CSSProperties = { animation: 'ring-pulse 2.6s ease-out infinite' }
 
-/** A solved share as an aurora arc, with a tick once it is whole. Grows in from nothing. */
+/** A solved share as an arc, with a tick once it is whole. Grows in from nothing. */
 export function ProgressRing({
   solved,
   total,
@@ -63,7 +59,6 @@ export function ProgressRing({
     <span className="relative grid shrink-0 place-items-center" style={{ width: size, height: size }} aria-hidden>
       <svg viewBox="0 0 36 36" width={size} height={size} className="-rotate-90">
         <defs>
-          {/* The arc starts at the right of this unturned box, so green sits there. */}
           <linearGradient id={id} x1="1" y1="0.3" x2="0" y2="1">
             <stop offset="0" style={{ stopColor: 'var(--color-aurora-1)' }} />
             <stop offset="0.6" style={{ stopColor: 'var(--color-aurora-2)' }} />
@@ -119,7 +114,8 @@ export function RoadmapTree({ active, onPick }: Props) {
   const [geometry, setGeometry] = useState<Geometry | null>(null)
   const frameRef = useRef<HTMLDivElement>(null)
   const scrollerRef = useRef<HTMLDivElement>(null)
-  const centred = useRef(false)
+  const { onScroll, style: fade } = useEdgeFade(scrollerRef)
+  const placed = useRef(false)
   const boxRefs = useRef(new Map<TopicGroupId, HTMLElement>())
 
   /** Longest path from a root, so a group always sits below its prerequisites. */
@@ -212,14 +208,15 @@ export function RoadmapTree({ active, onPick }: Props) {
     }
   }, [measure, layers])
 
-  // On a narrow screen the map scrolls; start it on the root, which is in the middle.
+  // On a narrow screen the map scrolls. Start it on the group to do next.
   useEffect(() => {
     const scroller = scrollerRef.current
-    if (!geometry || !scroller || centred.current) return
-    centred.current = true
-    const spare = scroller.scrollWidth - scroller.clientWidth
-    if (spare > 0) scroller.scrollLeft = spare / 2
-  }, [geometry])
+    const frame = frameRef.current
+    const box = geometry?.boxes[current ?? nodes[0].group.id]
+    if (!scroller || !frame || !box || placed.current) return
+    placed.current = true
+    scroller.scrollLeft = frame.offsetLeft + box.centerX - scroller.clientWidth / 2
+  }, [current, geometry, nodes])
 
   const registerBox = useCallback((id: TopicGroupId, element: HTMLElement | null) => {
     if (element) boxRefs.current.set(id, element)
@@ -232,13 +229,18 @@ export function RoadmapTree({ active, onPick }: Props) {
 
   return (
     <div className="animate-fade-up relative mb-10">
-      {/* A soft aurora wash behind the map, so it reads as the focal point. */}
+      {/* A soft wash behind the map, so it reads as one thing. */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 -top-6 bottom-0 bg-[radial-gradient(55%_60%_at_50%_30%,var(--color-brand-soft),transparent_75%)] opacity-80"
       />
-      <div ref={scrollerRef} className="relative -mx-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
-        <div ref={frameRef} className="relative mx-auto w-max px-2 py-4">
+      <div
+        ref={scrollerRef}
+        onScroll={onScroll}
+        className="relative -mx-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0"
+        style={fade}
+      >
+        <div ref={frameRef} className="relative mx-auto w-max px-2 py-4 lg:w-full">
           {geometry && (
             <svg
               className="pointer-events-none absolute inset-0 overflow-visible"
@@ -306,7 +308,8 @@ export function RoadmapTree({ active, onPick }: Props) {
 
           <div className="relative flex flex-col items-center gap-9">
             {layers.map((row, index) => (
-              <div key={index} className="flex flex-wrap justify-center gap-3">
+              // From lg up a full row shares the width it has. Under that the map scrolls.
+              <div key={index} className="flex justify-center gap-3 lg:w-full">
                 {row.map(({ group, solved, total }) => {
                   const done = total > 0 && solved === total
                   const isActive = active === group.id
@@ -324,27 +327,33 @@ export function RoadmapTree({ active, onPick }: Props) {
                       onFocus={() => setFocus(group.id)}
                       onBlur={() => setFocus(null)}
                       aria-pressed={isActive}
-                      className={`press relative flex w-52 items-center gap-2.5 rounded-2xl border px-3 py-2.5 text-left outline-none transition-[opacity,border-color,box-shadow,background-color,transform] duration-200 hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-brand ${
-                        isActive
-                          ? 'border-brand bg-brand-soft shadow-pop ring-2 ring-brand-ring/70'
-                          : isCurrent
-                            ? 'border-brand-ring bg-surface shadow-pop'
-                            : 'border-line bg-surface shadow-card hover:border-line-strong hover:shadow-pop'
+                      className={`press relative flex w-52 items-center gap-2.5 rounded-2xl px-3 py-2.5 text-left transition-[opacity,border-color,box-shadow,background-color,transform] duration-200 hover:-translate-y-0.5 lg:min-w-0 lg:gap-2 lg:px-2.5 ${
+                        isCurrent
+                          ? `card-slab outline-offset-2 outline-royal focus-visible:outline-2 ${isActive ? 'outline-2' : ''}`
+                          : `border outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+                              isActive
+                                ? 'border-brand bg-brand-soft shadow-pop ring-2 ring-brand-ring/70'
+                                : 'border-line bg-surface shadow-card hover:border-line-strong hover:shadow-pop'
+                            }`
                       } ${dim ? 'opacity-35' : ''}`}
                     >
                       {isCurrent && !isActive && (
-                        <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-2xl" style={PULSE} />
+                        <span
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-0 rounded-2xl"
+                          // The ping leaves the slab, where its white would not show.
+                          style={{ ...PULSE, '--color-brand': 'var(--color-royal)' } as CSSProperties}
+                        />
                       )}
-                      {isCurrent && <Sparkle size={14} className="absolute -right-1.5 -top-1.5 text-brand" />}
 
                       <ProgressRing solved={solved} total={total} size={30} />
                       <span className="min-w-0 flex-1">
-                        <span className="line-clamp-2 block text-[12.5px] font-semibold leading-4 text-ink">
+                        <span className="line-clamp-3 block text-[12.5px] font-semibold leading-4 text-ink">
                           {group.title}
                         </span>
                         <span
                           className={`mt-0.5 block text-[11px] font-bold tabular-nums ${
-                            done ? 'text-brand-dark' : 'text-muted'
+                            done && !isCurrent ? 'text-brand-dark' : 'text-muted'
                           }`}
                         >
                           {solved}/{total}

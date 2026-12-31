@@ -1,5 +1,5 @@
-import { problems } from '../../problems'
 import type { Problem } from '../../problems/types'
+import { usualProblems } from '../../lib/scope'
 import type { ProblemProgress } from '../../lib/storage'
 
 const pad = (value: number) => String(value).padStart(2, '0')
@@ -9,14 +9,14 @@ export function dayKey(date: Date): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
 }
 
-/** Same pick for everyone on the same local day, and a new one tomorrow. */
+/** Same pick for everyone on the same local day, and a new one tomorrow. Never one the list leaves out. */
 export function dailyProblem(date = new Date()): Problem {
   let hash = 2166136261
   for (const char of dayKey(date)) {
     hash ^= char.charCodeAt(0)
     hash = Math.imul(hash, 16777619)
   }
-  return problems[(hash >>> 0) % problems.length]
+  return usualProblems[(hash >>> 0) % usualProblems.length]
 }
 
 /** Every local day with a submission or a solve on it. */

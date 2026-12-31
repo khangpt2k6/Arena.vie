@@ -53,7 +53,7 @@ function Verdict({ grade }: { grade: QuizGrade }) {
         <ol className="mt-2 flex flex-col gap-0.5 font-mono text-[12.5px]">
           {yours.map((row) => (
             <li key={row.line} className="grid grid-cols-[22px_16px_minmax(0,1fr)] gap-1">
-              <span className="text-right text-muted/70">{row.line}</span>
+              <span className="text-right text-muted">{row.line}</span>
               <Mark ok={row.ok} />
               <span className="whitespace-pre-wrap text-ink [overflow-wrap:anywhere]">{row.got || ' '}</span>
             </li>
@@ -80,7 +80,7 @@ function Diff({ grade }: { grade: QuizGrade }) {
             key={row.line}
             className={`grid grid-cols-[22px_minmax(0,1fr)_minmax(0,1fr)] gap-2 px-2 py-0.5 ${row.ok ? 'bg-easy/[0.07]' : 'bg-hard/[0.07]'}`}
           >
-            <span className="text-right text-muted/70">{row.line}</span>
+            <span className="text-right text-muted">{row.line}</span>
             <span className={`whitespace-pre-wrap [overflow-wrap:anywhere] ${row.ok ? 'text-ink' : 'text-hard'}`}>
               {row.got ?? <i className="text-muted">missing</i>}
             </span>
@@ -222,7 +222,7 @@ export function QuizPage({ problem }: { problem: Problem }) {
     <div className="flex h-full min-h-0 flex-col gap-2 p-2">
       {actionBar}
       <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:overflow-hidden">
-        <main className={`${CARD} shrink-0 lg:shrink lg:overflow-y-auto`}>
+        <section aria-label="Question" className={`${CARD} shrink-0 lg:shrink lg:overflow-y-auto`}>
           <div className="px-4 py-4 sm:px-5">
             <div className="mb-1.5 flex flex-wrap items-center gap-2">
               <h1 className="text-[19px] font-bold text-ink">{problem.title}</h1>
@@ -236,7 +236,7 @@ export function QuizPage({ problem }: { problem: Problem }) {
             <div className="mt-3 overflow-x-auto rounded-xl border border-line bg-surface-alt/70 py-3 font-mono text-[12.5px] leading-6" data-testid="quiz-snippet">
               {codeLines.map((html, line) => (
                 <div key={line} className="grid grid-cols-[34px_minmax(0,1fr)] gap-3 pr-4">
-                  <span className="select-none text-right text-muted/70">{line + 1}</span>
+                  <span className="select-none text-right text-muted">{line + 1}</span>
                   <code className="whitespace-pre text-ink" dangerouslySetInnerHTML={{ __html: html || '&nbsp;' }} />
                 </div>
               ))}
@@ -245,7 +245,7 @@ export function QuizPage({ problem }: { problem: Problem }) {
               The snippet runs in strict mode, as an ES module would. Objects are printed with <code>JSON.stringify</code> so their format is never the question.
             </p>
           </div>
-        </main>
+        </section>
 
         <aside className={`${CARD} flex shrink-0 flex-col lg:shrink lg:overflow-y-auto`}>
           <div className="flex flex-col gap-3 p-4">
@@ -276,7 +276,7 @@ export function QuizPage({ problem }: { problem: Problem }) {
               autoCapitalize="off"
               autoCorrect="off"
               placeholder={'first line\nsecond line'}
-              className="w-full resize-y rounded-lg border border-line bg-surface-alt/60 px-3 py-2 font-mono text-[13px] leading-[1.6] text-ink outline-none placeholder:text-muted/60 focus:border-brand"
+              className="w-full resize-y rounded-lg border border-line bg-surface-alt/60 px-3 py-2 font-mono text-[13px] leading-[1.6] text-ink outline-none placeholder:text-muted focus:border-brand"
             />
             <div className="flex flex-wrap items-center gap-2">
               <button type="button" onClick={submit} disabled={empty} className="btn-amber press h-9 px-4">

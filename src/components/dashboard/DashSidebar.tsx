@@ -33,19 +33,30 @@ function Glyph({ children, on = false }: { children: ReactNode; on?: boolean }) 
 
 const LINKS: { to: string; label: string; icon: ReactNode; vip?: boolean }[] = [
   {
-    to: '/roadmap',
-    label: 'Roadmap',
+    to: '/queue',
+    label: 'Merge queue',
     icon: (
       <>
-        <circle cx="4" cy="4.5" r="2" />
-        <circle cx="14" cy="13.5" r="2" />
-        <path d="M6 4.5h5.5a2.5 2.5 0 0 1 0 5h-5a2.5 2.5 0 0 0 0 5H12" />
+        <circle cx="4.6" cy="4" r="1.9" />
+        <circle cx="4.6" cy="14" r="1.9" />
+        <circle cx="13.4" cy="10.4" r="1.9" />
+        <path d="M4.6 5.9v6.2M4.9 5.9c.6 3 2.9 4.5 6.6 4.5" />
+      </>
+    ),
+  },
+  {
+    to: '/loops',
+    label: 'Interview loops',
+    icon: (
+      <>
+        <path d="M2.2 6.2h2.6v5.6H2.2zM7.2 6.2h4v5.6h-4zM13.6 6.2h2.2v5.6h-2.2z" />
+        <path d="M9.2 2.8v1.2M9.2 14v1.2" />
       </>
     ),
   },
   {
     to: '/interview',
-    label: 'Interview',
+    label: 'Interview rooms',
     icon: (
       <>
         <rect x="1.8" y="4.2" width="10" height="9.6" rx="2" />
@@ -71,15 +82,6 @@ const LINKS: { to: string; label: string; icon: ReactNode; vip?: boolean }[] = [
       <>
         <rect x="3" y="2.6" width="12" height="13.4" rx="2" />
         <path d="M6.5 2.6V2h5v.6M6 8.6l1.8 1.8L12 6.4M6 13h6" />
-      </>
-    ),
-  },
-  {
-    to: '/progress',
-    label: 'Progress',
-    icon: (
-      <>
-        <path d="M2.5 15.5h13M4.5 12.5V9M9 12.5V5M13.5 12.5V7.5" />
       </>
     ),
   },

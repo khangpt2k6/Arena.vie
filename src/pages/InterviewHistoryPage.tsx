@@ -99,13 +99,13 @@ function CheckIcon() {
   )
 }
 
-/** A count with its icon, dimmed to nothing when there is nothing to say. */
+/** A count with its icon. A zero gets no pill. */
 function Stat({ icon, value, label }: { icon: ReactNode; value: number; label: string }) {
   return (
     <span
       title={`${value} ${label}`}
       className={`inline-flex h-6 items-center gap-1.5 rounded-full px-2 text-[12px] font-semibold tabular-nums ${
-        value ? 'bg-surface-alt text-ink-soft' : 'text-muted/60'
+        value ? 'bg-surface-alt text-ink-soft' : 'text-muted'
       }`}
     >
       {icon}
@@ -267,7 +267,7 @@ export function InterviewHistoryPage() {
   const hosted = rows ? rows.filter((row) => row.isOwner).length : 0
 
   return (
-    <div className="mx-auto max-w-[980px] px-4 pb-20">
+    <div className="mx-auto max-w-[980px] px-4 pb-24">
       <PageHeader
         owl="checklist"
         title="Past interviews"

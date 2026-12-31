@@ -72,7 +72,7 @@ export default function AdminPage() {
   }
 
   return (
-    <div className="mx-auto max-w-[860px] px-4 pb-16">
+    <div className="mx-auto max-w-[860px] px-4 pb-24">
       <PageHeader owl="checklist" title="VIP access" count={loaded ? members.length : undefined} />
 
       <form onSubmit={grant} className="card animate-fade-up p-5" noValidate>

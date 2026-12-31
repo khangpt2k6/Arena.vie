@@ -8,10 +8,12 @@ import type { InternTier } from '../data/companyTags'
 import { CompanyBar } from '../components/dashboard/CompanyBar'
 import { ProblemRows } from '../components/ProblemRows'
 import type { ProblemStatus } from '../lib/storage'
+import { usePageTitle } from '../hooks/usePageTitle'
 import { useProgress } from '../hooks/useProgress'
 import { useFavorites } from '../lib/favorites'
 import { DashSidebar } from '../components/dashboard/DashSidebar'
 import { BannerRow } from '../components/dashboard/BannerRow'
+import { NextInterview } from '../components/loops/NextInterview'
 import { TopicTags } from '../components/dashboard/TopicTags'
 import { TrackPills } from '../components/dashboard/TrackPills'
 import { ListToolbar } from '../components/dashboard/ListToolbar'
@@ -58,6 +60,7 @@ export function ProblemListPage() {
   const navigate = useNavigate()
   const vip = useVip()
   const canOpen = useCanOpen()
+  usePageTitle('Problems')
 
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState<'all' | Category>('all')
@@ -175,7 +178,7 @@ export function ProblemListPage() {
   return (
     <div className="flex min-h-full flex-col">
       <div className="mx-auto flex w-full max-w-[1600px] flex-1">
-        <aside className="hidden w-[212px] shrink-0 lg:block">
+        <aside aria-label="Library" className="hidden w-[212px] shrink-0 lg:block">
           <DashSidebar
             favoritesOnly={favoritesOnly}
             favoritesCount={favoritesCount}
@@ -191,8 +194,10 @@ export function ProblemListPage() {
           />
         </aside>
 
-        <div className="min-w-0 flex-1 px-4 pb-14 pt-5 sm:px-6 sm:pt-7 lg:pl-4 lg:pr-6">
+        <div className="min-w-0 flex-1 px-4 pb-24 pt-5 sm:px-6 sm:pt-7 lg:pl-4 lg:pr-6">
           <h1 className="sr-only">{favoritesOnly ? 'Favorites' : 'Problems'}</h1>
+
+          <NextInterview />
 
           <div className="animate-fade-up">
             <BannerRow onSims={() => setCategory('icf')} />
@@ -243,7 +248,7 @@ export function ProblemListPage() {
             <ProblemRows
               bare
               items={rows}
-              pinned={favoritesOnly || company ? undefined : daily}
+              pinned={favoritesOnly || company || !rows.includes(daily) ? undefined : daily}
               note={
                 company && sortKey === 'intern'
                   ? (problem) => <InternMark company={company} problem={problem} />
@@ -254,7 +259,7 @@ export function ProblemListPage() {
           </section>
         </div>
 
-        <aside className="hidden w-[300px] shrink-0 flex-col gap-4 pb-14 pr-6 pt-7 xl:flex">
+        <aside aria-label="Your progress" className="hidden w-[300px] shrink-0 flex-col gap-4 pb-24 pr-6 pt-7 xl:flex">
           <CalendarCard />
           <ProgressCard total={counts.total} done={counts.done} attempted={counts.attempted} />
           <GroupChips active={filters.group} onPick={setGroup} />

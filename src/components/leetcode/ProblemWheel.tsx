@@ -5,6 +5,7 @@ import type { Problem } from '../../problems'
 import { isFreeProblem, useVip } from '../../lib/access'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { shuffleRun } from '../../lib/shuffle'
+import { Modal } from '../ui/Modal'
 import './leetcode.css'
 
 type Tone = 'easy' | 'medium' | 'hard' | 'advanced'
@@ -67,13 +68,6 @@ export function ProblemWheel({
   const timer = useRef(0)
 
   useEffect(() => () => window.clearTimeout(timer.current), [])
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !spinning) onClose()
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [spinning, onClose])
 
   const spin = () => {
     if (spinning) return
@@ -120,20 +114,9 @@ export function ProblemWheel({
   const strip = { '--reel-row': `${ROW}px`, '--reel-ms': `${Math.min(gap, 140)}ms` } as CSSProperties
 
   return (
-    <div
-      className="animate-backdrop-in fixed inset-0 z-50 grid place-items-center bg-[rgb(4_10_8/0.42)] px-4 backdrop-blur-[3px]"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="wheel-title"
-      onClick={() => !spinning && onClose()}
-    >
-      <div
-        className="animate-pop-in relative w-full max-w-[400px] rounded-[20px] border border-line bg-surface px-5 pb-6 pt-5 shadow-float sm:px-7"
-        onClick={(event) => event.stopPropagation()}
-      >
-        <div className="flex items-center gap-3">
-          <h2 id="wheel-title" className="text-[16px] font-bold text-ink">Lucky draw</h2>
-        </div>
+    <Modal labelledBy="wheel-title" onClose={onClose} className="max-w-[400px]">
+      <div className="px-5 pb-6 pt-5 sm:px-7">
+        <h2 id="wheel-title" className="text-[16px] font-bold">Lucky draw</h2>
 
         {/* The reel repeats the result in motion, so the live region below is what a screen reader hears. */}
         <div
@@ -189,6 +172,6 @@ export function ProblemWheel({
           )}
         </div>
       </div>
-    </div>
+    </Modal>
   )
 }

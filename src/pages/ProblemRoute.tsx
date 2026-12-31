@@ -4,6 +4,7 @@ import { MERGED_INTO, getProblem } from '../problems'
 import { ProblemPage } from './ProblemPage'
 import { isFreeProblem } from '../lib/access'
 import { usePlan } from '../lib/plan'
+import { usePageTitle } from '../hooks/usePageTitle'
 import { PlanLoading, VipWall } from '../components/vip/Vip'
 
 const CodebasePage = lazy(() =>
@@ -37,6 +38,7 @@ export function ProblemRoute() {
   const { slug = '' } = useParams()
   const problem = getProblem(slug)
   const plan = usePlan()
+  usePageTitle(problem?.title)
   if (!problem && MERGED_INTO[slug]) return <Navigate to={`/problem/${MERGED_INTO[slug]}`} replace />
   // A free problem never waits on the plan; a locked one does, so a VIP
   // reader does not see the wall flash up before their plan arrives.

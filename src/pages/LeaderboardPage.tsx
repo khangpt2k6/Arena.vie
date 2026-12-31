@@ -2,11 +2,14 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { allDifficulties, problemsBySlug } from '../problems'
 import { useVisibleProblems } from '../lib/scope'
+import { useBoard } from '../hooks/useBoard'
 import { useProgress } from '../hooks/useProgress'
 import { useAuth } from '../lib/auth'
 import { profileOf } from '../lib/profile'
-import { fetchBoard, rank, selfEntrant, XP, type Entrant, type Range, type Standing } from '../lib/leaderboard'
+import { rank, selfEntrant, XP, type Range, type Standing } from '../lib/leaderboard'
 import { seedRoster } from '../lib/leaderboardSeed'
+import { openSignIn } from '../lib/signIn'
+import { isSupabaseConfigured } from '../lib/supabase'
 import { ProfileAvatar } from '../components/ProfileAvatar'
 import { PageHeader } from '../components/ui/PageHeader'
 import { Segmented } from '../components/ui/Segmented'
@@ -107,7 +110,7 @@ function PodiumStep({
       aria-label={`Rank ${place + 1}: ${standing.name}, ${points(standing, range)} XP`}
     >
       <div
-        className="flex flex-col items-center transition-[opacity,transform] duration-700 ease-out"
+        className="flex w-full flex-col items-center transition-[opacity,transform] duration-700 ease-out"
         style={{
           opacity: arrived ? 1 : 0,
           transform: arrived ? 'none' : 'translateY(14px)',
@@ -121,7 +124,7 @@ function PodiumStep({
         >
           <ProfileAvatar profile={standing} size={size} />
         </span>
-        <div className="mt-2.5 max-w-full truncate px-1 text-[13.5px] font-bold text-white sm:text-[15px]">
+        <div className="mt-2.5 line-clamp-2 max-w-full text-center text-[13.5px] font-bold leading-[17px] text-white [overflow-wrap:anywhere] sm:text-[15px] sm:leading-5">
           {standing.name}
           {standing.me && <span className="ml-1.5 text-[11px] font-bold text-sky">You</span>}
         </div>
@@ -147,12 +150,15 @@ function PodiumStep({
 
 function YourStanding({
   me,
+  placed,
   ahead,
   total,
   range,
   arrived,
 }: {
   me: Standing
+  /** False at 0 XP, and while there is no board to be placed on. */
+  placed: boolean
   ahead: Standing | undefined
   total: number
   range: Range
@@ -164,7 +170,7 @@ function YourStanding({
   const count = useCount(mine, arrived)
 
   return (
-    <aside
+    <section
       aria-label="Your standing"
       className="flex w-full shrink-0 flex-col justify-between gap-5 rounded-2xl bg-white/[0.06] p-5 ring-1 ring-inset ring-night-line lg:w-[300px]"
     >
@@ -180,15 +186,21 @@ function YourStanding({
 
       <div className="flex items-end justify-between gap-3">
         <div>
-          <div className="text-[11.5px] font-bold uppercase tracking-[0.1em] text-night-muted">Rank</div>
-          <div className="mt-1 text-[44px] font-extrabold leading-none tracking-[-0.03em] tabular-nums text-white">
-            #{me.rank}
-            <span className="ml-1 text-[15px] font-bold text-night-muted">/ {total}</span>
-          </div>
+          <div className="text-[12px] font-semibold text-night-muted">Rank</div>
+          {placed ? (
+            <div className="mt-1.5 font-display text-[36px] font-semibold leading-none tracking-[-0.04em] tabular-nums text-white">
+              {me.rank}
+              <span className="ml-1.5 font-sans text-[14px] font-semibold tracking-normal text-night-muted">of {total}</span>
+            </div>
+          ) : (
+            <div className="mt-2 text-[17px] font-bold leading-none text-white">Not ranked yet</div>
+          )}
         </div>
         <div className="text-right">
-          <div className="text-[22px] font-extrabold leading-none tabular-nums text-sky">{count.toLocaleString()}</div>
-          <div className="mt-1 text-[11.5px] font-bold uppercase tracking-[0.1em] text-night-muted">XP</div>
+          <div className="font-display text-[20px] font-semibold leading-none tracking-[-0.04em] tabular-nums text-sky">
+            {count.toLocaleString()}
+          </div>
+          <div className="mt-1.5 text-[12px] font-semibold text-night-muted">XP</div>
         </div>
       </div>
 
@@ -196,13 +208,13 @@ function YourStanding({
         <div className="h-1.5 overflow-hidden rounded-full bg-white/10">
           <div
             className="h-full rounded-full bg-linear-to-r from-royal to-sky transition-[width] duration-1000 ease-out"
-            style={{ width: arrived ? `${share}%` : 0 }}
+            style={{ width: arrived && placed ? `${share}%` : 0 }}
           />
         </div>
         <div className="mt-2 text-[12.5px] font-semibold text-white/70">
           {mine === 0 ? (
-            'Solve one problem to get on the board.'
-          ) : ahead && gap === 0 ? (
+            `Solve one problem${range === 'week' ? ' this week' : ''} to get on the board.`
+          ) : !placed ? null : ahead && gap === 0 ? (
             <>Level with {ahead.name}. One more solve passes them.</>
           ) : ahead ? (
             <>
@@ -217,7 +229,7 @@ function YourStanding({
       <Link to="/problems" className="btn-brand press h-9 text-[13px]">
         Solve to climb
       </Link>
-    </aside>
+    </section>
   )
 }
 
@@ -279,7 +291,7 @@ function Row({ standing, range, arrived, index }: { standing: Standing; range: R
         {standing.solved}
       </span>
 
-      <span className="text-right text-[14px] font-extrabold tabular-nums text-ink">
+      <span className="text-right text-[14px] font-bold tabular-nums text-ink">
         {points(standing, range).toLocaleString()}
         <span className="ml-1 text-[11px] font-bold text-muted">XP</span>
       </span>
@@ -291,41 +303,49 @@ export function LeaderboardPage() {
   const progress = useProgress()
   const pool = useVisibleProblems()
   const { session } = useAuth()
+  const { entrants, state, retry } = useBoard(session?.user.id)
   const [range, setRange] = useState<Range>('week')
-  const [accounts, setAccounts] = useState<Entrant[]>([])
   const arrived = useArrived()
 
   // One reading of the clock for the page, so the board does not reshuffle mid look.
   const now = useMemo(() => Date.now(), [])
 
-  const userId = session?.user.id
-  useEffect(() => {
-    let live = true
-    void fetchBoard().then((rows) => {
-      if (live) setAccounts(rows)
-    })
-    return () => {
-      live = false
-    }
-  }, [userId])
-
-  const standings = useMemo(() => {
+  const everyone = useMemo(() => {
     const me = selfEntrant(progress, session ? profileOf(session.user) : null)
     // The reader's own row comes from this browser, which is ahead of the server.
-    const others = accounts.filter((entrant) => !entrant.me)
+    const others = entrants.filter((entrant) => !entrant.me)
     return rank([...seedRoster(pool, now), ...others, me], problemsBySlug, range, now)
-  }, [accounts, pool, now, progress, range, session])
+  }, [entrants, pool, now, progress, range, session])
 
-  const me = standings.find((standing) => standing.me)
-  const ahead = me ? standings[me.rank - 2] : undefined
+  // Nobody has a place on 0 XP. They sort last, so the ranks above them hold.
+  const standings = everyone.filter((standing) => points(standing, range) > 0)
+  const alone = !standings.some((standing) => !standing.me)
+  const guest = isSupabaseConfigured && !session
+
+  /** Said in place of a board that has nobody else on it. */
+  const missing = !alone
+    ? null
+    : state === 'error'
+      ? 'The board did not load'
+      : state === 'loading'
+        ? 'Loading the board'
+        : guest
+          ? 'Sign in to see the board'
+          : standings.length === 0
+            ? 'No solves yet'
+            : null
+
+  const me = everyone.find((standing) => standing.me)
+  const placed = !missing && standings.some((standing) => standing.me)
+  const ahead = me && placed ? standings[me.rank - 2] : undefined
   const podium = standings.slice(0, 3)
   const rest = standings.slice(3)
 
   return (
-    <div className="mx-auto max-w-[1180px] px-4 pb-16 sm:px-6">
+    <div className="mx-auto max-w-[1180px] px-4 pb-24 sm:px-6">
       <PageHeader
         title="Leaderboard"
-        count={standings.length}
+        count={missing ? undefined : standings.length}
         actions={<Segmented options={RANGES} value={range} onChange={setRange} label="Leaderboard range" />}
       />
 
@@ -339,37 +359,81 @@ export function LeaderboardPage() {
         />
 
         <div className="relative flex flex-col gap-6 lg:flex-row lg:items-stretch">
-          {/* The range is the key, so a switch replays the rise instead of sliding numbers under it. */}
-          <ol key={range} className="flex min-w-0 flex-1 items-end justify-center gap-3 pt-2 sm:gap-6">
-            {podium.map((standing, index) => (
-              <PodiumStep
-                key={standing.id}
-                standing={standing}
-                place={index as 0 | 1 | 2}
-                range={range}
-                arrived={arrived}
-              />
-            ))}
-          </ol>
-          {me && <YourStanding me={me} ahead={ahead} total={standings.length} range={range} arrived={arrived} />}
+          {missing ? (
+            <div className="flex min-w-0 flex-1 flex-col items-center justify-center gap-4 py-12 text-center">
+              <p
+                role={state === 'error' ? 'alert' : 'status'}
+                className="font-display text-[18px] font-semibold tracking-[-0.04em] text-white"
+              >
+                {missing}
+              </p>
+              {state === 'error' ? (
+                <button type="button" onClick={retry} className="btn-brand press h-9 px-4 text-[13px]">
+                  Try again
+                </button>
+              ) : guest ? (
+                <button
+                  type="button"
+                  onClick={() => openSignIn('Sign in to see the board')}
+                  className="btn-brand press h-9 px-4 text-[13px]"
+                >
+                  Sign in
+                </button>
+              ) : null}
+            </div>
+          ) : (
+            // The range is the key, so a switch replays the rise instead of sliding numbers under it.
+            <ol key={range} className="flex min-w-0 flex-1 items-end justify-center gap-3 pt-2 sm:gap-6">
+              {podium.map((standing, index) => (
+                <PodiumStep
+                  key={standing.id}
+                  standing={standing}
+                  place={index as 0 | 1 | 2}
+                  range={range}
+                  arrived={arrived}
+                />
+              ))}
+            </ol>
+          )}
+          {me && (
+            <YourStanding
+              me={me}
+              placed={placed}
+              ahead={ahead}
+              total={standings.length}
+              range={range}
+              arrived={arrived}
+            />
+          )}
         </div>
       </section>
 
-      <section aria-label="Standings" className="card mt-5 overflow-hidden p-0">
-        <div className={`${ROW} min-h-[40px] border-b border-line bg-surface-alt text-[11.5px] font-bold uppercase tracking-[0.08em] text-muted`}>
-          <span className="text-center">#</span>
-          <span>Solver</span>
-          <span className="hidden sm:block">Streak</span>
-          <span className="hidden sm:block">Easy / Med / Hard</span>
-          <span className="hidden text-right sm:block">Solved</span>
-          <span className="text-right">XP</span>
-        </div>
-        <ol key={range}>
-          {rest.map((standing, index) => (
-            <Row key={standing.id} standing={standing} range={range} arrived={arrived} index={index} />
-          ))}
-        </ol>
-      </section>
+      {state === 'error' && !missing && (
+        <p role="alert" className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-[13px] font-semibold text-ink-soft">
+          Some of the board did not load.
+          <button type="button" onClick={retry} className="btn-outline press h-8 px-3 text-[12.5px]">
+            Try again
+          </button>
+        </p>
+      )}
+
+      {rest.length > 0 && (
+        <section aria-label="Standings" className="card mt-5 overflow-hidden p-0">
+          <div className={`${ROW} min-h-[40px] border-b border-line bg-surface-alt text-[12px] font-semibold text-muted`}>
+            <span className="text-center">#</span>
+            <span>Solver</span>
+            <span className="hidden sm:block">Streak</span>
+            <span className="hidden sm:block">Difficulty</span>
+            <span className="hidden text-right sm:block">Solved</span>
+            <span className="text-right">XP</span>
+          </div>
+          <ol key={range}>
+            {rest.map((standing, index) => (
+              <Row key={standing.id} standing={standing} range={range} arrived={arrived} index={index} />
+            ))}
+          </ol>
+        </section>
+      )}
 
       <p className="mt-4 text-[12.5px] font-medium text-muted">
         A solved problem is worth {XP.Easy} XP on Easy, {XP.Medium} on Medium, {XP.Hard} on Hard and {XP.Advanced} on

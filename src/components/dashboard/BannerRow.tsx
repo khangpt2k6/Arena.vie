@@ -1,12 +1,13 @@
 import { useRef, useState } from 'react'
 import type { FocusEvent, PointerEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { getProblem, groupedProblems } from '../../problems'
+import { ALL_COMPANY_TAGS } from '../../data/companyTags'
+import { getProblem } from '../../problems'
 import { useVisibleProblems } from '../../lib/scope'
 import type { Scene } from '../landing/led/scenes'
 import { useInView } from '../landing/motion'
 import { Lamps } from './Lamps'
-import { fares, levels, route, shares, voices } from './bannerScenes'
+import { fares, levels, rounds, verdicts, voices } from './bannerScenes'
 import './banners.css'
 
 interface Banner {
@@ -75,10 +76,10 @@ export function BannerRow({ onSims }: { onSims: () => void }) {
       scene: fares,
       to: '/problem/ai-ride-fares',
     },
-    { title: 'Interview rooms', sub: 'Live 1:1', scene: voices, to: '/interview' },
-    { title: 'Roadmap', sub: `${groupedProblems.length} groups`, scene: route, to: '/roadmap' },
+    { title: 'Merge queue', sub: 'Merge it, or send it back', scene: verdicts, to: '/queue' },
+    { title: 'Interview loops', sub: `${ALL_COMPANY_TAGS.length} companies, round by round`, scene: rounds, to: '/loops' },
+    { title: 'Interview rooms', sub: 'Live, one on one', scene: voices, to: '/interview' },
     { title: 'Multi-level sims', sub: `${simCount} problems`, scene: levels, onClick: onSims },
-    { title: 'Scoring guide', sub: 'Rubric', scene: shares, to: '/guide' },
   ]
 
   return (

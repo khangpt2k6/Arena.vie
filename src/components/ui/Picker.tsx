@@ -85,12 +85,12 @@ export function Picker<T extends string>({
   title,
   placeholder,
 }: {
-  /** Put on the trigger, so a <label htmlFor> names the control. */
+  /** Put on the trigger, for a <label htmlFor>. */
   id: string
   value: T
   onChange: (next: T) => void
   groups: PickerGroup<T>[]
-  /** Accessible name for the open list, e.g. "Problems". */
+  /** Accessible name of the trigger and the open list, e.g. "Problems". */
   label: string
   searchPlaceholder?: string
   emptyText?: string
@@ -280,6 +280,8 @@ export function Picker<T extends string>({
         aria-expanded={open}
         aria-controls={open ? listId : undefined}
         role={search ? undefined : 'combobox'}
+        // A combobox reads its text out as the value. A plain button has only its name.
+        aria-label={search ? `${label}: ${chosen ? chosen.label : placeholder}` : label}
         aria-activedescendant={open && !search && flat[active] ? optionId(active) : undefined}
         disabled={disabled}
         title={title}

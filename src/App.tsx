@@ -12,7 +12,7 @@ export default function App() {
   const { pathname } = useLocation()
 
   // The landing page brings its own header and footer, so it skips the app's
-  // navbar, storage banner and first visit walkthrough entirely.
+  // navbar and storage banner entirely.
   if (pathname === '/') {
     return (
       <ErrorBoundary resetKey={pathname}>

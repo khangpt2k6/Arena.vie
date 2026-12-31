@@ -425,7 +425,7 @@ export function InterviewReviewPage() {
   const length = frames.length > 0 ? frames[frames.length - 1].at - frames[0].at : 0
 
   return (
-    <div className="mx-auto max-w-[1080px] px-4 pb-20">
+    <div className="mx-auto max-w-[1080px] px-4 pb-24">
       <div className="animate-fade-up pt-6 sm:pt-8">
         <Link
           to="/interview/history"
@@ -617,7 +617,7 @@ export function InterviewReviewPage() {
                     <code className="block font-mono">
                       {lines.map((line, index) => (
                         <span key={index} className="flex">
-                          <span className="w-12 shrink-0 select-none pr-3 text-right text-muted/60">
+                          <span className="w-12 shrink-0 select-none pr-3 text-right text-muted">
                             {index + 1}
                           </span>
                           <span

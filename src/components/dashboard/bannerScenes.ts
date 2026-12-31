@@ -88,18 +88,70 @@ export const voices: Scene = (g, t, w) => {
   }
 }
 
-/** A light runs the length of the roadmap, and each stop it passes stays lit. */
-export const route: Scene = (g, t, w) => {
-  const at = (share: number, y: number): Spot => [2 + Math.round(share * (w - 5)), y]
-  const stops = [at(0, 4), at(0.2, 4), at(0.36, 9), at(0.56, 3), at(0.78, 9), at(1, 5)]
-  const loop = t % 6.5
-  const gone = smooth(loop / 4.8)
-  const fade = 1 - smooth((loop - 5.8) / 0.6)
-  const [x] = trace(g, stops, gone, fade)
-  for (const [sx, sy] of stops) {
-    g.fillStyle = lit(sx <= x ? 0.3 + 0.7 * fade : 0.3)
-    g.fillRect(sx - 1, sy - 1, 3, 3)
+/** The lines of one change: how far in each starts, how long it is, and whether it is new. */
+const CHANGE: [number, number, boolean][] = [
+  [0, 7, false],
+  [2, 6, false],
+  [2, 9, true],
+  [4, 6, true],
+  [0, 5, false],
+]
+/** What becomes of each pull request in turn. */
+const MERGED = [true, false, true, true, false]
+
+/** Pull requests come in one at a time, get read line by line, and go on or go back. */
+export const verdicts: Scene = (g, t, w) => {
+  const each = 4.4
+  const merged = MERGED[Math.floor(t / each) % MERGED.length]
+  const now = t % each
+  const wide = 15
+  const rest = Math.round(w * 0.62 - wide / 2)
+  const away = smooth((now - 3.5) / 0.7)
+  const from = 1 - smooth(now / 0.7)
+  const x = Math.round(rest - from * (rest + wide) + away * (merged ? w - rest : -(rest + wide)))
+
+  g.fillStyle = lit(0.4)
+  g.fillRect(x, 1, wide, 1)
+  g.fillRect(x, 13, wide, 1)
+  g.fillRect(x, 1, 1, 13)
+  g.fillRect(x + wide - 1, 1, 1, 13)
+  CHANGE.forEach(([inset, long, fresh], n) => {
+    const read = now - 0.9 - n * 0.42
+    g.fillStyle = lit(read < 0 ? 0.3 : read < 0.42 ? 1 : fresh ? 0.9 : 0.55)
+    g.fillRect(x + 2 + inset, 3 + n * 2, long, 1)
+  })
+}
+
+/** The rounds of a loop, each as wide as it is long: a talk hollow, a test hatched, the rest full. */
+const ROUNDS: ['hollow' | 'hatched' | 'full', number][] = [
+  ['hollow', 0.13],
+  ['hatched', 0.27],
+  ['full', 0.2],
+  ['full', 0.24],
+  ['hollow', 0.16],
+]
+
+/** A light goes through a loop, and every round behind it stays lit. */
+export const rounds: Scene = (g, t, w) => {
+  const run = t % 7.5
+  const head = smooth(run / 5.8) * w
+  const fade = 1 - smooth((run - 6.6) / 0.7)
+  let from = 0
+  for (const [fill, share] of ROUNDS) {
+    const to = from + share * w
+    const [left, right] = [Math.round(from), Math.round(to) - 2]
+    for (let x = left; x <= right; x++) {
+      for (let y = 2; y < 8; y++) {
+        const edge = x === left || x === right || y === 2 || y === 7
+        if (fill === 'hollow' ? !edge : fill === 'hatched' && (x + y) % 3 !== 0) continue
+        g.fillStyle = lit(x <= head ? 0.3 + (fill === 'full' ? 0.7 : 0.6) * fade : 0.3)
+        g.fillRect(x, y, 1, 1)
+      }
+    }
+    from = to
   }
+  g.fillStyle = lit(fade)
+  g.fillRect(Math.round(head), 0, 1, 10)
 }
 
 /** Four levels, filled one after another. */
@@ -114,21 +166,4 @@ export const levels: Scene = (g, t, w) => {
       g.fillRect(1 + n * 4, 1 + level * 3, 3, 2)
     }
   }
-}
-
-/** The five shares of the score as one ring, each lit in turn. */
-export const shares: Scene = (g, t, w) => {
-  const parts = [15, 30, 20, 15, 20]
-  const now = (t / 1.2 + 2) % parts.length
-  const cx = w * 0.62
-  let from = -25
-  g.lineWidth = 2
-  parts.forEach((part, i) => {
-    const away = Math.abs(now - i - 0.5)
-    g.strokeStyle = lit(0.45 + 0.55 * smooth(1.4 - 2 * Math.min(away, parts.length - away)))
-    g.beginPath()
-    g.arc(cx, 7.5, 5.5, ((from + 2.5) / 50) * Math.PI, ((from + part - 2.5) / 50) * Math.PI)
-    g.stroke()
-    from += part
-  })
 }

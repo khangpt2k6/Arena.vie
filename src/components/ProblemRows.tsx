@@ -131,9 +131,8 @@ function DailyMark() {
   )
 }
 
-/** Fixed total width, so the segment count changes and the footprint does not. */
 /**
- * One segment per level. Stretch levels are drawn lighter, so a row whose core
+ * One segment per level, in a fixed total width. Stretch levels are drawn lighter, so a row whose core
  * is done reads as done even with the stretch still open.
  */
 function LevelMeter({ cleared, total, core }: { cleared: number; total: number; core: number }) {
@@ -230,7 +229,8 @@ function Row({
             to={`/problem/${problem.slug}`}
             className="min-w-0 truncate text-sm font-medium text-ink outline-none after:absolute after:inset-0 after:rounded-xl max-sm:basis-full"
           >
-            <span className="tabular-nums text-muted">{number}.</span> {problem.title}
+            {/* Its number would put 248 above 1. */}
+            <span className="tabular-nums text-muted">{daily ? 'Today:' : `${number}.`}</span> {problem.title}
           </Link>
           <span className="flex shrink-0 items-center gap-2 empty:hidden max-sm:order-1">
             {problem.quiz && (
@@ -276,14 +276,14 @@ function Row({
 /**
  * A problem's companies, two at most and then a count. A problem asked at nine
  * companies drew nine logos and pushed its own title out of the row; the
- * count's tooltip still names every one.
+ * count's tooltip still names every one. A phone has no room for them.
  */
 function CompanyMarks({ ids }: { ids: CompanyTag[] }) {
   if (ids.length === 0) return null
   const shown = ids.slice(0, 2)
   const rest = ids.slice(2)
   return (
-    <span className="flex shrink-0 items-center gap-1">
+    <span className="flex shrink-0 items-center gap-1 max-sm:hidden">
       {shown.map((id) => (
         <CompanyTagMark key={id} id={id} />
       ))}

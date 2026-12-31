@@ -1,8 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import type { ComponentProps } from 'react'
 import { elapsedMs, formatDuration, readout, remainingMs } from '../lib/clock'
 import type { ClockState } from '../lib/clock'
+import { minutesOf } from '../lib/loops/play'
+import { isInRound, openRun, roundAt } from '../lib/loops/state'
+import { useLoops } from '../lib/loops/store'
 import { recordClock, setTargetMinutes } from '../lib/storage'
 import { useProblemProgress } from '../hooks/useProgress'
+import { AskOwl } from './coach/AskOwl'
 
 /**
  * The countdown on a problem, and the only thing that writes time to progress.
@@ -39,11 +44,12 @@ function PlayIcon() {
   )
 }
 
-export function ProblemClock({
+function Countdown({
   slug,
   budgetMinutes,
   solved,
   onTimeUp,
+  round,
 }: {
   slug: string
   /** The problem's authored budget, used whenever this solver has set none. */
@@ -57,9 +63,14 @@ export function ProblemClock({
    * is the more useful number once you are past.
    */
   onTimeUp?: () => void
+  /**
+   * The round of an interview loop this problem is being played in. It has its
+   * own length, and it is on the wall: nobody pauses an interview.
+   */
+  round?: { startedAt: number; minutes: number }
 }) {
   const progress = useProblemProgress(slug)
-  const target = progress?.targetMinutes ?? budgetMinutes
+  const target = round?.minutes ?? progress?.targetMinutes ?? budgetMinutes
   const sessions = progress?.sessions ?? 0
 
   // The sitting's own clock. Kept in a ref because the interval reads it every
@@ -67,7 +78,8 @@ export function ProblemClock({
   const state = useRef<ClockState>({ accumulatedMs: 0, runningSince: null })
   const banked = useRef(0)
   const [, repaint] = useState(0)
-  const [running, setRunning] = useState(!solved)
+  const [going, setRunning] = useState(!solved)
+  const running = going || round !== undefined
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState('')
 
@@ -113,7 +125,7 @@ export function ProblemClock({
     if (solved) setRunning(false)
   }, [solved])
 
-  const elapsed = elapsedMs(state.current, Date.now())
+  const elapsed = round ? Date.now() - round.startedAt : elapsedMs(state.current, Date.now())
   const { over } = readout(target, elapsed)
   const remaining = remainingMs(target, elapsed)
 
@@ -150,8 +162,9 @@ export function ProblemClock({
     >
       <button
         type="button"
+        disabled={round !== undefined}
         onClick={() => setRunning((on) => !on)}
-        title={running ? 'Pause the clock' : 'Start the clock'}
+        title={round ? 'The clock of the round does not stop' : running ? 'Pause the clock' : 'Start the clock'}
         aria-label={running ? 'Pause the clock' : 'Start the clock'}
         className={`press relative grid h-7 w-7 shrink-0 place-items-center rounded-full transition-colors hover:bg-surface-alt ${
           over ? 'text-hard' : running ? 'text-ink' : 'text-muted'
@@ -173,7 +186,7 @@ export function ProblemClock({
             className="transition-[stroke-dashoffset,stroke] duration-1000 ease-linear"
           />
         </svg>
-        {running ? <PauseIcon /> : <PlayIcon />}
+        {round ? <i className="h-2 w-2 rounded-full bg-current" /> : running ? <PauseIcon /> : <PlayIcon />}
       </button>
 
       <span
@@ -187,12 +200,12 @@ export function ProblemClock({
         >
           {formatDuration(remaining)}
         </span>
-        <span className={`text-[11px] font-semibold ${over ? 'text-hard' : 'text-muted'}`}>
+        <span className={`text-[11px] font-semibold max-[1152px]:sr-only ${over ? 'text-hard' : 'text-muted'}`}>
           {over ? 'over' : 'left'}
         </span>
       </span>
 
-      <span className="hidden h-4 w-px bg-line sm:block" aria-hidden />
+      <span className="hidden h-4 w-px bg-line min-[1152px]:block" aria-hidden />
 
       {editing ? (
         <input
@@ -213,29 +226,48 @@ export function ProblemClock({
       ) : (
         <button
           type="button"
+          disabled={round !== undefined}
           onClick={() => {
             setDraft(progress?.targetMinutes ? String(progress.targetMinutes) : '')
             setEditing(true)
           }}
           title={
-            progress?.targetMinutes
-              ? `Default ${budgetMinutes} min, clear to reset`
-              : 'Edit target'
+            round
+              ? 'The length of the round'
+              : progress?.targetMinutes
+                ? `Default ${budgetMinutes} min, clear to reset`
+                : 'Edit target'
           }
-          className="press hidden rounded-md px-1 py-1 text-[11px] font-semibold leading-none tabular-nums text-muted transition-colors hover:bg-surface-alt hover:text-ink sm:block"
+          className="press hidden rounded-md px-1 py-1 text-[11px] font-semibold leading-none tabular-nums text-muted transition-colors hover:bg-surface-alt hover:text-ink min-[1152px]:block"
         >
-          of {target}m{progress?.targetMinutes ? '*' : ''}
+          of {target}m{progress?.targetMinutes && !round ? '*' : ''}
         </button>
       )}
 
       {sessions > 1 && (
         <span
-          className="hidden rounded-full bg-surface-alt px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-muted sm:inline"
+          className="hidden rounded-full bg-surface-alt px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-muted min-[1152px]:inline"
           title={`${sessions} sittings`}
         >
           #{sessions}
         </span>
       )}
     </div>
+  )
+}
+
+/**
+ * The end of every round's bar: the countdown, with Ask Owl beside it. Under
+ * xl the site header has Owl, unless the page put the header away. Under
+ * 1152px the clock is only its time, or it runs into Submit.
+ */
+export function ProblemClock(props: Omit<ComponentProps<typeof Countdown>, 'round'>) {
+  const run = openRun(useLoops())
+  const round = run && isInRound(run) ? run.rounds[roundAt(run)] : undefined
+  return (
+    <>
+      <AskOwl className="max-xl:hidden max-xl:in-[[data-workspace]]:inline-flex" />
+      <Countdown {...props} round={round?.slug === props.slug ? { startedAt: round.startedAt!, minutes: minutesOf(round) } : undefined} />
+    </>
   )
 }

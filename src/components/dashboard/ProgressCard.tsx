@@ -107,11 +107,10 @@ export function ProgressCard({
         <div className="relative shrink-0">
           <Ring total={total} done={done} arrived={arrived} />
           <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <span className="text-[22px] font-extrabold leading-none tracking-[-0.02em] tabular-nums text-ink">
+            <span className="font-display text-[22px] font-semibold leading-none tracking-[-0.04em] tabular-nums text-ink">
               {solved}
-              <span className="text-[12px] font-semibold text-muted">/{count}</span>
             </span>
-            <span className="mt-1 text-[11px] font-medium text-muted">Solved</span>
+            <span className="mt-1 text-[11px] font-medium tabular-nums text-muted">of {count}</span>
           </div>
         </div>
 

@@ -15,7 +15,7 @@ function Code({ source, from, to, mark }: { source: string; from: number; to: nu
         const line = from + index
         return (
           <div key={line} className={`grid grid-cols-[2.8rem_minmax(0,1fr)] ${mark === line ? 'bg-medium/15 shadow-[inset_3px_0_0_var(--color-medium)]' : ''}`}>
-            <span className="pr-3 text-right text-muted/80 tabular-nums select-none">{line}</span>
+            <span className="pr-3 text-right text-muted tabular-nums select-none">{line}</span>
             <code className="pr-3 whitespace-pre-wrap text-ink [overflow-wrap:anywhere]" dangerouslySetInnerHTML={{ __html: html || '&nbsp;' }} />
           </div>
         )

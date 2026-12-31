@@ -3,11 +3,11 @@ import { Link, useNavigate } from 'react-router-dom'
 import { isSupabaseConfigured } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
 import { profileOf } from '../lib/profile'
+import { openSignIn } from '../lib/signIn'
 import { createRoom, ensureSession, joinRoom } from '../lib/room/api'
 import { rememberSeat } from '../lib/room/handle'
 import { PageHeader } from '../components/ui/PageHeader'
 import { EmptyState } from '../components/ui/EmptyState'
-import { SignInPanel } from '../components/SignInPanel'
 import { Lamps } from '../components/dashboard/Lamps'
 import { voices } from '../components/dashboard/bannerScenes'
 import { useInView } from '../components/landing/motion'
@@ -191,7 +191,7 @@ export function InterviewLobbyPage() {
 
   return (
     <>
-      <div className="mx-auto max-w-[1040px] px-4 pb-20">
+      <div className="mx-auto max-w-[1040px] px-4 pb-24">
         <PageHeader
           title="Interview rooms"
           actions={
@@ -271,81 +271,76 @@ export function InterviewLobbyPage() {
             <h2 id="host-heading" className={heading}>
               Open a room
             </h2>
+            {/* The form is the same for a guest. Only the last step needs the account. */}
+            {!session && <p className="mt-1 text-[13px] text-muted">Hosting needs an account. Joining does not.</p>}
 
-            {session ? (
-              <div className="mt-6 flex flex-1 flex-col">
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <label className="block">
-                    <span className={label}>Title</span>
-                    <input
-                      value={title}
-                      onChange={(event) => setTitle(event.target.value)}
-                      placeholder="Interview"
-                      className="input"
-                    />
-                  </label>
-                  <label className="block">
-                    <span className={label}>Your name</span>
-                    <input
-                      value={hostName}
-                      onChange={(event) => setHostName(event.target.value)}
-                      placeholder={profileOf(session.user).name}
-                      className="input"
-                    />
-                  </label>
-                </div>
-                <div className="mt-4">
-                  <span className={`block ${label}`}>Interview type</span>
-                  <Segmented<RoomMode>
-                    label="Interview type"
-                    value={mode}
-                    onChange={setMode}
-                    options={[
-                      { value: 'coding', label: 'Coding' },
-                      { value: 'design', label: 'System design' },
-                    ]}
+            <div className="mt-6 flex flex-1 flex-col">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="block">
+                  <span className={label}>Title</span>
+                  <input
+                    value={title}
+                    onChange={(event) => setTitle(event.target.value)}
+                    placeholder="Interview"
+                    className="input"
                   />
-                </div>
-                {mode === 'coding' && (
-                  <div className="mt-4">
-                    <label htmlFor="lobby-problem" className={`block ${label}`}>
-                      Problem
-                    </label>
-                    <div className="flex gap-2">
-                      <div className="min-w-0 flex-1">
-                        <ProblemPicker id="lobby-problem" value={slug} onChange={setSlug} />
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => setWheelOpen(true)}
-                        className="btn-outline press h-11 w-11 shrink-0 p-0"
-                        aria-label="Shuffle for a problem"
-                        title="Lucky draw"
-                      >
-                        <ShuffleIcon />
-                      </button>
+                </label>
+                <label className="block">
+                  <span className={label}>Your name</span>
+                  <input
+                    value={hostName}
+                    onChange={(event) => setHostName(event.target.value)}
+                    placeholder={session ? profileOf(session.user).name : 'Interviewer'}
+                    className="input"
+                  />
+                </label>
+              </div>
+              <div className="mt-4">
+                <span className={`block ${label}`}>Interview type</span>
+                <Segmented<RoomMode>
+                  label="Interview type"
+                  value={mode}
+                  onChange={setMode}
+                  options={[
+                    { value: 'coding', label: 'Coding' },
+                    { value: 'design', label: 'System design' },
+                  ]}
+                />
+              </div>
+              {mode === 'coding' && (
+                <div className="mt-4">
+                  <label htmlFor="lobby-problem" className={`block ${label}`}>
+                    Problem
+                  </label>
+                  <div className="flex gap-2">
+                    <div className="min-w-0 flex-1">
+                      <ProblemPicker id="lobby-problem" value={slug} onChange={setSlug} />
                     </div>
+                    <button
+                      type="button"
+                      onClick={() => setWheelOpen(true)}
+                      className="btn-outline press h-11 w-11 shrink-0 p-0"
+                      aria-label="Shuffle for a problem"
+                      title="Lucky draw"
+                    >
+                      <ShuffleIcon />
+                    </button>
                   </div>
-                )}
-                {/* Pushes the button to the card's foot, and still keeps a gap when
-                    the form fills the card. An auto margin alone went to zero. */}
-                <div className="min-h-5 flex-1" aria-hidden />
-                <button
-                  type="button"
-                  onClick={() => setAskProctor(true)}
-                  disabled={creating}
-                  className="btn-brand press group h-11 w-full text-[15px]"
-                >
-                  {creating ? 'Opening...' : 'Open room'}
-                  {!creating && <ArrowIcon />}
-                </button>
-              </div>
-            ) : (
-              <div className="mt-1">
-                <p className="mb-5 text-[13px] text-muted">Hosting needs an account.</p>
-                <SignInPanel compact />
-              </div>
-            )}
+                </div>
+              )}
+              {/* Pushes the button to the card's foot, and still keeps a gap when
+                  the form fills the card. An auto margin alone went to zero. */}
+              <div className="min-h-5 flex-1" aria-hidden />
+              <button
+                type="button"
+                onClick={() => (session ? setAskProctor(true) : openSignIn('Sign in to open a room'))}
+                disabled={creating}
+                className="btn-brand press group h-11 w-full text-[15px]"
+              >
+                {creating ? 'Opening...' : session ? 'Open room' : 'Sign in to open a room'}
+                {!creating && <ArrowIcon />}
+              </button>
+            </div>
           </section>
         </div>
       </div>

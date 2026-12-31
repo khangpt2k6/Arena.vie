@@ -3,16 +3,20 @@ import type { TopicGroupId } from '../problems/types'
 import { ProblemRows } from '../components/ProblemRows'
 import { PULSE, ProgressRing, RoadmapTree, useGroupStats } from '../components/RoadmapTree'
 import { PageHeader } from '../components/ui/PageHeader'
+import { useProgress } from '../hooks/useProgress'
 
 const STORAGE_KEY = 'oop-arena.roadmap-open'
+
+/** Rows a stop shows before it is opened. The first group alone holds over a hundred. */
+const PEEK = 5
 
 /**
  * The roadmap on its own page: the dependency tree, then the problems in
  * whichever group is picked, or every group in order when none is.
  *
- * Below the tree the groups run as stops on one route, each a card with its
- * problems. A stop fills in once its group is solved, and the line out of it
- * fills with it.
+ * Below the tree the groups run as stops on one route, each a card with the
+ * next few problems in it and a way to see the rest. A stop fills in once its
+ * group is solved, and the line out of it fills with it.
  *
  * The tree collapses, and that choice is remembered. Once you know where you
  * are it is just a picture in the way of the list.
@@ -20,7 +24,9 @@ const STORAGE_KEY = 'oop-arena.roadmap-open'
 export function RoadmapPage() {
   const [group, setGroup] = useState<'all' | TopicGroupId>('all')
   const [open, setOpen] = useState(true)
+  const [opened, setOpened] = useState<ReadonlySet<TopicGroupId>>(new Set())
   const { stats, current } = useGroupStats()
+  const progress = useProgress()
 
   // Read after mount rather than during render: a private window or blocked
   // site data makes this throw, and the page still has to draw.
@@ -48,7 +54,7 @@ export function RoadmapPage() {
   const shown = group === 'all' ? stats : stats.filter((stat) => stat.group.id === group)
 
   return (
-    <div className="mx-auto max-w-[1080px] px-4 pb-16 sm:px-6">
+    <div className="mx-auto max-w-[1080px] px-4 pb-24 sm:px-6">
       <PageHeader
         title="Roadmap"
         count={`${solved}/${total}`}
@@ -98,6 +104,10 @@ export function RoadmapPage() {
           const here = topic.id === current
           const stop = stats.indexOf(stat) + 1
           const last = index === shown.length - 1
+          // One row more than a button would take is not worth hiding.
+          const whole = group !== 'all' || opened.has(topic.id) || of <= PEEK + 1
+          const next = inGroup.filter((problem) => progress[problem.slug]?.status !== 'solved')
+          const rows = whole ? inGroup : (next.length > 0 ? next : inGroup).slice(0, PEEK)
 
           return (
             <li
@@ -116,7 +126,7 @@ export function RoadmapPage() {
                   />
                 )}
                 <span
-                  className={`relative grid h-9 w-9 place-items-center rounded-full text-[13px] font-extrabold tabular-nums ${
+                  className={`relative grid h-9 w-9 place-items-center rounded-full text-[13px] font-bold tabular-nums ${
                     done
                       ? 'bg-brand text-on-brand shadow-card'
                       : here
@@ -151,7 +161,16 @@ export function RoadmapPage() {
                     {got}/{of}
                   </span>
                 </header>
-                <ProblemRows bare items={inGroup} empty="Nothing yet" />
+                <ProblemRows bare items={rows} empty="Nothing yet" />
+                {!whole && (
+                  <button
+                    type="button"
+                    onClick={() => setOpened((was) => new Set(was).add(topic.id))}
+                    className="btn-ghost press mt-1 h-9 w-full text-[13px]"
+                  >
+                    All {of} problems
+                  </button>
+                )}
               </section>
             </li>
           )

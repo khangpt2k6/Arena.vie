@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
+import type { KeyboardEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { problems } from '../../problems'
 import type { Problem, ReviewFile, ReviewSeverity } from '../../problems/types'
@@ -66,10 +67,12 @@ function useHighlighted(file: ReviewFile) {
 }
 
 function Composer({
+  line,
   initial,
   onSave,
   onCancel,
 }: {
+  line: number
   initial?: ReviewComment
   onSave: (body: string, severity: ReviewSeverity) => void
   onCancel: () => void
@@ -97,6 +100,7 @@ function Composer({
           if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) save()
         }}
         rows={3}
+        aria-label={`Comment on line ${line}`}
         placeholder="What is wrong here, and what breaks because of it?"
         className="w-full resize-y rounded-md border border-line bg-surface-alt/60 px-2.5 py-2 text-[13px] leading-[1.5] text-ink outline-none placeholder:text-muted focus:border-brand"
       />
@@ -225,6 +229,24 @@ function FileDiff({
 
   const lineComments = (line: number) => comments.filter((comment) => comment.file === file.path && comment.line === line)
 
+  // One Tab stop per file. The arrows walk its lines, so a long diff does not
+  // put hundreds of stops in front of the rest of the page.
+  const [stop, setStop] = useState<number | null>(null)
+  const tabLine = stop ?? shown.find((row) => 'newLine' in row)?.newLine
+  const diff = useRef<HTMLDivElement>(null)
+
+  const walk = (event: KeyboardEvent<HTMLDivElement>) => {
+    const lines = [...event.currentTarget.querySelectorAll<HTMLElement>('[data-line]')]
+    const at = lines.indexOf(event.target as HTMLElement)
+    const steps: Record<string, number> = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: lines.length - 1 }
+    if (at < 0 || !(event.key in steps)) return
+    event.preventDefault()
+    lines[steps[event.key]]?.focus()
+  }
+
+  // A closing composer takes the focus with it, so it goes back to the line.
+  const back = (line: number) => diff.current?.querySelector<HTMLElement>(`[data-line="${line}"]`)?.focus()
+
   const renderRow = (row: DiffRow, index: number) => {
     if (row.kind === 'gap') {
       return (
@@ -245,18 +267,26 @@ function FileDiff({
     const here = line !== null && composer?.file === file.path && composer.line === line
     const mine = line !== null ? lineComments(line) : []
     const cards = line !== null ? verdicts.filter((verdict) => verdict.lines[1] === line) : []
+    const name = `Comment on line ${line} of ${file.path}`
     return (
       <Fragment key={index}>
-        <div className={`group grid grid-cols-[38px_38px_18px_minmax(0,1fr)] ${bg} ${line !== null ? tint(line) : ''}`}>
+        <div className={`group grid grid-cols-[38px_38px_18px_minmax(0,1fr)] leading-6 ${bg} ${line !== null ? tint(line) : ''}`}>
           <span className="select-none pr-2 text-right text-muted">{row.kind === '+' ? '' : row.oldLine}</span>
           {line !== null && !locked ? (
             <button
               type="button"
               onClick={() => onLine({ file: file.path, line })}
-              title="Comment on this line"
-              className="relative self-start select-none pr-2 text-right text-muted hover:text-brand-dark"
+              onFocus={() => setStop(line)}
+              data-line={line}
+              tabIndex={line === tabLine ? 0 : -1}
+              title={name}
+              aria-label={name}
+              className="relative scroll-mt-10 self-start select-none pr-2 text-right text-muted hover:text-brand-dark"
             >
-              <span className="absolute top-1/2 left-0.5 grid h-4 w-4 -translate-y-1/2 place-items-center rounded bg-brand text-[12px] leading-none font-bold text-on-brand opacity-0 group-hover:opacity-100">
+              <span
+                aria-hidden
+                className="absolute top-1/2 left-0.5 grid h-4 w-4 -translate-y-1/2 place-items-center rounded bg-brand text-[12px] leading-none font-bold text-on-brand opacity-0 group-hover:opacity-100 in-focus-visible:opacity-100"
+              >
                 +
               </span>
               {line}
@@ -273,15 +303,43 @@ function FileDiff({
           editing === comment.id ? (
             <Composer
               key={comment.id}
+              line={comment.line}
               initial={comment}
-              onSave={(body, severity) => onSave({ file: file.path, line: comment.line }, body, severity)}
-              onCancel={onCancel}
+              onSave={(body, severity) => {
+                onSave({ file: file.path, line: comment.line }, body, severity)
+                back(comment.line)
+              }}
+              onCancel={() => {
+                onCancel()
+                back(comment.line)
+              }}
             />
           ) : (
-            <CommentCard key={comment.id} comment={comment} locked={locked} onEdit={() => onEdit(comment.id)} onDelete={() => onDelete(comment.id)} />
+            <CommentCard
+              key={comment.id}
+              comment={comment}
+              locked={locked}
+              onEdit={() => onEdit(comment.id)}
+              onDelete={() => {
+                onDelete(comment.id)
+                back(comment.line)
+              }}
+            />
           ),
         )}
-        {here && !editing && <Composer onSave={(body, severity) => onSave({ file: file.path, line: line! }, body, severity)} onCancel={onCancel} />}
+        {here && !editing && (
+          <Composer
+            line={line}
+            onSave={(body, severity) => {
+              onSave({ file: file.path, line }, body, severity)
+              back(line)
+            }}
+            onCancel={() => {
+              onCancel()
+              back(line)
+            }}
+          />
+        )}
         {cards.map((verdict) => (
           <IssueCard key={verdict.issue.id} verdict={verdict} />
         ))}
@@ -290,9 +348,10 @@ function FileDiff({
   }
 
   return (
-    <section id={`file-${file.path}`} className="overflow-hidden rounded-xl border border-line">
+    // Clip, not hidden: hidden makes the section the thing the header sticks to.
+    <section id={`file-${file.path}`} className="overflow-clip rounded-xl border border-line">
       <header className="sticky top-0 z-[1] flex items-center gap-2 border-b border-line bg-surface-alt px-3 py-2">
-        <button type="button" onClick={() => setCollapsed((value) => !value)} className="press text-muted hover:text-ink" aria-label={collapsed ? 'Expand file' : 'Collapse file'}>
+        <button type="button" onClick={() => setCollapsed((value) => !value)} className="press -mx-1.5 grid h-6 w-6 shrink-0 place-items-center text-muted hover:text-ink" aria-label={`${collapsed ? 'Expand' : 'Collapse'} ${file.path}`}>
           <span className={`block transition-transform ${collapsed ? '-rotate-90' : ''}`}>
             <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" aria-hidden>
               <path d="m4 6 4 4 4-4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
@@ -305,7 +364,11 @@ function FileDiff({
           <span className="text-easy">+{stat.added}</span> <span className="text-hard">-{stat.removed}</span>
         </span>
       </header>
-      {!collapsed && <div className="overflow-x-auto py-1 font-mono text-[12.5px] leading-[1.6]">{shown.map(renderRow)}</div>}
+      {!collapsed && (
+        <div ref={diff} onKeyDown={walk} className="overflow-x-auto py-1 font-mono text-[12.5px] leading-[1.6]">
+          {shown.map(renderRow)}
+        </div>
+      )}
     </section>
   )
 }
@@ -431,7 +494,7 @@ export function ReviewPage({ problem }: { problem: Problem }) {
             </span>
           )}
         </div>
-        <div className="ml-1 hidden min-w-0 items-center gap-2 lg:flex">
+        <div className="ml-1 flex min-w-0 items-center gap-2 max-lg:sr-only">
           <h1 className="truncate text-[14px] font-bold text-ink">{problem.title}</h1>
           <DifficultyBadge value={problem.difficulty} />
         </div>
@@ -496,7 +559,7 @@ export function ReviewPage({ problem }: { problem: Problem }) {
     <div className="flex h-full min-h-0 flex-col gap-2 p-2">
       {actionBar}
       <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:overflow-hidden">
-        <main className={`${CARD} shrink-0 lg:shrink lg:overflow-y-auto`}>
+        <section aria-label="Pull request" className={`${CARD} shrink-0 lg:shrink lg:overflow-y-auto`}>
           <div className="border-b border-line px-5 py-4">
             <div className="mb-1 flex items-center gap-2 text-[12px] text-muted">
               <span className="rounded-full bg-easy/10 px-2 py-0.5 font-bold text-easy">Open</span>
@@ -535,15 +598,12 @@ export function ReviewPage({ problem }: { problem: Problem }) {
               />
             ))}
           </div>
-        </main>
+        </section>
 
         <aside className={`${CARD} flex shrink-0 flex-col lg:shrink lg:overflow-y-auto`}>
           <div className="flex flex-col gap-3 p-4">
             <div>
-              <h2 className="flex items-center gap-2 text-[14px] font-bold text-ink">
-                <Owl mood="search" size={40} motion="none" className="-my-2" />
-                Your review
-              </h2>
+              <h2 className="text-[14px] font-bold text-ink">Your review</h2>
               <p className="mt-1 text-[12.5px] leading-[1.5] text-muted">
                 Click a line number on the new side to comment. Rate how bad it is. Comments on lines with nothing wrong cost points after the first {NOISE_FREE}.
               </p>

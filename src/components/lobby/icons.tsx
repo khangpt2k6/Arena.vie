@@ -36,41 +36,6 @@ export function ArrowIcon({ size = 16, className }: IconProps) {
   )
 }
 
-export function CopyIcon({ size = 15, className }: IconProps) {
-  return (
-    <Svg size={size} className={className}>
-      <rect x="5.5" y="5.5" width="8" height="8" rx="1.8" />
-      <path d="M10.5 5.5V4.3A1.8 1.8 0 0 0 8.7 2.5H4.3a1.8 1.8 0 0 0-1.8 1.8v4.4a1.8 1.8 0 0 0 1.8 1.8h1.2" />
-    </Svg>
-  )
-}
-
-export function CheckIcon({ size = 15, className }: IconProps) {
-  return (
-    <Svg size={size} className={className}>
-      <path d="m3.5 8.4 2.8 2.8 6.2-6.4" />
-    </Svg>
-  )
-}
-
-export function BookIcon({ size = 15, className }: IconProps) {
-  return (
-    <Svg size={size} className={className}>
-      <path d="M8 4.2c-1.3-1-3-1.4-5.5-1.2v9.6c2.5-.2 4.2.2 5.5 1.2 1.3-1 3-1.4 5.5-1.2V3c-2.5-.2-4.2.2-5.5 1.2Z" />
-      <path d="M8 4.2v9.6" />
-    </Svg>
-  )
-}
-
-export function ClockIcon({ size = 15, className }: IconProps) {
-  return (
-    <Svg size={size} className={className}>
-      <circle cx="8" cy="8" r="5.8" />
-      <path d="M8 4.8V8l2.2 1.4" />
-    </Svg>
-  )
-}
-
 export function ScreenIcon({ size = 14, className }: IconProps) {
   return (
     <Svg size={size} className={className}>
@@ -85,15 +50,6 @@ export function AlertIcon({ size = 15, className }: IconProps) {
     <Svg size={size} className={className}>
       <circle cx="8" cy="8" r="5.8" />
       <path d="M8 5v3.4M8 10.9v.1" />
-    </Svg>
-  )
-}
-
-export function KeyIcon({ size = 14, className }: IconProps) {
-  return (
-    <Svg size={size} className={className}>
-      <circle cx="5.5" cy="10.5" r="3" />
-      <path d="m7.7 8.3 5.3-5.3M11 5l1.6 1.6M9.4 6.6l1.3 1.3" />
     </Svg>
   )
 }

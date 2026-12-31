@@ -2,6 +2,7 @@ import { Suspense, lazy } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { SignedInGate } from './components/SignedInGate'
+import { SignInDialog } from './components/SignInDialog'
 import { Navbar } from './components/Navbar'
 import { StorageBanner } from './components/StorageBanner'
 import { Walkthrough } from './components/Walkthrough'
@@ -20,11 +21,15 @@ import { LegalPage } from './pages/LegalPage'
 import { Owl } from './components/Owl'
 import { VipGate } from './components/vip/Vip'
 import { CoachWidget } from './components/coach/CoachWidget'
+import { LoopBar } from './components/loops/LoopBar'
 
 const CompaniesPage = lazy(() => import('./pages/CompaniesPage'))
 const VipPage = lazy(() => import('./pages/VipPage'))
 const AdminPage = lazy(() => import('./pages/AdminPage'))
 const ReplayPage = lazy(() => import('./pages/ReplayPage'))
+const QueuePage = lazy(() => import('./pages/QueuePage'))
+const LoopsPage = lazy(() => import('./pages/LoopsPage'))
+const LoopPage = lazy(() => import('./pages/LoopPage'))
 
 const pageFallback = (
   <div className="grid h-[60vh] place-items-center">
@@ -44,10 +49,23 @@ export default function AppShell() {
 
   return (
     <div className="flex h-full flex-col">
+      <a
+        href="#main"
+        onClick={(event) => {
+          // Moves the focus without leaving #main in the address bar.
+          event.preventDefault()
+          document.getElementById('main')?.focus()
+        }}
+        className="fixed top-3 left-4 z-50 -translate-y-20 rounded-lg bg-brand px-4 py-2 text-[13.5px] font-semibold text-on-brand focus:translate-y-0"
+      >
+        Skip to content
+      </a>
       <Navbar />
       <StorageBanner />
       <Walkthrough />
-      <main className="min-h-0 flex-1">
+      <SignInDialog />
+      <LoopBar />
+      <main id="main" tabIndex={-1} className="min-h-0 flex-1 outline-none">
         <ErrorBoundary resetKey={pathname}>
           <Routes>
             <Route path="/problems" element={<ProblemListPage />} />
@@ -58,6 +76,32 @@ export default function AppShell() {
               element={
                 <Suspense fallback={pageFallback}>
                   <ReplayPage />
+                </Suspense>
+              }
+            />
+            {/* Open to a guest: it needs no account and keeps its score in the browser. */}
+            <Route
+              path="/queue"
+              element={
+                <Suspense fallback={pageFallback}>
+                  <QueuePage />
+                </Suspense>
+              }
+            />
+            {/* Open to a guest too: how each company interviews, and a run of it. */}
+            <Route
+              path="/loops"
+              element={
+                <Suspense fallback={pageFallback}>
+                  <LoopsPage />
+                </Suspense>
+              }
+            />
+            <Route
+              path="/loop/:company"
+              element={
+                <Suspense fallback={pageFallback}>
+                  <LoopPage />
                 </Suspense>
               }
             />

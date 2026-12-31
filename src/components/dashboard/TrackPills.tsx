@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
 import { allCategories, problems } from '../../problems'
 import { isFreeProblem, useVip } from '../../lib/access'
 import { LockGlyph } from '../vip/Vip'
 import { CATEGORY_LABEL } from '../../problems/types'
 import type { Category } from '../../problems/types'
+import { useEdgeFade } from '../ui/useEdgeFade'
 import { useIndicator } from '../ui/useIndicator'
 
 /*
@@ -143,10 +144,24 @@ function Nudge({ side, onClick }: { side: 'left' | 'right'; onClick: () => void 
   )
 }
 
+/** The rounds lead, because only the first few tabs are on screen. The drills follow in the registry's order. */
+const ROUNDS: Category[] = ['ai', 'review', 'design', 'codebase']
+const TRACKS: Category[] = [...ROUNDS, ...allCategories.filter((category) => !ROUNDS.includes(category))]
+
 /** Tracks with nothing in them on the free plan, which get a lock. */
 const LOCKED_TRACKS: ReadonlySet<Category> = new Set(
   allCategories.filter((category) => !problems.some((problem) => problem.category === category && isFreeProblem(problem))),
 )
+
+function slide(row: HTMLElement, left: number) {
+  let smooth = true
+  try {
+    smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  } catch {
+    // Keep the slide.
+  }
+  row.scrollTo({ left, behavior: smooth ? 'smooth' : 'auto' })
+}
 
 const PILL =
   'press relative z-[1] flex h-8 shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-3.5 text-[13.5px] font-semibold outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-1 focus-visible:ring-offset-surface'
@@ -162,55 +177,32 @@ export function TrackPills({
 }) {
   const vip = useVip()
   const strip = useRef<HTMLDivElement>(null)
-  const [fade, setFade] = useState({ left: false, right: false })
+  // The fade starts past the arrow that sits over it.
+  const { more, onScroll, style: fade } = useEdgeFade(strip, 24, 72)
   const { ref: track, style: thumb, ready } = useIndicator<HTMLDivElement>('[aria-pressed="true"]', active)
-
-  const measure = useCallback(() => {
-    const row = strip.current
-    if (!row) return
-    setFade({
-      left: row.scrollLeft > 2,
-      right: row.scrollLeft + row.clientWidth < row.scrollWidth - 2,
-    })
-  }, [])
-
-  useEffect(() => {
-    const row = strip.current
-    if (!row) return
-    measure()
-    const observer = new ResizeObserver(measure)
-    observer.observe(row)
-    return () => observer.disconnect()
-  }, [measure])
 
   // A page of pills at a time, or most of one, so a click always shows new tracks.
   const nudge = (direction: -1 | 1) => {
     const row = strip.current
-    if (!row) return
-    let smooth = true
-    try {
-      smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    } catch {
-      // Keep the slide.
-    }
-    row.scrollBy({ left: direction * Math.max(160, row.clientWidth * 0.6), behavior: smooth ? 'smooth' : 'auto' })
+    if (row) slide(row, row.scrollLeft + direction * Math.max(160, row.clientWidth * 0.6))
   }
 
-  // A soft edge where there is more to scroll to, so a cut pill reads as more,
-  // with an arrow over it so it is also something to press.
-  const mask = `linear-gradient(to right, ${fade.left ? 'transparent 24px, black 72px' : 'black'}, ${
-    fade.right ? 'black calc(100% - 72px), transparent calc(100% - 24px)' : 'black'
-  })`
+  // A picked pill can sit half under an arrow, so it comes to the middle.
+  useEffect(() => {
+    const row = strip.current
+    const pill = row?.querySelector<HTMLElement>('[aria-pressed="true"]')
+    if (row && pill) slide(row, pill.offsetLeft + (pill.offsetWidth - row.clientWidth) / 2)
+  }, [active])
 
   return (
     <div className="relative">
-      {fade.left && <Nudge side="left" onClick={() => nudge(-1)} />}
-      {fade.right && <Nudge side="right" onClick={() => nudge(1)} />}
+      {more.left && <Nudge side="left" onClick={() => nudge(-1)} />}
+      {more.right && <Nudge side="right" onClick={() => nudge(1)} />}
       <div
         ref={strip}
-        onScroll={measure}
+        onScroll={onScroll}
         className="scroll-strip -mx-2 overflow-x-auto px-2 pb-3 pt-1"
-        style={{ scrollbarWidth: 'none', maskImage: mask, WebkitMaskImage: mask }}
+        style={{ scrollbarWidth: 'none', ...fade }}
       >
         <div
           ref={track}
@@ -236,7 +228,7 @@ export function TrackPills({
             </Glyph>
             All Topics
           </button>
-          {allCategories.map((category) => {
+          {TRACKS.map((category) => {
             const on = active === category
             return (
               <button

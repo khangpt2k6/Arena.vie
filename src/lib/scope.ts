@@ -2,6 +2,7 @@ import { useMemo, useSyncExternalStore } from 'react'
 import { groupedProblems, problems } from '../problems'
 import { isRarelyAsked } from '../problems/tiers'
 import type { Problem, TopicGroup } from '../problems/types'
+import type { ProblemProgress } from './storage'
 
 /**
  * Whether the list shows the rarely asked problems too. Off by default, so the
@@ -53,10 +54,12 @@ export function useShowRare(): boolean {
   return useSyncExternalStore(subscribe, get, get)
 }
 
+/** The list without the rarely asked problems: what a new visitor sees, and what the landing page counts. */
+export const usualProblems = problems.filter((problem) => !isRarelyAsked(problem))
+
 /** The problems the list, the roadmap and the counters should show right now. */
 export function useVisibleProblems(): Problem[] {
-  const show = useShowRare()
-  return useMemo(() => (show ? problems : problems.filter((problem) => !isRarelyAsked(problem))), [show])
+  return useShowRare() ? problems : usualProblems
 }
 
 /** The roadmap groups with only the visible problems in them. Empty groups are kept. */
@@ -72,4 +75,18 @@ export function useVisibleGroups(): { group: TopicGroup; problems: Problem[] }[]
   )
 }
 
-export const rareCount = problems.filter(isRarelyAsked).length
+export const rareCount = problems.length - usualProblems.length
+
+/**
+ * Solved out of how many. Every count on the site is this over
+ * useVisibleProblems, or over a part of it, so no two pages can disagree.
+ */
+export function tally(
+  list: readonly Problem[],
+  progress: Record<string, ProblemProgress>,
+): { solved: number; total: number } {
+  return {
+    solved: list.filter((problem) => progress[problem.slug]?.status === 'solved').length,
+    total: list.length,
+  }
+}

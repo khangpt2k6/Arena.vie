@@ -2,20 +2,22 @@ import { useEffect, useId, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { allDifficulties } from '../problems'
-import { useVisibleProblems } from '../lib/scope'
+import { tally, useVisibleProblems } from '../lib/scope'
 import { CATEGORY_LABEL } from '../problems/types'
-import type { Category, Difficulty } from '../problems/types'
+import type { Category, Difficulty, Problem } from '../problems/types'
 import {
   exportProgress,
   importProgress,
   resetEverything,
 } from '../lib/storage'
+import type { ProblemProgress } from '../lib/storage'
 import { useProgress } from '../hooks/useProgress'
 import { DifficultyBadge, LevelPips, StatusDot } from '../components/badges'
 import { scoreLabel } from '../lib/analysis'
 import { formatDuration } from '../lib/clock'
 import { PageHeader } from '../components/ui/PageHeader'
 import { EmptyState } from '../components/ui/EmptyState'
+import { Judgment } from '../components/progress/Judgment'
 
 const CATEGORIES = ['algorithm', 'javascript', 'pattern', 'classic', 'icf', 'debug', 'integration', 'tutorial', 'codebase', 'review', 'ai', 'design'] as const
 
@@ -130,11 +132,8 @@ function SolvedHero({
             )}
           </svg>
           <div className="text-center">
-            <div className="text-[40px] font-extrabold leading-none tracking-[-0.03em] tabular-nums">
-              {solved}
-              <span className="text-[18px] font-bold text-night-muted">/{total}</span>
-            </div>
-            <div className="mt-1.5 text-[12px] font-bold uppercase tracking-[0.1em] text-night-muted">Solved</div>
+            <div className="font-display text-[36px] font-semibold leading-none tracking-[-0.04em] tabular-nums">{solved}</div>
+            <div className="mt-2 text-[13px] font-semibold tabular-nums text-night-muted">of {total} solved</div>
           </div>
         </div>
 
@@ -168,6 +167,9 @@ function SolvedHero({
   )
 }
 
+/** The one number on a tile. */
+const FIGURE = 'font-display text-[24px] font-semibold leading-none tracking-[-0.04em] tabular-nums text-ink'
+
 function Tile({ label, icon, children }: { label: string; icon: ReactNode; children: ReactNode }) {
   return (
     <section aria-label={label} className="card flex min-h-[120px] flex-col justify-between p-4 sm:p-5">
@@ -179,9 +181,7 @@ function Tile({ label, icon, children }: { label: string; icon: ReactNode; child
           </svg>
         </span>
       </div>
-      <div className="mt-3 text-[28px] font-extrabold leading-none tracking-[-0.02em] tabular-nums text-ink">
-        {children}
-      </div>
+      <div className={`mt-3 ${FIGURE}`}>{children}</div>
     </section>
   )
 }
@@ -190,12 +190,14 @@ function Tile({ label, icon, children }: { label: string; icon: ReactNode; child
 function ScoreTile({ score }: { score: number | null }) {
   const id = `dial${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
   return (
-    <section aria-label="Avg design score" className="card flex min-h-[120px] flex-col justify-between p-4 sm:p-5">
-      <span className="flex h-8 items-center text-[12px] font-semibold text-muted">Avg design</span>
+    <section aria-label="Design score" className="card flex min-h-[120px] flex-col justify-between p-4 sm:p-5">
+      <span className="flex h-8 items-center text-[12px] font-semibold text-muted">Design score</span>
       <div className="mt-2 flex items-end justify-between gap-2">
-        <span className="text-[28px] font-extrabold leading-none tracking-[-0.02em] tabular-nums text-ink">
-          {score === null ? '-' : score}
-        </span>
+        {score === null ? (
+          <span className="text-[13px] leading-5 text-muted">None yet</span>
+        ) : (
+          <span className={FIGURE}>{score}</span>
+        )}
         <svg viewBox="0 0 64 36" className="h-9 w-16 shrink-0" aria-hidden="true">
           <defs>
             <AuroraGradient id={id} />
@@ -216,6 +218,94 @@ function ScoreTile({ score }: { score: number | null }) {
           )}
         </svg>
       </div>
+    </section>
+  )
+}
+
+interface Entry {
+  problem: Problem
+  entry: ProblemProgress | undefined
+}
+
+/** One track's count, and its problems once it is open. It starts open when there is work in it. */
+function Track({ title, rows, solved }: { title: string; rows: Entry[]; solved: number }) {
+  const [picked, setPicked] = useState<boolean | null>(null)
+  const open = picked ?? rows.some(({ entry }) => entry && entry.status !== 'todo')
+  const list = useId()
+
+  return (
+    <section className="py-1 first:pt-0 last:pb-0">
+      <h2>
+        <button
+          type="button"
+          onClick={() => setPicked(!open)}
+          aria-expanded={open}
+          aria-controls={open ? list : undefined}
+          className="press flex h-11 w-full items-center gap-3 rounded-xl px-2.5 text-left outline-none transition-colors hover:bg-surface-alt focus-visible:ring-2 focus-visible:ring-brand"
+        >
+          <svg
+            viewBox="0 0 16 16"
+            className={`h-3.5 w-3.5 shrink-0 text-muted transition-transform duration-200 ${open ? '' : '-rotate-90'}`}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.75"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m4 6 4 4 4-4" />
+          </svg>
+          <span className="min-w-0 flex-1 truncate text-[14px] font-bold tracking-[-0.01em] text-ink">{title}</span>
+          <span className="h-1.5 w-16 shrink-0 overflow-hidden rounded-full bg-line sm:w-28" aria-hidden="true">
+            <span
+              className="animate-bar-grow block h-full rounded-full bg-brand"
+              style={{ width: `${(solved / rows.length) * 100}%` }}
+            />
+          </span>
+          <span className="w-12 shrink-0 text-right text-[13px] font-semibold tabular-nums text-ink-soft">
+            {solved}/{rows.length}
+          </span>
+        </button>
+      </h2>
+      {open && (
+        <ul id={list} className="pb-1">
+          {rows.map(({ problem, entry }, index) => (
+            <li
+              key={problem.slug}
+              className={`${ROW} row-hover group relative rounded-xl hover:bg-line/60 has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-brand ${
+                index % 2 === 0 ? 'bg-surface-alt/80' : ''
+              }`}
+            >
+              <StatusDot value={entry?.status ?? 'todo'} />
+              <Link
+                to={`/problem/${problem.slug}`}
+                className="min-w-0 truncate text-sm font-medium text-ink outline-none after:absolute after:inset-0 after:rounded-xl"
+              >
+                {problem.title}
+              </Link>
+              <DifficultyBadge value={problem.difficulty} />
+              <span className="hidden min-w-0 overflow-hidden sm:block">
+                <LevelPips cleared={entry?.levelsCleared ?? 0} total={problem.levels.length} />
+              </span>
+              <span className="hidden truncate text-right font-mono text-[12px] tabular-nums text-muted sm:block">
+                {entry?.spentMs
+                  ? `${formatDuration(entry.spentMs)} / ${entry.targetMinutes ?? problem.budgetMinutes}m`
+                  : `${entry?.targetMinutes ?? problem.budgetMinutes} min`}
+              </span>
+              <span className="flex justify-end">
+                {typeof entry?.designScore === 'number' && (
+                  <span
+                    title={scoreLabel(entry.designScore)}
+                    className={`rounded-full px-2 text-[12px] font-bold leading-5 tabular-nums ${scoreTone(entry.designScore)}`}
+                  >
+                    {entry.designScore}
+                  </span>
+                )}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   )
 }
@@ -244,7 +334,7 @@ export function ProgressPage() {
   const entries = visible.map((problem) => ({ problem, entry: progress[problem.slug] }))
   const spentMs = entries.reduce((total, row) => total + (row.entry?.spentMs ?? 0), 0)
 
-  const solved = entries.filter((row) => row.entry?.status === 'solved').length
+  const { solved, total } = tally(visible, progress)
   const attempted = entries.filter((row) => row.entry?.status === 'attempted').length
   const submissions = entries.reduce((total, row) => total + (row.entry?.attempts ?? 0), 0)
   const scored = entries.filter((row) => typeof row.entry?.designScore === 'number')
@@ -256,8 +346,8 @@ export function ProgressPage() {
       : null
 
   const byDifficulty = allDifficulties.map((level) => {
-    const rows = entries.filter((row) => row.problem.difficulty === level)
-    return { level, of: rows.length, done: rows.filter((row) => row.entry?.status === 'solved').length }
+    const part = tally(visible.filter((problem) => problem.difficulty === level), progress)
+    return { level, of: part.total, done: part.solved }
   })
 
   const history = entries
@@ -268,7 +358,7 @@ export function ProgressPage() {
     .slice(0, 12)
 
   return (
-    <div className="mx-auto max-w-[1180px] px-4 pb-16 sm:px-6">
+    <div className="mx-auto max-w-[1180px] px-4 pb-24 sm:px-6">
       <PageHeader
         title="Progress"
         actions={
@@ -327,7 +417,7 @@ export function ProgressPage() {
       )}
 
       <div className="stagger grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        <SolvedHero solved={solved} total={visible.length} byDifficulty={byDifficulty} />
+        <SolvedHero solved={solved} total={total} byDifficulty={byDifficulty} />
         <Tile
           label="Time spent"
           icon={
@@ -337,7 +427,7 @@ export function ProgressPage() {
             </>
           }
         >
-          {spentMs ? spentLabel(spentMs) : '-'}
+          {spentMs ? spentLabel(spentMs) : '0m'}
         </Tile>
         <ScoreTile score={averageScore} />
         <Tile
@@ -356,68 +446,20 @@ export function ProgressPage() {
         </Tile>
       </div>
 
+      <Judgment />
+
       <div className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
-        <div className="stagger space-y-4">
+        <div className="card animate-fade-up divide-y divide-line p-1.5 sm:p-2">
           {CATEGORIES.map((category) => {
             const rows = entries.filter((row) => row.problem.category === category)
             if (rows.length === 0) return null
-            const got = rows.filter((row) => row.entry?.status === 'solved').length
             return (
-              <section key={category} aria-label={CATEGORY_LABEL[category]} className="card overflow-hidden p-1.5 sm:p-2">
-                <header className="flex items-center gap-3 px-2.5 pb-2 pt-1.5">
-                  <h2 className="min-w-0 flex-1 truncate text-[14px] font-bold tracking-[-0.01em] text-ink">
-                    {CATEGORY_LABEL[category]}
-                  </h2>
-                  <span className="hidden h-1.5 w-20 overflow-hidden rounded-full bg-surface-alt sm:block" aria-hidden="true">
-                    <span
-                      className="animate-bar-grow block h-full rounded-full bg-brand"
-                      style={{ width: `${(got / rows.length) * 100}%` }}
-                    />
-                  </span>
-                  <span className="chip shrink-0 bg-surface-alt text-ink-soft shadow-[inset_0_0_0_1px_var(--color-line)]">
-                    {got}/{rows.length}
-                  </span>
-                </header>
-                <ul>
-                  {rows.map(({ problem, entry }, index) => (
-                    <li
-                      key={problem.slug}
-                      className={`${ROW} row-hover group relative rounded-xl hover:bg-line/60 has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-brand ${
-                        index % 2 === 0 ? 'bg-surface-alt/80' : ''
-                      }`}
-                    >
-                      <StatusDot value={entry?.status ?? 'todo'} />
-                      <Link
-                        to={`/problem/${problem.slug}`}
-                        className="min-w-0 truncate text-sm font-medium text-ink outline-none after:absolute after:inset-0 after:rounded-xl"
-                      >
-                        {problem.title}
-                      </Link>
-                      <DifficultyBadge value={problem.difficulty} />
-                      <span className="hidden min-w-0 overflow-hidden sm:block">
-                        <LevelPips cleared={entry?.levelsCleared ?? 0} total={problem.levels.length} />
-                      </span>
-                      <span className="hidden truncate text-right font-mono text-[12px] tabular-nums text-muted sm:block">
-                        {entry?.spentMs
-                          ? `${formatDuration(entry.spentMs)} / ${entry.targetMinutes ?? problem.budgetMinutes}m`
-                          : `${entry?.targetMinutes ?? problem.budgetMinutes} min`}
-                      </span>
-                      <span className="flex justify-end">
-                        {typeof entry?.designScore === 'number' ? (
-                          <span
-                            title={scoreLabel(entry.designScore)}
-                            className={`rounded-full px-2 text-[12px] font-bold leading-5 tabular-nums ${scoreTone(entry.designScore)}`}
-                          >
-                            {entry.designScore}
-                          </span>
-                        ) : (
-                          <span className="text-[12px] text-muted">-</span>
-                        )}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </section>
+              <Track
+                key={category}
+                title={CATEGORY_LABEL[category]}
+                rows={rows}
+                solved={tally(rows.map((row) => row.problem), progress).solved}
+              />
             )
           })}
         </div>

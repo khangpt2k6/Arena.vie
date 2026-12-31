@@ -1,25 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { problems } from '../problems'
 import { FREE_OOP, isFreeProblem } from '../lib/access'
 import { useAuth } from '../lib/auth'
 import { VIP_PRICE, confirmCheckout, startCheckout, usePlan } from '../lib/plan'
+import { useVisibleProblems } from '../lib/scope'
 import { isSupabaseConfigured } from '../lib/supabase'
+import { VIP_OPEN_TO_ALL } from '../lib/vipInfo'
 import { SignInPanel } from '../components/SignInPanel'
 import { ContactAdmin, LockGlyph } from '../components/vip/Vip'
+import { usePageTitle } from '../hooks/usePageTitle'
 
-const algorithmCount = problems.filter((problem) => problem.category === 'algorithm').length
-const lockedCount = problems.filter((problem) => !isFreeProblem(problem)).length
-
-const FREE_ITEMS = [
-  'Interview rooms, hosting and joining',
-  `All ${algorithmCount} algorithms problems`,
-  `${FREE_OOP.size} classic OOP problems`,
-  'Roadmap, progress and the scoring guide',
-]
-
+/** What VIP adds, after the count of problems. */
 const VIP_ITEMS = [
-  `Everything in Free, plus ${lockedCount} more problems`,
   'Every OOP, pattern and multi-level simulation',
   'Integration and debugging rounds',
   'Codebase and AI coding rounds',
@@ -106,15 +98,12 @@ function BuyBox() {
   if (plan.trial) {
     return (
       <div>
-        <p className="text-[15px] font-bold text-ink">VIP is free for everyone right now</p>
-        <p className="mt-0.5 text-[13px] leading-5 text-muted">
-          Every track is open while the trial runs, with nothing to pay. The AI assistant needs a signed in account.
+        <Link to="/problems" className="btn-brand press h-11 w-full text-[14.5px]">
+          Start practicing
+        </Link>
+        <p className="mt-2 text-center text-[12px] text-muted">
+          Hosting a room and the live AI model need an account.
         </p>
-        <div className="mt-3 flex flex-wrap gap-2">
-          <Link to="/problems" className="btn-brand press h-9 px-3.5 text-[13px]">
-            Start practicing
-          </Link>
-        </div>
       </div>
     )
   }
@@ -183,22 +172,37 @@ function BuyBox() {
   )
 }
 
+/** The plans. While VIP_OPEN_TO_ALL is on the page leads with that, and the price is what comes later. */
 export default function VipPage() {
+  usePageTitle('VIP')
   const { state, detail } = useCheckoutReturn()
+  const visible = useVisibleProblems()
+  const algorithms = visible.filter((problem) => problem.category === 'algorithm').length
+  const more = visible.filter((problem) => !isFreeProblem(problem)).length
+  const freeItems = [
+    'Interview rooms, hosting and joining',
+    `All ${algorithms} algorithms problems`,
+    `${FREE_OOP.size} classic OOP problems`,
+    'Roadmap, progress and the scoring guide',
+  ]
+  const vipItems = [`Everything in Free, plus ${more} more problems`, ...VIP_ITEMS]
 
   return (
-    <div className="mx-auto max-w-[980px] px-4 pb-16 pt-8 sm:pt-12">
+    <div className="mx-auto max-w-[980px] px-4 pb-24 pt-8 sm:pt-12">
       <div className="animate-fade-up text-center">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-3 py-1 text-[12px] font-bold tracking-[0.06em] text-brand-dark uppercase ring-1 ring-inset ring-brand-ring">
-          <LockGlyph className="h-3 w-3" />
-          VIP
-        </span>
-        <h1 className="mt-4 font-display text-[24px] font-semibold leading-tight tracking-[-0.045em] text-ink sm:text-[36px]">
-          Every round, unlocked
+        {!VIP_OPEN_TO_ALL && (
+          <span className="mb-4 inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-3 py-1 text-[12px] font-bold tracking-[0.06em] text-brand-dark uppercase ring-1 ring-inset ring-brand-ring">
+            <LockGlyph className="h-3 w-3" />
+            VIP
+          </span>
+        )}
+        <h1 className="font-display text-[24px] font-semibold leading-tight tracking-[-0.045em] text-ink sm:text-[36px]">
+          {VIP_OPEN_TO_ALL ? 'Everything is free right now' : 'Every round, unlocked'}
         </h1>
-        <p className="mx-auto mt-3 max-w-[560px] text-[15px] leading-6 text-muted">
-          Free covers the rooms, the algorithms and a starter set of OOP. VIP opens the rest for {VIP_PRICE}, paid
-          once.
+        <p className="mx-auto mt-3 max-w-[560px] text-[15px] leading-6 text-balance text-muted">
+          {VIP_OPEN_TO_ALL
+            ? `VIP is open to everybody, with nothing to pay. Later it is ${VIP_PRICE}, paid once, and Free stays free.`
+            : `Free covers the rooms, the algorithms and a starter set of OOP. VIP opens the rest for ${VIP_PRICE}, paid once.`}
         </p>
       </div>
 
@@ -211,7 +215,7 @@ export default function VipPage() {
           </h2>
           <p className="mt-2 text-[34px] font-extrabold tracking-[-0.03em] text-ink">$0</p>
           <ul className="mt-5 grid gap-3 md:mt-9">
-            {FREE_ITEMS.map((item) => (
+            {freeItems.map((item) => (
               <li key={item} className="flex gap-3 text-[14px] leading-5 text-ink-soft">
                 <Tick on={false} />
                 {item}
@@ -232,12 +236,14 @@ export default function VipPage() {
               VIP
             </h2>
             <p className="mt-2 flex items-baseline gap-2">
-              <span className="text-[34px] font-extrabold tracking-[-0.03em]">{VIP_PRICE}</span>
-              <span className="text-[13px] font-semibold">once, for life</span>
+              <span className="text-[34px] font-extrabold tracking-[-0.03em]">{VIP_OPEN_TO_ALL ? '$0' : VIP_PRICE}</span>
+              <span className="text-[13px] font-semibold">
+                {VIP_OPEN_TO_ALL ? `right now, later ${VIP_PRICE} once` : 'once, for life'}
+              </span>
             </p>
           </div>
           <ul className="mt-5 grid gap-3">
-            {VIP_ITEMS.map((item) => (
+            {vipItems.map((item) => (
               <li key={item} className="flex gap-3 text-[14px] leading-5 text-ink">
                 <Tick on />
                 {item}
@@ -250,7 +256,7 @@ export default function VipPage() {
         </section>
       </div>
 
-      <ContactAdmin className="animate-fade-up mt-6 text-center [animation-delay:180ms]" />
+      {!VIP_OPEN_TO_ALL && <ContactAdmin className="animate-fade-up mt-6 text-center [animation-delay:180ms]" />}
     </div>
   )
 }
