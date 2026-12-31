@@ -356,8 +356,10 @@ export function gradeRequest({
     .slice(0, 8)
     .map((entry) => `  ${entry.test.sample ? entry.test.id : 'hidden test'}: ${((entry.actual || entry.stderr).trim().split('\n').at(-1) ?? '').slice(0, 200)}`)
   const edited = paths.filter((path) => path.startsWith('tests/') && path in starter)
+  const did = (kind: ReplayEvent['k']) => replay?.events.some((event) => event.k === kind) ?? false
+  const chatOnly = assisted && did('ask') && !did('diff')
   const head = [
-    `Round: ${assisted ? 'AI-assisted (score ai_use)' : 'solo, no AI (leave ai_use out)'}`,
+    `Round: ${assisted ? 'AI-assisted' : 'solo, no AI'}. ${chatOnly ? 'Score ai_use' : 'Leave ai_use out'}.`,
     `Hidden tests: ${result.passed}/${result.total} passed (${result.status})`,
     ...(failing.length ? ['Failing:', ...failing] : []),
     ...(edited.length ? [`Visible tests the candidate changed: ${edited.join(', ')}`] : []),
