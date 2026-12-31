@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useVisibleProblems } from '../../lib/scope'
-import type { Problem } from '../../problems/types'
+import type { ProblemCard } from '../../problems/types'
 
 /** Most used first, so the one line that shows collapsed is the useful one. */
-function tagCounts(list: Problem[]): { name: string; count: number }[] {
+function tagCounts(list: readonly ProblemCard[]): { name: string; count: number }[] {
   const counts = new Map<string, number>()
   for (const problem of list) {
     for (const topic of problem.topics) counts.set(topic, (counts.get(topic) ?? 0) + 1)

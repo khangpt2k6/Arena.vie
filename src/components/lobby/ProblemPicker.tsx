@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { allDifficulties, problems, roomReady } from '../../problems'
+import { allDifficulties, problems, roomReady } from '../../problems/catalog'
 import { CATEGORY_LABEL } from '../../problems/types'
 import type { Difficulty } from '../../problems/types'
 import { Picker } from '../ui/Picker'

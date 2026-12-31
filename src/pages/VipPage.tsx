@@ -8,7 +8,6 @@ import { isSupabaseConfigured } from '../lib/supabase'
 import { VIP_OPEN_TO_ALL } from '../lib/vipInfo'
 import { SignInPanel } from '../components/SignInPanel'
 import { ContactAdmin, LockGlyph } from '../components/vip/Vip'
-import { usePageTitle } from '../hooks/usePageTitle'
 
 /** What VIP adds, after the count of problems. */
 const VIP_ITEMS = [
@@ -174,7 +173,6 @@ function BuyBox() {
 
 /** The plans. While VIP_OPEN_TO_ALL is on the page leads with that, and the price is what comes later. */
 export default function VipPage() {
-  usePageTitle('VIP')
   const { state, detail } = useCheckoutReturn()
   const visible = useVisibleProblems()
   const algorithms = visible.filter((problem) => problem.category === 'algorithm').length

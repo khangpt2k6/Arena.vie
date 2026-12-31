@@ -5,7 +5,7 @@ import type { LoopRun, RoundRun } from '../../lib/loops/state'
 import { spell } from '../../lib/replay/story'
 import { listReplays } from '../../lib/replay/store'
 import type { StoredReplay } from '../../lib/replay/store'
-import { getProblem } from '../../problems'
+import { getCard } from '../../problems/catalog'
 import { tapeOf } from './Talk'
 
 const MINUTE = 60_000
@@ -59,7 +59,7 @@ export function Debrief({ run }: { run: LoopRun }) {
       <h2 className="font-display text-[24px] leading-tight font-semibold tracking-[-0.04em] sm:text-[28px]">{headline(run)}</h2>
       <ol className="mt-4">
         {run.rounds.map((round, index) => {
-          const problem = round.slug ? getProblem(round.slug) : undefined
+          const problem = round.slug ? getCard(round.slug) : undefined
           const outcome = outcomeOf(round)
           const replay = replayOf(round)
           const tapes = tapeOf(run.id, index)

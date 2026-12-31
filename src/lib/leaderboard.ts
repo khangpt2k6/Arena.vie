@@ -70,7 +70,7 @@ export function streakOf(solves: readonly Solve[], now: number): number {
 
 export function standingOf(
   entrant: Entrant,
-  bySlug: ReadonlyMap<string, Problem>,
+  bySlug: ReadonlyMap<string, Pick<Problem, 'difficulty'>>,
   now: number,
 ): Omit<Standing, 'rank'> {
   const byDifficulty: Record<Difficulty, number> = { Easy: 0, Medium: 0, Hard: 0, Advanced: 0 }
@@ -95,7 +95,7 @@ export function standingOf(
 /** Sorted and numbered. Ties share nothing: the more recent solver goes first. */
 export function rank(
   entrants: readonly Entrant[],
-  bySlug: ReadonlyMap<string, Problem>,
+  bySlug: ReadonlyMap<string, Pick<Problem, 'difficulty'>>,
   range: Range,
   now: number,
 ): Standing[] {

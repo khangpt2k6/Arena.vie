@@ -42,11 +42,7 @@ export function LandingPage() {
   const { search } = useLocation()
 
   useEffect(() => {
-    const before = document.title
     document.title = TITLE
-    return () => {
-      document.title = before
-    }
   }, [])
 
   if (hasListFilters(search)) return <Navigate to={`/problems${search}`} replace />

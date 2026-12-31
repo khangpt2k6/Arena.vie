@@ -13,7 +13,7 @@ import {
   readHistory,
 } from '../lib/room/history'
 import type { HistoryRow } from '../lib/room/history'
-import { getProblem } from '../problems'
+import { getCard } from '../problems/catalog'
 import { PageHeader } from '../components/ui/PageHeader'
 import { EmptyState } from '../components/ui/EmptyState'
 import { Segmented } from '../components/ui/Segmented'
@@ -241,8 +241,8 @@ export function InterviewHistoryPage() {
   if (!isSupabaseConfigured) {
     return (
       <div className="mx-auto max-w-[980px] px-4 pb-16">
-        <PageHeader owl="checklist" title="Past interviews" />
-        <EmptyState title="No backend configured" owl="sweat" />
+        <PageHeader title="Past interviews" />
+        <EmptyState title="No backend configured" />
       </div>
     )
   }
@@ -250,9 +250,8 @@ export function InterviewHistoryPage() {
   if (!session) {
     return (
       <div className="mx-auto max-w-[980px] px-4 pb-16">
-        <PageHeader owl="checklist" title="Past interviews" />
+        <PageHeader title="Past interviews" />
         <EmptyState
-          owl={authState === 'syncing' ? 'coffee' : 'cool'}
           title={authState === 'syncing' ? 'Checking your session...' : 'Sign in first'}
           action={
             <Link to="/interview" className="btn-outline press">
@@ -269,7 +268,6 @@ export function InterviewHistoryPage() {
   return (
     <div className="mx-auto max-w-[980px] px-4 pb-24">
       <PageHeader
-        owl="checklist"
         title="Past interviews"
         count={rows && rows.length > 0 ? rows.length : undefined}
         actions={
@@ -359,7 +357,6 @@ export function InterviewHistoryPage() {
       {rows && rows.length === 0 && !error && (
         <EmptyState
           script
-          owl="laptop"
           title="No rooms yet"
           className="pt-6"
           action={
@@ -373,7 +370,7 @@ export function InterviewHistoryPage() {
       {rows && shown.length > 0 && (
         <ul className="stagger space-y-3">
           {shown.map((row) => {
-            const problem = row.problemSlug ? getProblem(row.problemSlug) : undefined
+            const problem = row.problemSlug ? getCard(row.problemSlug) : undefined
             const ended = row.closedAt ?? row.leftAt ?? row.lastActivity
             const asking = confirming === row.roomId
             const busy = removing === row.roomId
@@ -463,7 +460,7 @@ export function InterviewHistoryPage() {
         </ul>
       )}
 
-      {rows && rows.length > 0 && shown.length === 0 && <EmptyState title="No matches" owl="search" />}
+      {rows && rows.length > 0 && shown.length === 0 && <EmptyState title="No matches" />}
     </div>
   )
 }

@@ -8,8 +8,8 @@
  * solver's draft for it, and the catalog, so recommendations link to problems
  * that exist.
  */
-import { problems, getProblem } from '../../problems'
-import type { Problem } from '../../problems/types'
+import { problems, getCard, loadProblem } from '../../problems/catalog'
+import type { Problem, ProblemCard } from '../../problems/types'
 import { getDraft, getPreferredLanguage, getProgress } from '../storage'
 import type { AssistRequest } from './assistant'
 
@@ -72,22 +72,22 @@ export interface CoachScope {
   key: string
   /** Shown in the panel header. */
   label: string
-  problem?: Problem
+  problem?: ProblemCard
 }
 
 /** The chat belongs to the problem on screen, or to the general thread anywhere else. */
 export function coachScope(pathname: string): CoachScope {
   const match = /^\/problem\/([^/]+)/.exec(pathname)
-  const problem = match ? getProblem(decodeURIComponent(match[1])) : undefined
+  const problem = match ? getCard(decodeURIComponent(match[1])) : undefined
   if (problem) return { key: `coach:${problem.slug}`, label: problem.title, problem }
   return { key: 'coach:general', label: 'General' }
 }
 
 /** The request for one turn. `messages` ends with the solver's newest message. */
-export function coachRequest(scope: CoachScope, messages: AssistRequest['messages']): AssistRequest {
+export async function coachRequest(scope: CoachScope, messages: AssistRequest['messages']): Promise<AssistRequest> {
   const files: Record<string, string> = { 'catalog.txt': catalogText() }
   if (scope.problem) {
-    files['problem.txt'] = problemText(scope.problem)
+    files['problem.txt'] = problemText(await loadProblem(scope.problem.slug))
     const language = getPreferredLanguage()
     const draft = getDraft(scope.problem.slug, language)
     if (draft?.trim()) files[`my-code.${language === 'javascript' ? 'js' : 'py'}`] = draft.slice(0, 20_000)

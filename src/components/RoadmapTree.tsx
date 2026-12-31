@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { tally, useVisibleGroups } from '../lib/scope'
-import type { Problem, TopicGroup, TopicGroupId } from '../problems/types'
+import type { ProblemCard, TopicGroup, TopicGroupId } from '../problems/types'
 import { useProgress } from '../hooks/useProgress'
 import { useEdgeFade } from './ui/useEdgeFade'
 
@@ -22,7 +22,7 @@ import { useEdgeFade } from './ui/useEdgeFade'
 
 export interface GroupStat {
   group: TopicGroup
-  problems: Problem[]
+  problems: ProblemCard[]
   solved: number
   total: number
 }

@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import type { CompanyLoop, LoopRound } from '../../data/loops/types'
 import { lengthText } from '../../lib/loops/play'
 import type { ProblemProgress, ProblemStatus } from '../../lib/storage'
-import { getProblem } from '../../problems'
+import { getCard } from '../../problems/catalog'
 import { DifficultyBadge } from '../badges'
 import { KINDS } from './kinds'
 
@@ -10,7 +10,7 @@ const STATUS: Record<ProblemStatus, string> = { solved: 'Solved', attempted: 'Tr
 
 /** A problem to practice a round with. The lamp is lit when it is solved, half lit when it was tried. */
 export function PracticeRow({ slug, progress }: { slug: string; progress: ProblemProgress | undefined }) {
-  const problem = getProblem(slug)
+  const problem = getCard(slug)
   if (!problem) return null
   const status = progress?.status ?? 'todo'
   return (

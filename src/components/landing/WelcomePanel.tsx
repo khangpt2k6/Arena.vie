@@ -161,7 +161,7 @@ export default function WelcomePanel({ onClose, prompt, nonce }: { onClose: () =
     const controller = new AbortController()
     abortRef.current = controller
     try {
-      const answer = await streamAssist(coachRequest(coachScope('/'), wire), settings, setStreaming, controller.signal)
+      const answer = await streamAssist(await coachRequest(coachScope('/'), wire), settings, setStreaming, controller.signal)
       return { role: 'bot', text: answer.text, via: answer.model || 'model', at: Date.now() }
     } finally {
       if (abortRef.current === controller) abortRef.current = null

@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react'
+import { Suspense, lazy, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { AccountMenu } from '../AccountMenu'
 import { ThemeToggle } from '../ThemeToggle'
 import { track } from '../../lib/analytics'
-import { isSupabaseConfigured } from '../../lib/supabase'
+import { isSupabaseConfigured } from '../../lib/backend'
 import { LandingLockup } from './LandingLockup'
+
+const AccountMenu = lazy(() => import('../AccountMenu').then((module) => ({ default: module.AccountMenu })))
 
 const ANCHORS = [
   { href: '#merge', label: 'Merge queue' },
@@ -30,6 +31,9 @@ const ANCHORS = [
  */
 export function LandingHeader() {
   const [solid, setSolid] = useState(false)
+  // The menu brings the Supabase client, so it waits for the first paint. It is also not in the HTML the build writes.
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => setMounted(true), [])
 
   useEffect(() => {
     const update = () => setSolid(window.scrollY > 4)
@@ -57,7 +61,13 @@ export function LandingHeader() {
           <ThemeToggle />
           {isSupabaseConfigured && (
             <span className="hidden sm:block">
-              <AccountMenu />
+              {mounted ? (
+                <Suspense fallback={<span className="block h-9 w-9" />}>
+                  <AccountMenu />
+                </Suspense>
+              ) : (
+                <span className="block h-9 w-9" />
+              )}
             </span>
           )}
           <Link

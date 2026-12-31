@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { problems } from '../problems'
+import { problems } from '../problems/catalog'
 import { DIFFICULTY_ORDER } from '../problems/types'
-import type { Category, CompanyTag, Difficulty, Problem, TopicGroupId } from '../problems/types'
-import { COMPANY_TAGS, INTERN_RANKING, companiesOf, internPick } from '../data/companyTags'
-import type { InternTier } from '../data/companyTags'
+import type { Category, CompanyTag, Difficulty, ProblemCard, TopicGroupId } from '../problems/types'
+import { COMPANY_TAGS, companiesOf } from '../data/companyTags'
+import { INTERN_RANKING, internPick } from '../data/internRanking'
+import type { InternTier } from '../data/internRanking'
 import { CompanyBar } from '../components/dashboard/CompanyBar'
 import { ProblemRows } from '../components/ProblemRows'
 import type { ProblemStatus } from '../lib/storage'
-import { usePageTitle } from '../hooks/usePageTitle'
 import { useProgress } from '../hooks/useProgress'
 import { useFavorites } from '../lib/favorites'
 import { DashSidebar } from '../components/dashboard/DashSidebar'
@@ -36,7 +36,7 @@ const TIER_STYLE: Record<InternTier, string> = {
   unlikely: 'bg-surface-alt text-muted ring-line',
 }
 
-function InternMark({ company, problem }: { company: CompanyTag; problem: Problem }) {
+function InternMark({ company, problem }: { company: CompanyTag; problem: ProblemCard }) {
   const pick = internPick(company, problem.slug)
   if (!pick) return null
   return (
@@ -60,7 +60,6 @@ export function ProblemListPage() {
   const navigate = useNavigate()
   const vip = useVip()
   const canOpen = useCanOpen()
-  usePageTitle('Problems')
 
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState<'all' | Category>('all')
@@ -125,11 +124,11 @@ export function ProblemListPage() {
 
     if (sortKey === 'default') return shown
     const sign = sort.dir === 'asc' ? 1 : -1
-    const budget = (problem: Problem) => progress[problem.slug]?.targetMinutes ?? problem.budgetMinutes
+    const budget = (problem: ProblemCard) => progress[problem.slug]?.targetMinutes ?? problem.budgetMinutes
     // Unranked problems go after every ranked one, in catalog order.
-    const internRank = (problem: Problem) =>
+    const internRank = (problem: ProblemCard) =>
       (company && internPick(company, problem.slug)?.rank) ?? Number.MAX_SAFE_INTEGER
-    const compare: Record<Exclude<SortState['key'], 'default'>, (a: Problem, b: Problem) => number> = {
+    const compare: Record<Exclude<SortState['key'], 'default'>, (a: ProblemCard, b: ProblemCard) => number> = {
       intern: (a, b) => internRank(a) - internRank(b),
       difficulty: (a, b) => DIFFICULTY_ORDER[a.difficulty] - DIFFICULTY_ORDER[b.difficulty],
       time: (a, b) => budget(a) - budget(b),
@@ -166,8 +165,8 @@ export function ProblemListPage() {
   }, [visible])
 
   const shuffle = () => {
-    const open = (problem: Problem) => canOpen(problem)
-    const unsolved = (problem: Problem) => open(problem) && progress[problem.slug]?.status !== 'solved'
+    const open = (problem: ProblemCard) => canOpen(problem)
+    const unsolved = (problem: ProblemCard) => open(problem) && progress[problem.slug]?.status !== 'solved'
     const pool =
       [rows.filter(unsolved), visible.filter(unsolved), visible.filter(open), visible].find((list) => list.length) ?? visible
     navigate(`/problem/${pool[Math.floor(Math.random() * pool.length)].slug}`)

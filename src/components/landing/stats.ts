@@ -1,16 +1,5 @@
-import { useEffect, useState } from 'react'
-import { ALL_COMPANY_TAGS, companiesOf } from '../../data/companyTags'
 import type { CompanyTag, Difficulty } from '../../problems/types'
-
-/*
- * The handful of facts the landing page reads from the problem registry.
- *
- * The registry is most of the app's weight: every statement, starter and test
- * file. Importing it here would make a visitor download all of it before the
- * hero could paint, so it arrives through a dynamic import after first paint
- * instead. That same chunk is what "Start practicing" needs next, so the
- * download is not wasted, only moved out of the way.
- */
+import { LANDING_FACTS } from './facts.gen'
 
 export interface SampleFacts {
   title: string
@@ -24,43 +13,7 @@ export interface LandingStats {
   samples: Record<string, SampleFacts>
 }
 
-let pending: Promise<LandingStats> | null = null
-
-export function loadLandingStats(): Promise<LandingStats> {
-  pending ??= Promise.all([import('../../problems'), import('../../lib/scope')]).then(([{ problems }, { usualProblems }]) => {
-    const byCompany: Partial<Record<CompanyTag, number>> = {}
-    for (const id of ALL_COMPANY_TAGS) {
-      byCompany[id] = usualProblems.filter((problem) => companiesOf(problem).includes(id)).length
-    }
-    const samples: Record<string, SampleFacts> = {}
-    for (const problem of problems) {
-      samples[problem.slug] = {
-        title: problem.title,
-        difficulty: problem.difficulty,
-        budgetMinutes: problem.budgetMinutes,
-      }
-    }
-    return { byCompany, samples }
-  })
-  return pending
-}
-
-/** Null until the registry has loaded; the sections render a quiet stand-in until then. */
+/** The few facts the landing page reads from the problems, generated so it never downloads them. */
 export function useLandingStats(): LandingStats | null {
-  const [stats, setStats] = useState<LandingStats | null>(null)
-  useEffect(() => {
-    let live = true
-    loadLandingStats()
-      .then((value) => {
-        if (live) setStats(value)
-      })
-      .catch(() => {
-        // A failed chunk leaves the stand-ins in place. Nothing on the page depends on it.
-        pending = null
-      })
-    return () => {
-      live = false
-    }
-  }, [])
-  return stats
+  return LANDING_FACTS
 }

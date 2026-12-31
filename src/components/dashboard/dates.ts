@@ -1,4 +1,4 @@
-import type { Problem } from '../../problems/types'
+import type { ProblemCard } from '../../problems/types'
 import { usualProblems } from '../../lib/scope'
 import type { ProblemProgress } from '../../lib/storage'
 
@@ -10,7 +10,7 @@ export function dayKey(date: Date): string {
 }
 
 /** Same pick for everyone on the same local day, and a new one tomorrow. Never one the list leaves out. */
-export function dailyProblem(date = new Date()): Problem {
+export function dailyProblem(date = new Date()): ProblemCard {
   let hash = 2166136261
   for (const char of dayKey(date)) {
     hash ^= char.charCodeAt(0)

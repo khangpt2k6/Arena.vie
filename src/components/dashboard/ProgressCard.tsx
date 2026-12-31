@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { allDifficulties } from '../../problems'
+import { allDifficulties } from '../../problems/catalog'
 import type { Difficulty } from '../../problems/types'
 
 const LABEL: Record<Difficulty, string> = { Easy: 'Easy', Medium: 'Med.', Hard: 'Hard', Advanced: 'Adv.' }

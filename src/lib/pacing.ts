@@ -12,7 +12,7 @@ export function stretchLevels(problem: Problem): LevelSpec[] {
  * come after every core level (`scripts/check_budget.py` holds that), so
  * clearing this many levels means the core is done.
  */
-export function coreLevelCount(problem: Problem): number {
+export function coreLevelCount(problem: { levels: readonly Pick<LevelSpec, 'stretch'>[] }): number {
   return problem.levels.filter((level) => !level.stretch).length
 }
 

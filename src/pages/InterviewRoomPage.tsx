@@ -1,7 +1,8 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ComponentType } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { getProblem } from '../problems'
+import { useProblem } from '../lib/useProblem'
+import { getCard } from '../problems/catalog'
 import { runnerFor } from '../problems/leetcode'
 import type { Problem } from '../problems/types'
 import { getRuntime, prewarm } from '../lib/runtime'
@@ -211,7 +212,9 @@ export function InterviewRoomPage() {
   )
   const chatEnd = useRef<HTMLDivElement>(null)
 
-  const builtin = session.problemSlug ? getProblem(session.problemSlug) : undefined
+  const builtin = useProblem(session.problemSlug)
+  // The title and difficulty are here before the problem is, so a pick never reads as a blank editor.
+  const card = session.problemSlug ? getCard(session.problemSlug) : undefined
   const isOwner = seat?.role === 'owner'
   const live = session.status === 'live'
 
@@ -1504,7 +1507,7 @@ export function InterviewRoomPage() {
     <AuthoringPanel
       roomId={roomId}
       state={authored}
-      builtinTitle={builtin?.title ?? null}
+      builtinTitle={card?.title ?? null}
       onSeedStarter={seedStarter}
       onClose={() => setAuthoringOpen(false)}
     />
@@ -1519,6 +1522,8 @@ export function InterviewRoomPage() {
     />
   ) : problem ? (
     <Statement problem={problem} />
+  ) : card ? (
+    <CodeSkeleton label="Loading the problem" />
   ) : null
 
   // A reading surface, so a tile a step under the editor's white: the eye can
@@ -1563,7 +1568,7 @@ export function InterviewRoomPage() {
         </button>
       )}
     </div>
-  ) : problem ? (
+  ) : card ? (
     <button
       type="button"
       onClick={() => setStatementOpen((prior) => !prior)}
@@ -1573,11 +1578,11 @@ export function InterviewRoomPage() {
       <span className="shrink-0 text-muted" aria-hidden>
         <DocIcon />
       </span>
-      <span className="truncate text-[13px] font-semibold text-ink">{problem.title}</span>
+      <span className="truncate text-[13px] font-semibold text-ink">{card.title}</span>
       <span
         className={`shrink-0 rounded border px-1.5 py-px text-[10px] font-semibold tracking-wide uppercase ${STRIP_BADGE}`}
       >
-        {problem.difficulty}
+        {card.difficulty}
       </span>
       {/* On the trailing edge, pointing down when the panel is open, which
           is how a foldable section is read. */}

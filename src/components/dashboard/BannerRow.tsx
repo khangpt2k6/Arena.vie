@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import type { FocusEvent, PointerEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { ALL_COMPANY_TAGS } from '../../data/companyTags'
-import { getProblem } from '../../problems'
+import { getCard } from '../../problems/catalog'
 import { useVisibleProblems } from '../../lib/scope'
 import type { Scene } from '../landing/led/scenes'
 import { useInView } from '../landing/motion'
@@ -72,7 +72,7 @@ export function BannerRow({ onSims }: { onSims: () => void }) {
   const banners: Banner[] = [
     {
       title: 'AI round',
-      sub: `Ride Fares, ${getProblem('ai-ride-fares')?.budgetMinutes ?? 50} min`,
+      sub: `Ride Fares, ${getCard('ai-ride-fares')?.budgetMinutes ?? 50} min`,
       scene: fares,
       to: '/problem/ai-ride-fares',
     },

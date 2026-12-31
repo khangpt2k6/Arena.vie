@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { allDifficulties, problemsBySlug } from '../problems'
+import { allDifficulties, problemsBySlug } from '../problems/catalog'
 import { useVisibleProblems } from '../lib/scope'
 import { useBoard } from '../hooks/useBoard'
 import { useProgress } from '../hooks/useProgress'

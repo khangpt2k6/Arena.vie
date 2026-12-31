@@ -6,7 +6,7 @@ import { useProgress } from '../../hooks/useProgress'
 import { nextUp, standing } from '../../lib/loops/play'
 import { ahead, dayOf, isInRound, openRun, roundAt } from '../../lib/loops/state'
 import { useLoops } from '../../lib/loops/store'
-import { getProblem } from '../../problems'
+import { getCard } from '../../problems/catalog'
 import type { CompanyTag } from '../../problems/types'
 import { CompanyTagMark } from '../companies/CompanyTagMark'
 
@@ -45,7 +45,7 @@ export default function NextUp() {
     <Line company={loop.company} to={`/loop/${loop.company}`} text={when} detail={detail}>
       {up && (
         <Link to={`/problem/${up.slug}`} className={`${LINK} min-w-0`}>
-          <span className="truncate">Next: {getProblem(up.slug)?.title}</span>
+          <span className="truncate">Next: {getCard(up.slug)?.title}</span>
         </Link>
       )}
     </Line>

@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { ALL_COMPANY_TAGS, COMPANY_TAGS, companiesOf } from '../../data/companyTags'
-import type { CompanyTag, Problem } from '../../problems/types'
+import type { CompanyTag, ProblemCard } from '../../problems/types'
 import { CompanyTagMark } from '../companies/CompanyTagMark'
 import { toggleSavedCompany, useSavedCompanies } from '../../lib/savedCompanies'
 import { useEdgeFade } from '../ui/useEdgeFade'
@@ -38,7 +38,7 @@ export function CompanyBar({
   active,
   onPick,
 }: {
-  problems: Problem[]
+  problems: readonly ProblemCard[]
   active: CompanyTag | null
   onPick: (company: CompanyTag | null) => void
 }) {

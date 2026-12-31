@@ -9,7 +9,7 @@ import type { LoopRun } from '../../lib/loops/state'
 import { act, useLoops } from '../../lib/loops/store'
 import { formatDuration } from '../../lib/clock'
 import type { ProblemProgress } from '../../lib/storage'
-import { getProblem } from '../../problems'
+import { getCard } from '../../problems/catalog'
 import { CompanyTagMark } from '../companies/CompanyTagMark'
 import { Debrief } from './Debrief'
 import { Talk } from './Talk'
@@ -59,7 +59,7 @@ function Going({ loop, run, now }: { loop: CompanyLoop; run: LoopRun; now: numbe
     const left = minutesOf(round) * 60_000 - (now - (round.startedAt ?? now))
     return (
       <div className="loop-talk">
-        <h2 className="loop-question">{(round.slug && getProblem(round.slug)?.title) ?? round.name}</h2>
+        <h2 className="loop-question">{(round.slug && getCard(round.slug)?.title) ?? round.name}</h2>
         <p className="mt-2 text-[15px] text-night-muted">
           Round {at + 1} is on. {left >= 0 ? `${formatDuration(left)} left.` : `${formatDuration(-left)} over.`}
         </p>

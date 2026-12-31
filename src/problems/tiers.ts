@@ -46,6 +46,6 @@ export const RARELY_ASKED: ReadonlySet<string> = new Set([
   'checkout-discount-rules',
 ])
 
-export function isRarelyAsked(problem: Problem): boolean {
+export function isRarelyAsked(problem: Pick<Problem, 'slug'>): boolean {
   return RARELY_ASKED.has(problem.slug)
 }

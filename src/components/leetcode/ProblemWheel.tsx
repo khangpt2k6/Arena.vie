@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
-import { problems, roomReady } from '../../problems'
-import type { Problem } from '../../problems'
+import { problems, roomReady } from '../../problems/catalog'
+import type { ProblemCard } from '../../problems/types'
 import { isFreeProblem, useVip } from '../../lib/access'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { shuffleRun } from '../../lib/shuffle'
@@ -28,7 +28,7 @@ const SLOW_MS = 300
 // One reel row. The strip is three rows tall and the slide is one row.
 const ROW = 52
 
-const toEntry = (problem: Problem): Entry => ({
+const toEntry = (problem: ProblemCard): Entry => ({
   key: problem.slug,
   title: problem.title,
   tone: problem.difficulty.toLowerCase() as Tone,

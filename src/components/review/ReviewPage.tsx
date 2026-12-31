@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { problems } from '../../problems'
+import { problems } from '../../problems/catalog'
 import type { Problem, ReviewFile, ReviewSeverity } from '../../problems/types'
 import { getDraft, getProgress, recordSubmission, saveDraft, clearDraft } from '../../lib/storage'
 import { useProblemProgress } from '../../hooks/useProgress'

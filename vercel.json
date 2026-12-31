@@ -2,5 +2,28 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
-  "rewrites": [{ "source": "/((?!assets/).*)", "destination": "/index.html" }]
+  "trailingSlash": false,
+  "headers": [
+    {
+      "source": "/((?!assets/|sandbox\\.html).*)",
+      "headers": [
+        { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-/gsijEFocxwBsasx2c79TEw5MdjwaKeEA2QApfwlcRo=' 'sha256-xbhVdoMuXQf6a0wtN0mX/jj6pfefZKmAbVCrt3buu7s=' https://*.posthog.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com https://esm.sh; img-src 'self' data: blob: https:; media-src 'self' blob:; connect-src 'self' https: wss: http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "Permissions-Policy", "value": "camera=(self), microphone=(self), geolocation=(), payment=(), usb=()" }
+      ]
+    },
+    { "source": "/assets/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
+    { "source": "/(brand|owls|logos|landing|avatars|critters|excalidraw)/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }] }
+  ],
+  "redirects": [
+    { "source": "/problem/rippling-median-sorted-arrays", "destination": "/problem/rippling-median-salary" },
+    { "source": "/problem/gemini-trading-desks", "destination": "/problem/microsoft-number-of-islands" },
+    { "source": "/problem/intuit-student-lineup", "destination": "/problem/microsoft-course-schedule" },
+    { "source": "/problem/gemini-exchange-rates", "destination": "/problem/gemini-currency-converter" },
+    { "source": "/problem/gemini-order-backlog", "destination": "/problem/gemini-matching-engine" },
+    { "source": "/problem/autocomplete-system", "destination": "/problem/amazon-autocomplete" },
+    { "source": "/problem/text-editor-undo", "destination": "/problem/document-editor" }
+  ],
+  "rewrites": [{ "source": "/(progress|admin|interview|replay)/:path*", "destination": "/app.html" }]
 }

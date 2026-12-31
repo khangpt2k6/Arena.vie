@@ -1,10 +1,10 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { allDifficulties } from '../problems'
+import { allDifficulties } from '../problems/catalog'
 import { tally, useVisibleProblems } from '../lib/scope'
 import { CATEGORY_LABEL } from '../problems/types'
-import type { Category, Difficulty, Problem } from '../problems/types'
+import type { Category, Difficulty, ProblemCard } from '../problems/types'
 import {
   exportProgress,
   importProgress,
@@ -223,7 +223,7 @@ function ScoreTile({ score }: { score: number | null }) {
 }
 
 interface Entry {
-  problem: Problem
+  problem: ProblemCard
   entry: ProblemProgress | undefined
 }
 

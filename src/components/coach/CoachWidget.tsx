@@ -117,7 +117,7 @@ export function CoachWidget() {
     const started = Date.now()
     try {
       const wire = next.slice(-20).map(({ role, content: body }) => ({ role, content: body }))
-      const answer = await streamAssist(coachRequest(scope, wire), settings, (partial) => setStreaming(partial), controller.signal)
+      const answer = await streamAssist(await coachRequest(scope, wire), settings, (partial) => setStreaming(partial), controller.signal)
       const done: AssistMessage[] = [...next, { role: 'assistant', content: answer.text, at: Date.now(), ms: Date.now() - started }]
       setMessages(done)
       saveChat(scope.key, done)

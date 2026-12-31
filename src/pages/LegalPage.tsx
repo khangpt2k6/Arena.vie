@@ -165,7 +165,7 @@ export function LegalPage({ doc }: { doc: 'privacy' | 'terms' }) {
   const privacy = doc === 'privacy'
   return (
     <div className="mx-auto max-w-[760px] px-4 pb-24">
-      <PageHeader title={privacy ? 'Privacy policy' : 'Terms of service'} owl={privacy ? 'reading' : 'checklist'} />
+      <PageHeader title={privacy ? 'Privacy policy' : 'Terms of service'} />
       <article className="card animate-fade-up p-5 sm:p-8">
         <p className="text-[12.5px] font-semibold text-muted">Last updated {UPDATED}</p>
         <div className="prose-problem mt-3 [&_a]:font-semibold [&_a]:text-brand [&_a:hover]:underline">

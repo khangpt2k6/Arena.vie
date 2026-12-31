@@ -1,7 +1,8 @@
 import type { MouseEvent, ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { problems } from '../problems'
-import type { Difficulty, Problem } from '../problems/types'
+import { problemsBySlug } from '../problems/catalog'
+import { warmProblem } from '../lib/problemPages'
+import type { Difficulty, ProblemCard } from '../problems/types'
 import { useProgress } from '../hooks/useProgress'
 import { isJudgedSolved, setMarkedDone } from '../lib/storage'
 import type { ProblemProgress, ProblemStatus } from '../lib/storage'
@@ -27,6 +28,8 @@ import { VipChip } from './vip/Vip'
  * title takes a line to itself and the rest goes under it.
  */
 
+const numberOf = new Map([...problemsBySlug.keys()].map((slug, index) => [slug, index]))
+
 const GRID =
   'grid grid-cols-[20px_minmax(0,1fr)_28px] items-center gap-2 sm:grid-cols-[20px_minmax(0,1fr)_76px_44px_48px_28px] sm:gap-4'
 
@@ -48,7 +51,7 @@ function minutes(value: number): string {
  * The target until time has gone into it, then what has gone in against the
  * target. A problem nobody has opened shows what it is expected to cost.
  */
-function timeLabel(problem: Problem, entry: ProblemProgress | undefined): string {
+function timeLabel(problem: ProblemCard, entry: ProblemProgress | undefined): string {
   const target = entry?.targetMinutes ?? problem.budgetMinutes
   if (!entry?.spentMs) return minutes(target)
   const spent = entry.spentMs < 60_000 ? '<1m' : minutes(Math.round(entry.spentMs / 60_000))
@@ -203,7 +206,7 @@ function Row({
   note,
   vip,
 }: {
-  problem: Problem
+  problem: ProblemCard
   entry: ProblemProgress | undefined
   striped: boolean
   starred: boolean
@@ -212,7 +215,9 @@ function Row({
   /** Company tags are VIP, and a VIP reader sees no locks. */
   vip: boolean
 }) {
-  const number = problems.indexOf(problem) + 1
+  const number = (numberOf.get(problem.slug) ?? 0) + 1
+  // A chunk is a few kB, so pointing at a row is enough to start it.
+  const warm = () => warmProblem(problem.slug)
 
   return (
     <li
@@ -227,13 +232,15 @@ function Row({
         <span className="contents min-w-0 items-center gap-2 sm:flex">
           <Link
             to={`/problem/${problem.slug}`}
+            onPointerEnter={warm}
+            onFocus={warm}
             className="min-w-0 truncate text-sm font-medium text-ink outline-none after:absolute after:inset-0 after:rounded-xl max-sm:basis-full"
           >
             {/* Its number would put 248 above 1. */}
             <span className="tabular-nums text-muted">{daily ? 'Today:' : `${number}.`}</span> {problem.title}
           </Link>
           <span className="flex shrink-0 items-center gap-2 empty:hidden max-sm:order-1">
-            {problem.quiz && (
+            {problem.kind === 'quiz' && (
               <span
                 title="Output quiz: what does this code log?"
                 className="shrink-0 rounded-full bg-brand-soft px-1.5 py-px text-[10px] font-bold tracking-[0.04em] text-brand-dark uppercase ring-1 ring-inset ring-brand-ring/70"
@@ -241,7 +248,7 @@ function Row({
                 Quiz
               </span>
             )}
-            {problem.systemDesign && (
+            {problem.kind === 'design' && (
               <span
                 title="System design round: requirements, a whiteboard and follow-ups"
                 className="shrink-0 rounded-full bg-brand-soft px-1.5 py-px text-[10px] font-bold tracking-[0.04em] text-brand-dark uppercase ring-1 ring-inset ring-brand-ring/70"
@@ -306,14 +313,14 @@ export function ProblemRows({
   bare = false,
   note,
 }: {
-  items: Problem[]
+  items: readonly ProblemCard[]
   empty?: string
   /** Held above the list, marked with a sparkle instead of a status. */
-  pinned?: Problem
+  pinned?: ProblemCard
   /** No frame, for a caller that already sits the list on a card. */
   bare?: boolean
   /** A small mark after a row's company tags, such as its intern odds. */
-  note?: (problem: Problem) => ReactNode
+  note?: (problem: ProblemCard) => ReactNode
 }) {
   const progress = useProgress()
   const favorites = useFavorites()

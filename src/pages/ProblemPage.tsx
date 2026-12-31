@@ -1,9 +1,9 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { AccountMenu } from '../components/AccountMenu'
 import { ThemeToggle } from '../components/ThemeToggle'
 import { Wordmark } from '../components/brand/Wordmark'
-import { problems, getProblem } from '../problems'
+import { problems } from '../problems/catalog'
 import {
   fingerprint,
   insertStubs,
@@ -47,12 +47,11 @@ import type { CelebrationDetails } from '../components/Celebration'
 import { ConsolePanel } from '../components/ConsolePanel'
 import type { FileRun } from '../components/ConsolePanel'
 import { FORMAT_LABEL, FORMAT_NOTE, coderpadTests, stdinCase } from '../problems/formats'
-import type { RoundFormat } from '../problems/types'
+import type { Problem, RoundFormat } from '../problems/types'
 import { DescriptionPanel } from '../components/DescriptionPanel'
 import { SplitPane } from '../components/SplitPane'
 import { StepResults } from '../components/StepResults'
 import { TutorialPanel } from '../components/TutorialPanel'
-import { EmptyState } from '../components/ui/EmptyState'
 import { coreLevelCount } from '../lib/pacing'
 import { levelNoun } from '../lib/levelNoun'
 import { Owl } from '../components/Owl'
@@ -133,10 +132,9 @@ const CONSOLE_COLLAPSED_KEY = 'oop-arena.console.collapsed.v1'
 /** A folded console: the 44px tab bar, the card's two border pixels, and the 8px gap above it. */
 const CONSOLE_FOLDED_PX = 54
 
-export function ProblemPage() {
-  const { slug = '' } = useParams()
+export function ProblemPage({ problem }: { problem: Problem }) {
+  const slug = problem.slug
   const navigate = useNavigate()
-  const problem = getProblem(slug)
   const progress = useProblemProgress(slug)
 
   const [chosen, setLanguage] = useState<LanguageId>(() => getPreferredLanguage())
@@ -704,22 +702,6 @@ export function ProblemPage() {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [execute, isTutorial])
-
-  if (!problem) {
-    return (
-      <div className="grid h-full place-items-center px-4">
-        <EmptyState
-          owl="surprised"
-          title="Problem not found"
-          action={
-            <Link to="/problems" className="btn-brand press">
-              Back to problems
-            </Link>
-          }
-        />
-      </div>
-    )
-  }
 
   const resetEditor = () => {
     clearDraft(problem.slug, language)

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
-import { allCategories, problems } from '../../problems'
+import { allCategories, problems } from '../../problems/catalog'
 import { isFreeProblem, useVip } from '../../lib/access'
 import { LockGlyph } from '../vip/Vip'
 import { CATEGORY_LABEL } from '../../problems/types'

@@ -152,7 +152,7 @@ function Slab({
           <canvas ref={canvasRef} />
         </span>
         <span aria-hidden="true" className="l-slab-mark">
-          <img src={company?.logo ?? '/brand/owl-512.png'} alt="" loading="lazy" decoding="async" />
+          <img src={company?.logo ?? '/brand/owl-128.webp'} alt="" loading="lazy" decoding="async" />
         </span>
         <span aria-hidden="true" className="l-slab-spine">
           {title}

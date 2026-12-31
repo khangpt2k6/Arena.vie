@@ -17,8 +17,8 @@ export function useRouteAnalytics(): void {
     // entry, never pulls the registry into the landing page's first load. On a
     // problem page the chunk is already in, so this resolves at once.
     const slug = decodeURIComponent(match[1])
-    void import('../problems').then(({ getProblem }) => {
-      const problem = getProblem(slug)
+    void import('../problems/catalog').then(({ getCard }) => {
+      const problem = getCard(slug)
       if (!problem) return
       track('problem_opened', {
         slug: problem.slug,

@@ -73,7 +73,7 @@ export default function AdminPage() {
 
   return (
     <div className="mx-auto max-w-[860px] px-4 pb-24">
-      <PageHeader owl="checklist" title="VIP access" count={loaded ? members.length : undefined} />
+      <PageHeader title="VIP access" count={loaded ? members.length : undefined} />
 
       <form onSubmit={grant} className="card animate-fade-up p-5" noValidate>
         <h2 className="text-[15px] font-bold text-ink">Grant VIP</h2>
@@ -116,7 +116,7 @@ export default function AdminPage() {
       </form>
 
       <section className="card animate-fade-up mt-4 p-1.5 [animation-delay:60ms]" aria-label="VIP members">
-        {loaded && members.length === 0 && <EmptyState title="Nobody has VIP yet" owl="search" className="py-8" />}
+        {loaded && members.length === 0 && <EmptyState title="Nobody has VIP yet" className="py-8" />}
         <ul>
           {members.map((member, index) => (
             <li

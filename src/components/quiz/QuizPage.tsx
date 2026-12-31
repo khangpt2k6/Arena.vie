@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { problems } from '../../problems'
+import { problems } from '../../problems/catalog'
 import type { Problem } from '../../problems/types'
 import { getDraft, getProgress, recordReveal, recordSubmission, saveDraft } from '../../lib/storage'
 import { useProblemProgress } from '../../hooks/useProgress'

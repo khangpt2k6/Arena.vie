@@ -2,7 +2,7 @@ import { Suspense, lazy } from 'react'
 import { useLocation } from 'react-router-dom'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { LandingPage } from './pages/LandingPage'
-import { Owl } from './components/Owl'
+import { Loading } from './components/Loading'
 
 // The app proper loads on demand. The landing page is the one route that ships
 // in the entry chunk, so a first visit paints without the problem registry.
@@ -23,11 +23,7 @@ export default function App() {
 
   return (
     <Suspense
-      fallback={
-        <div className="grid h-full place-items-center">
-          <Owl mood="coffee" size={96} motion="bob" eager alt="Loading" />
-        </div>
-      }
+      fallback={<Loading className="grid h-full place-items-center" />}
     >
       <AppShell />
     </Suspense>

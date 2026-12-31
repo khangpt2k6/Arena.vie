@@ -1,6 +1,6 @@
 import { supabase } from '../supabase'
 import { getRuntime } from '../runtime'
-import { getProblem } from '../../problems'
+import { getCard, loadProblem } from '../../problems/catalog'
 import { judge, normalize } from '../judge'
 import { applyHarness } from './harness'
 
@@ -284,7 +284,7 @@ export async function gradeBuiltin(
   level: number,
   onProgress?: (done: number, total: number) => void,
 ): Promise<GradeReport> {
-  const problem = getProblem(slug)
+  const problem = getCard(slug) ? await loadProblem(slug) : undefined
   if (!problem) throw new Error('That problem is not in this build.')
 
   const result = await judge({

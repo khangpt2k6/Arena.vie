@@ -1,4 +1,4 @@
-import { getProblem } from '../problems'
+import { getCard } from '../problems/catalog'
 
 /**
  * How to work the round on screen, in five steps, and whether the tour of it
@@ -120,13 +120,13 @@ const PROBLEM: Tour = {
 
 /** The tour for the page it is opened on. */
 export function tourFor(pathname: string): Tour {
-  const problem = getProblem(/^\/problem\/([^/]+)/.exec(pathname)?.[1] ?? '')
+  const problem = getCard(/^\/problem\/([^/]+)/.exec(pathname)?.[1] ?? '')
   if (/^\/queue/.test(pathname)) return QUEUE
   if (/^\/loops?(\/|$)/.test(pathname)) return LOOP
-  if (problem?.review) return REVIEW
-  if (problem?.systemDesign) return DESIGN
-  if (problem?.quiz) return QUIZ
-  if (problem?.workspace) return problem.category === 'ai' ? AI_ROUND : REPOSITORY
+  if (problem?.kind === 'review') return REVIEW
+  if (problem?.kind === 'design') return DESIGN
+  if (problem?.kind === 'quiz') return QUIZ
+  if (problem?.kind === 'workspace') return problem.category === 'ai' ? AI_ROUND : REPOSITORY
   return PROBLEM
 }
 

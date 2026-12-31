@@ -1,7 +1,7 @@
 import { useMemo, useSyncExternalStore } from 'react'
-import { groupedProblems, problems } from '../problems'
+import { groupedProblems, problems } from '../problems/catalog'
 import { isRarelyAsked } from '../problems/tiers'
-import type { Problem, TopicGroup } from '../problems/types'
+import type { ProblemCard, TopicGroup } from '../problems/types'
 import type { ProblemProgress } from './storage'
 
 /**
@@ -58,12 +58,12 @@ export function useShowRare(): boolean {
 export const usualProblems = problems.filter((problem) => !isRarelyAsked(problem))
 
 /** The problems the list, the roadmap and the counters should show right now. */
-export function useVisibleProblems(): Problem[] {
+export function useVisibleProblems(): readonly ProblemCard[] {
   return useShowRare() ? problems : usualProblems
 }
 
 /** The roadmap groups with only the visible problems in them. Empty groups are kept. */
-export function useVisibleGroups(): { group: TopicGroup; problems: Problem[] }[] {
+export function useVisibleGroups(): { group: TopicGroup; problems: ProblemCard[] }[] {
   const show = useShowRare()
   return useMemo(
     () =>
@@ -82,7 +82,7 @@ export const rareCount = problems.length - usualProblems.length
  * useVisibleProblems, or over a part of it, so no two pages can disagree.
  */
 export function tally(
-  list: readonly Problem[],
+  list: readonly ProblemCard[],
   progress: Record<string, ProblemProgress>,
 ): { solved: number; total: number } {
   return {

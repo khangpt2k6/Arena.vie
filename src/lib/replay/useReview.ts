@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { getProblem } from '../../problems'
+import { getCard, loadProblem } from '../../problems/catalog'
 import type { Problem } from '../../problems/types'
 import { testNames } from '../../problems/codebase/grading'
 import { loadRook, truthsOf } from '../rook'
@@ -64,7 +64,7 @@ function roundOf(problem: Problem, replay: Replay, truthOf: Round['truthOf'], fr
 }
 
 export async function openRecording(replay: Replay, sample?: Round['sample']): Promise<Opened> {
-  const problem = getProblem(replay.slug)
+  const problem = getCard(replay.slug) ? await loadProblem(replay.slug) : undefined
   if (!problem?.workspace) return { state: 'missing' }
   if (replay.starter !== fingerprint(problem.workspace.files)) return { state: 'outdated', problem }
   const script = replay.agent === 'rook' ? await loadRook(replay.slug) : null
@@ -74,7 +74,7 @@ export async function openRecording(replay: Replay, sample?: Round['sample']): P
 async function openLink(data: string, engine: Engine): Promise<Opened> {
   try {
     const { slug, raw } = await peekLink(data)
-    const problem = getProblem(slug)
+    const problem = getCard(slug) ? await loadProblem(slug) : undefined
     if (!problem?.workspace) return { state: 'broken' }
     const script = await loadRook(slug)
     if (!isCurrent(raw, problem.workspace.files, script)) return { state: 'outdated', problem }

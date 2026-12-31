@@ -1,6 +1,6 @@
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { problems } from '../../problems'
+import { problems } from '../../problems/catalog'
 import type { DesignStage, DesignStageId, Problem, SystemDesignSpec } from '../../problems/types'
 import { getDraft, getProgress, recordDesignScore, recordSubmission, saveDraft } from '../../lib/storage'
 import { useProblemProgress } from '../../hooks/useProgress'

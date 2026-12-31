@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react'
-import type { OwlMood } from '../Owl'
 
 // A prompt with nothing after it, [column, row] on the slab's 8px lamps.
 const PROMPT = [[3, 2], [4, 3], [5, 4], [4, 5], [3, 6]]
@@ -12,12 +11,13 @@ const lamps = (spots: number[][]) =>
 export function EmptyState({
   title,
   action,
+  heading: Heading = 'h2',
   script = false,
   className = '',
 }: {
   title: string
-  /** Not drawn. Ask Owl is the page's one owl; some pages still pass this. */
-  owl?: OwlMood
+  /** 'h1' when there is nothing else on the page. */
+  heading?: 'h1' | 'h2'
   /** Usually one .btn-brand. */
   action?: ReactNode
   /** Set the title in the display face. One display word per page, at most. */
@@ -37,7 +37,7 @@ export function EmptyState({
         </svg>
       </span>
 
-      <h2
+      <Heading
         className={
           script
             ? 'mt-5 font-display text-[20px] font-semibold leading-8 tracking-[-0.04em] text-ink'
@@ -45,7 +45,7 @@ export function EmptyState({
         }
       >
         {title}
-      </h2>
+      </Heading>
 
       {action && <div className="mt-4 flex flex-wrap justify-center gap-2">{action}</div>}
     </div>

@@ -87,7 +87,7 @@ function hash(text: string): number {
  * The roster as entrants, solved against `pool`. `now` anchors the dates, and
  * the same `now` day always yields the same board.
  */
-export function seedRoster(pool: readonly Problem[], now: number): Entrant[] {
+export function seedRoster(pool: readonly Pick<Problem, 'slug' | 'difficulty'>[], now: number): Entrant[] {
   const today = new Date(now)
   const midnight = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime()
 

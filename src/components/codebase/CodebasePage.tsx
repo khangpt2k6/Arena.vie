@@ -1,6 +1,6 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { problems } from '../../problems'
+import { problems } from '../../problems/catalog'
 import { encodeWorkspace } from '../../problems/codebase/grading'
 import type { Problem } from '../../problems/types'
 import { getRuntime, prewarm } from '../../lib/runtime'

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode, RefObject } from 'react'
-import { allDifficulties, allGroupIds } from '../../problems'
+import { allDifficulties, allGroupIds } from '../../problems/catalog'
 import { TOPIC_GROUP_LABEL } from '../../problems/types'
 import type { Difficulty, TopicGroupId } from '../../problems/types'
 import type { ProblemStatus } from '../../lib/storage'

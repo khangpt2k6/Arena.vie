@@ -260,36 +260,19 @@ import {
   designWeatherModule,
 } from './design'
 import { TOPIC_GROUPS } from './types'
-import type { Category, Difficulty, Problem, TopicGroup, TopicGroupId } from './types'
+import type { Problem, TopicGroup } from './types'
 import { FORMAT_STARTERS } from './formats.gen'
-import { formatReference } from './formats'
-import { buildRunner } from './leetcode'
+import { dress } from './dress'
+
+export { MERGED_INTO, _allCategoriesExhaustive, allCategories, allDifficulties, allGroupIds } from './shared'
 
 /** Each problem as its file wrote it, before `withFormat` dressed it. */
 const AUTHORED = new WeakMap<Problem, Problem>()
 
-/**
- * A LeetCode format problem dressed as the round its company runs: the
- * generated Python starter swapped in, the runner and reference that go with
- * it. JavaScript keeps the LeetCode shell. See src/problems/formats.ts.
- */
+/** See dress.ts. */
 function withFormat(problem: Problem): Problem {
-  const shell = FORMAT_STARTERS[problem.slug]
-  const spec = problem.leetcode
-  if (!shell || !spec) return problem
-  const reference = problem.reference.python
-  const dressed: Problem = {
-    ...problem,
-    format: shell.format,
-    // A pad hands over plain functions, so the analyzer should not ask for a class.
-    functional: spec.levels[0].kind === 'function' ? true : problem.functional,
-    starter: { ...problem.starter, python: shell.python },
-    runner: { ...problem.runner, python: buildRunner(spec, 'python', 1, shell.format, problem.padClass) },
-    reference: reference
-      ? { ...problem.reference, python: formatReference(shell.format, spec, reference, shell.python) }
-      : problem.reference,
-  }
-  AUTHORED.set(dressed, problem)
+  const dressed = dress(problem, FORMAT_STARTERS[problem.slug])
+  if (dressed !== problem) AUTHORED.set(dressed, problem)
   return dressed
 }
 
@@ -588,10 +571,11 @@ export const problems: Problem[] = [
  * (a codebase task or a debugging round) is a whole folder with a terminal, so
  * it stays on the practice page. An output quiz has no editor to share at all,
  * and neither does a system design round, whose answer is a set of written
- * stages and a solo board rather than one buffer.
+ * stages and a solo board rather than one buffer. A room runs Python, so a
+ * problem without a Python runner could be opened there but never graded.
  */
 export function roomReady(problem: Problem): boolean {
-  return !problem.workspace && !problem.quiz && !problem.systemDesign
+  return !problem.workspace && !problem.quiz && !problem.systemDesign && Boolean(problem.runner.python)
 }
 
 export const problemsBySlug = new Map(problems.map((problem) => [problem.slug, problem]))
@@ -600,46 +584,9 @@ export function getProblem(slug: string): Problem | undefined {
   return problemsBySlug.get(slug)
 }
 
-/**
- * Problems that were dropped because another one already covers them as one
- * of its levels, mapped to that problem. Old links and bookmarks land there
- * instead of on a blank page.
- */
-export const MERGED_INTO: Readonly<Record<string, string>> = {
-  'rippling-median-sorted-arrays': 'rippling-median-salary',
-  'gemini-trading-desks': 'microsoft-number-of-islands',
-  'intuit-student-lineup': 'microsoft-course-schedule',
-  'gemini-exchange-rates': 'gemini-currency-converter',
-  'gemini-order-backlog': 'gemini-matching-engine',
-  'autocomplete-system': 'amazon-autocomplete',
-  'text-editor-undo': 'document-editor',
-}
-
 export const allTopics: string[] = [
   ...new Set(problems.flatMap((problem) => problem.topics)),
 ].sort((a, b) => a.localeCompare(b, 'vi'))
-
-export const allCategories = [
-  'algorithm',
-  'javascript',
-  'icf',
-  'classic',
-  'pattern',
-  'debug',
-  'integration',
-  'tutorial',
-  'codebase',
-  'review',
-  'ai',
-  'design',
-] as const
-
-// A missing category here is invisible at runtime, so make it a build error.
-export const _allCategoriesExhaustive: Exclude<Category, (typeof allCategories)[number]> extends never
-  ? 1
-  : never = 1
-
-export const allDifficulties: Difficulty[] = ['Easy', 'Medium', 'Hard', 'Advanced']
 
 /** The roadmap, in reading order, with the problems that sit in each group. */
 export const groupedProblems: { group: TopicGroup; problems: Problem[] }[] = TOPIC_GROUPS.map(
@@ -648,7 +595,5 @@ export const groupedProblems: { group: TopicGroup; problems: Problem[] }[] = TOP
     problems: problems.filter((problem) => problem.group === group.id),
   }),
 )
-
-export const allGroupIds: TopicGroupId[] = TOPIC_GROUPS.map((group) => group.id)
 
 export * from './types'

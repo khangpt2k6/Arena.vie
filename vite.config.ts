@@ -15,13 +15,41 @@ const unpublishedTests: Plugin = {
   },
 }
 
-export default defineConfig({
-  plugins: [react(), tailwindcss(), unpublishedTests],
+/** The app reads problems through src/problems/catalog.ts. One import of the registry would put all of it back in a chunk. */
+const registryStaysOut: Plugin = {
+  name: 'registry-stays-out',
+  apply: 'build',
+  generateBundle(_options, bundle) {
+    for (const [file, chunk] of Object.entries(bundle)) {
+      if (chunk.type !== 'chunk') continue
+      if (Object.keys(chunk.modules).some((id) => id.replaceAll('\\', '/').endsWith('/src/problems/index.ts')))
+        this.error(`${file} carries src/problems/index.ts, every problem in one chunk. Import problems/catalog instead.`)
+    }
+  },
+}
+
+/** The server build renders the landing page and nothing else, so it does without the app behind it. */
+const landingOnly: Plugin = {
+  name: 'landing-only',
+  enforce: 'pre',
+  apply: (_config, { isSsrBuild }) => isSsrBuild === true,
+  load(id) {
+    if (id.replaceAll('\\', '/').endsWith('/src/AppShell.tsx')) return 'export default () => null'
+  },
+}
+
+export default defineConfig(({ isSsrBuild }) => ({
+  plugins: [react(), tailwindcss(), unpublishedTests, registryStaysOut, landingOnly],
   // Overridden in CI with --base=/OOP/ when publishing to GitHub Pages.
   base: '/',
   worker: { format: 'es' },
+  // The prerender bundle runs in plain Node, so it carries its own dependencies.
+  ssr: { noExternal: true },
   build: {
     target: 'es2022',
+    // scripts/prerender.ts reads the manifest for each page's chunks. The server build is only read by that script.
+    manifest: !isSsrBuild,
+    copyPublicDir: !isSsrBuild,
     chunkSizeWarningLimit: 3000,
     // No manualChunks here on purpose.
     //
@@ -37,4 +65,4 @@ export default defineConfig({
     // initialised before anything that reads it. Hand splitting a package
     // away from its dependency is what broke that guarantee.
   },
-})
+}))

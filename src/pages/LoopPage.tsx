@@ -6,7 +6,6 @@ import { CompanyTagMark } from '../components/companies/CompanyTagMark'
 import { COMPANY_TAGS } from '../data/companyTags'
 import { LOOPS, loopOf } from '../data/loops'
 import type { CompanyLoop } from '../data/loops/types'
-import { usePageTitle } from '../hooks/usePageTitle'
 import { useProgress } from '../hooks/useProgress'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import { playedMs, scoreOf } from '../lib/loops/play'
@@ -52,7 +51,6 @@ function Loop({ loop }: { loop: CompanyLoop }) {
   const state = useLoops()
   const still = useReducedMotion()
   const [params, setParams] = useSearchParams()
-  usePageTitle(`${name} interview loop`)
 
   const open = openRun(state)
   const going = open?.company === loop.company ? open : undefined

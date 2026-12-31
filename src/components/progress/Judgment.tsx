@@ -7,7 +7,7 @@ import type { CallMark, TakeTruth } from '../../lib/replay/verdict'
 import { loadRook, truthsOf } from '../../lib/rook'
 import { seenInQueue, seenInRound, spotsOf } from '../../lib/spots'
 import type { Spot } from '../../lib/spots'
-import { getProblem } from '../../problems'
+import { getCard } from '../../problems/catalog'
 import { loadDiffs } from '../../problems/diffs'
 import { MARKS, MarkBadge } from '../replay/marks'
 import '../replay/replay.css'
@@ -43,7 +43,7 @@ async function load(): Promise<Record> {
 const day = (at: number) => new Date(at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })
 
 function Round({ round: { id, open, replay, result, slug } }: { round: StoredReplay }) {
-  const title = (getProblem(slug)?.title ?? slug).replace(/^AI Round:\s*/, '')
+  const title = (getCard(slug)?.title ?? slug).replace(/^AI Round:\s*/, '')
   return (
     <li className="relative flex min-h-14 items-center gap-3.5 rounded-xl px-3 py-2 hover:bg-line/60 has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-brand">
       <span className="w-9 shrink-0 text-center font-display text-[20px] font-semibold tracking-[-0.04em] tabular-nums text-ink">{result?.score ?? '-'}</span>
