@@ -21,45 +21,45 @@ class Block:
 class FileSystem:
 
     def __init__(self):
-        self.block_of = {}   # path -> Block
-        self.by_size = {}    # content length -> {content: Block}
-        self.stored = 0      # total length of the blocks kept right now
+        self._block_of = {}   # path -> Block
+        self._by_size = {}    # content length -> {content: Block}
+        self._stored = 0      # total length of the blocks kept right now
 
     def _release(self, path: str) -> None:
         # Take one path off its block, and free the block with its last path.
-        block = self.block_of.pop(path)
+        block = self._block_of.pop(path)
         block.paths -= 1
         if block.paths > 0:
             return
-        same_size = self.by_size[len(block.data)]
+        same_size = self._by_size[len(block.data)]
         del same_size[block.data]
         if not same_size:
-            del self.by_size[len(block.data)]
-        self.stored -= len(block.data)
+            del self._by_size[len(block.data)]
+        self._stored -= len(block.data)
 
     # ---- level 1 ----------------------------------------------------------
     def writeFile(self, path: str, data: str) -> None:
-        if path in self.block_of:
+        if path in self._block_of:
             self._release(path)
         # Only contents of the same length can be equal, so only they are compared.
-        same_size = self.by_size.setdefault(len(data), {})
+        same_size = self._by_size.setdefault(len(data), {})
         block = same_size.get(data)
         if block is None:
             block = same_size[data] = Block(data)
-            self.stored += len(data)
+            self._stored += len(data)
         block.paths += 1
-        self.block_of[path] = block
+        self._block_of[path] = block
 
     def readFile(self, path: str) -> str:
-        block = self.block_of.get(path)
+        block = self._block_of.get(path)
         return block.data if block else ""
 
     def storedBytes(self) -> int:
-        return self.stored
+        return self._stored
 
     # ---- level 2 ----------------------------------------------------------
     def deleteFile(self, path: str) -> bool:
-        if path not in self.block_of:
+        if path not in self._block_of:
             return False
         self._release(path)
         return True

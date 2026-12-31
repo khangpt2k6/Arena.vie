@@ -8,34 +8,45 @@
 STEPS = ((1, 0), (-1, 0), (0, 1), (0, -1))
 
 
+def neighbours(grid, r, c):
+    for dr, dc in STEPS:
+        nr, nc = r + dr, c + dc
+        if 0 <= nr < len(grid) and 0 <= nc < len(grid[0]):
+            yield nr, nc
+
+
+def fill(grid, start, label, owner):
+    """Write label on every cell of the island that start is on, and return its cells."""
+    owner[start[0]][start[1]] = label
+    island, stack = [], [start]
+    while stack:
+        r, c = stack.pop()
+        island.append((r, c))
+        for nr, nc in neighbours(grid, r, c):
+            if grid[nr][nc] == 1 and owner[nr][nc] == -1:
+                owner[nr][nc] = label
+                stack.append((nr, nc))
+    return island
+
+
 class Solution:
     # ---- level 1 ----------------------------------------------------------
     def shortestBridge(self, grid: List[List[int]]) -> int:
         rows, cols = len(grid), len(grid[0])
         first = next((r, c) for r in range(rows) for c in range(cols) if grid[r][c] == 1)
-        seen = [[False] * cols for _ in range(rows)]
-        seen[first[0]][first[1]] = True
-        island, stack = [], [first]
-        while stack:
-            r, c = stack.pop()
-            island.append((r, c))
-            for dr, dc in STEPS:
-                nr, nc = r + dr, c + dc
-                if 0 <= nr < rows and 0 <= nc < cols and not seen[nr][nc] and grid[nr][nc] == 1:
-                    seen[nr][nc] = True
-                    stack.append((nr, nc))
+        seen = [[-1] * cols for _ in range(rows)]
+        frontier, flips = fill(grid, first, 0, seen), 0
         # Grow the island one ring of water at a time.
-        frontier, flips = island, 0
         while frontier:
             ring = []
             for r, c in frontier:
-                for dr, dc in STEPS:
-                    nr, nc = r + dr, c + dc
-                    if 0 <= nr < rows and 0 <= nc < cols and not seen[nr][nc]:
-                        if grid[nr][nc] == 1:
-                            return flips  # touched the other island
-                        seen[nr][nc] = True
-                        ring.append((nr, nc))
+                for nr, nc in neighbours(grid, r, c):
+                    if seen[nr][nc] == 0:
+                        continue
+                    if grid[nr][nc] == 1:
+                        return flips  # touched the other island
+                    seen[nr][nc] = 0
+                    ring.append((nr, nc))
             frontier, flips = ring, flips + 1
         return -1
 
@@ -49,24 +60,12 @@ class Solution:
         for r in range(rows):
             for c in range(cols):
                 if grid[r][c] == 1 and owner[r][c] == -1:
-                    owner[r][c] = islands
-                    stack = [(r, c)]
-                    while stack:
-                        cr, cc = stack.pop()
-                        queue.append((cr, cc))
-                        for dr, dc in STEPS:
-                            nr, nc = cr + dr, cc + dc
-                            if 0 <= nr < rows and 0 <= nc < cols and grid[nr][nc] == 1 and owner[nr][nc] == -1:
-                                owner[nr][nc] = islands
-                                stack.append((nr, nc))
+                    queue.extend(fill(grid, (r, c), islands, owner))
                     islands += 1
         best = rows * cols
         while queue:
             r, c = queue.popleft()
-            for dr, dc in STEPS:
-                nr, nc = r + dr, c + dc
-                if not (0 <= nr < rows and 0 <= nc < cols):
-                    continue
+            for nr, nc in neighbours(grid, r, c):
                 if owner[nr][nc] == -1:
                     owner[nr][nc] = owner[r][c]
                     dist[nr][nc] = dist[r][c] + 1
@@ -89,14 +88,13 @@ class Solution:
                 continue  # a cheaper way here was found already
             if r == goal[0] and c == goal[1]:
                 return d
-            for dr, dc in STEPS:
-                nr, nc = r + dr, c + dc
-                if 0 <= nr < rows and 0 <= nc < cols:
-                    step = 1 - grid[nr][nc]  # land is free, water costs a flip
-                    if d + step < cost[nr][nc]:
-                        cost[nr][nc] = d + step
-                        if step == 0:
-                            queue.appendleft((d, nr, nc))
-                        else:
-                            queue.append((d + 1, nr, nc))
+            for nr, nc in neighbours(grid, r, c):
+                step = 1 - grid[nr][nc]  # land is free, water costs a flip
+                if d + step >= cost[nr][nc]:
+                    continue
+                cost[nr][nc] = d + step
+                if step == 0:
+                    queue.appendleft((d, nr, nc))
+                else:
+                    queue.append((d + 1, nr, nc))
         return cost[goal[0]][goal[1]]

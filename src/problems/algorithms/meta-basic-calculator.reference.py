@@ -33,7 +33,8 @@ class Solution:
         for ch in s:
             if ch.isdigit():
                 num = num * 10 + ord(ch) - 48
-            elif ch == "(":
+                continue
+            if ch == "(":
                 saved.append((terms, op))
                 terms, op, num = [], "+", 0
             elif ch in "+-*/)":

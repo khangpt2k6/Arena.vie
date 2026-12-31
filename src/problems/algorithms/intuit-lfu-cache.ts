@@ -108,42 +108,42 @@ from key to node. LFU orders by (count, last use). Split the one list into
 one list per count: within a count, the order is LRU again.</p>
 <pre><code>class LFUCache:
     def __init__(self, capacity):
-        self.capacity = capacity
-        self.values = {}                        # key -> value
-        self.counts = {}                        # key -> uses
-        self.buckets = defaultdict(OrderedDict) # uses -> keys, oldest first
-        self.low = 0                            # smallest uses with a key
+        self._capacity = capacity
+        self._values = {}                        # key -> value
+        self._counts = {}                        # key -> uses
+        self._buckets = defaultdict(OrderedDict) # uses -> keys, oldest first
+        self._low = 0                            # smallest uses with a key
 
     def _touch(self, key):
-        c = self.counts[key]
-        del self.buckets[c][key]
-        if not self.buckets[c]:
-            del self.buckets[c]
-            if self.low == c:
-                self.low = c + 1
-        self.counts[key] = c + 1
-        self.buckets[c + 1][key] = None
+        c = self._counts[key]
+        del self._buckets[c][key]
+        if not self._buckets[c]:
+            del self._buckets[c]
+            if self._low == c:
+                self._low = c + 1
+        self._counts[key] = c + 1
+        self._buckets[c + 1][key] = None
 
     def get(self, key):
-        if key not in self.values:
+        if key not in self._values:
             return -1
         self._touch(key)
-        return self.values[key]
+        return self._values[key]
 
     def put(self, key, value):
-        if key in self.values:
-            self.values[key] = value
+        if key in self._values:
+            self._values[key] = value
             self._touch(key)
             return
-        if len(self.values) == self.capacity:
-            old, _ = self.buckets[self.low].popitem(last=False)
-            if not self.buckets[self.low]:
-                del self.buckets[self.low]
-            del self.values[old], self.counts[old]
-        self.values[key] = value
-        self.counts[key] = 1
-        self.buckets[1][key] = None
-        self.low = 1</code></pre>
+        if len(self._values) == self._capacity:
+            old, _ = self._buckets[self._low].popitem(last=False)
+            if not self._buckets[self._low]:
+                del self._buckets[self._low]
+            del self._values[old], self._counts[old]
+        self._values[key] = value
+        self._counts[key] = 1
+        self._buckets[1][key] = None
+        self._low = 1</code></pre>
 
 <h3>Why <code>low</code> is always right</h3>
 <ul>

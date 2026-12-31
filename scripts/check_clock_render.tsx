@@ -28,6 +28,7 @@ import * as React from 'react'
 import { createElement } from 'react'
 ;(globalThis as any).React = React
 import { renderToStaticMarkup } from 'react-dom/server'
+import { MemoryRouter } from 'react-router-dom'
 import { ProblemClock } from '../src/components/ProblemClock'
 import { getProgress, recordClock, setTargetMinutes } from '../src/lib/storage'
 
@@ -45,7 +46,7 @@ function check(name: string, ok: boolean, detail?: string): void {
 // ---------------------------------------------------------------- the render
 
 const markup = renderToStaticMarkup(
-  createElement(ProblemClock, { slug: 'meeting-scheduler', budgetMinutes: 35, solved: false }),
+  createElement(MemoryRouter, null, createElement(ProblemClock, { slug: 'meeting-scheduler', budgetMinutes: 35, solved: false })),
 )
 
 check('mounts without throwing', markup.length > 0)

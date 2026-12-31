@@ -218,7 +218,8 @@ def read(path):
 def discover():
     for folder, _dirs, files in os.walk(ROOT):
         for name in sorted(files):
-            if not name.endswith(".ts") or name.endswith(".d.ts"):
+            # rook.ts is the agent's script for a round and repeats the slug of its meta.ts.
+            if not name.endswith(".ts") or name.endswith(".d.ts") or name == "rook.ts":
                 continue
             path = os.path.join(folder, name)
             text = read(path)

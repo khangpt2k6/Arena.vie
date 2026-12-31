@@ -65,7 +65,7 @@ export const rampUrlMaze: Problem = {
   budgetMinutes: 35,
   companies: ['ramp'],
   category: 'integration',
-  group: 'algorithms',
+  group: 'integration',
   topics: ['Graphs', 'BFS', 'HTTP', 'Retry'],
   oopFocus: [
     'Search a graph you can only see one request at a time',

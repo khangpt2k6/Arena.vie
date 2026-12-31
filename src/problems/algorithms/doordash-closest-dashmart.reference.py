@@ -43,7 +43,7 @@ class Solution:
     def closestDashMartAnywhere(self, city: List[List[str]], locations: List[List[int]]) -> List[int]:
         # A blocked start may step onto an open neighbour once. Its distance
         # is one more than the best open neighbour's. Other blocked cells stay
-        # blocked, so nothing else about the search changes.
+        # blocked and keep -1, so nothing else about the search changes.
         dist = _distances(city)
         rows, cols = len(city), len(city[0])
         answer = []
@@ -53,13 +53,9 @@ class Solution:
             elif city[r][c] != "X":
                 answer.append(dist[r][c])
             else:
-                best = -1
-                for dr, dc in DIRS:
-                    nr, nc = r + dr, c + dc
-                    if 0 <= nr < rows and 0 <= nc < cols and dist[nr][nc] >= 0 and city[nr][nc] != "X":
-                        if best == -1 or dist[nr][nc] + 1 < best:
-                            best = dist[nr][nc] + 1
-                answer.append(best)
+                around = [(r + dr, c + dc) for dr, dc in DIRS]
+                near = [dist[nr][nc] for nr, nc in around if 0 <= nr < rows and 0 <= nc < cols]
+                answer.append(min((d + 1 for d in near if d >= 0), default=-1))
         return answer
 
     # ---- level 3 ----------------------------------------------------------

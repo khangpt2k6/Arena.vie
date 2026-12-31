@@ -396,7 +396,6 @@ export const problems: Problem[] = [
   twosigmaIpoAllocation,
   rampFlightTracker,
   rampMentionsAndSquares,
-  rampUrlMaze,
   palantirCouponDiscounts,
   palantirStockDailyTotals,
   amazonServerPower,
@@ -521,6 +520,7 @@ export const problems: Problem[] = [
   // Integrating what you do not control
   tokenSession,
   structuredExtraction,
+  rampUrlMaze,
   hubspotFindSpammer,
   webhookLedger,
   paginatedDirectory,

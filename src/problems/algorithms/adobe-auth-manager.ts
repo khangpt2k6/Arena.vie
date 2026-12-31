@@ -161,13 +161,13 @@ tokens from the front in amortized O(1). That is the nicer level 1.</p>
 token to die. A min heap keyed on expiry is. Keep the map for the live
 tokens and their lifetimes, and the heap for the deadlines:</p>
 <pre><code>def _expire(self, now):
-    while self.deadlines and self.deadlines[0][0] &lt;= now:
-        when, token = heappop(self.deadlines)
-        if self.expires_at.get(token) == when:   # skip stale entries
-            del self.expires_at[token]
-            del self.lifetime[token]</code></pre>
+    while self._deadlines and self._deadlines[0][0] &lt;= now:
+        when, token = heappop(self._deadlines)
+        if self._expires_at.get(token) == when:   # skip stale entries
+            del self._expires_at[token]
+            del self._lifetime[token]</code></pre>
 <p>Every public method calls <code>_expire(currentTime)</code> first. Then
-count is just <code>len(self.expires_at)</code>, and renew pushes a fresh
+count is just <code>len(self._expires_at)</code>, and renew pushes a fresh
 entry without touching the old one. Because time strictly increases, a
 renewed expiry is always later than the old one, so the stale entry can
 never match the map again.</p>

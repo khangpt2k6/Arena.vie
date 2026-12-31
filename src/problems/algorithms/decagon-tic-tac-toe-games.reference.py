@@ -6,7 +6,8 @@
 #
 # The board is two bitmasks, one per player, and each line is a mask too, so
 # "did that move win" is (mine & line) == line for the few lines through it.
-from typing import Dict, List, Tuple
+from functools import lru_cache
+from typing import Callable, List, Tuple
 
 
 def _line_masks(rows: int, cols: int, k: int) -> List[int]:
@@ -17,41 +18,18 @@ def _line_masks(rows: int, cols: int, k: int) -> List[int]:
             for dr, dc in ((0, 1), (1, 0), (1, 1), (1, -1)):
                 end_r, end_c = r + dr * (k - 1), c + dc * (k - 1)
                 if 0 <= end_r < rows and 0 <= end_c < cols:
-                    mask = 0
-                    for i in range(k):
-                        mask |= 1 << ((r + dr * i) * cols + c + dc * i)
-                    out.append(mask)
+                    out.append(sum(1 << ((r + dr * i) * cols + c + dc * i) for i in range(k)))
     return out
 
 
-def _solve(board: List[str], k: int) -> List[int]:
-    rows, cols = len(board), len(board[0])
-    size = rows * cols
-    lines = _line_masks(rows, cols, k)
-    through = [[m for m in lines if m >> i & 1] for i in range(size)]
-    x = o = 0
-    for i, ch in enumerate(ch for row in board for ch in row):
-        if ch == "X":
-            x |= 1 << i
-        elif ch == "O":
-            o |= 1 << i
-
-    # A board that is already over has one way to finish: no more moves.
-    if any(x & m == m for m in lines):
-        return [1, 0, 0]
-    if any(o & m == m for m in lines):
-        return [0, 1, 0]
+def _counter(lines: List[int], size: int) -> Callable[[int, int], Tuple[int, int, int]]:
+    """How the games from a position end, each position worked out once."""
     full = (1 << size) - 1
-    if x | o == full:
-        return [0, 0, 1]
+    through = [[m for m in lines if m >> i & 1] for i in range(size)]
 
-    memo: Dict[Tuple[int, int], Tuple[int, int, int]] = {}
-
+    @lru_cache(maxsize=None)
     def count(mover: int, other: int) -> Tuple[int, int, int]:
         # Returns (wins for the player to move, wins for the other, draws).
-        key = (mover, other)
-        if key in memo:
-            return memo[key]
         mine = theirs = draws = 0
         free = full & ~(mover | other)
         last = free & (free - 1) == 0  # exactly one empty cell
@@ -59,12 +37,7 @@ def _solve(board: List[str], k: int) -> List[int]:
             bit = free & -free
             free ^= bit
             placed = mover | bit
-            won = False
-            for m in through[bit.bit_length() - 1]:
-                if placed & m == m:
-                    won = True
-                    break
-            if won:
+            if any(placed & m == m for m in through[bit.bit_length() - 1]):
                 mine += 1
             elif last:
                 draws += 1
@@ -73,11 +46,27 @@ def _solve(board: List[str], k: int) -> List[int]:
                 mine += b
                 theirs += a
                 draws += c
-        result = (mine, theirs, draws)
-        memo[key] = result
-        return result
+        return mine, theirs, draws
 
-    if bin(x).count("1") == bin(o).count("1"):  # X to move
+    return count
+
+
+def _solve(board: List[str], k: int) -> List[int]:
+    lines = _line_masks(len(board), len(board[0]), k)
+    cells = "".join(board)
+    x = sum(1 << i for i, ch in enumerate(cells) if ch == "X")
+    o = sum(1 << i for i, ch in enumerate(cells) if ch == "O")
+
+    # A board that is already over has one way to finish: no more moves.
+    if any(x & m == m for m in lines):
+        return [1, 0, 0]
+    if any(o & m == m for m in lines):
+        return [0, 1, 0]
+    if "." not in cells:
+        return [0, 0, 1]
+
+    count = _counter(lines, len(cells))
+    if cells.count("X") == cells.count("O"):  # X to move
         a, b, c = count(x, o)
         return [a, b, c]
     a, b, c = count(o, x)

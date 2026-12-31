@@ -44,11 +44,12 @@ def same(a, b):
     """JSON equality: same type, same value. Objects ignore key order."""
     if is_number(a) and is_number(b):
         return a == b
-    if type(a) is not type(b):
+    kind = type(a)
+    if kind is not type(b):
         return False
-    if isinstance(a, list):
+    if kind is list:
         return len(a) == len(b) and all(same(x, y) for x, y in zip(a, b))
-    if isinstance(a, dict):
+    if kind is dict:
         return a.keys() == b.keys() and all(same(a[k], b[k]) for k in a)
     return a == b
 

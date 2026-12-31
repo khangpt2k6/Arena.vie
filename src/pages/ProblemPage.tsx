@@ -314,12 +314,12 @@ export function ProblemPage() {
         setCode(fresh)
         setStaleSeed(false)
       } else {
-        // Either the scaffold moved under real work, or the draft predates
-        // seeds being recorded at all. Both keep the draft and say so: a
+        // The scaffold moved under real work. Keep the draft and say so: a
         // buffer someone spent an hour in is never thrown away to win an
-        // argument about whitespace.
+        // argument about whitespace. A draft with no seed came down from the
+        // account, and what it was made from is not known here.
         setCode(kept)
-        setStaleSeed(fingerprint(kept) !== seed)
+        setStaleSeed(from !== undefined && fingerprint(kept) !== seed)
       }
     }
     setResult(null)

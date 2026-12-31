@@ -1,50 +1,54 @@
+class Window:
+    """The logs in [T - 29, T] as running totals."""
+
+    def __init__(self, volume):
+        self._volume = volume                # whether successes count against an alert
+        self._logs = deque()
+        self._failures = defaultdict(int)    # (merchant, code) -> failures in the window
+        self._successes = defaultdict(int)   # merchant -> 200s in the window
+
+    def _count(self, log, sign):
+        _, merchant, code, count = log
+        if code == 200:
+            self._successes[merchant] += sign * count
+        else:
+            self._failures[(merchant, code)] += sign * count
+
+    def move_to(self, stamp, logs):
+        for log in logs:                     # every log at this second joins first
+            self._logs.append(log)
+            self._count(log, 1)
+        while self._logs[0][0] < stamp - 29:
+            self._count(self._logs.popleft(), -1)
+
+    def firing(self, merchant, code):
+        fails = self._failures[(merchant, code)]
+        return fails >= 5 and (not self._volume or fails * 100 > self._successes[merchant])
+
+
+def parse(line):
+    stamp, merchant, code, count = line.split(',')
+    return int(stamp), merchant, int(code), int(count)
+
+
 class Solution:
     def _alerts(self, logs, volume, resolve):
-        rows = []
-        for line in logs:
-            stamp, merchant, code, count = line.split(',')
-            rows.append((int(stamp), merchant, int(code), int(count)))
-
-        window = deque()           # the logs in [T - 29, T]
-        failures = defaultdict(int)  # (merchant, code) -> failures in the window
-        successes = defaultdict(int)  # merchant -> 200s in the window
-        active = defaultdict(set)    # merchant -> codes with an open alert
+        window = Window(volume)
+        active = defaultdict(set)            # merchant -> codes with an open alert
         events = []
-
-        def firing(merchant, code):
-            fails = failures[(merchant, code)]
-            return fails >= 5 and (not volume or fails * 100 > successes[merchant])
-
-        i = 0
-        while i < len(rows):
-            stamp = rows[i][0]
-            j = i
-            while j < len(rows) and rows[j][0] == stamp:   # every log at this second joins first
-                _, merchant, code, count = rows[j]
-                window.append(rows[j])
-                if code == 200:
-                    successes[merchant] += count
-                else:
-                    failures[(merchant, code)] += count
-                j += 1
-            while window[0][0] < stamp - 29:
-                _, merchant, code, count = window.popleft()
-                if code == 200:
-                    successes[merchant] -= count
-                else:
-                    failures[(merchant, code)] -= count
-
-            for _, merchant, code, _ in rows[i:j]:
-                if code != 200 and code not in active[merchant] and firing(merchant, code):
+        for stamp, group in groupby(map(parse, logs), key=lambda log: log[0]):
+            now = list(group)
+            window.move_to(stamp, now)
+            for _, merchant, code, _ in now:
+                if code != 200 and code not in active[merchant] and window.firing(merchant, code):
                     active[merchant].add(code)
                     events.append((stamp, merchant, code, 'TRIGGER'))
             if resolve:
-                for merchant in {row[1] for row in rows[i:j]}:
-                    for code in sorted(active[merchant]):
-                        if not firing(merchant, code):
-                            active[merchant].discard(code)
-                            events.append((stamp, merchant, code, 'RESOLVE'))
-            i = j
+                logged = {merchant for _, merchant, _, _ in now}
+                over = [(m, code) for m in logged for code in active[m] if not window.firing(m, code)]
+                for merchant, code in over:
+                    active[merchant].discard(code)
+                    events.append((stamp, merchant, code, 'RESOLVE'))
 
         events.sort()
         return ['%d,%s,%s,%d' % (stamp, kind, merchant, code) for stamp, merchant, code, kind in events]

@@ -11,39 +11,39 @@
 class AuthenticationManager:
 
     def __init__(self, timeToLive: int):
-        self.default_ttl = timeToLive
-        self.expires_at = {}   # live token -> expiry time
-        self.lifetime = {}     # live token -> its own time to live
-        self.deadlines = []    # min heap of (expiry, token), may hold stale entries
+        self._default_ttl = timeToLive
+        self._expires_at = {}   # live token -> expiry time
+        self._lifetime = {}     # live token -> its own time to live
+        self._deadlines = []    # min heap of (expiry, token), may hold stale entries
 
     def _expire(self, now: int) -> None:
         # A token is gone at its expiry time, before anything else happens then.
-        while self.deadlines and self.deadlines[0][0] <= now:
-            when, token = heappop(self.deadlines)
-            if self.expires_at.get(token) == when:
-                del self.expires_at[token]
-                del self.lifetime[token]
+        while self._deadlines and self._deadlines[0][0] <= now:
+            when, token = heappop(self._deadlines)
+            if self._expires_at.get(token) == when:
+                del self._expires_at[token]
+                del self._lifetime[token]
 
     # ---- level 1 ----------------------------------------------------------
     def generate(self, tokenId: str, currentTime: int) -> None:
-        self.generateWithTtl(tokenId, currentTime, self.default_ttl)
+        self.generateWithTtl(tokenId, currentTime, self._default_ttl)
 
     def renew(self, tokenId: str, currentTime: int) -> None:
         self._expire(currentTime)
-        if tokenId not in self.expires_at:
+        if tokenId not in self._expires_at:
             return
-        when = currentTime + self.lifetime[tokenId]
-        self.expires_at[tokenId] = when
-        heappush(self.deadlines, (when, tokenId))
+        when = currentTime + self._lifetime[tokenId]
+        self._expires_at[tokenId] = when
+        heappush(self._deadlines, (when, tokenId))
 
     def countUnexpiredTokens(self, currentTime: int) -> int:
         self._expire(currentTime)
-        return len(self.expires_at)
+        return len(self._expires_at)
 
     # ---- level 2 ----------------------------------------------------------
     def generateWithTtl(self, tokenId: str, currentTime: int, ttl: int) -> None:
         self._expire(currentTime)
         when = currentTime + ttl
-        self.expires_at[tokenId] = when
-        self.lifetime[tokenId] = ttl
-        heappush(self.deadlines, (when, tokenId))
+        self._expires_at[tokenId] = when
+        self._lifetime[tokenId] = ttl
+        heappush(self._deadlines, (when, tokenId))

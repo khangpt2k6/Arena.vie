@@ -8,18 +8,12 @@ class Solution:
     def minPathSum(self, grid: List[List[int]]) -> int:
         # One row of the table is enough: row[j] holds the cheapest cost to
         # reach (i, j), from above (old row[j]) or from the left (row[j - 1]).
-        n = len(grid[0])
-        row = [0] * n
-        for i, line in enumerate(grid):
-            for j, cost in enumerate(line):
-                if i == 0 and j == 0:
-                    row[j] = cost
-                elif i == 0:
-                    row[j] = row[j - 1] + cost
-                elif j == 0:
-                    row[j] = row[j] + cost
-                else:
-                    row[j] = min(row[j], row[j - 1]) + cost
+        # The first row has only a left, and the first column only an above.
+        row = list(accumulate(grid[0]))
+        for line in grid[1:]:
+            row[0] += line[0]
+            for j in range(1, len(row)):
+                row[j] = min(row[j], row[j - 1]) + line[j]
         return row[-1]
 
     # ---- level 2 ----------------------------------------------------------
@@ -38,25 +32,19 @@ class Solution:
     # ---- level 3 ----------------------------------------------------------
     def cheapestRoute(self, grid: List[List[int]]) -> str:
         # rest[i][j] = cheapest cost from (i, j) to the bottom right, both
-        # ends included. Then walk from the top left, taking 'D' whenever
-        # going down is still optimal, since 'D' sorts before 'R'.
+        # ends included, with infinity past the edges so they never win. Then
+        # walk from the top left, taking 'D' whenever going down is still
+        # optimal, since 'D' sorts before 'R'.
         m, n = len(grid), len(grid[0])
-        rest = [[0] * n for _ in range(m)]
+        rest = [[inf] * (n + 1) for _ in range(m + 1)]
+        rest[m][n - 1] = 0  # nothing left to pay after the last tile
         for i in range(m - 1, -1, -1):
             for j in range(n - 1, -1, -1):
-                if i == m - 1 and j == n - 1:
-                    best = 0
-                elif i == m - 1:
-                    best = rest[i][j + 1]
-                elif j == n - 1:
-                    best = rest[i + 1][j]
-                else:
-                    best = min(rest[i + 1][j], rest[i][j + 1])
-                rest[i][j] = grid[i][j] + best
+                rest[i][j] = grid[i][j] + min(rest[i + 1][j], rest[i][j + 1])
         moves = []
         i = j = 0
         while i < m - 1 or j < n - 1:
-            if i < m - 1 and (j == n - 1 or rest[i + 1][j] <= rest[i][j + 1]):
+            if rest[i + 1][j] <= rest[i][j + 1]:
                 moves.append('D')
                 i += 1
             else:

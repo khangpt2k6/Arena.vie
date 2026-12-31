@@ -198,21 +198,21 @@ first path" breaks: delete the first path and the data is gone for everyone,
 or keep it and you no longer know when it can be freed. Give the content its
 own home and count who uses it:</p>
 <pre><code>def _release(self, path):
-    block = self.block_of.pop(path)
+    block = self._block_of.pop(path)
     block.paths -= 1
     if block.paths == 0:
-        del self.by_size[len(block.data)][block.data]
-        self.stored -= len(block.data)
+        del self._by_size[len(block.data)][block.data]
+        self._stored -= len(block.data)
 
 def writeFile(self, path, data):
-    if path in self.block_of:
+    if path in self._block_of:
         self._release(path)
     ...find or create the block as in level 1...
     block.paths += 1
-    self.block_of[path] = block
+    self._block_of[path] = block
 
 def deleteFile(self, path):
-    if path not in self.block_of:
+    if path not in self._block_of:
         return False
     self._release(path)
     return True</code></pre>
