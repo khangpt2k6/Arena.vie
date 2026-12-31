@@ -1,6 +1,7 @@
 import type { LanguageId } from './runtime/types'
 import { mergeSessions, mergeSpent } from './clock'
 import type { SubmissionStatus } from './judge'
+import { fingerprint } from '../problems/starter'
 
 // Every key in the app keeps the pre-rename `oop-arena.` prefix. Changing it
 // would orphan everyone's saved progress.
@@ -10,7 +11,7 @@ const NAMESPACE = 'oop-arena.v1'
 const HISTORY_LIMIT = 15
 /** Only the newest few keep a code snapshot, to bound how much space this takes. */
 export const CODE_SNAPSHOTS = 10
-const CODE_LIMIT = 20000
+export const CODE_LIMIT = 20000
 
 export type ProblemStatus = 'todo' | 'attempted' | 'solved'
 
@@ -73,12 +74,18 @@ export interface Store {
    * an older build that knows nothing about this field still reads the store.
    */
   seeds: Record<string, string>
+  /**
+   * Draft key to the fingerprint of the copy the account held when this
+   * browser last synced it. Without it an edit made here looks the same as one
+   * made on another machine, and the older of the two could win.
+   */
+  synced: Record<string, string>
   language: LanguageId
   /** When the user last downloaded a backup, so we can say how stale it is. */
   lastExportAt?: number
 }
 
-const EMPTY: Store = { progress: {}, drafts: {}, seeds: {}, language: 'python' }
+const EMPTY: Store = { progress: {}, drafts: {}, seeds: {}, synced: {}, language: 'python' }
 
 function read(): Store {
   try {
@@ -89,6 +96,7 @@ function read(): Store {
       progress: parsed.progress ?? {},
       drafts: parsed.drafts ?? {},
       seeds: parsed.seeds ?? {},
+      synced: parsed.synced ?? {},
       language: parsed.language ?? 'python',
       lastExportAt: parsed.lastExportAt,
     }
@@ -98,19 +106,34 @@ function read(): Store {
   }
 }
 
-function write(store: Store): void {
+/**
+ * Stops this page from saving. For one that is about to reload, because what
+ * it shows is out of date. Boards and chats save by themselves until the very
+ * end, so this holds for every key of the site and not for the store alone.
+ */
+export function sealStore(): void {
+  const setItem = Storage.prototype.setItem
+  Storage.prototype.setItem = function (key: string, value: string) {
+    if (!key.startsWith('oop-arena.')) setItem.call(this, key, value)
+  }
+}
+
+function write(store: Store): boolean {
   try {
     localStorage.setItem(NAMESPACE, JSON.stringify(store))
+    return true
   } catch {
     // Quota or blocked storage. Losing a draft beats crashing the editor.
+    return false
   }
 }
 
 const listeners = new Set<() => void>()
 
-function commit(store: Store): void {
-  write(store)
+function commit(store: Store): boolean {
+  const kept = write(store)
   for (const listener of listeners) listener()
+  return kept
 }
 
 export function subscribe(listener: () => void): () => void {
@@ -449,6 +472,7 @@ export function importProgress(raw: string, mode: 'merge' | 'replace'): ImportOu
           // with no seed is treated as unknown provenance rather than as
           // current, so the editor asks instead of assuming.
           seeds: incoming.seeds ?? {},
+          synced: {},
           language: incoming.language ?? 'python',
         }
       : {
@@ -459,6 +483,7 @@ export function importProgress(raw: string, mode: 'merge' | 'replace'): ImportOu
           // Seeds follow their drafts, so an imported draft is judged against
           // the scaffold it actually came from.
           seeds: { ...current.seeds, ...(incoming.seeds ?? {}) },
+          synced: current.synced,
           language: incoming.language ?? current.language,
         }
 
@@ -564,31 +589,24 @@ export function snapshotStore(): Store {
   return read()
 }
 
-/**
- * Fold the server's copy into this browser's.
- *
- * This is not the same merge an imported backup gets. A backup may be an
- * unrelated history, so attempts there are summed. The server holds a copy of
- * this same history, so summing would double count every time a device syncs.
- * Every counter takes the larger of the two instead, which makes the merge
- * idempotent: syncing twice is the same as syncing once.
- */
-export function applyRemote(
-  progress: Record<string, ProblemProgress>,
-  drafts: Record<string, string>,
-): void {
-  const current = read()
-  const merged: Record<string, ProblemProgress> = { ...current.progress }
+/** Two copies of the same history, folded together. See `applyRemote` for why nothing is summed. */
+function foldProgress(
+  ours: Record<string, ProblemProgress>,
+  incoming: Record<string, ProblemProgress>,
+): Record<string, ProblemProgress> {
+  const merged: Record<string, ProblemProgress> = { ...ours }
 
-  for (const [slug, theirs] of Object.entries(progress)) {
+  for (const [slug, theirs] of Object.entries(incoming)) {
     const mine = merged[slug]
+    const history = trimHistory(
+      [...(mine?.history ?? []), ...theirs.history]
+        .sort((a, b) => b.at - a.at)
+        .filter((record, index, all) => all.findIndex((o) => o.at === record.at) === index),
+    )
     if (!mine) {
-      merged[slug] = theirs
+      merged[slug] = { ...theirs, history }
       continue
     }
-    const history = [...mine.history, ...theirs.history]
-      .sort((a, b) => b.at - a.at)
-      .filter((record, index, all) => all.findIndex((o) => o.at === record.at) === index)
     const solved = mine.status === 'solved' || theirs.status === 'solved'
     const attempted = mine.status === 'attempted' || theirs.status === 'attempted'
     const times = [mine.bestTimeMs, theirs.bestTimeMs].filter(
@@ -611,15 +629,182 @@ export function applyRemote(
       bestTimeMs: times.length ? Math.min(...times) : undefined,
       designScore: Math.max(mine.designScore ?? 0, theirs.designScore ?? 0) || undefined,
       revealed: mergeRevealed(mine.revealed, theirs.revealed),
-      history: trimHistory(history),
+      history,
     }
   }
+  return merged
+}
 
-  // A draft is a live editor buffer. Whatever is open in this browser wins, and
-  // the server only fills in problems this browser has never touched.
-  commit({
-    ...current,
-    progress: merged,
-    drafts: { ...drafts, ...current.drafts },
+/** What the pages save the moment they open: no comments, no files changed, no answers. */
+const BLANK = new Set([
+  '',
+  '[]',
+  '{"v":1,"changed":{},"deleted":[]}',
+  '{"answers":{},"ticked":[],"followUps":0}',
+])
+
+/** Whether anybody has worked on this draft. Every page saves one just by being opened. */
+export function started(store: Store, key: string): boolean {
+  const code = store.drafts[key]
+  return code !== undefined && !BLANK.has(code) && fingerprint(code) !== store.seeds[key]
+}
+
+/**
+ * Fold the server's copy into this browser's, and answer with the keys of the
+ * drafts that came from it.
+ *
+ * This is not the same merge an imported backup gets. A backup may be an
+ * unrelated history, so attempts there are summed. The server holds a copy of
+ * this same history, so summing would double count every time a device syncs.
+ * Every counter takes the larger of the two instead, which makes the merge
+ * idempotent: syncing twice is the same as syncing once.
+ */
+export function applyRemote(
+  progress: Record<string, ProblemProgress>,
+  drafts: Record<string, string>,
+): string[] {
+  const current = read()
+
+  // A draft is a live editor buffer, so an edit made in this browser wins. The
+  // server's copy comes in where nobody has typed here yet, or where only the
+  // server's has changed since the two last agreed.
+  const taken = Object.keys(drafts).filter((key) => {
+    const mine = current.drafts[key]
+    const base = current.synced[key]
+    if (mine === drafts[key] || base === fingerprint(drafts[key])) return false
+    return !started(current, key) || base === fingerprint(mine)
   })
+
+  const next: Store = {
+    ...current,
+    progress: foldProgress(current.progress, progress),
+    drafts: { ...current.drafts },
+    seeds: { ...current.seeds },
+    synced: { ...current.synced },
+  }
+  for (const key of taken) {
+    next.drafts[key] = drafts[key]
+    // The scaffold it was made from is not known here, only on the machine it came from.
+    delete next.seeds[key]
+  }
+  for (const [key, code] of Object.entries(drafts)) next.synced[key] = fingerprint(code)
+  // Pushing from a browser that could not keep this would put less over more.
+  if (!commit(next)) throw new Error('No room left in this browser.')
+  return taken
+}
+
+/** Note which drafts the account holds now, so the next edit can be told apart from them. */
+export function markSynced(drafts: Record<string, string>): void {
+  const store = read()
+  for (const [key, code] of Object.entries(drafts)) store.synced[key] = fingerprint(code)
+  write(store)
+}
+
+// ---- whose work it is -----------------------------------------------------
+
+/**
+ * The account the work in this browser belongs to. A guest's work has no
+ * owner, so the first account to sign in keeps it.
+ */
+export const OWNER_KEY = 'oop-arena.owner'
+/** What an account left in this browser when it went. It goes back to that account, and nobody else is shown it. */
+const AWAY = 'oop-arena.away:'
+/**
+ * The browser's own settings, which stay when an account leaves. Every other
+ * key is somebody's work, and a new one counts as that until it is listed here.
+ */
+const SETTINGS =
+  /^oop-arena\.(theme|split|console|design|roadmap-open|showAdvanced|ai-mode|ai-agent-kind|favorites|savedCompanies|away:)/
+/** Not set aside but deleted: a model key somebody typed in, and whose browser it was. */
+const SECRETS = /^oop-arena\.(ai-settings|owner)/
+/** One record for the whole site each, so an account's own is not swapped for the one a guest began after it left. */
+const RECORDS = /^oop-arena\.(queue|loops)\./
+
+export function storeOwner(): string | null {
+  try {
+    return localStorage.getItem(OWNER_KEY)
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Everything here is this account's from now on. True when that brought back
+ * what it left here last time, which an open page does not show yet.
+ */
+export function claimWork(id: string): boolean {
+  let isBack = false
+  try {
+    localStorage.setItem(OWNER_KEY, id)
+    const left = localStorage.getItem(AWAY + id)
+    if (!left) return false
+    const { [NAMESPACE]: unsent, ...rest } = JSON.parse(left) as Record<string, string>
+    localStorage.removeItem(AWAY + id)
+    isBack = true
+    // What a guest did here in the meantime goes on top.
+    if (unsent) putBack(unsent)
+    for (const [key, value] of Object.entries(rest)) {
+      if (RECORDS.test(key) || localStorage.getItem(key) === null) localStorage.setItem(key, value)
+    }
+  } catch {
+    // Blocked storage has no work in it to claim, and a full one no room for all of it.
+  }
+  return isBack
+}
+
+function putBack(unsent: string): void {
+  const since = read()
+  localStorage.setItem(NAMESPACE, unsent)
+  const back = read()
+  for (const key of Object.keys(since.drafts)) {
+    if (!started(since, key)) continue
+    back.drafts[key] = since.drafts[key]
+    back.seeds[key] = since.seeds[key]
+  }
+  commit({ ...back, progress: foldProgress(back.progress, since.progress) })
+}
+
+/** Short of room, the longest entry goes first, and unsent code and progress last. */
+function setAside(account: string, left: Record<string, string>): void {
+  const keys = Object.keys(left).sort((a, b) => (a === NAMESPACE ? 1 : b === NAMESPACE ? -1 : left[b].length - left[a].length))
+  for (const key of keys) {
+    try {
+      localStorage.setItem(AWAY + account, JSON.stringify(left))
+      return
+    } catch {
+      delete left[key]
+    }
+  }
+}
+
+/**
+ * Clears an account's work out of this browser. What the account has no copy
+ * of is set aside for `account`: boards, chats, the merge queue's record, and
+ * the code and progress too unless they were `sent`. Recorded rounds know
+ * their account by themselves, see replay/store.ts.
+ */
+export function forgetWork(account?: string, sent = false): void {
+  try {
+    const left: Record<string, string> = {}
+    for (const key of Object.keys(localStorage)) {
+      if (!key.startsWith('oop-arena.') || SETTINGS.test(key)) continue
+      if (!SECRETS.test(key) && !(sent && key === NAMESPACE)) left[key] = localStorage.getItem(key) ?? ''
+      localStorage.removeItem(key)
+    }
+    if (account) setAside(account, left)
+    sessionStorage.clear()
+  } catch {
+    // Blocked storage has nothing in it to clear.
+  }
+}
+
+/** Takes the session out of this browser by hand, for when Supabase could not. */
+export function dropSession(): void {
+  try {
+    for (const key of Object.keys(localStorage)) {
+      if (/^sb-.+-auth-token/.test(key)) localStorage.removeItem(key)
+    }
+  } catch {
+    // Blocked storage never held one.
+  }
 }

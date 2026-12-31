@@ -1,7 +1,9 @@
 import { useSyncExternalStore } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { supabase, isSupabaseConfigured, supabaseEndpoint } from './supabase'
-import { pullFromCloud, startPushing, stopPushing } from './sync'
+import { leaveRounds } from './replay/store'
+import { claimWork, dropSession, forgetWork, OWNER_KEY, sealStore, storeOwner } from './storage'
+import { pullFromCloud, pushNow, startPushing, stopPushing } from './sync'
 
 export type SyncState = 'off' | 'signed-out' | 'syncing' | 'ready' | 'error'
 
@@ -46,21 +48,72 @@ export function useAuth(): AuthSnapshot {
   return useSyncExternalStore(listen, read, read)
 }
 
+let leaving = false
+
+/**
+ * Load the page again, because what it shows is no longer what this browser
+ * holds. An open editor would otherwise save its old text over the new.
+ */
+function startOver(): void {
+  leaving = true
+  stopPushing()
+  sealStore()
+  // Nothing on this page is worth keeping any more, so no leave prompt.
+  window.addEventListener('beforeunload', (event) => event.stopImmediatePropagation(), true)
+  window.location.reload()
+}
+
+/** Take the work of the account that left off the page, and set aside what only this browser has. */
+function clearOut(account: string, sent = false): void {
+  forgetWork(account, sent)
+  // Another tab can save once more before it hears of this. So sweep again on
+  // the way out, unless it has let the next account in already.
+  window.addEventListener('pagehide', () => {
+    if (!storeOwner()) forgetWork()
+  })
+  startOver()
+}
+
+/** Whether a draft belongs to the problem on this page. */
+function onScreen(draft: string): boolean {
+  const slug = /\/problem\/([^/]+)/.exec(window.location.pathname)?.[1]
+  return draft.startsWith(`${slug}::`)
+}
+
 async function adopt(session: Session | null): Promise<void> {
+  if (leaving) return
   if (!session || session.user.is_anonymous) {
     stopPushing()
     set({ session: null, guest: session, state: 'signed-out', detail: undefined })
+    return
+  }
+  const id = session.user.id
+  const owner = storeOwner()
+  if (owner && owner !== id) {
+    // The last account lost its session without signing out, so its work is
+    // still here. It must not go up under this one.
+    await within(LAST_PUSH_MS, leaveRounds(owner))
+    if (!leaving) clearOut(owner)
+    return
+  }
+  if (claimWork(id)) {
+    startOver()
     return
   }
   set({ session, guest: null, state: 'syncing', detail: undefined })
   try {
     // Pull first so a second machine sees what the first one did, then start
     // pushing so anything done here goes back up.
-    await pullFromCloud(session.user.id)
-    startPushing(session.user.id)
+    const taken = await pullFromCloud(id)
+    if (!taken) return
+    if (taken.some(onScreen)) {
+      startOver()
+      return
+    }
+    startPushing(id)
     set({ state: 'ready' })
   } catch (error) {
-    set({ state: 'error', detail: (error as Error).message })
+    if (snapshot.session?.user.id === id) set({ state: 'error', detail: (error as Error).message })
   }
 }
 
@@ -74,6 +127,13 @@ if (supabase) {
       return
     }
     void adopt(session)
+  })
+  // Another tab signed out or changed accounts, and cleared the work this one
+  // still shows. It could not reach what only this tab keeps.
+  window.addEventListener('storage', (event) => {
+    if (event.key !== OWNER_KEY || !event.oldValue) return
+    sessionStorage.clear()
+    startOver()
   })
 }
 
@@ -207,8 +267,35 @@ export async function signUpWithPassword(
   return { ok: true, message: '' }
 }
 
+/** How long signing out waits for the last changes to reach the account, and then for the session to end there. */
+const LAST_PUSH_MS = 8000
+const SIGN_OUT_MS = 3000
+
+/** False when `work` fails or is not done in time. */
+function within<T>(ms: number, work: Promise<T>): Promise<T | false> {
+  return Promise.race([
+    work.catch(() => false as const),
+    new Promise<false>((resolve) => window.setTimeout(resolve, ms, false)),
+  ])
+}
+
+/**
+ * Signs out and clears this account's work, chats and model key from the site,
+ * so the next person here finds none of it. What the account has no copy of
+ * waits in this browser for the same account to sign in again.
+ */
 export async function signOut(): Promise<void> {
   if (!supabase) return
-  stopPushing()
-  await supabase.auth.signOut()
+  const id = snapshot.session?.user.id
+  if (!id) {
+    await supabase.auth.signOut()
+    return
+  }
+  set({ state: 'syncing', detail: undefined })
+  const [sent] = await Promise.all([within(LAST_PUSH_MS, pushNow()), within(LAST_PUSH_MS, leaveRounds(id))])
+  await within(SIGN_OUT_MS, supabase.auth.signOut())
+  // Offline the library keeps a session whose token has run out, and a dead
+  // line holds it up for minutes. Whoever asked to leave is out either way.
+  dropSession()
+  clearOut(id, sent)
 }

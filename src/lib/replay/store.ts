@@ -5,7 +5,11 @@
  * much for localStorage next to everything else the site keeps there. When
  * IndexedDB is blocked the same calls work from memory, so a round played in
  * a private window can still be reviewed before the tab closes.
+ *
+ * When an account leaves the browser its rounds stay, but nobody else at this
+ * computer is shown them.
  */
+import { storeOwner } from '../storage'
 import type { Grade, Replay } from './types'
 
 const NAME = 'arena-replays'
@@ -19,6 +23,8 @@ export interface StoredReplay {
   updatedAt: number
   /** The round still being played. Reset, or a new attempt, closes it. */
   open: 0 | 1
+  /** The account it was played under. A guest's has none, until an account takes it along. */
+  owner?: string
   replay: Replay
   /** Worked out by the review, so a list of rounds needs no grading. */
   result?: { score: number | null; passed: number; total: number; marks: Record<string, number> }
@@ -80,11 +86,46 @@ async function using<T>(
   }
 }
 
-export function loadReplay(id: string): Promise<StoredReplay | undefined> {
+const isMine = (entry: StoredReplay): boolean => !entry.owner || entry.owner === storeOwner()
+
+function find(id: string): Promise<StoredReplay | undefined> {
   return using('replays', 'readonly', (store) => finished(store.get(id) as IDBRequest<StoredReplay | undefined>), () => memory.replays.get(id))
 }
 
-/** Every round, newest first. */
+export async function loadReplay(id: string): Promise<StoredReplay | undefined> {
+  const entry = await find(id)
+  return entry && isMine(entry) ? entry : undefined
+}
+
+function put(entry: StoredReplay): Promise<void> {
+  return using(
+    'replays',
+    'readwrite',
+    async (store) => {
+      await finished(store.put(entry))
+    },
+    () => {
+      memory.replays.set(entry.id, entry)
+    },
+  )
+}
+
+/** An account is about to leave, and takes the rounds that were nobody's along. */
+export async function leaveRounds(account: string): Promise<void> {
+  await using(
+    'replays',
+    'readwrite',
+    async (store) => {
+      const all = await finished(store.getAll() as IDBRequest<StoredReplay[]>)
+      for (const entry of all) if (!entry.owner) await finished(store.put({ ...entry, owner: account }))
+    },
+    () => {
+      for (const entry of memory.replays.values()) entry.owner ??= account
+    },
+  )
+}
+
+/** Every round of whoever is here, newest first. */
 export async function listReplays(slug?: string): Promise<StoredReplay[]> {
   const all = await using(
     'replays',
@@ -92,7 +133,7 @@ export async function listReplays(slug?: string): Promise<StoredReplay[]> {
     (store) => finished((slug ? store.index('slug').getAll(slug) : store.getAll()) as IDBRequest<StoredReplay[]>),
     () => [...memory.replays.values()].filter((entry) => !slug || entry.slug === slug),
   )
-  return all.sort((a, b) => b.updatedAt - a.updatedAt)
+  return all.filter(isMine).sort((a, b) => b.updatedAt - a.updatedAt)
 }
 
 export async function openRound(slug: string): Promise<Replay | undefined> {
@@ -100,18 +141,11 @@ export async function openRound(slug: string): Promise<Replay | undefined> {
 }
 
 export async function saveReplay(replay: Replay, changes: Partial<Pick<StoredReplay, 'open' | 'result'>> = {}): Promise<void> {
-  const known = await loadReplay(replay.id)
-  const entry: StoredReplay = { open: 1, ...known, ...changes, id: replay.id, slug: replay.slug, updatedAt: Date.now(), replay }
-  await using(
-    'replays',
-    'readwrite',
-    async (store) => {
-      await finished(store.put(entry))
-    },
-    () => {
-      memory.replays.set(entry.id, entry)
-    },
-  )
+  // Whoever it belonged to before keeps it: a page can save once more after its account has left.
+  const known = await find(replay.id)
+  const owner = known?.owner ?? storeOwner() ?? undefined
+  const entry: StoredReplay = { open: 1, ...known, ...changes, id: replay.id, slug: replay.slug, updatedAt: Date.now(), owner, replay }
+  await put(entry)
   if (!known) await prune()
 }
 
@@ -119,17 +153,7 @@ export async function saveReplay(replay: Replay, changes: Partial<Pick<StoredRep
 export async function saveResult(id: string, result: NonNullable<StoredReplay['result']>, quiz?: Replay['quiz']): Promise<void> {
   const known = await loadReplay(id)
   if (!known) return
-  const entry: StoredReplay = { ...known, result, replay: quiz ? { ...known.replay, quiz } : known.replay }
-  await using(
-    'replays',
-    'readwrite',
-    async (store) => {
-      await finished(store.put(entry))
-    },
-    () => {
-      memory.replays.set(entry.id, entry)
-    },
-  )
+  await put({ ...known, result, replay: quiz ? { ...known.replay, quiz } : known.replay })
 }
 
 export async function closeRound(id: string): Promise<void> {
