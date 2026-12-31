@@ -3,7 +3,8 @@ import type { PointerEvent } from 'react'
 import type { Timeline } from '../../lib/replay/timeline'
 import type { Verdict } from '../../lib/replay/verdict'
 import { basename, clockOf } from '../../lib/replay/story'
-import { MARKS, isHollow, markOf } from './marks'
+import type { Voice } from '../../lib/replay/story'
+import { MARKS, isHollow, labelOf, markOf } from './marks'
 
 const PAD = { left: 34, right: 26, top: 30, bottom: 26 }
 
@@ -20,6 +21,7 @@ export function EvalGraph({
   passed,
   total,
   verdicts,
+  voice,
   selected,
   onSelect,
 }: {
@@ -29,6 +31,7 @@ export function EvalGraph({
   total: number
   /** Null until every position is graded. */
   verdicts: (Verdict | null)[] | null
+  voice: Voice
   /** Index of the moment on show, or null for the overview. */
   selected: number | null
   onSelect: (index: number | null) => void
@@ -194,8 +197,8 @@ export function EvalGraph({
           </p>
           <p className="text-night-muted">
             {!moment
-              ? 'Where you started'
-              : `${ready ? MARKS[markOf(verdicts[shown - 1])].label : moment.kind === 'call' ? (moment.yes ? 'Merged' : 'Turned down') : MARKS[moment.kind === 'submit' ? 'submit' : 'plain'].label}${
+              ? 'The start'
+              : `${ready ? labelOf(markOf(verdicts[shown - 1]), voice) : moment.kind === 'call' ? (moment.yes ? 'Merged' : 'Turned down') : labelOf(moment.kind === 'submit' ? 'submit' : 'plain', voice)}${
                   moment.kind === 'call' ? `, ${basename(moment.path)}` : moment.kind === 'hand' ? `, ${moment.paths.map(basename).slice(0, 2).join(', ')}` : ''
                 } at ${clockOf(moment.t)}`}
           </p>

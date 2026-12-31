@@ -1,3 +1,4 @@
+import type { Voice } from '../../lib/replay/story'
 import type { CallMark, HandMark, Verdict } from '../../lib/replay/verdict'
 
 export type MarkKey = CallMark | HandMark | 'submit' | 'unknown'
@@ -17,11 +18,17 @@ export const MARKS: Record<MarkKey, MarkMeta> = {
   missed: { sign: '?!', label: 'Turned down a good one', colour: 'var(--mark-soft)' },
   mistake: { sign: '?', label: 'A bug got through', colour: 'var(--mark-bad)' },
   blunder: { sign: '??', label: 'Broke what worked', colour: 'var(--mark-bad)' },
-  fix: { sign: '+', label: 'Your fix', colour: 'var(--mark-good)' },
-  slip: { sign: '\u2212', label: 'Your slip', colour: 'var(--mark-bad)' },
-  plain: { sign: '', label: 'Your edit', colour: 'var(--mark-quiet)' },
+  fix: { sign: '+', label: 'fix', colour: 'var(--mark-good)' },
+  slip: { sign: '\u2212', label: 'slip', colour: 'var(--mark-bad)' },
+  plain: { sign: '', label: 'edit', colour: 'var(--mark-quiet)' },
   submit: { sign: '\u2191', label: 'Submitted', colour: 'var(--mark-quiet)' },
   unknown: { sign: '', label: 'Not checked', colour: 'var(--mark-quiet)' },
+}
+
+/** What a mark is called. The player's own edits are named after whose they are. */
+export function labelOf(mark: MarkKey, voice: Voice): string {
+  const { label } = MARKS[mark]
+  return mark === 'fix' || mark === 'slip' || mark === 'plain' ? `${voice === 'you' ? 'Your' : 'Their'} ${label}` : label
 }
 
 export const markOf = (verdict: Verdict | null | undefined): MarkKey => (!verdict ? 'unknown' : verdict.kind === 'submit' ? 'submit' : verdict.mark)

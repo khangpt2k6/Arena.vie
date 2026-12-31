@@ -99,7 +99,8 @@ export function Explain({ review }: { review: Review }) {
   const { timeline, replay } = review.round
   const taken = answers.length > 0
 
-  if (questions?.length === 0 && !taken) return null
+  // Nothing to ask about, or somebody else's round, where the asking is over.
+  if (!taken && (questions?.length === 0 || review.voice === 'they')) return null
 
   if (taken) {
     const right = answers.filter((entry) => entry.picked === entry.answer).length
@@ -126,7 +127,7 @@ export function Explain({ review }: { review: Review }) {
           })}
         </ul>
         <p className="mt-2 text-[12.5px] text-muted">
-          {right === answers.length ? 'You know what you shipped.' : `${right} of ${answers.length} right. It counts toward your score.`}
+          {right === answers.length && review.voice === 'you' ? 'You know what you shipped.' : `${right} of ${answers.length} right. It counts toward the score.`}
         </p>
       </section>
     )

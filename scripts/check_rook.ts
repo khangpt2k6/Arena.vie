@@ -23,6 +23,7 @@ import { ROOK_SLUGS, loadRook, rookMove, takeOf, truthsOf } from '../src/lib/roo
 import type { RookScript, RookTake } from '../src/lib/rook'
 import { applyEdits } from '../src/lib/rook/edits'
 import { questionRequest } from '../src/lib/replay/explain'
+import { LONGEST_LINK, pack, peekLink, unpack } from '../src/lib/replay/pack'
 import type { Question } from '../src/lib/replay/explain'
 import { Recorder, filesAtEnd, freshReplay } from '../src/lib/replay/recorder'
 import { chatUpTo } from '../src/lib/replay/resume'
@@ -293,6 +294,13 @@ async function check(slug: string): Promise<string[]> {
       if (questions.length < 2) fail(`only ${questions.length} questions can be asked about the merged code`)
     }
     if (player.name === 'trusting' && (score ?? 100) > 60) fail(`trusting scored ${score}, so merging blind pays`)
+    // A link carries only the names of Rook's edits, and has to bring the same round back.
+    const link = await pack(replay, workspace.files, script)
+    const back = buildTimeline(unpack((await peekLink(link)).raw, workspace.files, script).replay, workspace.files)
+    const reads = (one: typeof timeline) => JSON.stringify(one.moments.map((moment) => [moment.kind, moment.after, moment.kind === 'call' ? [moment.offered, moment.why, moment.take, moment.yes] : 0]))
+    if (reads(back) !== reads(timeline)) fail(`${player.name}: a link brings back another round`)
+    if (link.length > LONGEST_LINK) fail(`${player.name}: a link of ${link.length} characters is too long to share`)
+    console.log(`            a link to it is ${link.length} characters`)
     // Taking the round up again at any call has to bring the same diff back.
     for (const call of calls) {
       const { before, take } = call.moment

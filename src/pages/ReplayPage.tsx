@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import '../components/replay/replay.css'
 import { EvalGraph } from '../components/replay/EvalGraph'
 import { MARKS, MarkBadge } from '../components/replay/marks'
@@ -8,12 +8,13 @@ import type { MarkKey } from '../components/replay/marks'
 import { MomentView } from '../components/replay/MomentView'
 import { MoveList } from '../components/replay/MoveList'
 import { Overview } from '../components/replay/Overview'
+import { ShareMenu } from '../components/replay/ShareMenu'
 import { Owl } from '../components/Owl'
 import { useCountUp } from '../hooks/useCountUp'
 import { headlineOf } from '../lib/replay/story'
 import { takeUpFrom } from '../lib/replay/resume'
-import { useRecording, useReview } from '../lib/replay/useReview'
-import type { Review, Round } from '../lib/replay/useReview'
+import { useReview, useSharedRound, useStoredRound } from '../lib/replay/useReview'
+import type { Opened, Review, Round } from '../lib/replay/useReview'
 
 function Notice({ title, children, href, action }: { title: string; children: ReactNode; href: string; action: string }) {
   return (
@@ -47,7 +48,7 @@ function Result({ review }: { review: Review }) {
           <span className="text-[0.42em] tracking-[-0.02em] text-night-muted">/{positions || '...'}</span>
         </p>
         <p className="mt-3 text-[14px] leading-snug text-night-muted">
-          {positions ? `Running all ${round.total} tests on every version of your code.` : 'Starting Python.'}
+          {positions ? `Running all ${round.total} tests on every version of the code.` : 'Starting Python.'}
         </p>
         <span className="mt-3 block h-1 overflow-hidden rounded-full bg-night-line">
           <span className="block h-full origin-left rounded-full bg-sky transition-transform duration-500" style={{ transform: `scaleX(${positions ? done / positions : 0})` }} />
@@ -62,7 +63,7 @@ function Result({ review }: { review: Review }) {
         <span className="font-display text-[56px] leading-none font-semibold tracking-[-0.05em] tabular-nums sm:text-[68px]">{judgment.score === null ? tests : score}</span>
         <span className="text-[13.5px] text-night-muted">{judgment.score === null ? `of ${round.total} tests` : 'judgment'}</span>
       </p>
-      <h1 className="mt-2.5 text-[17px] leading-snug font-bold text-balance">{headlineOf(verdicts!, round.replay.agent)}</h1>
+      <h1 className="mt-2.5 text-[17px] leading-snug font-bold text-balance">{headlineOf(verdicts!, round.replay.agent, review.voice)}</h1>
       <div className="mt-2.5 flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-[12.5px] text-night-muted">
         {judgment.score !== null && (
           <span className="tabular-nums">
@@ -112,23 +113,25 @@ function TakeUp({ round, index }: { round: Round; index: number }) {
 
 function ReviewScreen({ round }: { round: Round }) {
   const review = useReview(round)
-  const [params, setParams] = useSearchParams()
+  const navigate = useNavigate()
+  const { hash, search } = useLocation()
   const main = useRef<HTMLDivElement>(null)
   const count = round.timeline.moments.length
-  const asked = params.get('at')
+  const asked = new URLSearchParams(search).get('at')
   const at = asked === null ? null : Number(asked) - 1
   const selected = at !== null && Number.isInteger(at) && at >= 0 && at < count ? at : null
 
   const select = useCallback(
     (index: number | null) => {
-      setParams(index === null ? {} : { at: String(index + 1) }, { replace: true })
+      // The hash goes along, because a shared round lives in it.
+      navigate({ search: index === null ? '' : `?at=${index + 1}`, hash }, { replace: true })
       const box = main.current
       if (!box) return
       // On a wide screen this half scrolls by itself. On a phone the page does, and the list is below it.
       if (box.scrollHeight > box.clientHeight) box.scrollTo({ top: 0 })
       else if (box.getBoundingClientRect().top < 0) box.scrollIntoView({ block: 'start' })
     },
-    [setParams],
+    [hash, navigate],
   )
   const step = useCallback(
     (by: 1 | -1) => {
@@ -164,11 +167,19 @@ function ReviewScreen({ round }: { round: Round }) {
               <Arrow flip />
               <span className="truncate">{problem.title}</span>
             </Link>
+            <span className="ml-auto" />
+            {round.shared ? (
+              <Link to={`/problem/${problem.slug}`} className="btn-brand press h-8 shrink-0 px-4 py-0 text-[13px]">
+                Play it yourself
+              </Link>
+            ) : (
+              review.verdicts && <ShareMenu review={review} />
+            )}
           </div>
           <div className="mt-3 grid items-center gap-x-10 gap-y-3 lg:grid-cols-[18rem_minmax(0,1fr)]">
             <Result review={review} />
             <div className="h-40 lg:h-44">
-              <EvalGraph timeline={round.timeline} passed={review.passed} total={round.total} verdicts={review.verdicts} selected={selected} onSelect={select} />
+              <EvalGraph timeline={round.timeline} passed={review.passed} total={round.total} verdicts={review.verdicts} voice={review.voice} selected={selected} onSelect={select} />
             </div>
           </div>
         </div>
@@ -202,9 +213,11 @@ function ReviewScreen({ round }: { round: Round }) {
             ) : selected !== null ? (
               <div key={`${selected}-${review.verdicts ? 1 : 0}`} className="replay-swap flex flex-col gap-4">
                 <MomentView review={review} index={selected} />
-                <div>
-                  <TakeUp key={selected} round={round} index={selected} />
-                </div>
+                {!round.shared && (
+                  <div>
+                    <TakeUp key={selected} round={round} index={selected} />
+                  </div>
+                )}
               </div>
             ) : review.verdicts ? (
               <div className="replay-swap">
@@ -225,11 +238,23 @@ function ReviewScreen({ round }: { round: Round }) {
   )
 }
 
-/** A recorded round, taken apart move by move. */
+function StoredRound({ id }: { id: string }) {
+  return <Opening opened={useStoredRound(id)} />
+}
+
+function SharedRound({ data }: { data: string }) {
+  return <Opening opened={useSharedRound(data)} />
+}
+
+/** A recorded round, taken apart move by move: one from this browser, or one that came in a link. */
 export default function ReplayPage() {
   const { id = '' } = useParams()
-  const { opened } = useRecording(id)
+  const { hash } = useLocation()
+  const data = hash.slice(1)
+  return id === 'shared' ? <SharedRound key={data} data={data} /> : <StoredRound key={id} id={id} />
+}
 
+function Opening({ opened }: { opened: Opened }) {
   if (opened.state === 'opening') return <div className="h-full" aria-busy="true" />
   if (opened.state === 'missing') {
     return (
@@ -238,10 +263,17 @@ export default function ReplayPage() {
       </Notice>
     )
   }
+  if (opened.state === 'broken') {
+    return (
+      <Notice title="This link is cut short" href="/problems" action="Pick a round">
+        The round travels inside the link, and part of it is missing. Ask for it again, or play one yourself.
+      </Notice>
+    )
+  }
   if (opened.state === 'outdated') {
     return (
-      <Notice title="This round has changed" href={`/problem/${opened.problem.slug}`} action="Play it again">
-        {opened.problem.title} was edited after you played it, so the recording no longer fits the code.
+      <Notice title="This round has changed" href={`/problem/${opened.problem.slug}`} action="Play the new one">
+        {opened.problem.title} was edited after this was recorded, so the recording no longer fits the code.
       </Notice>
     )
   }

@@ -5,7 +5,9 @@
  * files, diffs that are accepted, turned down, left unanswered or typed over
  * while they are on screen, and a reload in the middle. Whatever happened, the
  * files rebuilt from the tape have to be the files the page ended with, or
- * every verdict after that is about code nobody wrote.
+ * every verdict after that is about code nobody wrote. The same goes for a
+ * round that travelled in a link, and a link that was tampered with has to be
+ * turned away rather than half read.
  *
  *   npx tsx --import ./scripts/register-hooks.mjs scripts/check_replay.ts
  */
@@ -14,9 +16,11 @@ import type { AssistMessage } from '../src/lib/ai/assistant'
 import { settle } from '../src/lib/ai/agent'
 import { ROOK_SLUGS, loadRook, rookMove, takeOf } from '../src/lib/rook'
 import { stageIn } from '../src/lib/rook/brain'
+import { pack, peekLink, unpack } from '../src/lib/replay/pack'
 import { fingerprint, land, patchOf, patched } from '../src/lib/replay/patch'
 import { Recorder, filesAtEnd, freshReplay } from '../src/lib/replay/recorder'
 import { buildTimeline } from '../src/lib/replay/timeline'
+import type { Timeline } from '../src/lib/replay/timeline'
 import type { Files, Replay } from '../src/lib/replay/types'
 
 const failures: string[] = []
@@ -47,7 +51,67 @@ function scramble(text: string): string {
   return lines.join('\n')
 }
 
-function round(number: number) {
+/** What a review reads, and nothing it does not. */
+const essence = (timeline: Timeline) =>
+  JSON.stringify(
+    timeline.moments.map((moment) => [
+      moment.kind,
+      moment.turn,
+      fingerprint(moment.before),
+      fingerprint(moment.after),
+      moment.kind === 'call' ? [moment.yes, moment.auto, moment.path, moment.why, moment.offered, moment.lines] : moment.kind === 'hand' ? moment.paths : [moment.passed, moment.total],
+    ]),
+  )
+
+async function travels(number: number, replay: Replay, starter: Files) {
+  const { slug, raw } = await peekLink(await pack(replay, starter, null))
+  const back = unpack(raw, starter, null)
+  if (slug !== replay.slug || back.replay.id !== replay.id) fail(`round ${number}: a link says it is another round`)
+  if (essence(buildTimeline(back.replay, starter)) !== essence(buildTimeline(replay, starter))) fail(`round ${number}: a link brings back another round`)
+  return raw
+}
+
+/** Changes one thing somewhere in a link. Whatever it was, reading it is safe. */
+function tampered(raw: unknown, starter: Files) {
+  const copy = JSON.parse(JSON.stringify(raw)) as Record<string, unknown>
+  const junk = () => pick<unknown>([null, -1, 1e12, 0.5, '', '../../etc/passwd', 'judge/test_grading.py', '/abs.py', 'a\u0000b', [], {}, [[]], true, 'x'.repeat(300_000)])
+  let at: unknown = copy
+  for (let depth = random(5); depth >= 0; depth -= 1) {
+    const keys = Object.keys(at as object)
+    if (!keys.length) break
+    const key = pick(keys)
+    const next = (at as Record<string, unknown>)[key]
+    if (depth === 0 || typeof next !== 'object' || next === null) {
+      ;(at as Record<string, unknown>)[key] = junk()
+      break
+    }
+    at = next
+  }
+  let replay: Replay
+  try {
+    replay = unpack(copy, starter, null).replay
+  } catch (error) {
+    // Turned away on purpose. A TypeError would mean it stumbled.
+    if ((error as Error).message !== 'not a round') fail(`a tampered link fails with ${(error as Error).name}: ${(error as Error).message}`)
+    return
+  }
+  const paths = [...Object.keys(replay.base ?? {}), ...replay.events.flatMap((event) => ('p' in event ? [event.p.path] : []))]
+  const bad = paths.find((path) => path.includes('..') || path.startsWith('/') || path.startsWith('judge/') || path.includes('\u0000'))
+  if (bad !== undefined) fail(`a tampered link writes to ${JSON.stringify(bad)}`)
+  buildTimeline(replay, starter)
+}
+
+async function bomb() {
+  const stream = new Blob([new Uint8Array(50_000_000)]).stream().pipeThrough(new CompressionStream('deflate-raw'))
+  const data = Buffer.from(await new Response(stream).arrayBuffer()).toString('base64url')
+  const refused = await peekLink(data).then(
+    () => false,
+    () => true,
+  )
+  if (!refused) fail('a link that unpacks into 50 MB was read')
+}
+
+async function round(number: number) {
   const starter: Files = { 'a.py': Array.from({ length: 5 + random(12) }, line).join('\n'), 'b.py': line(), 'README.md': 'Read me' }
   let files: Files = random(3) ? { ...starter } : { ...starter, 'a.py': scramble(starter['a.py']), 'own.py': 'mine' }
   let clock = 1000
@@ -110,6 +174,10 @@ function round(number: number) {
   const accepted = saved.events.filter((event) => event.k === 'call' && event.yes).length
   const strays = saved.events.filter((event, index) => event.k === 'edit' && saved.events[index - 1]?.k === 'call' && event.t === saved.events[index - 1].t)
   if (accepted && strays.length) fail(`round ${number}: an accepted diff was also recorded as typing`)
+  if (number % 5 === 0) {
+    const raw = await travels(number, saved, starter)
+    for (let index = 0; index < 20; index += 1) tampered(raw, starter)
+  }
 }
 
 /** An edit on another line survives a yes, and one on the same line is reported. */
@@ -184,12 +252,13 @@ async function stopped(slug: string) {
 }
 
 const ROUNDS = 1500
-for (let number = 0; number < ROUNDS; number += 1) round(number)
+for (let number = 0; number < ROUNDS; number += 1) await round(number)
 landing()
+await bomb()
 await Promise.all(ROOK_SLUGS.map(stopped))
 
 if (failures.length) {
   console.error(failures.join('\n'))
   process.exit(1)
 }
-console.log(`${ROUNDS} recorded rounds rebuild exactly, and diffs land right over later edits.`)
+console.log(`${ROUNDS} recorded rounds rebuild exactly, diffs land right over later edits, and links come back whole or not at all.`)

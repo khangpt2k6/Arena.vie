@@ -2,7 +2,8 @@ import { useEffect, useRef } from 'react'
 import type { Review } from '../../lib/replay/useReview'
 import type { Moment } from '../../lib/replay/timeline'
 import { basename, clockOf } from '../../lib/replay/story'
-import { MARKS, MarkBadge, isHollow, markOf } from './marks'
+import type { Voice } from '../../lib/replay/story'
+import { MarkBadge, isHollow, labelOf, markOf } from './marks'
 
 function where(moment: Moment): string {
   if (moment.kind === 'call') return basename(moment.path)
@@ -11,9 +12,9 @@ function where(moment: Moment): string {
 }
 
 /** Before a moment is graded, all that can be said is what was done. */
-function plainLabel(moment: Moment): string {
+function plainLabel(moment: Moment, voice: Voice): string {
   if (moment.kind === 'call') return moment.yes ? 'Merged' : 'Turned down'
-  return moment.kind === 'hand' ? 'Your edit' : 'Submitted'
+  return labelOf(moment.kind === 'hand' ? 'plain' : 'submit', voice)
 }
 
 /** The round as a score sheet: every move in order, under the request it came from. */
@@ -57,7 +58,7 @@ export function MoveList({ review, selected, onSelect }: { review: Review; selec
             >
               <MarkBadge mark={mark} hollow={isHollow(verdict)} size={21} />
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[13px] leading-tight font-semibold text-ink">{review.verdicts ? MARKS[mark].label : plainLabel(moment)}</span>
+                <span className="block truncate text-[13px] leading-tight font-semibold text-ink">{review.verdicts ? labelOf(mark, review.voice) : plainLabel(moment, review.voice)}</span>
                 <span className="block truncate text-[11.5px] leading-snug text-muted">{where(moment)}</span>
               </span>
               <span className="shrink-0 text-right text-[11.5px] leading-snug tabular-nums">

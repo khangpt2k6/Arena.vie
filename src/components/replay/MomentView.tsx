@@ -9,7 +9,7 @@ import { gradeAfter } from '../../lib/replay/verdict'
 import { DiffCount, DiffView } from '../diff/DiffView'
 import type { LineNote } from '../diff/DiffView'
 import { Coded } from './Coded'
-import { MARKS, MarkBadge, isHollow, markOf } from './marks'
+import { MarkBadge, isHollow, labelOf, markOf } from './marks'
 
 export function FileDiff({
   path,
@@ -59,7 +59,7 @@ function Heading({ review, index, story }: { review: Review; index: number; stor
     <div className="flex items-start gap-3.5">
       <MarkBadge mark={mark} hollow={isHollow(verdict)} size={40} />
       <div className="min-w-0 flex-1">
-        <h2 className="font-display text-[19px] leading-tight font-semibold tracking-[-0.02em] text-ink">{verdict ? MARKS[mark].label : moment.kind === 'call' ? (moment.yes ? 'Merged' : 'Turned down') : 'Your edit'}</h2>
+        <h2 className="font-display text-[19px] leading-tight font-semibold tracking-[-0.02em] text-ink">{verdict ? labelOf(mark, review.voice) : moment.kind === 'call' ? (moment.yes ? 'Merged' : 'Turned down') : labelOf(moment.kind === 'hand' ? 'plain' : 'submit', review.voice)}</h2>
         <p className="mt-1 max-w-[62ch] text-[14px] leading-relaxed text-ink-soft">{story}</p>
       </div>
       <span className="shrink-0 pt-1 text-[12px] text-muted tabular-nums">{clockOf(moment.t)}</span>
@@ -97,7 +97,7 @@ function CallMomentView({ review, index, verdict }: { review: Review; index: num
 
   return (
     <>
-      <Heading review={review} index={index} story={storyOf(verdict, visible)} />
+      <Heading review={review} index={index} story={storyOf(verdict, visible, review.voice)} />
 
       {!bad && truth && (
         <p className="max-w-[78ch] text-[13.5px] leading-relaxed text-ink-soft">
@@ -147,7 +147,7 @@ function CallMomentView({ review, index, verdict }: { review: Review; index: num
             <span className="font-semibold text-ink-soft">{review.round.replay.agent === 'live' ? 'The agent' : 'Rook'} said:</span> <Coded text={moment.why} />
           </p>
         )}
-        <p>{habitStory(verdict)}</p>
+        <p>{habitStory(verdict, review.voice)}</p>
       </div>
     </>
   )
@@ -171,7 +171,7 @@ function HandMomentView({ review, index, verdict }: { review: Review; index: num
   const moment = review.round.timeline.moments[index] as HandVerdict['moment']
   return (
     <>
-      <Heading review={review} index={index} story={verdict ? storyOf(verdict, review.round.suite.visible) : 'Your own edit.'} />
+      <Heading review={review} index={index} story={verdict ? storyOf(verdict, review.round.suite.visible, review.voice) : 'Typed by hand.'} />
       {verdict && (verdict.gained.length > 0 || verdict.lost.length > 0) && (
         <div className="flex flex-wrap gap-x-12 gap-y-4">
           <Tests title="Passing now" tests={verdict.gained} tone="good" />

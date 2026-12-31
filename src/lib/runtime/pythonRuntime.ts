@@ -1,4 +1,6 @@
 import PythonWorker from './python.worker.ts?worker'
+import workerUrl from './python.worker.ts?worker&url'
+import { FramedWorker } from './framedWorker'
 import type {
   CommandRequest,
   CommandResult,
@@ -19,22 +21,32 @@ interface Pending {
  * killed by discarding the whole worker, which is the only reliable way to
  * interrupt a tight loop in WebAssembly.
  */
+type WorkerLike = Pick<Worker, 'onmessage' | 'onerror' | 'postMessage' | 'terminate' | 'addEventListener' | 'removeEventListener'>
+
 class PythonRuntime implements LanguageRuntime {
   readonly id = 'python' as const
   readonly label = 'Python 3'
   readonly monacoLanguage = 'python'
   readonly status = 'stable' as const
 
-  private worker: Worker | null = null
+  private worker: WorkerLike | null = null
+  private readonly make: () => WorkerLike
   private booting: Promise<void> | null = null
+  private failBoot: ((error: Error) => void) | null = null
   private pending = new Map<number, Pending>()
   private progressListeners = new Set<(message: string) => void>()
   private seq = 0
+
+  constructor(make: () => WorkerLike) {
+    this.make = make
+  }
 
   ensureReady(onProgress?: (message: string) => void): Promise<void> {
     if (onProgress) this.progressListeners.add(onProgress)
     if (!this.booting) {
       this.booting = new Promise<void>((resolve, reject) => {
+        // A worker that dies before it answers would otherwise be waited on forever.
+        this.failBoot = reject
         const worker = this.spawn()
         const settle = (event: MessageEvent) => {
           const data = event.data
@@ -213,8 +225,13 @@ class PythonRuntime implements LanguageRuntime {
     this.teardown(new Error('The runtime was restarted'))
   }
 
-  private spawn(): Worker {
-    const worker = new PythonWorker()
+  /** Shuts it down for good. Only for a runtime somebody made for one job. */
+  close(): void {
+    this.teardown(new Error('The runtime was closed'))
+  }
+
+  private spawn(): WorkerLike {
+    const worker = this.make()
     worker.onmessage = (event: MessageEvent) => this.handle(event.data)
     worker.onerror = (event) => {
       this.teardown(new Error(event.message || 'The worker failed for an unknown reason'))
@@ -285,6 +302,8 @@ class PythonRuntime implements LanguageRuntime {
     this.worker?.terminate()
     this.worker = null
     this.booting = null
+    this.failBoot?.(reason)
+    this.failBoot = null
     const inflight = [...this.pending.values()]
     this.pending.clear()
     for (const pending of inflight) pending.reject(reason)
@@ -302,4 +321,13 @@ function toMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
 }
 
-export const pythonRuntime = new PythonRuntime()
+export const pythonRuntime = new PythonRuntime(() => new PythonWorker())
+
+/**
+ * A Python of its own for code somebody else wrote, cut off from this site.
+ * Close it when done. The dev server hands out the worker in pieces, which the
+ * frame may not load, so only a build runs it there.
+ */
+export function sandboxedPython(): PythonRuntime {
+  return new PythonRuntime(() => (import.meta.env.DEV ? new PythonWorker() : (new FramedWorker(workerUrl) as unknown as WorkerLike)))
+}

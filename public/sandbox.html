@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <title>Sandbox</title>
+  <!-- Loaded in a frame with sandbox="allow-scripts", so it has an origin of its own and cannot
+       reach the site, its storage or a session. The policy below stops the network as well:
+       code that somebody else wrote can talk to the Python download and to nothing else. -->
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net/pyodide/; worker-src blob:; connect-src https://cdn.jsdelivr.net/pyodide/"
+  />
+  <script>
+    addEventListener(
+      'message',
+      (event) => {
+        if (event.source !== parent) return
+        const [port] = event.ports
+        // A plain worker, not a module: Chrome will not load a module worker without an origin.
+        const worker = new Worker(URL.createObjectURL(new Blob(["'use strict';", event.data], { type: 'text/javascript' })))
+        worker.onmessage = ({ data }) => port.postMessage(data)
+        worker.onerror = (error) => port.postMessage({ type: 'crash', message: error.message || 'The sandbox stopped' })
+        port.onmessage = ({ data }) => worker.postMessage(data)
+      },
+      { once: true },
+    )
+  </script>
+</html>

@@ -4,18 +4,23 @@ import type { Problem } from '../../problems/types'
 import { testNames } from '../../problems/codebase/grading'
 import { loadRook, truthsOf } from '../rook'
 import { getRuntime, prewarm } from '../runtime'
+import { sandboxedPython } from '../runtime/pythonRuntime'
+import type { EngineOp } from '../runtime/types'
 import { questionRequest, seedOf } from './explain'
 import type { Question } from './explain'
+import { peekLink, scriptKey, unpack } from './pack'
 import { fingerprint } from './patch'
 import { gradeTimeline, suiteOf } from './review'
 import type { Suite } from './review'
 import { loadReplay, saveResult } from './store'
-import type { StoredReplay } from './store'
+import type { Voice } from './story'
 import { buildTimeline } from './timeline'
 import type { Timeline } from './timeline'
 import type { Files, Grade, QuizAnswer, Replay } from './types'
 import { gradeAfter, gradeOf, judgeTimeline, scoreJudgment } from './verdict'
 import type { Judgment, TakeTruth, Verdict } from './verdict'
+
+type Engine = <T>(op: EngineOp, payload: unknown, timeoutMs: number) => Promise<T>
 
 /** A recording matched up with the problem it was made on. */
 export interface Round {
@@ -27,39 +32,61 @@ export interface Round {
   /** Tests in the suite. */
   total: number
   truthOf: (take: string) => TakeTruth | undefined
+  /** Set when the round came in a link: where its code may run, and what its player answered. */
+  shared?: { engine: Engine; picks: string[] }
 }
 
 export type Opened =
   | { state: 'opening' }
   /** Not in this browser. */
   | { state: 'missing' }
+  /** A link that does not hold a round, most often because it was cut short. */
+  | { state: 'broken' }
   /** The problem was edited after this was recorded, so the diffs no longer fit it. */
   | { state: 'outdated'; problem: Problem }
   | { state: 'open'; round: Round }
 
+function roundOf(problem: Problem, replay: Replay, truthOf: Round['truthOf'], shared?: Round['shared']): Round {
+  const workspace = problem.workspace!
+  const suite = suiteOf(workspace)
+  return {
+    problem,
+    starter: workspace.files,
+    replay,
+    timeline: buildTimeline(replay, workspace.files),
+    suite,
+    total: Object.values(suite.tests).reduce((sum, source) => sum + testNames(source).length, 0),
+    truthOf,
+    ...(shared ? { shared } : {}),
+  }
+}
+
 export async function openRecording(replay: Replay): Promise<Opened> {
   const problem = getProblem(replay.slug)
   if (!problem?.workspace) return { state: 'missing' }
-  const starter = problem.workspace.files
-  if (replay.starter !== fingerprint(starter)) return { state: 'outdated', problem }
+  if (replay.starter !== fingerprint(problem.workspace.files)) return { state: 'outdated', problem }
   const script = replay.agent === 'rook' ? await loadRook(replay.slug) : null
-  const suite = suiteOf(problem.workspace)
-  return {
-    state: 'open',
-    round: {
-      problem,
-      starter,
-      replay,
-      timeline: buildTimeline(replay, starter),
-      suite,
-      total: Object.values(suite.tests).reduce((sum, source) => sum + testNames(source).length, 0),
-      truthOf: script ? truthsOf(script) : () => undefined,
-    },
+  return { state: 'open', round: roundOf(problem, replay, script ? truthsOf(script) : () => undefined) }
+}
+
+async function openLink(data: string, engine: Engine): Promise<Opened> {
+  try {
+    const { slug, raw } = await peekLink(data)
+    const problem = getProblem(slug)
+    if (!problem?.workspace) return { state: 'broken' }
+    const script = await loadRook(slug)
+    const { replay, script: wrote, picks } = unpack(raw, problem.workspace.files, script)
+    const old = replay.starter !== fingerprint(problem.workspace.files) || (replay.agent === 'rook' && wrote !== scriptKey(script))
+    if (old) return { state: 'outdated', problem }
+    return { state: 'open', round: roundOf(problem, replay, script && replay.agent === 'rook' ? truthsOf(script) : () => undefined, { engine, picks }) }
+  } catch {
+    return { state: 'broken' }
   }
 }
 
 const QUESTIONS = 3
 const ASK_MS = 40_000
+const GRADE_MS = 40_000
 
 /** Questions on the code that was merged, asked once per round. */
 export interface Quiz {
@@ -75,6 +102,7 @@ export interface Quiz {
 
 export interface Review {
   round: Round
+  voice: Voice
   /** Tests passing at the start, then after each moment. Undefined while it is not known. */
   passed: (number | undefined)[]
   /** Null until every version of the code has been graded. */
@@ -89,9 +117,11 @@ export interface Review {
   quiz: Quiz
 }
 
+const mine: Engine = (op, payload, timeoutMs) => getRuntime('python').engine!(op, payload, timeoutMs)
+
 /** Lives with the review and not with the part of the page that shows it, so looking at a move in between loses nothing. */
 function useQuiz(round: Round, ready: boolean): Quiz {
-  const { replay, suite, timeline } = round
+  const { replay, shared, suite, timeline } = round
   const [questions, setQuestions] = useState<Question[] | null>(null)
   const [at, setAt] = useState<number | null>(null)
   const [given, setGiven] = useState<QuizAnswer[]>([])
@@ -99,18 +129,22 @@ function useQuiz(round: Round, ready: boolean): Quiz {
   const taken = answers.length > 0
 
   useEffect(() => {
-    if (!ready || taken) return
+    if (!ready || taken || (shared && shared.picks.length === 0)) return
     const request = questionRequest(timeline, suite.tests, QUESTIONS, seedOf(replay.id))
     if (!request) return setQuestions([])
     let left = false
-    getRuntime('python')
-      .engine!<Question[]>('explain', request, ASK_MS)
-      .then((found) => !left && setQuestions(found))
+    ;(shared?.engine ?? mine)<Question[]>('explain', request, ASK_MS)
+      .then((found) => {
+        if (left) return
+        // The same seed asks the same questions, so a shared round only brings what was picked.
+        if (shared) setAnswers(found.slice(0, shared.picks.length).map(({ name, ask, answer }, index) => ({ name, ask, answer, picked: shared.picks[index] })))
+        else setQuestions(found)
+      })
       .catch(() => !left && setQuestions([]))
     return () => {
       left = true
     }
-  }, [ready, replay.id, suite, taken, timeline])
+  }, [ready, replay.id, shared, suite, taken, timeline])
 
   return {
     questions,
@@ -128,12 +162,18 @@ function useQuiz(round: Round, ready: boolean): Quiz {
   }
 }
 
+const isGrade = (value: unknown): value is Grade => {
+  const grade = value as Grade | null
+  return Array.isArray(grade?.passed) && Array.isArray(grade.broken) && typeof grade.failed === 'object' && grade.failed !== null
+}
+
 /** Grades one round, a version at a time, and keeps what it finds. */
 export function useReview(round: Round): Review {
   const [progress, setProgress] = useState<{ grades: ReadonlyMap<string, Grade>; done: number; positions: number }>({ grades: new Map(), done: 0, positions: 0 })
   const [failure, setFailure] = useState('')
   const [attempt, setAttempt] = useState(0)
   const { grades, done, positions } = progress
+  const { shared } = round
 
   useEffect(() => {
     const stop = new AbortController()
@@ -144,11 +184,22 @@ export function useReview(round: Round): Review {
       suite: round.suite,
       signal: stop.signal,
       onGrades: (next, count, total) => setProgress({ grades: next, done: count, positions: total }),
+      // Somebody else's code runs apart from this site, and what it says about itself is not kept.
+      ...(shared
+        ? {
+            remember: false,
+            grade: async ({ files, watch }: { files: Files; watch?: Record<string, number[]> }, tests: Files) => {
+              const found = await shared.engine<unknown>('grade', { files, tests, watch }, GRADE_MS)
+              if (!isGrade(found)) throw new Error('The code in this round answered for the tests')
+              return found
+            },
+          }
+        : {}),
     }).catch((caught: unknown) => {
       if (!stop.signal.aborted) setFailure(caught instanceof Error ? caught.message : String(caught))
     })
     return () => stop.abort()
-  }, [round, attempt])
+  }, [round, shared, attempt])
 
   const passed = useMemo(
     () => [gradeOf(grades, round.timeline.start)?.passed.length, ...round.timeline.moments.map((_, index) => gradeAfter(grades, round.timeline, index)?.passed.length)],
@@ -168,13 +219,14 @@ export function useReview(round: Round): Review {
 
   // What a list of rounds shows, so it never has to grade one.
   useEffect(() => {
-    if (!judgment) return
+    if (!judgment || shared) return
     const known = passed.filter((value) => value !== undefined)
     void saveResult(round.replay.id, { score: judgment.score, passed: known.at(-1) ?? 0, total: round.total, marks: judgment.counts }, answers.length ? answers : undefined)
-  }, [answers, judgment, passed, round])
+  }, [answers, judgment, passed, round, shared])
 
   return {
     round,
+    voice: shared ? 'they' : 'you',
     passed,
     verdicts,
     judgment,
@@ -205,19 +257,37 @@ export async function gradeAhead(id: string, signal: AbortSignal): Promise<void>
 }
 
 /** Finds a stored round by its id. */
-export function useRecording(id: string): { opened: Opened; stored?: StoredReplay } {
-  const [found, setFound] = useState<{ opened: Opened; stored?: StoredReplay }>({ opened: { state: 'opening' } })
+export function useStoredRound(id: string): Opened {
+  const [opened, setOpened] = useState<Opened>({ state: 'opening' })
   useEffect(() => {
     let left = false
     prewarm('python')
-    setFound({ opened: { state: 'opening' } })
+    setOpened({ state: 'opening' })
     void loadReplay(id).then(async (stored) => {
-      const opened: Opened = stored ? await openRecording(stored.replay) : { state: 'missing' }
-      if (!left) setFound({ opened, stored })
+      const next: Opened = stored ? await openRecording(stored.replay) : { state: 'missing' }
+      if (!left) setOpened(next)
     })
     return () => {
       left = true
     }
   }, [id])
-  return found
+  return opened
+}
+
+/** Reads a round out of a link, and keeps a sandbox to run it in for as long as the page is open. */
+export function useSharedRound(data: string): Opened {
+  const [opened, setOpened] = useState<Opened>({ state: 'opening' })
+  useEffect(() => {
+    let left = false
+    const python = sandboxedPython()
+    setOpened({ state: 'opening' })
+    void openLink(data, (op, payload, timeoutMs) => python.engine(op, payload, timeoutMs)).then((next) => {
+      if (!left) setOpened(next)
+    })
+    return () => {
+      left = true
+      python.close()
+    }
+  }, [data])
+  return opened
 }

@@ -4,7 +4,7 @@ import type { CallVerdict, HandVerdict, Verdict } from '../../lib/replay/verdict
 import { highlightPython } from '../../lib/highlight'
 import { basename, clockOf, storyOf } from '../../lib/replay/story'
 import { Explain } from './Explain'
-import { MARKS, MarkBadge, isHollow, markOf } from './marks'
+import { MarkBadge, isHollow, labelOf, markOf } from './marks'
 
 type Graded = CallVerdict | HandVerdict
 
@@ -68,11 +68,11 @@ function KeyMoment({ review, index, onOpen, hide = false }: { review: Review; in
       <MarkBadge mark={mark} hollow={isHollow(verdict)} size={30} />
       <span className="min-w-0 flex-1">
         <span className="flex flex-wrap items-baseline gap-x-2">
-          <span className="text-[14px] font-bold text-ink">{MARKS[mark].label}</span>
+          <span className="text-[14px] font-bold text-ink">{labelOf(mark, review.voice)}</span>
           <span className="font-mono text-[11.5px] text-muted">{moment.kind === 'call' ? basename(moment.path) : moment.paths.map(basename).join(', ')}</span>
           <span className="ml-auto text-[11.5px] text-muted tabular-nums">{clockOf(moment.t)}</span>
         </span>
-        <span className="mt-0.5 block text-[13.5px] leading-relaxed text-ink-soft">{storyOf(verdict, review.round.suite.visible)}</span>
+        <span className="mt-0.5 block text-[13.5px] leading-relaxed text-ink-soft">{storyOf(verdict, review.round.suite.visible, review.voice)}</span>
         {line && (
           <code className="mt-2 block truncate rounded-md bg-surface-alt px-2.5 py-1.5 font-mono text-[12px] text-ink group-hover:bg-surface" dangerouslySetInnerHTML={{ __html: highlightPython(line) }} />
         )}
@@ -93,7 +93,7 @@ function Parts({ review }: { review: Review }) {
   const detail = {
     calls: `${right} of ${calls.length} right`,
     checking: merges.length ? `Checked ${merges.filter((call) => call.checked).length} of ${merges.length} before moving on` : 'Nothing merged',
-    explaining: answers.length ? `${answers.filter((entry) => entry.picked === entry.answer).length} of ${answers.length} answered right` : 'Not asked yet',
+    explaining: answers.length ? `${answers.filter((entry) => entry.picked === entry.answer).length} of ${answers.length} answered right` : review.voice === 'you' ? 'Not asked yet' : 'Not answered',
   }
   return (
     <div className="flex flex-col gap-3">
@@ -122,7 +122,7 @@ export function Overview({ review, onOpen }: { review: Review; onOpen: (index: n
   return (
     <div className="marks flex flex-col gap-9">
       {best !== null && (
-        <Section title={agent ? 'Your best call' : 'Your best edit'}>
+        <Section title={`${review.voice === 'you' ? 'Your' : 'Their'} best ${agent ? 'call' : 'edit'}`}>
           <div className="overflow-hidden rounded-xl border border-line bg-surface">
             <KeyMoment review={review} index={best} onOpen={onOpen} />
           </div>
