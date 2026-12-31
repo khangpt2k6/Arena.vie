@@ -6,7 +6,7 @@
  * every change and works out what moved, so an edit made through the explorer,
  * the terminal or the editor is recorded the same way and none can be missed.
  */
-import { apply, baseFiles, merge, patchOf, patchesBetween } from './patch'
+import { apply, baseFiles, fingerprint, merge, patchOf, patchesBetween } from './patch'
 import type { AgentKind, Files, Patch, Replay, ReplayEvent } from './types'
 
 /** Typing in one file inside this window is one event, so a replay is not one frame per key. */
@@ -27,7 +27,7 @@ export function newId(): string {
 export function freshReplay(slug: string, starter: Files, files: Files, now: number): Replay {
   const base: Record<string, string | null> = {}
   for (const patch of patchesBetween(starter, files)) base[patch.path] = files[patch.path] ?? null
-  return { v: 1, id: newId(), slug, startedAt: now, ...(Object.keys(base).length ? { base } : {}), events: [] }
+  return { v: 1, id: newId(), slug, starter: fingerprint(starter), startedAt: now, ...(Object.keys(base).length ? { base } : {}), events: [] }
 }
 
 /** The files as they stand after every event. */

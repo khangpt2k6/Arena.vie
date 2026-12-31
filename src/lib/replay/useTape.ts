@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react'
+import { fingerprint } from './patch'
 import { freshReplay, Recorder } from './recorder'
 import { closeRound, openRound, saveReplay } from './store'
 import type { Files, Replay } from './types'
@@ -70,7 +71,10 @@ export function useTape(slug: string, starter: Files, files: Files): Tape {
     let left = false
     void openRound(slug).then((found) => {
       if (left) return
-      tape.start(found ?? freshReplay(slug, starter, latest.current, Date.now()))
+      // A round recorded before the problem changed cannot be added to.
+      const same = found?.starter === fingerprint(starter)
+      if (found && !same) void closeRound(found.id)
+      tape.start(found && same ? found : freshReplay(slug, starter, latest.current, Date.now()))
       recorder.current?.sync(latest.current)
     })
     const hide = () => {

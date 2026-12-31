@@ -15,14 +15,17 @@
  *   npx tsx --import ./scripts/register-hooks.mjs scripts/check_rook.ts <slug> --talk "+fix stage 1" "why does it fail?"
  */
 import type { Problem } from '../src/problems/types'
-import { gradingFiles } from '../src/problems/codebase/grading'
+import { gradingFiles, visibleTests } from '../src/problems/codebase/grading'
 import { agentLoop } from '../src/lib/ai/loop'
 import type { AgentHost, Think } from '../src/lib/ai/loop'
 import type { AssistMessage } from '../src/lib/ai/assistant'
 import { ROOK_SLUGS, loadRook, rookMove, takeOf, truthsOf } from '../src/lib/rook'
 import type { RookScript, RookTake } from '../src/lib/rook'
 import { applyEdits } from '../src/lib/rook/edits'
+import { questionRequest } from '../src/lib/replay/explain'
+import type { Question } from '../src/lib/replay/explain'
 import { Recorder, filesAtEnd, freshReplay } from '../src/lib/replay/recorder'
+import { chatUpTo } from '../src/lib/replay/resume'
 import { buildTimeline, positionsOf, stageOf } from '../src/lib/replay/timeline'
 import { judgeTimeline, scoreJudgment } from '../src/lib/replay/verdict'
 import type { CallVerdict } from '../src/lib/replay/verdict'
@@ -198,7 +201,7 @@ async function check(slug: string): Promise<string[]> {
   const problem = await PROBLEMS[slug]()
   const workspace = problem.workspace!
   const tests = gradingFiles(workspace)
-  const visible = new Set(problem.loadTests ? (await problem.loadTests()).filter((test) => test.sample).map((test) => test.id) : [])
+  const visible = visibleTests(workspace)
   const truthOf = truthsOf(script)
   const engine = new Engine()
   checkText(slug, script, fail)
@@ -285,35 +288,36 @@ async function check(slug: string): Promise<string[]> {
     if (player.name === 'careful') {
       if (submit?.k !== 'submit' || submit.passed !== submit.total) fail(`careful finished with ${result}`)
       if ((score ?? 0) < 98) fail(`careful scored ${score}`)
-      const written = new Map<string, Set<number>>()
-      for (const call of calls.filter((entry) => entry.moment.yes)) written.set(call.moment.path, new Set(call.moment.lines))
-      const targets = await targetsOf(timeline.end, written)
-      const questions = await engine.explain<{ ask: string; answer: string; wrong: { text: string }[] }[]>({ files: timeline.end, tests, targets, count: 3, seed: 1 })
+      const questions = await engine.explain<Question[]>(questionRequest(timeline, tests, 3, 1))
       report.push(`            questions: ${questions.map((entry) => `${entry.ask} -> ${entry.answer}`).join('  |  ').slice(0, 220)}`)
       if (questions.length < 2) fail(`only ${questions.length} questions can be asked about the merged code`)
     }
     if (player.name === 'trusting' && (score ?? 100) > 60) fail(`trusting scored ${score}, so merging blind pays`)
+    // Taking the round up again at any call has to bring the same diff back.
+    for (const call of calls) {
+      const { before, take } = call.moment
+      let offered = ''
+      await agentLoop({
+        history: [...chatUpTo(replay, timeline, call.moment), { role: 'user', content: 'Carry on.' }],
+        think: async (messages) => ({ ...rookMove(script, messages, { read: (path) => before[path] }), model: 'rook' }),
+        onUpdate: () => {},
+        signal: new AbortController().signal,
+        host: {
+          paths: () => Object.keys(before),
+          read: (path) => before[path],
+          run: (command) => engine.command(before, command),
+          propose: async (change) => {
+            offered ||= takeOf(change.id) ?? ''
+            return false
+          },
+        },
+      })
+      if (offered !== take) fail(`${player.name}: resuming at ${take} brings up ${offered || 'nothing'}`)
+    }
     engine.close()
     return report
   }))
   return [...report, ...played.flat()]
-}
-
-/** Functions the agent wrote lines in, by the names the engine uses. */
-async function targetsOf(files: Files, written: Map<string, Set<number>>): Promise<[string, string][]> {
-  const found: [string, string][] = []
-  for (const path of written.keys()) {
-    let owner = ''
-    for (const line of (files[path] ?? '').split('\n')) {
-      const type = /^class (\w+)/.exec(line)
-      const top = /^def (\w+)/.exec(line)
-      const method = /^ {4}def (\w+)/.exec(line)
-      if (type) owner = type[1]
-      else if (top) found.push([path, top[1]])
-      else if (method && owner) found.push([path, `${owner}.${method[1]}`])
-    }
-  }
-  return found
 }
 
 if (talkAt >= 0) {

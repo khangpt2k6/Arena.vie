@@ -24,6 +24,7 @@ import { CoachWidget } from './components/coach/CoachWidget'
 const CompaniesPage = lazy(() => import('./pages/CompaniesPage'))
 const VipPage = lazy(() => import('./pages/VipPage'))
 const AdminPage = lazy(() => import('./pages/AdminPage'))
+const ReplayPage = lazy(() => import('./pages/ReplayPage'))
 
 const pageFallback = (
   <div className="grid h-[60vh] place-items-center">
@@ -51,6 +52,15 @@ export default function AppShell() {
           <Routes>
             <Route path="/problems" element={<ProblemListPage />} />
             <Route path="/problem/:slug" element={<ProblemRoute />} />
+            {/* Open to a guest: the round it reviews is in their own browser. */}
+            <Route
+              path="/replay/:id"
+              element={
+                <Suspense fallback={pageFallback}>
+                  <ReplayPage />
+                </Suspense>
+              }
+            />
             <Route path="/roadmap" element={<RoadmapPage />} />
             <Route path="/progress" element={<ProgressPage />} />
             <Route path="/leaderboard" element={<LeaderboardPage />} />

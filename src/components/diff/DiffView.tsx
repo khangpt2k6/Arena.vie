@@ -90,7 +90,7 @@ export function DiffView({
   useEffect(() => {
     if (focus === undefined) return
     const row = box.current?.querySelector(`[data-line="${focus}"]`)
-    row?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    row?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
   }, [focus, after])
 
   const indexOf = useMemo(() => new Map(rows.map((row, index) => [row, index])), [rows])
@@ -135,7 +135,7 @@ export function DiffView({
         <div
           data-line={number ?? undefined}
           onClick={pickable ? () => onPick(number) : undefined}
-          className={`grid ${columns} ${chosen ? 'bg-brand-soft shadow-[inset_3px_0_0_var(--color-brand)]' : `${tint} ${edge}`} ${pickable ? 'cursor-pointer hover:bg-brand-soft' : ''}`}
+          className={`grid scroll-my-28 ${columns} ${chosen ? 'bg-brand-soft shadow-[inset_3px_0_0_var(--color-brand)]' : `${tint} ${edge}`} ${pickable ? 'cursor-pointer hover:bg-brand-soft' : ''}`}
         >
           {numbers && <span className="pr-2.5 text-right text-muted/80 tabular-nums select-none">{number ?? row.oldLine}</span>}
           <span className={`text-center select-none ${row.kind === '+' ? 'text-easy' : row.kind === '-' ? 'text-hard' : ''}`} aria-hidden>

@@ -1,0 +1,82 @@
+/* The colours a call is marked in: one set for paper, one for the night band and
+   the dark theme. Picked so neighbours stay apart for colour blind readers, and
+   every mark carries its own sign as well. */
+.marks {
+  --mark-great: #2350ff;
+  --mark-good: #0f9f8f;
+  --mark-soft: #b98900;
+  --mark-bad: #d1263f;
+  --mark-quiet: #7d8bb3;
+  --mark-sign: #ffffff;
+}
+.marks-night,
+:root[data-theme='dark'] .marks {
+  --mark-great: #5b7dff;
+  --mark-good: #22b3a4;
+  --mark-soft: #c9901f;
+  --mark-bad: #f0566a;
+  --mark-quiet: #7d8bb3;
+  --mark-sign: #070b1c;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .marks {
+    --mark-great: #5b7dff;
+    --mark-good: #22b3a4;
+    --mark-soft: #c9901f;
+    --mark-bad: #f0566a;
+    --mark-sign: #070b1c;
+  }
+}
+
+/* The part of a changed line that moved. */
+.diff-new,
+.diff-cut {
+  border-radius: 3px;
+  color: inherit;
+}
+.diff-new { background: color-mix(in srgb, var(--color-easy) 26%, transparent); }
+.diff-cut { background: color-mix(in srgb, var(--color-hard) 22%, transparent); }
+
+/* The night band holds the graph, and is the one loud thing on the page. */
+.replay-band {
+  background:
+    radial-gradient(90% 140% at 78% -30%, rgb(35 80 255 / 0.42), transparent 62%),
+    linear-gradient(180deg, var(--color-night-2), var(--color-night) 78%);
+}
+
+.replay-line {
+  filter: drop-shadow(0 0 10px rgb(91 125 255 / 0.55));
+}
+.replay-reveal {
+  transform-box: fill-box;
+  transform-origin: left center;
+  transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.replay-mark {
+  cursor: pointer;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: replay-mark-in 460ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@keyframes replay-mark-in {
+  from { transform: scale(0); opacity: 0; }
+}
+.replay-head {
+  animation: replay-head 1.1s ease-in-out infinite;
+}
+@keyframes replay-head {
+  50% { opacity: 0.35; }
+}
+.replay-swap {
+  animation: replay-swap 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes replay-swap {
+  from { opacity: 0; transform: translateY(6px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .replay-reveal { transition: none; }
+  .replay-mark,
+  .replay-head,
+  .replay-swap { animation: none; }
+}

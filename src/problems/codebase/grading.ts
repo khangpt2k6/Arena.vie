@@ -33,6 +33,15 @@ export function testNames(source: string): string[] {
   return [...source.matchAll(/^def (test_\w+)\(/gm)].map((match) => match[1])
 }
 
+/** The grading tests a solver can read, by the names the judge uses. */
+export function visibleTests(workspace: CodebaseWorkspace): Set<string> {
+  const found = new Set<string>()
+  for (const [path, source] of Object.entries(gradingFiles(workspace))) {
+    if (!path.startsWith(`${HIDDEN_DIR}/`)) for (const name of testNames(source)) found.add(`${path}::${name}`)
+  }
+  return found
+}
+
 /**
  * Every grading test file, keyed by the path it is written to.
  *

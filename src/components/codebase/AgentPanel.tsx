@@ -238,6 +238,7 @@ export function AgentChat({
   model,
   onModel,
   onOpenSettings,
+  carryOn = false,
   onBusyChange,
   onOffer,
   onShowOffer,
@@ -256,6 +257,8 @@ export function AgentChat({
   model: string
   onModel: (model: string) => void
   onOpenSettings: () => void
+  /** Whether to pick the saved conversation up again as soon as the page opens. */
+  carryOn?: boolean
   onBusyChange?: (busy: boolean) => void
   /** Told about each diff that needs an answer, and null once it has one. */
   onOffer?: (offer: Offer | null) => void
@@ -384,6 +387,14 @@ export function AgentChat({
       abort.current = null
     }
   }
+
+  const sendRef = useRef(send)
+  sendRef.current = send
+  useEffect(() => {
+    if (!carryOn) return
+    const timer = window.setTimeout(() => void sendRef.current('Carry on.'), 0)
+    return () => window.clearTimeout(timer)
+  }, [carryOn])
 
   const stop = () => {
     abort.current?.abort()

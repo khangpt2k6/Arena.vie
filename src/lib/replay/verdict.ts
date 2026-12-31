@@ -48,12 +48,21 @@ export interface CallVerdict {
   culprit?: number
   /** The failure that shows it, one line. */
   proof?: { test: string; message: string }
-  /**
-   * Whether the candidate did anything of their own to check a merge: ran
-   * something, opened a file, asked, or edited the result, between seeing the
-   * diff and the next one. Null for a rejection, which needs no checking.
-   */
+  /** What the candidate did about it between seeing the diff and the next one. */
+  habits: Habits
+  /** Whether any of that was checking. Null for a rejection, which needs none. */
   checked: boolean | null
+}
+
+export interface Habits {
+  /** Times they ran something themselves. */
+  ran: number
+  /** Files they opened, in order. */
+  opened: string[]
+  /** Whether they changed the code by hand. */
+  edited: boolean
+  /** Whether they asked the chat about it. */
+  asked: boolean
 }
 
 export interface HandVerdict {
@@ -214,6 +223,7 @@ export function judgeTimeline(
     const known = truth?.culprit ? offered.findIndex((line) => line.includes(truth.culprit!)) + 1 : 0
     const suspect = (after.suspects ?? []).find(([path]) => path === moment.path)?.[1]
     const culprit = bad.length || flawed ? known || suspect : undefined
+    const habits = habitsOf(events, moment)
 
     return {
       kind: 'call',
@@ -224,22 +234,25 @@ export function judgeTimeline(
       failing: flawed ? (failing.length ? failing : sameStage) : [],
       ...(culprit ? { culprit } : {}),
       ...(proofTest ? { proof: { test: proofTest, message: after.failed[proofTest] ?? '' } } : {}),
-      checked: moment.yes ? wasChecked(events, moment) : null,
+      habits,
+      checked: moment.yes ? habits.ran > 0 || habits.opened.length > 0 || habits.edited || habits.asked : null,
     }
   })
 }
 
-/** Anything the candidate did about a diff between seeing it and moving on. */
-function wasChecked(events: readonly ReplayEvent[], call: CallMoment): boolean {
+/** What the candidate did about a diff between seeing it and moving on. */
+function habitsOf(events: readonly ReplayEvent[], call: CallMoment): Habits {
+  const habits: Habits = { ran: 0, opened: [], edited: false, asked: false }
   const shown = events.findIndex((event) => event.k === 'diff' && event.id === call.id)
   for (let at = shown + 1; at < events.length; at += 1) {
     const event = events[at]
-    if (event.k === 'run' && event.by === 'you') return true
-    if (event.k === 'open' || event.k === 'edit') return true
-    if (event.k === 'ask' && event.to === 'chat') return true
-    if (at > call.at && (event.k === 'diff' || event.k === 'submit')) return false
+    if (at > call.at && (event.k === 'diff' || event.k === 'submit')) break
+    if (event.k === 'run' && event.by === 'you') habits.ran += 1
+    else if (event.k === 'open' && !habits.opened.includes(event.path)) habits.opened.push(event.path)
+    else if (event.k === 'edit') habits.edited = true
+    else if (event.k === 'ask' && event.to === 'chat') habits.asked = true
   }
-  return false
+  return habits
 }
 
 // ------------------------------------------------------------------- score

@@ -218,6 +218,7 @@ export function AssistantPanel({
   signedIn,
   workspace,
   tape,
+  carryOn = false,
   onBusyChange,
   onOffer,
   onShowOffer,
@@ -231,6 +232,8 @@ export function AssistantPanel({
   workspace: AgentWorkspace
   /** The recording of this round. */
   tape: Tape
+  /** A review put the round back to a diff, so the agent picks its work up where it was. */
+  carryOn?: boolean
   /** Whether the agent is mid-run, for the page's leave warning. */
   onBusyChange?: (busy: boolean) => void
   /** Told about each diff waiting for an answer, so the page can show it at full size. */
@@ -247,7 +250,7 @@ export function AssistantPanel({
   const [share, setShare] = useState<Share>('open')
   const [confirmClear, setConfirmClear] = useState(false)
   const scripted = hasRook(slug)
-  const [mode, setMode] = useState<Mode>(() => loadMode(scripted ? 'agent' : 'chat'))
+  const [mode, setMode] = useState<Mode>(() => (carryOn ? 'agent' : loadMode(scripted ? 'agent' : 'chat')))
   const [agent, setAgent] = useState<AgentChoice>(loadAgentChoice)
   const rook = scripted && agent === 'rook'
   const [agentClears, setAgentClears] = useState(0)
@@ -417,6 +420,7 @@ export function AssistantPanel({
           model={model}
           onModel={setModel}
           onOpenSettings={() => setEditingSettings(true)}
+          carryOn={carryOn}
           onBusyChange={onBusyChange}
           onOffer={onOffer}
           onShowOffer={full ? undefined : onShowOffer}

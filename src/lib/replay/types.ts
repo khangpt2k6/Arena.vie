@@ -53,6 +53,8 @@ export interface Replay {
   v: 1
   id: string
   slug: string
+  /** Fingerprint of the problem's files this was recorded on. They have to match for it to play back. */
+  starter: string
   /** Who wrote the diffs. Absent until the first one. */
   agent?: AgentKind
   startedAt: number

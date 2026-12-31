@@ -1,5 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { problems } from '../../problems'
 import { encodeWorkspace } from '../../problems/codebase/grading'
 import type { Problem } from '../../problems/types'
@@ -12,6 +12,7 @@ import { useLeaveGuard } from '../../hooks/useLeaveGuard'
 import { useAuth } from '../../lib/auth'
 import { useSignInWall } from '../../lib/access'
 import { hasRook } from '../../lib/rook'
+import { gradeAhead } from '../../lib/replay/useReview'
 import { useTape } from '../../lib/replay/useTape'
 import { highlightCodeBlocks, handleCodeCopy } from '../../lib/highlight'
 import { SignInPanel } from '../SignInPanel'
@@ -83,6 +84,7 @@ export function CodebasePage({ problem }: { problem: Problem }) {
   const workspace = problem.workspace!
   const starter = workspace.files
   const navigate = useNavigate()
+  const location = useLocation()
   const progress = useProblemProgress(problem.slug)
   const { session } = useAuth()
   const locked = useSignInWall()
@@ -130,7 +132,14 @@ export function CodebasePage({ problem }: { problem: Problem }) {
   const testRuns = useRef(0)
   const typedAt = useRef(0)
   const beforeOffer = useRef<string | null>(null)
+  /** Stops the grading ahead of a review that a newer submit has made stale. */
+  const ahead = useRef<AbortController | null>(null)
   const tape = useTape(problem.slug, starter, files)
+  // Set by a review that put the round back to one of its moments. Read once, so a reload does not repeat it.
+  const [carryOn] = useState(() => Boolean((location.state as { carryOn?: boolean } | null)?.carryOn))
+  useEffect(() => {
+    if (carryOn) navigate('.', { replace: true, state: null })
+  }, [carryOn, navigate])
 
   useEffect(() => {
     prewarm('python')
@@ -310,7 +319,11 @@ export function CodebasePage({ problem }: { problem: Problem }) {
       })
       setResult(outcome)
       tape.note((recorder) => recorder.submitted(outcome.passed, outcome.total))
-      setReviewId(await tape.keep())
+      const kept = await tape.keep()
+      setReviewId(kept)
+      ahead.current?.abort()
+      ahead.current = new AbortController()
+      if (kept) void gradeAhead(kept, ahead.current.signal)
       recordSubmission(problem.slug, {
         at: Date.now(),
         language: 'python',
@@ -645,6 +658,7 @@ export function CodebasePage({ problem }: { problem: Problem }) {
       signedIn={Boolean(session)}
       workspace={agentWorkspace}
       tape={tape}
+      carryOn={carryOn && round === 0}
       onBusyChange={setAgentBusy}
       onOffer={phone ? undefined : onOffer}
       onShowOffer={phone ? undefined : showOffer}
