@@ -257,8 +257,8 @@ function FileIcon() {
 function ArchiveIcon() {
   return (
     <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 shrink-0" fill="none" aria-hidden>
-      <rect x="2.5" y="3.5" width="11" height="10" rx="1.2" fill="#ede9fe" stroke="#7c3aed" />
-      <path d="M7 3.5v10M2.5 7h11" stroke="#7c3aed" />
+      <rect x="2.5" y="3.5" width="11" height="10" rx="1.2" fill="#e4eaff" stroke="#2350ff" />
+      <path d="M7 3.5v10M2.5 7h11" stroke="#2350ff" />
     </svg>
   )
 }

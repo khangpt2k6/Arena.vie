@@ -14,6 +14,7 @@ import { enterFullscreen } from '../../lib/room/proctor'
 import type { SetupReport } from '../../lib/room/proctor'
 import type { Peer } from '../../lib/room/useRoomSession'
 import { ProfileAvatar } from '../ProfileAvatar'
+import { useVeil } from '../ui/useVeil'
 
 /**
  * The candidate's setup check, before the room opens. The same idea as the
@@ -118,6 +119,7 @@ export function SetupCheck({
   onShareScreen?: () => Promise<boolean>
   onEnter: (stream: MediaStream, report: SetupReport) => Promise<void>
 }) {
+  const veil = useVeil()
   const [agreed, setAgreed] = useState(false)
   const [camera, setCamera] = useState<Device>(IDLE)
   const [mic, setMic] = useState<Device>(IDLE)
@@ -300,7 +302,7 @@ export function SetupCheck({
     const others = peers.filter((peer) => !peer.isSelf)
     const camLabel = camera.devices.find((d) => d.deviceId === camera.deviceId)?.label
     return (
-      <div className="setup-veil" role="dialog" aria-modal="true" aria-labelledby="setup-title">
+      <div ref={veil} className="setup-veil" role="dialog" aria-modal="true" aria-labelledby="setup-title">
         <div className="setup-lobby animate-pop-in">
           <div className="min-w-0">
             <Preview stream={camera.stream} status={camera.status} className="setup-stage">
@@ -373,7 +375,7 @@ export function SetupCheck({
   }
 
   return (
-    <div className="setup-veil" role="dialog" aria-modal="true" aria-labelledby="setup-title">
+    <div ref={veil} className="setup-veil" role="dialog" aria-modal="true" aria-labelledby="setup-title">
       <div className="setup-card animate-pop-in">
         {/* The rail: where you are, and what is still to do. */}
         <aside className="setup-rail">

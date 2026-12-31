@@ -46,10 +46,11 @@ export interface RoomSession {
 }
 
 /**
- * Five colours, so four people always get distinct carets and the fifth slot
- * is there in case a stale presence entry lingers for a moment.
+ * One a seat. White letters can be read on each, and colour-blind readers can
+ * tell the four apart. The fifth is there in case a stale presence entry
+ * lingers for a moment.
  */
-const COLOURS = ['#f97316', '#2563eb', '#16a34a', '#db2777', '#7c3aed']
+export const SEAT_COLOURS = ['#2350ff', '#b36205', '#0078a3', '#ae094e', '#4a5b7d']
 
 const SAVE_DELAY_MS = 4000
 
@@ -159,7 +160,7 @@ export function useRoomSession({ roomId, userId, displayName, role, avatar }: Op
           userId: id,
           displayName: entry.display_name,
           role: entry.role,
-          colour: COLOURS[index % COLOURS.length],
+          colour: SEAT_COLOURS[index % SEAT_COLOURS.length],
           profile: { ...avatarFrom(entry), name: entry.display_name },
           isSelf: id === userId,
         }
@@ -170,7 +171,7 @@ export function useRoomSession({ roomId, userId, displayName, role, avatar }: Op
       const mine = peers.find((peer) => peer.isSelf)
       awareness.setLocalStateField('user', {
         name: displayName,
-        colour: mine?.colour ?? COLOURS[0],
+        colour: mine?.colour ?? SEAT_COLOURS[0],
       })
     }
 

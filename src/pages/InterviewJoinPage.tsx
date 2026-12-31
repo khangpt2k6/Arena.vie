@@ -48,7 +48,7 @@ export function InterviewJoinPage() {
               <Owl mood="cheer" size={112} motion="pop" eager />
               <h1
                 id="invite-title"
-                className="mt-2 text-[24px] font-extrabold leading-8 tracking-[-0.02em] text-ink sm:text-[28px] sm:leading-9"
+                className="mt-2 font-display text-[22px] font-semibold leading-8 tracking-[-0.04em] text-ink sm:text-[26px] sm:leading-9"
               >
                 You're invited
               </h1>

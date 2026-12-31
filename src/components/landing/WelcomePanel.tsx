@@ -205,8 +205,8 @@ export default function WelcomePanel({ onClose, prompt, nonce }: { onClose: () =
     } catch (caught) {
       const aborted = caught instanceof DOMException && caught.name === 'AbortError'
       if (!aborted) {
-        const reason = caught instanceof Error ? caught.message : String(caught)
-        commit([...history, { ...fromReply(FALLBACK, 'router · model unavailable'), text: `The model did not respond (${reason}). Try one of these:` }])
+        const reason = caught instanceof Error && caught.message ? caught.message.replace(/[.!]?\s*$/, '.') : 'The model did not answer.'
+        commit([...history, { ...fromReply(FALLBACK, 'router · model unavailable'), text: `${reason} Until it is back, try one of these:` }])
       }
     } finally {
       setBusy(false)

@@ -1,3 +1,4 @@
+import { useVeil } from '../ui/useVeil'
 /**
  * The question asked once on the way into a room: talk here, or somewhere
  * else.
@@ -33,8 +34,9 @@ export function rememberCallMode(roomId: string, mode: CallMode): void {
 }
 
 export function CallChoice({ onChoose }: { onChoose: (mode: CallMode) => void }) {
+  const veil = useVeil()
   return (
-    <div className="proctor-veil" role="dialog" aria-modal="true" aria-labelledby="call-choice-title">
+    <div ref={veil} className="proctor-veil" role="dialog" aria-modal="true" aria-labelledby="call-choice-title">
       <div className="animate-pop-in w-full max-w-md rounded-xl bg-surface p-5">
         <span className="room-eyebrow text-muted">Voice and video</span>
         <h2 id="call-choice-title" className="mt-2 text-[17px] font-semibold text-ink">

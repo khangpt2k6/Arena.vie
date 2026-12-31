@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { Proctor } from '../../lib/room/proctor'
 import type { Peer } from '../../lib/room/useRoomSession'
 import { SetupCheck } from './SetupCheck'
+import { useVeil } from '../ui/useVeil'
 
 /**
  * What the candidate sees of the proctoring: the setup check before the room
@@ -134,8 +135,9 @@ function Card({
   onAction: () => void
   children?: React.ReactNode
 }) {
+  const veil = useVeil()
   return (
-    <div className="proctor-veil" role="dialog" aria-modal="true" aria-labelledby="proctor-title">
+    <div ref={veil} className="proctor-veil" role="dialog" aria-modal="true" aria-labelledby="proctor-title">
       {/* The veil already drops the room to near black, so the card parts
           from it by value alone. The one cobalt on it is the button. */}
       <div className="animate-pop-in w-full max-w-md rounded-xl bg-surface p-5">

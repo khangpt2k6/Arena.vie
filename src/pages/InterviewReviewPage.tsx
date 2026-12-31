@@ -559,7 +559,7 @@ export function InterviewReviewPage() {
                 <span
                   className={`ml-1.5 rounded-full px-1.5 text-[11px] leading-[18px] tabular-nums ${
                     on
-                      ? 'bg-ink text-surface'
+                      ? 'bg-brand text-on-brand'
                       : 'bg-surface text-muted shadow-[inset_0_0_0_1px_var(--color-line)]'
                   }`}
                 >

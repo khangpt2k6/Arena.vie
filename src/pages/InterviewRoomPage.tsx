@@ -8,7 +8,7 @@ import type { Problem } from '../problems/types'
 import { getRuntime, prewarm } from '../lib/runtime'
 import { useAuth } from '../lib/auth'
 import { useTests } from '../lib/useTests'
-import { useRoomSession } from '../lib/room/useRoomSession'
+import { SEAT_COLOURS, useRoomSession } from '../lib/room/useRoomSession'
 import type { Peer } from '../lib/room/useRoomSession'
 import { closeRoom, leaveRoom, sendMessage, setRoomProblem } from '../lib/room/api'
 import { forgetSeat, recallSeat } from '../lib/room/handle'
@@ -122,13 +122,6 @@ const SEATS = 4
 
 /** Below this the sidebar stacks under the editor and the column split is off. */
 const WIDE = '(min-width: 1024px)'
-
-/**
- * The seat palette, mirroring the one `useRoomSession` hands out through
- * `peer.colour`. Kept here only to give a stable colour to an author who wrote
- * before this tab joined and so never appears in presence.
- */
-const SEAT_COLOURS = ['#f97316', '#2563eb', '#16a34a', '#db2777', '#7c3aed']
 
 /** HH:MM:SS, zero padded, so the digits do not shuffle as the hour ticks over. */
 function clock(seconds: number): string {

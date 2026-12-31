@@ -106,7 +106,7 @@ function CasePill({
       onClick={onClick}
       aria-pressed={on}
       className={`press inline-flex h-7 items-center gap-1.5 rounded-full px-3 text-[12px] font-semibold tabular-nums ${
-        on ? 'bg-ink text-surface' : 'bg-surface-alt text-ink-soft ring-1 ring-inset ring-line hover:text-ink hover:ring-line-strong'
+        on ? 'bg-brand-soft text-ink ring-1 ring-inset ring-brand-ring' : 'bg-surface-alt text-ink-soft ring-1 ring-inset ring-line hover:text-ink hover:ring-line-strong'
       }`}
     >
       {tone && <span className={`h-1.5 w-1.5 rounded-full ${tone}`} />}

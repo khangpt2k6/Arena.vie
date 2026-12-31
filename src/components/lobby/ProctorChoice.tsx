@@ -1,5 +1,5 @@
-import { useEffect } from 'react'
 import type { ReactNode } from 'react'
+import { Modal } from '../ui/Modal'
 
 /**
  * Asked on the way out of the lobby: is the candidate proctored?
@@ -21,26 +21,9 @@ export function ProctorChoice({
 }) {
   const busy = pending !== null
 
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !busy) onClose()
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [busy, onClose])
-
   return (
-    <div
-      className="animate-backdrop-in fixed inset-0 z-50 grid place-items-center bg-night/45 px-4 backdrop-blur-[3px]"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="proctor-choice-title"
-      onClick={() => !busy && onClose()}
-    >
-      <div
-        className="animate-pop-in relative w-full max-w-[480px] rounded-[20px] border border-line bg-surface px-5 pb-6 pt-5 shadow-float sm:px-7"
-        onClick={(event) => event.stopPropagation()}
-      >
+    <Modal labelledBy="proctor-choice-title" onClose={onClose} busy={busy} className="max-w-[480px]">
+      <div className="px-5 pb-6 pt-5 sm:px-7">
         <h2 id="proctor-choice-title" className="text-[16px] font-bold text-ink">
           Proctor this interview?
         </h2>
@@ -81,7 +64,7 @@ export function ProctorChoice({
           Cancel
         </button>
       </div>
-    </div>
+    </Modal>
   )
 }
 

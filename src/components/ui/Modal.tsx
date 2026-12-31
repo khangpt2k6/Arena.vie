@@ -13,12 +13,15 @@ import type { ReactNode } from 'react'
 export function Modal({
   labelledBy,
   onClose,
+  busy = false,
   className = '',
   children,
 }: {
   /** The id of the heading that names it. */
   labelledBy: string
   onClose: () => void
+  /** Something it started is still going on, so Escape and the backdrop leave it open. */
+  busy?: boolean
   className?: string
   children: ReactNode
 }) {
@@ -37,6 +40,9 @@ export function Modal({
     <dialog
       ref={ref}
       aria-labelledby={labelledBy}
+      onCancel={(event) => {
+        if (busy) event.preventDefault()
+      }}
       // StrictMode closes it and opens it again on mount. That one is not the visitor's.
       onClose={(event) => {
         if (!event.currentTarget.open) onClose()
@@ -47,7 +53,7 @@ export function Modal({
         pressedOutside.current = event.target === event.currentTarget
       }}
       onClick={(event) => {
-        if (pressedOutside.current && event.target === event.currentTarget) onClose()
+        if (!busy && pressedOutside.current && event.target === event.currentTarget) onClose()
       }}
       className={`animate-pop-in m-auto max-h-[calc(100dvh-32px)] w-[calc(100%-2rem)] overflow-y-auto overscroll-contain rounded-[20px] border border-line bg-surface text-ink shadow-float backdrop:bg-night/45 backdrop:backdrop-blur-[3px] backdrop:[animation:backdrop-in_180ms_ease-out] ${className}`}
     >

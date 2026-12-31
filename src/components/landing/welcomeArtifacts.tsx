@@ -249,10 +249,18 @@ function Lightbox({ onClose, children }: { onClose: () => void; children: ReactN
     window.addEventListener('keydown', onKey, true)
     return () => window.removeEventListener('keydown', onKey, true)
   }, [onClose])
+  const button = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    const before = document.activeElement
+    button.current?.focus()
+    return () => {
+      if (before instanceof HTMLElement) before.focus()
+    }
+  }, [])
   return createPortal(
-    <div className="l-lightbox" role="dialog" aria-label="Full size picture" onClick={onClose}>
-      <div className="l-lightbox-img">{children}</div>
-    </div>,
+    <button ref={button} type="button" className="l-lightbox" aria-label="Close the picture" onClick={onClose}>
+      <span className="l-lightbox-img">{children}</span>
+    </button>,
     document.body,
   )
 }
