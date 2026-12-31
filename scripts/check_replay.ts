@@ -15,10 +15,12 @@ import { AFTER_A_NO, agentLoop, writeOutcome } from '../src/lib/ai/loop'
 import type { AssistMessage } from '../src/lib/ai/assistant'
 import { settle } from '../src/lib/ai/agent'
 import { ROOK_SLUGS, loadRook, rookMove, takeOf } from '../src/lib/rook'
+import type { RookScript, RookTake } from '../src/lib/rook'
 import { stageIn } from '../src/lib/rook/words'
-import { pack, peekLink, unpack } from '../src/lib/replay/pack'
+import { LONGEST_LINK, isCurrent, pack, peekLink, unpack } from '../src/lib/replay/pack'
 import { fingerprint, land, patchOf, patched } from '../src/lib/replay/patch'
 import { Recorder, filesAtEnd, freshReplay } from '../src/lib/replay/recorder'
+import { SAMPLE } from '../src/lib/replay/sample.gen'
 import { buildTimeline } from '../src/lib/replay/timeline'
 import type { Timeline } from '../src/lib/replay/timeline'
 import type { Files, Replay } from '../src/lib/replay/types'
@@ -251,11 +253,37 @@ async function stopped(slug: string) {
   }
 }
 
+/** A link carries Rook's edits by name, so it holds for as long as those edits do, whatever else is reworded. */
+async function lasts() {
+  const script = (await loadRook(SAMPLE.slug))!
+  const { problems } = await import('../src/problems')
+  const { files } = problems.find((entry) => entry.slug === SAMPLE.slug)!.workspace!
+  const link = await pack(SAMPLE, files, script)
+  const { raw } = await peekLink(link)
+  if (essence(buildTimeline(unpack(raw, files, script).replay, files)) !== essence(buildTimeline(SAMPLE, files))) fail('the sample round comes back from its link as another round')
+  const used = new Set(SAMPLE.events.flatMap((event) => (event.k === 'diff' && event.take ? [event.take] : [])))
+  const changed = (change: (take: RookTake) => RookTake): RookScript => ({
+    ...script,
+    stages: script.stages.map((stage) => ({ ...stage, steps: stage.steps.map((step) => ({ ...step, takes: step.takes.map(change) })) })),
+  })
+  const edited = (take: RookTake): RookTake => ({ ...take, edits: [...take.edits, { kind: 'append', code: '# more' }] })
+  const cases: [string, boolean, RookScript | null, Files][] = [
+    ['nothing changed', true, script, files],
+    ['a note was reworded', true, changed((take) => ({ ...take, say: 'Done.', note: 'Reworded.' })), files],
+    ['an edit it does not use changed', true, changed((take) => (used.has(take.id) ? take : edited(take))), files],
+    ['an edit it uses changed', false, changed((take) => (used.has(take.id) ? edited(take) : take)), files],
+    ['the script is gone', false, null, files],
+    ['the repository changed', false, script, { ...files, 'README.md': 'Another task.' }],
+  ]
+  for (const [what, want, now, starter] of cases) if (isCurrent(raw, starter, now) !== want) fail(`${what}, and a link made before it ${want ? 'no longer opens' : 'still opens'}`)
+  if (link.length > LONGEST_LINK) fail(`the sample round makes a link of ${link.length} characters`)
+}
+
 const ROUNDS = 1500
 for (let number = 0; number < ROUNDS; number += 1) await round(number)
 landing()
 await bomb()
-await Promise.all(ROOK_SLUGS.map(stopped))
+await Promise.all([lasts(), ...ROOK_SLUGS.map(stopped)])
 
 if (failures.length) {
   console.error(failures.join('\n'))

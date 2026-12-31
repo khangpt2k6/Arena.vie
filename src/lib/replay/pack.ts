@@ -55,9 +55,6 @@ async function pump(bytes: Uint8Array, through: CompressionStream | Decompressio
 
 const takesOf = (script: RookScript | null) => new Map((script?.stages ?? []).flatMap((stage) => stage.steps.flatMap((step) => step.takes.map((take) => [take.id, take] as const))))
 
-/** Names a version of a script, since a link only carries the names of its edits. */
-export const scriptKey = (script: RookScript | null) => (script ? fingerprint({ script: JSON.stringify(script) }) : '')
-
 function written(take: RookTake | undefined, files: Files): Patch | null {
   if (!take) return null
   const text = applyEdits(files[take.path], take.edits)
@@ -89,6 +86,13 @@ const CALL = 4
 const RUN = 5
 const SUBMIT = 6
 const PEEK = 7
+
+/** The edits a link carries by name only. */
+const namesIn = (rows: unknown[]) => rows.flatMap((row) => (Array.isArray(row) && row[0] === DIFF && row.length === 3 ? [String(row[2])] : []))
+
+/** Tells whether those edits are still what they were. What Rook says about them may change without breaking a link. */
+const editsKey = (names: string[], takes: ReadonlyMap<string, RookTake>) =>
+  names.length ? fingerprint({ edits: JSON.stringify(names.map((name) => [takes.get(name)?.path, takes.get(name)?.edits])) }) : ''
 
 export async function pack(replay: Replay, starter: Files, script: RookScript | null): Promise<string> {
   const takes = takesOf(script)
@@ -129,7 +133,7 @@ export async function pack(replay: Replay, starter: Files, script: RookScript | 
     s: replay.slug,
     f: replay.starter,
     a: replay.agent === 'rook' ? 1 : replay.agent === 'live' ? 2 : 0,
-    k: replay.agent === 'rook' ? scriptKey(script) : '',
+    k: editsKey(namesIn(rows), takes),
     p: paths,
     e: rows,
     ...(replay.base ? { b: replay.base } : {}),
@@ -166,8 +170,6 @@ const inside = (value: unknown): string => {
 
 export interface Unpacked {
   replay: Replay
-  /** Which version of Rook's script wrote the diffs. */
-  script: string
   /** The answers the player gave. The questions are worked out again, so these are matched up by order. */
   picks: string[]
 }
@@ -180,6 +182,12 @@ export async function peekLink(data: string): Promise<{ slug: string; raw: unkno
   const slug = text((raw as { s?: unknown }).s, 80)
   need(/^[\w-]+$/.test(slug))
   return { slug, raw }
+}
+
+/** Whether the repository and the edits in a link are still the ones it was played on. */
+export function isCurrent(raw: unknown, starter: Files, script: RookScript | null): boolean {
+  const { e, f, k } = raw as Record<string, unknown>
+  return f === fingerprint(starter) && k === editsKey(namesIn(list(e, MAX_EVENTS)), takesOf(script))
 }
 
 export function unpack(raw: unknown, starter: Files, script: RookScript | null): Unpacked {
@@ -256,7 +264,6 @@ export function unpack(raw: unknown, starter: Files, script: RookScript | null):
       ...(base ? { base } : {}),
       events,
     },
-    script: text(packed.k, 40),
     picks: packed.q === undefined ? [] : list(packed.q, 10).map((pick) => text(pick, 500)),
   }
 }

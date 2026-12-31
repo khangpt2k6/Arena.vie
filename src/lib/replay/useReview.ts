@@ -8,7 +8,7 @@ import { sandboxedPython } from '../runtime/pythonRuntime'
 import type { EngineOp } from '../runtime/types'
 import { questionRequest, seedOf } from './explain'
 import type { Question } from './explain'
-import { peekLink, scriptKey, unpack } from './pack'
+import { isCurrent, peekLink, unpack } from './pack'
 import { fingerprint } from './patch'
 import { gradeTimeline, suiteOf } from './review'
 import type { Suite } from './review'
@@ -77,9 +77,8 @@ async function openLink(data: string, engine: Engine): Promise<Opened> {
     const problem = getProblem(slug)
     if (!problem?.workspace) return { state: 'broken' }
     const script = await loadRook(slug)
-    const { replay, script: wrote, picks } = unpack(raw, problem.workspace.files, script)
-    const old = replay.starter !== fingerprint(problem.workspace.files) || (replay.agent === 'rook' && wrote !== scriptKey(script))
-    if (old) return { state: 'outdated', problem }
+    if (!isCurrent(raw, problem.workspace.files, script)) return { state: 'outdated', problem }
+    const { replay, picks } = unpack(raw, problem.workspace.files, script)
     return { state: 'open', round: roundOf(problem, replay, script && replay.agent === 'rook' ? truthsOf(script) : () => undefined, { shared: { engine, picks } }) }
   } catch {
     return { state: 'broken' }
