@@ -18,7 +18,7 @@ import { buildTimeline } from './timeline'
 import type { Timeline } from './timeline'
 import type { Files, Grade, QuizAnswer, Replay } from './types'
 import { gradeAfter, gradeOf, judgeTimeline, scoreJudgment } from './verdict'
-import type { Judgment, TakeTruth, Verdict } from './verdict'
+import type { CallVerdict, Judgment, TakeTruth, Verdict } from './verdict'
 
 type Engine = <T>(op: EngineOp, payload: unknown, timeoutMs: number) => Promise<T>
 
@@ -241,18 +241,21 @@ export function useReview(round: Round): Review {
 
 /**
  * Grades a round before anybody asks to see it, one version at a time, so the
- * terminal never waits behind more than one. Quiet when it cannot: the review
- * does the same work again and reports what goes wrong.
+ * terminal never waits behind more than one. Resolves with how each call on
+ * the agent's edits went, or null when it cannot tell: the review does the
+ * same work again and reports what goes wrong.
  */
-export async function gradeAhead(id: string, signal: AbortSignal): Promise<void> {
+export async function gradeAhead(replay: Replay, signal: AbortSignal): Promise<CallVerdict[] | null> {
   try {
-    const stored = await loadReplay(id)
-    const opened = stored ? await openRecording(stored.replay) : null
-    if (opened?.state !== 'open' || signal.aborted) return
-    const { problem, suite, timeline } = opened.round
-    await gradeTimeline({ slug: problem.slug, timeline, suite, signal, onGrades: () => {} })
+    const opened = await openRecording(replay)
+    if (opened.state !== 'open' || signal.aborted) return null
+    const { problem, suite, timeline, truthOf } = opened.round
+    let grades: ReadonlyMap<string, Grade> = new Map()
+    await gradeTimeline({ slug: problem.slug, timeline, suite, signal, onGrades: (next) => (grades = next) })
+    if (signal.aborted) return null
+    return judgeTimeline(timeline, grades, suite.visible, replay.events, truthOf).filter((entry) => entry?.kind === 'call')
   } catch {
-    // Nothing is waiting on this.
+    return null
   }
 }
 

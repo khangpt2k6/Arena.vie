@@ -10,8 +10,8 @@ const SAVE_AFTER_MS = 600
 export interface Tape {
   /** Hands one thing that happened to the recorder. */
   note(what: (recorder: Recorder) => void): void
-  /** Writes the round down now and says which one it is, or null when nothing has happened yet. */
-  keep(): Promise<string | null>
+  /** Writes the round down now and hands it over as it stands, or null when nothing has happened yet. */
+  keep(): Promise<Replay | null>
   /** Ends this round. The next thing that happens starts a new one. */
   restart(files: Files): void
 }
@@ -56,7 +56,7 @@ export function useTape(slug: string, starter: Files, files: Files): Tape {
         const replay = recorder.current?.replay
         if (!replay || replay.events.length === 0) return null
         await write(replay)
-        return replay.id
+        return replay
       },
       restart(next: Files) {
         const old = recorder.current?.replay

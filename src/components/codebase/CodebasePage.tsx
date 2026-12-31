@@ -12,8 +12,10 @@ import { useLeaveGuard } from '../../hooks/useLeaveGuard'
 import { useAuth } from '../../lib/auth'
 import { useSignInWall } from '../../lib/access'
 import { hasRook } from '../../lib/rook'
+import { newId } from '../../lib/replay/recorder'
 import { gradeAhead } from '../../lib/replay/useReview'
 import { useTape } from '../../lib/replay/useTape'
+import type { CallVerdict } from '../../lib/replay/verdict'
 import { highlightCodeBlocks, handleCodeCopy } from '../../lib/highlight'
 import { SignInPanel } from '../SignInPanel'
 import { ProblemClock } from '../ProblemClock'
@@ -30,9 +32,9 @@ import type { AgentWorkspace } from './AgentPanel'
 import { OfferPane } from './OfferPane'
 import type { Offer } from './OfferPane'
 import { ScorecardPanel } from './ScorecardPanel'
-import { gradeRequest } from '../../lib/ai/grade'
-import { loadChat, saveChat } from '../../lib/ai/assistant'
-import { loadAgentChat, saveAgentChat } from '../../lib/ai/agent'
+import type { Submission } from '../../lib/ai/grade'
+import { saveChat } from '../../lib/ai/assistant'
+import { saveAgentChat } from '../../lib/ai/agent'
 import type { TerminalRequest } from './Terminal'
 import { changes, decodeDraft, encodeDraft } from './workspaceState'
 import type { Files } from './workspaceState'
@@ -118,8 +120,10 @@ export function CodebasePage({ problem }: { problem: Problem }) {
   // The files as last submitted this sitting, so the leave warning knows what is new.
   const [submittedDraft, setSubmittedDraft] = useState<string | null>(null)
   const [offer, setOffer] = useState<Offer | null>(null)
-  // The recorded round behind the last submit, for the review link.
-  const [reviewId, setReviewId] = useState<string | null>(null)
+  /** What the last submit handed in, for the scorecard and the link to the review. */
+  const [submission, setSubmission] = useState<Submission | null>(null)
+  /** How the calls on the agent's edits went, null when nobody can say. */
+  const [calls, setCalls] = useState<CallVerdict[] | 'grading' | null>(null)
   // Bumped by Reset: remounts the assistant and the terminal so the round starts clean.
   const [round, setRound] = useState(0)
   const saveTimer = useRef<number | undefined>(undefined)
@@ -128,8 +132,6 @@ export function CodebasePage({ problem }: { problem: Problem }) {
   // as they were when its run began, so it keeps its own pointer to them.
   const filesRef = useRef(files)
   filesRef.current = files
-  // Runs of pytest or python this sitting, for the scorecard's verification read.
-  const testRuns = useRef(0)
   const typedAt = useRef(0)
   const beforeOffer = useRef<string | null>(null)
   /** Stops the grading ahead of a review that a newer submit has made stale. */
@@ -243,7 +245,6 @@ export function CodebasePage({ problem }: { problem: Problem }) {
     async (line: string) => {
       if (locked) return { output: 'Sign in to run code.\n', code: 1 }
       if (!runtime.runCommand) return { output: 'This runtime has no terminal.\n', code: 1 }
-      testRuns.current += 1
       const ran = await runtime.runCommand({ files, command: line, timeoutMs: COMMAND_TIMEOUT_MS })
       tape.note((recorder) => recorder.ran('you', line, ran.code, ran.output))
       return ran
@@ -268,23 +269,6 @@ export function CodebasePage({ problem }: { problem: Problem }) {
       },
     }),
     [locked, runtime],
-  )
-
-  const buildGrade = useCallback(
-    (outcome: JudgeResult) =>
-      gradeRequest({
-        problem: problem.title,
-        starter,
-        files: filesRef.current,
-        result: outcome,
-        spentMs: progress?.spentMs ?? 0,
-        budgetMinutes: problem.budgetMinutes,
-        testRuns: testRuns.current,
-        assisted,
-        chat: loadChat(problem.slug),
-        agent: loadAgentChat(problem.slug),
-      }),
-    [assisted, problem, progress?.spentMs, starter],
   )
 
   const runInTerminal = useCallback((line: string) => {
@@ -319,11 +303,12 @@ export function CodebasePage({ problem }: { problem: Problem }) {
       })
       setResult(outcome)
       tape.note((recorder) => recorder.submitted(outcome.passed, outcome.total))
-      const kept = await tape.keep()
-      setReviewId(kept)
+      const replay = await tape.keep()
+      setSubmission({ id: newId(), files, result: outcome, replay })
       ahead.current?.abort()
-      ahead.current = new AbortController()
-      if (kept) void gradeAhead(kept, ahead.current.signal)
+      const { signal } = (ahead.current = new AbortController())
+      setCalls(replay ? 'grading' : null)
+      if (replay) void gradeAhead(replay, signal).then((found) => !signal.aborted && setCalls(found))
       recordSubmission(problem.slug, {
         at: Date.now(),
         language: 'python',
@@ -376,7 +361,7 @@ export function CodebasePage({ problem }: { problem: Problem }) {
       const fresh = { ...starter }
       tape.restart(fresh)
       setFiles(fresh)
-      setReviewId(null)
+      setSubmission(null)
       setTabs(workspace.open.filter((path) => path in starter))
       setActive(workspace.open[0] ?? null)
       clearDraft(problem.slug, 'python')
@@ -385,7 +370,6 @@ export function CodebasePage({ problem }: { problem: Problem }) {
       saveChat(problem.slug, [])
       saveAgentChat(problem.slug, [])
       setRound((count) => count + 1)
-      testRuns.current = 0
       setResult(null)
       setLive([])
       setSubmittedDraft(null)
@@ -402,6 +386,7 @@ export function CodebasePage({ problem }: { problem: Problem }) {
     }
   }
 
+  const reviewId = submission?.replay?.id
   const showsOffer = active === OFFER && offer !== null
   const activeIsSolution = active?.startsWith(SOLUTION) ?? false
   const activePath = active && !showsOffer ? (activeIsSolution ? active.slice(SOLUTION.length) : active) : null
@@ -718,7 +703,13 @@ export function CodebasePage({ problem }: { problem: Problem }) {
         )}
         {panel === 'assistant' && assistant}
         {panel === 'scorecard' && (
-          <ScorecardPanel slug={problem.slug} assisted={assisted} signedIn={Boolean(session)} result={result} build={buildGrade} />
+          <ScorecardPanel
+            problem={problem}
+            submission={submission}
+            calls={calls}
+            spentMs={progress?.spentMs ?? 0}
+            signedIn={Boolean(session)}
+          />
         )}
         {panel === 'notes' && (
           <div className="h-full overflow-y-auto px-5 py-4">

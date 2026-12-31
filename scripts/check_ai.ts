@@ -16,8 +16,9 @@ import { streamAssist } from '../src/lib/ai/assistant'
 import type { AiSettings, AssistMessage } from '../src/lib/ai/assistant'
 import { completeAssist } from '../src/lib/ai/assistant'
 import { runAgent, toolArgs } from '../src/lib/ai/agent'
-import { gradeRequest, parseScorecard } from '../src/lib/ai/grade'
-import type { JudgeResult } from '../src/lib/judge'
+import { gradeRequest, measure, parseReading, scorecardOf } from '../src/lib/ai/grade'
+import type { Submission } from '../src/lib/ai/grade'
+import { freshReplay, Recorder } from '../src/lib/replay/recorder'
 
 const slug = process.argv[2] ?? 'ai-ride-fares'
 const root = join('src/problems/codebase', slug, 'workspace')
@@ -107,6 +108,8 @@ async function main() {
   console.log(`[agent] tests before: ${summary(before.output)}`)
   t = Date.now()
   const history: AssistMessage[] = [{ role: 'user', content: 'Run the tests, find the Stage 1 bug and fix it at its source. Then rerun the tests.' }]
+  const tape = new Recorder(freshReplay(slug, starter, starter, Date.now()), starter, () => undefined)
+  tape.asked(history[0].content, 'agent')
   const done = await runAgent({
     problem: slug,
     readme: files['README.md'],
@@ -118,12 +121,15 @@ async function main() {
       read: (path) => files[path],
       propose: async (change) => {
         console.log(`  write ${change.path}: ${change.reason}`)
+        tape.proposed(change.id, change.path, change.after, change.reason, 'live')
+        tape.decided(change.id, true, true)
         files = { ...files, [change.path]: change.after }
         return true
       },
       run: async (command) => {
         const result = run(files, command)
         console.log(`  ran ${command} -> exit ${result.code}, ${summary(result.output)}`)
+        tape.ran('agent', command, result.code, result.output)
         return result
       },
     },
@@ -147,35 +153,28 @@ async function main() {
   // 3. Scorecard, with the local pytest outcome standing in for the judge.
   const passed = Number(/(\d+) passed/.exec(after.output)?.[1] ?? 0)
   const failed = Number(/(\d+) failed/.exec(after.output)?.[1] ?? 0)
-  const result: JudgeResult = {
-    status: failed ? 'wrong-answer' : 'accepted',
-    cases: [],
-    passed,
-    total: passed + failed,
-    notRun: 0,
-    totalTimeMs: 0,
-    levelsCleared: failed ? 0 : 1,
+  const submission: Submission = {
+    id: 'check',
+    files,
+    result: {
+      status: failed ? 'wrong-answer' : 'accepted',
+      cases: [],
+      passed,
+      total: passed + failed,
+      notRun: 0,
+      totalTimeMs: 0,
+      levelsCleared: failed ? 0 : 1,
+    },
+    replay: tape.replay,
   }
   t = Date.now()
-  const answer = await completeAssist(
-    gradeRequest({
-      problem: slug,
-      starter,
-      files,
-      result,
-      spentMs: 25 * 60_000,
-      budgetMinutes: 50,
-      testRuns: 2,
-      assisted: true,
-      chat: [...history, { role: 'assistant', content: chat.text }],
-      agent: done.history,
-    }),
-    settings,
-  )
-  const card = parseScorecard(answer.content, true)
+  const request = gradeRequest({ problem: slug, starter, submission, calls: [], spentMs: 25 * 60_000, budgetMinutes: 50, assisted: true })
+  const answer = await completeAssist(request, settings)
+  const reading = parseReading(answer.content, request)
   console.log(`[grade] ${answer.model} in ${Date.now() - t} ms`)
-  if (!card) failures.push(`scorecard did not parse: ${answer.content.slice(0, 300)}`)
+  if (!reading) failures.push(`scorecard did not parse: ${answer.content.slice(0, 300)}`)
   else {
+    const card = scorecardOf(submission, measure(submission, null), reading, answer.model)
     console.log(`[grade] ${card.score}/100, ${card.verdict}: ${card.summary}`)
     for (const entry of card.dimensions) console.log(`  ${entry.key} ${entry.score}/4  ${entry.evidence}`)
   }
