@@ -1,33 +1,93 @@
 # Arena.vie
 
-An interview practice platform for the rounds SWE intern and new grad loops actually run: LeetCode
-style algorithms, JavaScript fundamentals, object design, CodeSignal style multi-level simulations,
-HTTP and API rounds, debugging, working in a codebase, reviewing a pull request and system design. Write code in
-Python or JavaScript, run the sample tests, submit against hidden ones.
+Practice the coding interview where an AI writes the code and you decide what gets merged.
 
-Everything runs in the browser. Python runs on Pyodide, JavaScript in a fresh web worker per run.
+**[Open the site](https://arenaofoop.vercel.app)** &nbsp; [A reviewed round](https://arenaofoop.vercel.app/replay/sample) &nbsp; [The merge queue](https://arenaofoop.vercel.app/queue) &nbsp; [Interview loops](https://arenaofoop.vercel.app/loops)
 
-## Tracks
+![A reviewed round on the site: tests passing after each merge, and the merge that let a bug in](docs/images/review.webp)
 
-| Track | Format | Languages |
-| --- | --- | --- |
-| Algorithms | LeetCode's format: `class Solution` stubs, one JSON argument per line, design problems as operations and arguments, examples, constraints, hidden and perf tests | Python, JavaScript |
-| JavaScript | Frontend round drills: prototypes, closures, `this`/`bind`, wrappers, promises. Built-ins you are meant to rebuild are blocked while your code runs | JavaScript |
-| Multi-level simulation | One scenario that grows across levels; the next level unlocks when the current one passes, the way CodeSignal's industry framework does it | Python |
-| Classic OOP and pattern drills | Class design sized for one sitting; pattern drills hand your code classes the judge wrote | Python |
-| Integration | A collaborator you do not control (an HTTP client, a flaky API, a message log); the judge counts calls as well as checking answers | Python, JavaScript |
-| Debugging, codebase, AI round | A small repository with a README, a file explorer and a terminal running `pytest` | Python |
-| PR review | Leave line comments on a diff, graded against the planted issues | none |
-| System design | HubSpot and Gemini style rounds: pasted requirements, a 45 to 60 minute clock, answers written stage by stage next to an Excalidraw board, follow-ups revealed one at a time, a rubric self-check and optional AI feedback | none |
+More interviews now put a coding agent next to the candidate and watch what they accept. Arena.vie runs
+that round in a browser tab and then grades the decisions. Every accept and every reject is checked by
+running the hidden tests with the change and without it.
 
-**Company tags (VIP).** Problems taken from or mirroring a real round carry the company's logo, and the
-Companies bar on the list filters by it (`/problems?company=hubspot`). Each statement says which report the
-problem came from.
+## What you can do
 
-**The design analyzer.** For Python object design problems, the Analysis tab parses your submission
-with `ast` and reports class count, methods per class, inheritance depth and design smells such as
-god classes, long methods and `isinstance` chains where polymorphism belongs. Function style
-problems run it in a mode that judges functions instead of asking for classes.
+- **Play an AI round.** An unfamiliar repository, a terminal with `pytest`, and an agent that proposes
+  every edit as a diff. Five rounds of two or three stages.
+- **Read the review.** Which merge let a bug in, which reject was right, what you checked first, and a
+  judgment score from 0 to 100. It is counted from test results, with no language model involved. A round
+  can be shared as a link.
+- **Clear the merge queue.** 99 pull requests from an AI, all with passing tests, 58 of them with a bug.
+  Merge or send back, point at the line, and one line of Python settles it.
+- **Play a company's whole loop.** 27 companies, each drawn round by round on one time scale, with the
+  sources and a word on how good they are. A run deals one problem per round against a clock that does not
+  stop, records your spoken answers in the tab, and ends with what you solved and when.
+- **Practice one round.** 234 problems: algorithms, multi-level simulations, object design, debugging, API
+  rounds, pull request review and system design. Interview rooms have a shared editor, a whiteboard and
+  video.
+
+There is nothing to install, and running or submitting code needs no account.
+
+![The merge queue: an AI's pull request, the line it goes wrong on, and the proof](docs/images/queue.webp)
+
+## Rook, the scripted agent
+
+A live model gives every candidate a different round. One gets a perfect diff, the next a broken one, and
+their scores mean different things. So every round also has Rook, an agent whose edits and mistakes are
+written down in advance. The page says so openly.
+
+Rook works through the same tools as the live model: it reads files, runs the tests and proposes diffs. It
+fits its edits to whatever the files look like by then, tries again when it is turned down, and answers when
+you point at a bug. It needs no key and no account, and it is the same for everyone.
+
+[`scripts/check_rook.ts`](scripts/check_rook.ts) plays every round as four kinds of people (one merges
+everything, one is careful, one turns everything down first, one complains until it is fixed) and compares
+the review's verdicts with the mistakes that were planted.
+
+## How a call is judged
+
+```mermaid
+flowchart LR
+  round["Round in the browser"] -- "edits, diffs, answers, test runs" --> tape["Recording"]
+  tape --> versions["Every version of the code,<br/>before and after each call"]
+  versions --> tests["Hidden tests on each version<br/>(Python in a web worker)"]
+  tests --> merged["Merged: tests with it<br/>against tests without it"]
+  tests --> sent["Sent back: tests as if<br/>it had been merged"]
+  merged --> mark["A mark and a sentence"]
+  sent --> mark
+  mark --> score["Judgment score"]
+```
+
+A merge that turns five tests green and leaves a bug in is still marked as a bug that got through. A reject
+only counts as a catch when the change would have failed a test.
+
+## How it is built
+
+- **No server runs your code.** Python runs on [Pyodide](https://pyodide.org) in a web worker, JavaScript in
+  a fresh worker per run. A run that takes too long is stopped by dropping the worker.
+- **A shared round is a stranger's code**, so it runs in a sandboxed frame that cannot reach the page, its
+  storage or the account. The round travels in the link after the `#` and never reaches a server.
+- **Supabase** holds accounts, progress and interview rooms behind row level security. Rooms sync with
+  [Yjs](https://yjs.dev).
+- **The live model** sits behind an edge function with a budget per account, per day and for the whole site.
+- **Every answer is proven.** `npm run verify` runs every reference solution against every test (8,114 cases),
+  every planted bug against the test that should catch it, and every pull request in the queue against its
+  proof.
+
+- **A page loads only what it shows.** Every problem is its own chunk behind a generated catalog, and the
+  public pages are written out as HTML at build time.
+
+React 19, TypeScript, Vite, Tailwind, Monaco.
+
+```
+src/problems/      one folder per track; diffs/ is the merge queue
+src/data/loops/    the companies' loops, with their sources
+src/lib/runtime/   Python and JavaScript in the browser
+src/lib/replay/    recording a round, grading its versions, the judgment score
+src/lib/ai/        the agent loop, Rook, the scorecard
+supabase/          migrations and edge functions
+scripts/           everything npm run verify runs
+```
 
 ## Running it
 
@@ -36,138 +96,21 @@ npm install
 npm run dev
 ```
 
-Open the printed URL. The first Python run downloads the Pyodide runtime, roughly 10MB, and caches
-it. JavaScript needs no download.
-
 | Command | What it does |
 | --- | --- |
 | `npm run dev` | Dev server |
 | `npm run build` | Type check and production build into `dist/` |
-| `npm run preview` | Serve the production build |
-| `npm run verify` | Run every reference solution, in every language it ships, against every test, then the authoring checks |
-| `npm run gen` | Recompute expected outputs from the reference solutions |
+| `npm run verify` | Everything above, in order. Needs Python 3 on `PATH`, as `py` on Windows and `python3` elsewhere |
+| `npm run gen` | Works out expected outputs from the reference solutions |
+| `npm run gen-catalog` | Rewrites the catalog the app reads, after a problem was added or changed |
 
-`npm run verify` and `npm run gen` need Python 3 on `PATH` as `py` and Node. They are authoring
-tools, not part of the app.
+The test suites live in Supabase storage and not in this repository. `npm run tests:pull` fetches them.
 
-## How it works
+## More
 
-```
-Browser tab
-├── React UI (problem list, editor, console, analysis)
-├── Monaco editor          lazily loaded, only on a problem page
-├── Web Worker (Python)
-│   └── Pyodide (CPython compiled to WebAssembly)
-│       ├── oop_harness.py    runs your code plus the problem runner, captures stdout
-│       └── oop_analyzer.py   static design review over the AST
-└── Web Worker (JavaScript, one per run)
-    └── jsHarness.ts          your code plus the runner in one async function; emit is judged
-```
+- [Hosting, payments and the AI function](docs/deploying.md)
+- [Adding a problem](docs/adding-problems.md)
+- [Where the object design problems come from](docs/problem-catalog.md)
 
-Each problem ships a driver script, called the runner, that exercises your classes against a text
-command script. The runner writes judged output through `emit`, and the judge diffs that against the
-expected output. A run that overruns its time budget is killed by discarding the whole worker, which
-is the only reliable way to interrupt a tight loop inside WebAssembly.
-
-**`print` is a real debugging tool here.** Anything your solution prints goes to a separate channel,
-shown in the console as Stdout, and is never compared against the expected output. You can litter a
-submission with prints and it still passes.
-
-Progress and code drafts live in `localStorage` under the key `oop-arena.v1` (the old name, kept so
-nobody loses progress after the rename). Clearing site data
-clears them. Nothing leaves your machine.
-
-## Language support
-
-Python and JavaScript are fully supported. A problem ships whichever languages its round uses, and
-the editor opens in one it ships. Java and C++ appear in the dropdown marked coming soon, behind the
-same `LanguageRuntime` interface.
-
-They are not wired up because both need a full toolchain shipped into the browser. Java needs a
-WebAssembly JVM such as CheerpJ plus a compiler like ECJ. C++ needs clang compiled to WebAssembly.
-Both are tens of megabytes on top of Pyodide. When either lands, only `src/lib/runtime/` changes,
-plus a `runner` and `starter` entry per problem. Nothing in the UI or the judge needs to move.
-
-## Deploying
-
-The build is a static folder, so any static host works. Two paths are already set up.
-
-**Vercel.** Works with a private repo and needs no settings. Import the repo at vercel.com, accept the
-detected Vite preset, deploy. `vercel.json` supplies the single page app rewrite so deep links such as
-`/problem/lru-cache` resolve.
-
-**GitHub Pages.** `.github/workflows/deploy.yml` builds, runs the full reference suite, and publishes
-on every push to `main`. It needs a public repo, because Pages on the free plan does not serve private
-ones, so the workflow skips itself while the repo stays private. Once the repo is public, open Settings
-then Pages and set the source to GitHub Actions. The site lands at
-`https://<user>.github.io/<repo>/`, and the workflow passes that subpath through `--base`.
-
-## Free and VIP
-
-Free covers the interview rooms (hosting and joining), every algorithms problem and ten classic OOP
-problems (`src/lib/access.ts`). Everything else, company tags and `/companies` included, needs VIP:
-a one time $14.99 Stripe Checkout payment at `/vip`, or a grant from an admin at `/admin`. Admins are
-listed in `private.admin_emails` and are VIP themselves. The lock decides what the app shows; the
-problem files still ship in the bundle, so it is a paywall, not a secret.
-
-Setup, once:
-
-```
-supabase db push                       # 20261025000000_vip_access.sql
-supabase functions deploy vip-checkout
-supabase functions deploy stripe-webhook   # verify_jwt = false comes from config.toml
-supabase secrets set STRIPE_SECRET_KEY=sk_live_... SITE_URL=https://your.site
-# Stripe dashboard: Developers, Webhooks, add <project url>/functions/v1/stripe-webhook
-# with checkout.session.completed and checkout.session.async_payment_succeeded, then:
-supabase secrets set STRIPE_WEBHOOK_SECRET=whsec_...
-# optional: STRIPE_PRICE_ID=price_... to sell a Price from the dashboard instead of the inline $14.99
-```
-
-Another admin is one insert: `insert into private.admin_emails (email, name) values ('a@b.c', 'Name');`
-
-## The assistant in AI-assisted rounds
-
-AI-assisted problems put a chat panel next to the editor. It reads the files the solver shares and
-cannot edit anything, the way Meta's AI-enabled round works. It reaches a model one of two ways:
-
-- **The solver's own key.** The gear in the panel takes any OpenAI compatible endpoint, a key and a
-  model id. OpenRouter is the default and has free models (ids ending in `:free`). The key stays in
-  that browser's localStorage and goes only to that endpoint.
-- **The site's key.** The `ai-assist` edge function calls the model on the server and streams the
-  answer back. VIP accounts only. Deploy it and set its secrets:
-
-  ```
-  supabase functions deploy ai-assist
-  supabase secrets set LLM_API_KEY=sk-or-...
-  # optional: LLM_BASE_URL (defaults to OpenRouter), ASSIST_MODELS (comma separated, tried in order)
-  ```
-
-System design rounds reuse the same two paths for their "AI feedback" view. The request carries
-`kind: 'design'`, which swaps the coding assistant's instructions for an interviewer's debrief. The
-edge function picks that up once it is redeployed; an older deploy still answers, with the coding
-instructions.
-
-## Adding your own problems
-
-See [docs/adding-problems.md](docs/adding-problems.md). Short version: four files in a folder and a
-test suite in `.problem-tests/`, then `npm run gen` to compute the expected outputs, `npm run verify` to
-prove the reference solution passes and `npm run tests:push` to publish the suite.
-
-## Layout
-
-```
-src/
-├── lib/
-│   ├── runtime/         language runtimes; python.worker.ts drives Pyodide
-│   │   └── py/          harness.py and analyzer.py, run inside Pyodide
-│   ├── judge.ts         runs the tests, compares output, tracks cleared levels
-│   ├── analysis.ts      types and labels for the design report
-│   └── storage.ts       localStorage progress and drafts
-├── problems/            one folder per track, four files per problem
-├── components/          editor, console, description, analysis, celebration
-└── pages/               problem list, problem workspace, progress
-scripts/
-├── problem_tests.py     syncs the test suites between .problem-tests/ and Supabase
-├── fill_expected.py     computes expected outputs from reference solutions
-└── verify.ts            runs every reference against every test
-```
+Practice rounds and loops are based on public reports, and companies change them. Arena.vie is not affiliated
+with the companies it names.

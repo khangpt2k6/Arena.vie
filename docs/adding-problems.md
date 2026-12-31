@@ -732,11 +732,17 @@ that array is the display order, so put gentler problems near the top.
 
 ```bash
 npm run gen -- elevator-controller      # fills in every expected output
-npm run verify -- elevator-controller
+npm run verify:one -- elevator-controller
+npm run gen-catalog                     # puts it in the list the app reads
 ```
 
+The app never imports `src/problems/index.ts`, since that would load every problem at once. It reads
+`src/problems/catalog.gen.ts`, one card per problem and an import for the rest. Run `npm run gen-catalog`
+after any change to a title, a summary, a difficulty, a budget, topics, companies or the order. The build
+fails when the catalog is out of date.
+
 Read the generated output before trusting it. The generator records whatever your reference prints,
-so a wrong reference produces a confidently wrong test suite. Both commands accept a slug after `--` to work on
+so a wrong reference produces a confidently wrong test suite. The first two take a slug after `--` to work on
 one problem, or no argument at all to do every problem.
 
 Once the suite is right, run `npm run tests:push -- elevator-controller` and commit the manifest with your problem. Until
@@ -756,6 +762,7 @@ then the build fails, because `testsFrom` only takes names that are in the manif
 - A JavaScript version, if there is one, ships starter, runner and reference, and its stubs throw
   `new Error('Not implemented')`
 - `npm run tests:push` is done and the manifest is in the commit
+- `npm run gen-catalog` has been run
 - `npm run verify` is green
 - The generated expected outputs actually look right
 - For a tutorial, `hints: []` and every level has `why` and `reveal` with real content
