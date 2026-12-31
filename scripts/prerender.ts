@@ -27,7 +27,8 @@ const manifest = JSON.parse(readFileSync(join(DIST, '.vite', 'manifest.json'), '
 const esc = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 const cut = (text: string, max = 155) => (text.length <= max ? text : text.slice(0, text.lastIndexOf(' ', max - 1)).replace(/[,;:.]$/, '') + '...')
 
-const shell = Object.keys(manifest).find((key) => /^_AppShell-|^src\/AppShell/.test(key))!
+const shell = Object.keys(manifest).find((key) => /^_AppShell-.*\.js$|^src\/AppShell/.test(key))!
+/** The scripts a page needs and their stylesheets, which the browser would otherwise hear about one after another. */
 function chunks(keys: string[]): string[] {
   const seen = new Set<string>()
   const walk = (key: string) => {
@@ -36,7 +37,11 @@ function chunks(keys: string[]): string[] {
     manifest[key].imports?.forEach(walk)
   }
   keys.forEach(walk)
-  return [...seen].map((key) => '/' + manifest[key].file)
+  const scripts = [...seen].map((key) => manifest[key].file)
+  const styles = new Set([...seen].flatMap((key) => manifest[key].css ?? []))
+  for (const file of manifest['index.html'].css ?? []) styles.delete(file)
+  if (scripts.some((file) => !file.endsWith('.js'))) throw new Error(`Not a script: ${scripts.filter((file) => !file.endsWith('.js'))}`)
+  return [...scripts, ...styles].map((file) => '/' + file)
 }
 
 const tag = (pattern: RegExp) => template.match(pattern)?.[1].replace(/&amp;/g, '&') ?? ''
@@ -62,7 +67,7 @@ function render(page: Page): string {
     `<meta name="twitter:card" content="summary_large_image" />`,
     ...(page.noindex ? ['<meta name="robots" content="noindex" />'] : []),
     ...(page.jsonLd ? [`<script type="application/ld+json">${JSON.stringify(page.jsonLd).replace(/</g, '\\u003c')}</script>`] : []),
-    ...page.preload.map((href) => `<link rel="modulepreload" crossorigin href="${href}" />`),
+    ...page.preload.map((href) => `<link rel="${href.endsWith('.js') ? 'modulepreload' : 'preload" as="style" fetchpriority="low'}" crossorigin href="${href}" />`),
   ].join('\n    ')
   const bare = template
     .replace(/<title>[\s\S]*?<\/title>\s*/, '')

@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./fonts.css";
 
 /* The light palette, and the default. Every colour in this file resolves
    through one of these, so a theme is a redefinition of this block rather than
