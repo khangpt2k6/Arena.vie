@@ -156,6 +156,7 @@ export function QuizPage({ problem }: { problem: Problem }) {
         title: problem.title,
         passed: outcome.matched,
         total: outcome.total,
+        counted: 'Lines',
         timeMs: spent,
         levelsCleared: 1,
         totalLevels: 1,

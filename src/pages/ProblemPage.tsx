@@ -384,11 +384,14 @@ export function ProblemPage({ problem }: { problem: Problem }) {
 
   /** Lines the page put into the editor itself, flashed once so they are seen. */
   const [highlight, setHighlight] = useState<{ from: number; to: number } | null>(null)
+  /** The level the statement should scroll to, once somebody starts it. */
+  const [goTo, setGoTo] = useState<{ level: number } | null>(null)
 
   // Same argument as the hatch reset: one component instance serves every
   // problem, so anything held about a step has to go when the problem does.
   useEffect(() => {
     setJustCleared(null)
+    setGoTo(null)
     setHighlight(null)
   }, [problem])
 
@@ -442,10 +445,10 @@ export function ProblemPage({ problem }: { problem: Problem }) {
    * updater that sets other state does not reliably run at all.
    */
   const findBand = useCallback(
-    (level: number) => {
+    (level: number, source = code) => {
       const band = bandLines(starter, level).filter((line) => line.trim().length > 0)
       if (band.length === 0) return null
-      const lines = code.split('\n')
+      const lines = source.split('\n')
       const at = lines.findIndex((line) => line.trim() === band[0].trim())
       if (at < 0) return null
       return { from: at + 1, to: at + band.length }
@@ -872,12 +875,13 @@ export function ProblemPage({ problem }: { problem: Problem }) {
         {pending.length > 0 && (
           <button
             type="button"
-            onClick={() =>
-              setCode((current) => {
-                const stubs = pendingStubs(starter, activeLevel, current)
-                return stubs ? insertStubs(current, stubs) : current
-              })
-            }
+            onClick={() => {
+              const stubs = pendingStubs(starter, activeLevel, code)
+              if (!stubs) return
+              const next = insertStubs(code, stubs)
+              setCode(next)
+              setHighlight(findBand(pending[0].level, next))
+            }}
             className="btn-outline press animate-fade-up h-8 gap-1.5 px-2.5 py-0 text-xs"
           >
             <span className="font-bold text-brand-dark" aria-hidden>
@@ -1279,6 +1283,7 @@ export function ProblemPage({ problem }: { problem: Problem }) {
                   tests={tests}
                   levelsCleared={levelsCleared}
                   activeLevel={activeLevel}
+                  goTo={goTo}
                   language={language}
                 />
               </div>
@@ -1306,6 +1311,10 @@ export function ProblemPage({ problem }: { problem: Problem }) {
       <Celebration
         details={celebration}
         onClose={() => setCelebration(null)}
+        onStart={() => {
+          setCelebration(null)
+          if (celebration?.unlockedLevel) setGoTo({ level: celebration.unlockedLevel })
+        }}
         onNext={
           nextProblem
             ? () => {

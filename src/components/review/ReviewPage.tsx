@@ -438,6 +438,7 @@ export function ReviewPage({ problem }: { problem: Problem }) {
         title: problem.title,
         passed: outcome.caught,
         total: outcome.total,
+        counted: 'Issues',
         timeMs: spent,
         levelsCleared: 1,
         totalLevels: 1,

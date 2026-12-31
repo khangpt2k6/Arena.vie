@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from 'react'
+import { useEffect, useId, useMemo, useState } from 'react'
 import type { LanguageId } from '../lib/runtime/types'
 import { CompanyTagChip } from './companies/CompanyTagMark'
 import { useVip } from '../lib/access'
@@ -137,6 +137,7 @@ export function DescriptionPanel({
   tests,
   levelsCleared,
   activeLevel,
+  goTo,
   language = 'python',
 }: {
   problem: Problem
@@ -146,11 +147,23 @@ export function DescriptionPanel({
   tests: TestCase[]
   levelsCleared: number
   activeLevel: number
+  /** The level to bring into view. A new object goes there again. */
+  goTo?: { level: number } | null
 }) {
   const [tab, setTab] = useState<Tab>('statement')
   const [revealed, setRevealed] = useState(0)
   const [editorialShown, setEditorialShown] = useState(false)
   const ids = useId()
+  useEffect(() => {
+    if (!goTo) return
+    setTab('statement')
+    const frame = requestAnimationFrame(() =>
+      document.getElementById(`${ids}level${goTo.level}`)?.scrollIntoView({
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      }),
+    )
+    return () => cancelAnimationFrame(frame)
+  }, [goTo, ids])
   // Which companies ask it, and the report it came from, are VIP.
   const vip = useVip()
 
@@ -311,7 +324,8 @@ export function DescriptionPanel({
                 return (
                   <section
                     key={level.level}
-                    className={`animate-fade-up mt-6 rounded-2xl border ${
+                    id={`${ids}level${level.level}`}
+                    className={`animate-fade-up mt-6 scroll-mt-4 rounded-2xl border ${
                       current
                         ? 'border-brand-ring/80 bg-brand-soft/25 shadow-[0_0_0_4px_color-mix(in_srgb,var(--color-brand)_7%,transparent)]'
                         : 'border-line'

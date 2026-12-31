@@ -555,7 +555,7 @@ export function ConsolePanel({
                     </div>
                   </div>
                   <div className="ml-auto flex items-center gap-3">
-                    {result.levelsCleared > 0 && (
+                    {tiered && result.levelsCleared > 0 && (
                       <span className="chip animate-pop-in bg-brand text-on-brand">
                         {levelNoun} {result.levelsCleared} cleared
                       </span>

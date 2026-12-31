@@ -230,6 +230,7 @@ export function SystemDesignPage({ problem }: { problem: Problem }) {
         title: problem.title,
         passed: ticked,
         total,
+        counted: 'Rubric',
         timeMs: spent,
         levelsCleared: 1,
         totalLevels: 1,

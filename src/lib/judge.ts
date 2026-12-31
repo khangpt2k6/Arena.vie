@@ -33,7 +33,7 @@ export interface JudgeResult {
   /** Cases skipped because a timeout ended the run early. */
   notRun: number
   totalTimeMs: number
-  /** Highest level where every case passed. 0 when even level 1 fails. */
+  /** Highest level where every case passed. 0 when even level 1 fails, and after a run on the samples, which clears nothing. */
   levelsCleared: number
   firstFailure?: CaseResult
 }
@@ -136,7 +136,7 @@ export async function judge(options: JudgeOptions): Promise<JudgeResult> {
       onProgress?.(index + 1, tests.length)
       onCase?.(entry, index + 1, tests.length)
     }
-    return summed(tests, together.cases, together.timeMs)
+    return summed(tests, together.cases, together.timeMs, options.sampleOnly)
   }
 
   const timeoutMs = problem.timeoutMs ?? DEFAULT_TIMEOUT_MS
@@ -207,7 +207,7 @@ export async function judge(options: JudgeOptions): Promise<JudgeResult> {
     if (status === 'timeout') break
   }
 
-  return summed(tests, cases, totalTimeMs)
+  return summed(tests, cases, totalTimeMs, options.sampleOnly)
 }
 
 /** Plenty for the slowest repository on a slow phone, and still an end to a hang. */
@@ -251,7 +251,7 @@ async function judgeTogether(
   }
 }
 
-function summed(tests: TestCase[], cases: CaseResult[], totalTimeMs: number): JudgeResult {
+function summed(tests: TestCase[], cases: CaseResult[], totalTimeMs: number, sampleOnly: boolean): JudgeResult {
   const passed = cases.filter((entry) => entry.status === 'passed').length
   const firstFailure = cases.find((entry) => entry.status !== 'passed')
 
@@ -262,7 +262,7 @@ function summed(tests: TestCase[], cases: CaseResult[], totalTimeMs: number): Ju
     total: tests.length,
     notRun: tests.length - cases.length,
     totalTimeMs,
-    levelsCleared: countClearedLevels(tests, cases),
+    levelsCleared: sampleOnly ? 0 : countClearedLevels(tests, cases),
     firstFailure,
   }
 }

@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { spell } from '../lib/replay/story'
 import { GuestLine } from './GuestLine'
 import { Owl } from './Owl'
 import { Modal } from './ui/Modal'
@@ -46,6 +47,11 @@ export interface CelebrationDetails {
   title: string
   passed: number
   total: number
+  /**
+   * What `passed` counts when it is not tests: a quiz has lines, a review has
+   * issues. No code ran in such a round, so its `timeMs` is how long it took.
+   */
+  counted?: string
   timeMs: number
   levelsCleared: number
   totalLevels: number
@@ -72,11 +78,14 @@ export interface CelebrationDetails {
 export function Celebration({
   details,
   onClose,
+  onStart,
   onNext,
   onReview,
 }: {
   details: CelebrationDetails | null
   onClose: () => void
+  /** Closes it and goes to the level that just opened. Closing is all there is to do without one. */
+  onStart?: () => void
   onNext?: () => void
   /** Set when the round was recorded, which makes its review the thing to do next. */
   onReview?: () => void
@@ -111,7 +120,9 @@ export function Celebration({
               ? 'First solve!'
               : details.tutorial
                 ? 'All steps cleared'
-                : 'All levels passed'}
+                : details.totalLevels > 1
+                  ? 'All levels passed'
+                  : 'Solved again'}
         </h2>
         <p className="relative mt-1 text-[14px] font-medium text-ink-soft">{details.title}</p>
         {details.coreDone && (
@@ -126,7 +137,7 @@ export function Celebration({
           }`}
         >
           {[
-            { label: 'Tests', value: `${details.passed}/${details.total}` },
+            { label: details.counted ?? 'Tests', value: `${details.passed}/${details.total}` },
             ...(details.totalLevels > 1
               ? [
                   {
@@ -135,7 +146,9 @@ export function Celebration({
                   },
                 ]
               : []),
-            { label: 'Runtime', value: `${details.timeMs} ms` },
+            details.counted
+              ? { label: 'Time', value: spell(details.timeMs) }
+              : { label: 'Runtime', value: `${details.timeMs} ms` },
           ].map((stat) => (
             <div key={stat.label} className="rounded-xl border border-line bg-surface-alt/70 px-3 py-2.5">
               <div className="text-[11px] font-semibold text-muted">{stat.label}</div>
@@ -146,10 +159,10 @@ export function Celebration({
 
         <div className="relative mt-7 flex justify-center gap-2">
           <button type="button" onClick={onClose} className="btn-outline press h-10">
-            Keep editing
+            {details.counted ? 'See the result' : 'Keep editing'}
           </button>
           {details.unlockedLevel ? (
-            <button type="button" onClick={onClose} className="btn-brand press h-10">
+            <button type="button" onClick={onStart ?? onClose} className="btn-brand press h-10">
               Start {details.coreDone ? 'stretch ' : ''}
               {noun.toLowerCase()} {details.unlockedLevel}
             </button>

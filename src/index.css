@@ -394,7 +394,8 @@ body::before {
   position: absolute;
   inset: 0 0 auto 0;
   z-index: -1;
-  height: max(100vh, 640px);
+  /* Exactly the window. Any taller and a page that fits its window scrolls. */
+  height: 100%;
   pointer-events: none;
   background-image: radial-gradient(circle, var(--ground-dot) 1px, transparent 1.5px);
   background-size: 22px 22px;
