@@ -127,7 +127,7 @@ html:has(.landing) {
   .l-section.l-deep { padding-block: 8rem; }
 }
 
-/* A full bleed navy band. Two on the page, never back to back. */
+/* A full bleed navy band. Three on the page, never back to back. */
 .l-deep {
   position: relative;
   overflow: clip;

@@ -11,8 +11,8 @@
 type Ink = CanvasRenderingContext2D
 export type Scene = (g: Ink, t: number, w: number, h: number) => void
 
-const lit = (a: number) => `rgb(0 255 0 / ${a})`
-const amber = (a: number) => `rgb(255 255 0 / ${a})`
+export const lit = (a: number) => `rgb(0 255 0 / ${a})`
+export const amber = (a: number) => `rgb(255 255 0 / ${a})`
 
 const clamp = (v: number, low = 0, high = 1) => Math.max(low, Math.min(high, v))
 /** Eases in and out. */
@@ -21,12 +21,12 @@ const smooth = (v: number) => {
   return c * c * (3 - 2 * c)
 }
 /** Lands a little past the mark and comes back. */
-const land = (v: number) => {
+export const land = (v: number) => {
   const c = clamp(v) - 1
   return 1 + 2.4 * c * c * c + 1.4 * c * c
 }
 /** A steady random number for a whole number. */
-const dice = (n: number) => {
+export const dice = (n: number) => {
   const s = Math.sin(n * 127.1 + 11.7) * 43758.5453
   return s - Math.floor(s)
 }
@@ -73,7 +73,7 @@ function box(g: Ink, x: number, y: number, w: number, h: number, ink: string) {
   g.fillRect(x + w - 1, y + 1, 1, h - 2)
 }
 
-function ring(g: Ink, x: number, y: number, r: number, ink: string, from = 0, to = 1, thick = 1) {
+export function ring(g: Ink, x: number, y: number, r: number, ink: string, from = 0, to = 1, thick = 1) {
   if (r <= 0 || to <= from) return
   g.strokeStyle = ink
   g.lineWidth = thick

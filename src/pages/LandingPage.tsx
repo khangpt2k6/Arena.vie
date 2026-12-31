@@ -4,6 +4,7 @@ import { LandingHeader } from '../components/landing/LandingHeader'
 import { Hero } from '../components/landing/Hero'
 import { RoundSwitcher } from '../components/landing/RoundSwitcher'
 import { AiRound } from '../components/landing/AiRound'
+import { RoundReview } from '../components/landing/RoundReview'
 import { PrepAgent } from '../components/landing/PrepAgent'
 import { WelcomeBot } from '../components/landing/WelcomeBot'
 import { MockInterviews } from '../components/landing/MockInterviews'
@@ -58,8 +59,9 @@ export function LandingPage() {
       <main id="main">
         <Hero />
         <AiRound />
-        <PrepAgent />
+        <RoundReview />
         <RoundSwitcher />
+        <PrepAgent />
         <MockInterviews />
         <CompanyPatterns />
         <Faq />

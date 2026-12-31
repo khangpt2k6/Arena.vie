@@ -1,0 +1,202 @@
+/* The sample round's review: a ridge of lamps on the navy band, a mark on top
+   of every call, and one card for the call being looked at. The board stands on
+   the canvas's 8px grid, one row to a test (led/ridge.ts). */
+
+/* Blue and white for what went right, the board's amber for a bug. */
+.l-deep.l-review {
+  --mark-great: #ffffff;
+  --mark-good: var(--l-on-deep-mark);
+  --mark-bad: #ffb84a;
+  --mark-sign: var(--l-deep);
+  background: radial-gradient(64% 58% at 80% 58%, rgb(35 80 255 / 0.52), transparent 72%), var(--l-deep);
+}
+
+.l-review-head {
+  display: grid;
+  align-items: end;
+  gap: 2rem;
+}
+@media (min-width: 900px) {
+  .l-review-head { grid-template-columns: minmax(0, 1fr) auto; gap: 4rem; }
+}
+.l-review-score {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.l-review-score > b {
+  font-family: var(--font-display);
+  font-size: clamp(56px, 6.6vw, 96px);
+  font-weight: 600;
+  letter-spacing: -0.06em;
+  line-height: 0.9;
+}
+.l-review-score > span {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.l-review-score small {
+  display: block;
+  white-space: nowrap;
+  font-size: 14.5px;
+  font-weight: 400;
+  color: var(--l-on-deep-soft);
+}
+
+.l-review-board {
+  position: relative;
+  margin-top: 2.5rem;
+  height: calc(var(--rows) * var(--pitch));
+  background: var(--slab-lamps);
+}
+.l-review-board > canvas { position: absolute; inset: 0; }
+.l-review-board > ol {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+.l-review-board li {
+  position: relative;
+  flex: 1 1 0;
+}
+.l-review-board button {
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.landing .l-review-board button:focus-visible {
+  outline: 2px solid var(--l-on-deep-mark);
+  outline-offset: -1px;
+}
+
+/* A call's mark stands on its rung and comes up with it. */
+.l-review-mark {
+  position: absolute;
+  bottom: calc(var(--rung) * var(--pitch) + 7px);
+  left: 50%;
+  translate: -50% 14px;
+  scale: 0.4;
+  opacity: 0;
+  border-radius: 999px;
+  background: var(--l-deep);
+  transition: translate 500ms cubic-bezier(0.2, 1.5, 0.4, 1), scale 500ms cubic-bezier(0.2, 1.5, 0.4, 1), opacity 200ms ease;
+}
+li[data-up="true"] .l-review-mark {
+  translate: -50% 0;
+  scale: 1;
+  opacity: 1;
+}
+li[data-up="true"][data-picked="true"] .l-review-mark { scale: 1.32; }
+
+.l-review-file {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  padding-top: 0.7rem;
+  text-align: center;
+  font-size: 13.5px;
+  color: var(--l-on-deep-soft);
+}
+li[data-picked="true"] .l-review-file { color: #ffffff; }
+
+.l-review-legend {
+  position: absolute;
+  top: 0.5rem;
+  left: 0;
+  display: grid;
+  gap: 0.35rem;
+  font-size: 14px;
+  color: var(--l-on-deep-soft);
+}
+/* Stands on the line for all the tests, five rows down. */
+.l-review-legend > b {
+  display: flex;
+  height: calc(var(--pitch) * 5 - 0.5rem);
+  align-items: end;
+  padding-bottom: 0.3rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+.l-review-legend > span {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.l-review-legend > span::before {
+  content: "";
+  height: 7px;
+  width: 7px;
+  border-radius: 999px;
+  background: #cfdcff;
+}
+.l-review-legend > span[data-ink="amber"]::before { background: #ffb84a; }
+
+.l-review-foot {
+  display: grid;
+  gap: 2rem;
+  margin-top: 4rem;
+}
+.l-review-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1.1rem;
+  min-height: 8.6rem;
+  font-size: 16.5px;
+  line-height: 1.5;
+  color: #dbe4ff;
+}
+.l-review-card > div { animation: l-review-say 320ms ease both; }
+@keyframes l-review-say {
+  from { opacity: 0; translate: 0 6px; }
+}
+.l-review-what {
+  margin-bottom: 0.35rem;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+}
+.l-review-what > span {
+  display: block;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--l-on-deep-soft);
+}
+.l-review-card code {
+  display: inline-block;
+  margin-top: 0.75rem;
+  border-radius: var(--l-r-sm);
+  background: rgb(255 184 74 / 0.13);
+  padding: 0.35rem 0.7rem;
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  overflow-wrap: anywhere;
+  color: #ffd591;
+}
+.l-review-go {
+  display: grid;
+  align-content: start;
+  gap: 0.9rem;
+  justify-items: start;
+}
+@media (min-width: 900px) {
+  .l-review-foot { grid-template-columns: minmax(0, 1fr) auto; gap: 4rem; }
+}
+@media (max-width: 899px) {
+  .l-review-file { display: none; }
+  .l-review-foot { margin-top: 2rem; }
+}
+@media (max-width: 639px) {
+  .l-review-legend { font-size: 13px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .l-review-mark { transition: none; }
+  .l-review-card > div { animation: none; }
+}
