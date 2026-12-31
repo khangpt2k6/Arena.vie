@@ -18,6 +18,7 @@ export function Pane({
   top,
   picked,
   onPick,
+  folded = false,
 }: {
   puzzle: DiffPuzzle
   /** Moving on to another step brings the diff back to the front. */
@@ -27,6 +28,8 @@ export function Pane({
   top?: ReactNode
   picked?: number
   onPick?: (line: number) => void
+  /** How many lines in a row the diff has to leave alone for them to start folded away. They are often what it got wrong, so only where there is no room. */
+  folded?: number | false
 }) {
   const { path, context, tests } = puzzle
   // The line break a file ends in would show up as one more line, with a number and nothing on it.
@@ -66,8 +69,7 @@ export function Pane({
         ) : (
           <>
             {top}
-            {/* Nothing is folded away. The files are short, and what a diff leaves alone is often what it got wrong. */}
-            <DiffView path={path} before={before} after={after} notes={notes} picked={picked} onPick={onPick} folded={false} />
+            <DiffView path={path} before={before} after={after} notes={notes} picked={picked} onPick={onPick} folded={folded} />
             {context && (
               <>
                 <p className="q-context">

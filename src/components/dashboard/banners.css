@@ -1,6 +1,6 @@
 /* The list page's banners: the landing's deck, a third as tall. The open slab
    is wide and cobalt and plays its picture; the rest are narrow and still. A
-   slab's colours are the --slab tokens in index.css. */
+   slab's colours are the --slab tokens in palette.css. */
 .deck-box { container-type: inline-size; }
 .deck {
   --wide: 2.9;

@@ -27,7 +27,7 @@ html:has(.landing) {
 }
 
 /* The colours, type, shadows, spring and solid button are the app's
-   (index.css). Here is only what this page adds.
+   (palette.css, index.css). Here is only what this page adds.
    :root in front so these win over the theme blocks there whichever
    stylesheet the bundler puts first. */
 :root .landing {

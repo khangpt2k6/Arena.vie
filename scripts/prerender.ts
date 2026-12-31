@@ -82,7 +82,7 @@ const PAGE_OF: Record<ProblemKind, string> = {
   design: 'src/components/design/SystemDesignPage.tsx', quiz: 'src/components/quiz/QuizPage.tsx',
 }
 const kindOf = (p: Problem): ProblemKind => (p.workspace ? 'workspace' : p.review ? 'review' : p.quiz ? 'quiz' : p.systemDesign ? 'design' : 'code')
-const loaders = new Map([...readFileSync(join(import.meta.dirname, '..', 'src', 'problems', 'catalog.gen.ts'), 'utf-8').matchAll(/^ {2}'([^']+)': \(\) => import\('\.\/([^']+)'\)/gm)].map((m) => [m[1], `src/problems/${m[2]}.ts`]))
+const loaders = new Map([...readFileSync(join(import.meta.dirname, '..', 'src', 'problems', 'loaders.gen.ts'), 'utf-8').matchAll(/^ {2}'([^']+)': \(\) => import\('\.\/([^']+)'\)/gm)].map((m) => [m[1], `src/problems/${m[2]}.ts`]))
 
 const pages: Page[] = problems.map((p) => {
   const free = isFreeProblem(p)

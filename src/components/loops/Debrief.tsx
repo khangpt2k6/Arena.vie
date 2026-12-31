@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { minutesOf, outcomeOf, scoreOf } from '../../lib/loops/play'
+import { minutesOf } from '../../lib/loops/length'
+import { outcomeOf, scoreOf } from '../../lib/loops/play'
 import type { LoopRun, RoundRun } from '../../lib/loops/state'
 import { spell } from '../../lib/replay/story'
 import { listReplays } from '../../lib/replay/store'

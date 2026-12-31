@@ -7,11 +7,11 @@ import { z } from 'zod'
 import { MAX_FILE_CHARS, codeOf, newCallId } from '../../src/lib/agent/wire'
 import { callerOf } from './caller'
 import type { Relay } from './relay'
+import { READ_ONLY, say } from './say'
 
 /** Under the 60 seconds most clients give a tool. An answer that takes longer is fetched with wait_for_answer. */
 export const WAIT_MS = 45_000
 
-const say = (text: string, isError = false): CallToolResult => ({ content: [{ type: 'text', text }], ...(isError ? { isError } : {}) })
 
 const code = z.string().max(40).describe('The round code the candidate gave you, like K7QF2-9MXTB')
 const path = z.string().max(300).describe('Path inside the round, like src/cart.py')
@@ -47,7 +47,7 @@ export function addRoundTools(server: McpServer, relay: Relay): void {
       title: 'Join a round',
       description: 'Join a practice interview round on Arena.vie as the candidate\'s AI teammate. Call this first when somebody gives you a round code. Returns the task, the files and how to work there.',
       inputSchema: z.object({ code }),
-      annotations: { readOnlyHint: true, openWorldHint: false },
+      annotations: READ_ONLY,
     },
     forward('join_round'),
   )
@@ -57,7 +57,7 @@ export function addRoundTools(server: McpServer, relay: Relay): void {
       title: 'List the files of the round',
       description: 'Every file in the round, as it stands now.',
       inputSchema: z.object({ code }),
-      annotations: { readOnlyHint: true, openWorldHint: false },
+      annotations: READ_ONLY,
     },
     forward('list_files'),
   )
@@ -67,7 +67,7 @@ export function addRoundTools(server: McpServer, relay: Relay): void {
       title: 'Read a file of the round',
       description: 'One file of the round as it stands now, with the candidate\'s own changes in it.',
       inputSchema: z.object({ code, path }),
-      annotations: { readOnlyHint: true, openWorldHint: false },
+      annotations: READ_ONLY,
     },
     forward('read_file'),
   )
@@ -103,7 +103,7 @@ export function addRoundTools(server: McpServer, relay: Relay): void {
       title: 'Run the tests of the round',
       description: 'Run pytest, or python <file>.py, on the files of the round. It runs in a sandbox in the candidate\'s browser. Examples: "pytest", "pytest tests/test_cart.py -x".',
       inputSchema: z.object({ code, command: z.string().max(300) }),
-      annotations: { readOnlyHint: true, openWorldHint: false },
+      annotations: READ_ONLY,
     },
     forward('run_command'),
   )
@@ -113,7 +113,7 @@ export function addRoundTools(server: McpServer, relay: Relay): void {
       title: 'Wait for the candidate',
       description: 'Wait for the answer to an edit the candidate is still reading, or to a slow command. Use the id you were given.',
       inputSchema: z.object({ code, id: z.string().max(20) }),
-      annotations: { readOnlyHint: true, openWorldHint: false },
+      annotations: READ_ONLY,
     },
     forward('wait_for_answer'),
   )

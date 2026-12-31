@@ -4,12 +4,16 @@
  * start with a handshake.
  */
 import { McpServer, createMcpHandler } from '@modelcontextprotocol/server'
+import { SITE } from '../../src/card/wire'
 import { limiter } from './limits'
+import { addPracticeTools } from './practice'
+import { addQueueTools } from './queue'
 import type { Relay } from './relay'
 import { addRoundTools } from './round'
 
 const INSTRUCTIONS = [
-  'Arena.vie is interview practice for software engineers.',
+  'Arena.vie is interview practice for software engineers. find_problems finds something to practise, and company_interview tells how a company interviews, with the sources.',
+  'The merge queue is practice in reviewing what an AI agent wrote: daily_pull_request shows a pull request, the person merges it or sends it back, and only then is it of use to them to hear what was wrong with it.',
   'When somebody gives you a round code, call join_round with it and be their AI teammate in that round. The files of the round live in their browser: read and change them with these tools only, never on your own disk.',
   'Every edit waits for the candidate to accept or reject it, which is what they are there to practice.',
 ].join(' ')
@@ -21,22 +25,38 @@ const CORS = {
   'access-control-max-age': '86400',
 }
 
+/** Everybody who uses a chat app calls from that app's few addresses. */
+const CALLS_PER_MINUTE = 600
+
 export interface Options {
   relay: Relay
   /** Where a person who opens the address in a browser is sent. */
   page: string
+  /** The page a pull request is shown on in apps that show cards. */
+  card: string
+  /** The owl, as a data: address. */
+  icon?: string
   callsPerMinute?: number
 }
 
-export function createArena({ relay, page, callsPerMinute = 240 }: Options): { fetch(request: Request): Promise<Response> } {
+export function createArena({ relay, page, card, icon, callsPerMinute = CALLS_PER_MINUTE }: Options): { fetch(request: Request): Promise<Response> } {
   const allow = limiter(callsPerMinute)
   const handler = createMcpHandler(
     () => {
       const server = new McpServer(
-        { name: 'arena-vie', title: 'Arena.vie', version: '1.0.0', websiteUrl: 'https://arenaofoop.vercel.app' },
+        {
+          name: 'arena-vie',
+          title: 'Arena.vie',
+          version: '1.0.0',
+          description: 'Interview practice for software engineers: judge what an AI wrote, or have your own agent join a round.',
+          websiteUrl: SITE,
+          ...(icon ? { icons: [{ src: icon, mimeType: 'image/png', sizes: ['96x96'] }] } : {}),
+        },
         { instructions: INSTRUCTIONS, cacheHints: { 'tools/list': { ttlMs: 3_600_000, cacheScope: 'public' } } },
       )
       addRoundTools(server, relay)
+      addQueueTools(server, card)
+      addPracticeTools(server)
       return server
     },
     { maxRequestBodySize: 512 * 1024, onerror: (error) => console.warn('mcp', error.message) },

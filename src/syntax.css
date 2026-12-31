@@ -1,0 +1,21 @@
+/* Python token colours, so read only code in the panels matches what the editor
+   shows for the same source. Global rather than scoped to .prose-problem
+   because the submissions viewer highlights too.
+
+   The values come from src/lib/syntaxPalette.ts, which applyTheme stamps onto
+   the root as these properties. That module is also what builds the two Monaco
+   themes, so the editor and these classes cannot drift apart. The literal is
+   the light value as a fallback, so a panel is never unstyled in the moment
+   before the bundle runs. Do not edit a colour here: it will be overwritten on
+   the next paint. Edit the palette. */
+.hl-com   { color: var(--hl-com, #008000); font-style: italic; }
+.hl-str   { color: var(--hl-str, #a31515); }
+.hl-kw    { color: var(--hl-kw, #0000ff); }
+.hl-const { color: var(--hl-const, #0000ff); }
+.hl-num   { color: var(--hl-num, #087b50); }
+.hl-fn    { color: var(--hl-fn, #795e26); font-weight: 500; }
+.hl-call  { color: var(--hl-call, #795e26); }
+.hl-bi    { color: var(--hl-bi, #795e26); }
+.hl-cls   { color: var(--hl-cls, #1f7089); }
+.hl-dec   { color: var(--hl-dec, #af00db); }
+.hl-self  { color: var(--hl-self, #001080); }

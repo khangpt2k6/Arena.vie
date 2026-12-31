@@ -1,4 +1,5 @@
-import { CARDS, LOADERS } from './catalog.gen'
+import { getCard, problems, problemsBySlug } from './cards'
+import { LOADERS } from './loaders.gen'
 import { TOPIC_GROUPS } from './types'
 import type { Problem, ProblemCard, TopicGroup } from './types'
 
@@ -6,23 +7,18 @@ import type { Problem, ProblemCard, TopicGroup } from './types'
  * What the app imports: a card per problem, and one problem at a time when
  * somebody opens it.
  *
- * catalog.gen.ts is written by scripts/gen_catalog.ts from the registry in
- * index.ts, which stays the place a problem is added and ordered and what the
- * scripts import. The app must not import index.ts: it carries every
- * statement, starter and solution. vite.config.ts fails the build if it does.
+ * cards.gen.ts and loaders.gen.ts are written by scripts/gen_catalog.ts from
+ * the registry in index.ts, which stays the place a problem is added and
+ * ordered and what the scripts import. The app must not import index.ts: it
+ * carries every statement, starter and solution. vite.config.ts fails the
+ * build if it does.
  */
-export const problems: readonly ProblemCard[] = CARDS
-
-export const problemsBySlug: ReadonlyMap<string, ProblemCard> = new Map(CARDS.map((card) => [card.slug, card]))
-
-export function getCard(slug: string): ProblemCard | undefined {
-  return problemsBySlug.get(slug)
-}
+export { getCard, problems, problemsBySlug }
 
 /** The roadmap, in reading order, with the problems that sit in each group. */
 export const groupedProblems: { group: TopicGroup; problems: ProblemCard[] }[] = TOPIC_GROUPS.map((group) => ({
   group,
-  problems: CARDS.filter((card) => card.group === group.id),
+  problems: problems.filter((card) => card.group === group.id),
 }))
 
 /** Whether a problem can be opened in an interview room. See roomReady in index.ts. */

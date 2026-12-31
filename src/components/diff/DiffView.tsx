@@ -61,8 +61,8 @@ export function DiffView({
   picked?: number | null
   onPick?: (line: number) => void
   numbers?: boolean
-  /** Whether long unchanged runs start folded away. */
-  folded?: boolean
+  /** Whether long unchanged runs start folded away, or how many lines make one long. */
+  folded?: boolean | number
   /** Scrolls this line of the new side into view when it changes. */
   focus?: number
   className?: string
@@ -77,15 +77,16 @@ export function DiffView({
   useEffect(() => setOpen(new Set()), [before, after])
 
   const shown = useMemo(() => {
-    if (!folded) return rows
+    if (folded === false) return rows
+    const least = folded === true ? undefined : folded
     const wanted = new Set(open)
     // A line somebody has to see is never left inside a fold.
-    for (const row of foldDiff(rows, wanted)) {
+    for (const row of foldDiff(rows, wanted, least)) {
       if (row.kind !== 'gap') continue
       const inside = rows.slice(row.start, row.start + row.count)
       if (inside.some((entry) => 'newLine' in entry && (entry.newLine === focus || notes.some((note) => note.line === entry.newLine)))) wanted.add(row.start)
     }
-    return foldDiff(rows, wanted)
+    return foldDiff(rows, wanted, least)
   }, [folded, focus, notes, open, rows])
 
   useEffect(() => {

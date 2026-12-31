@@ -14,7 +14,7 @@
  * four copies.
  */
 
-/** One token category. Mirrors the `hl-` class suffixes in index.css. */
+/** One token category. Mirrors the `hl-` class suffixes in syntax.css. */
 export type TokenId =
   | 'com'
   | 'str'
@@ -72,7 +72,7 @@ export const TOKEN_IDS = Object.keys(SYNTAX.light) as TokenId[]
 
 /** The editor chrome, per theme: white paper or the app's night, and its blues. */
 export interface EditorChrome {
-  /** The caret and the box around a matched bracket. --color-brand in index.css. */
+  /** The caret and the box around a matched bracket. --color-brand in palette.css. */
   accent: string
   background: string
   lineNumber: string

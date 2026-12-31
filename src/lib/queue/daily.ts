@@ -31,7 +31,7 @@ export function longDate(day: string): string {
 }
 
 /** The draws start here, and start over every ten years, so that a clock set to the year 9999 does not keep the page busy. */
-const BEGAN = '2026-12-30'
+export const BEGAN = '2026-12-30'
 const TEN_YEARS = 3650
 
 /**

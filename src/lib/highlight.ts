@@ -4,7 +4,7 @@
  * The editor already colours what you type, through Monaco's `vs` theme. This
  * exists so the reference solution and every snippet in a statement look the
  * same as the editor rather than a wall of black text. The token classes are
- * styled in index.css against the same palette Monaco uses.
+ * styled in syntax.css against the same palette Monaco uses.
  */
 
 const KEYWORDS = new Set([

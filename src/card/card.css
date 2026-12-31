@@ -1,0 +1,172 @@
+/* The merge queue's pull request inside a chat. The sheet, the plate and the
+   terminal are the site's (components/queue/queue.css). Here is what they stand
+   on: a page with no frame of its own, in the host's paper and ink where it
+   says what those are. */
+@import "tailwindcss" source(none);
+@source "../components/queue";
+@source "../components/diff";
+@source "../components/replay/Coded.tsx";
+@source "../components/Rook.tsx";
+@source ".";
+@import "../palette.css";
+@import "../syntax.css";
+
+/* From the site itself. The name is the same as in the site's own build. */
+@font-face {
+  font-family: "Unbounded";
+  font-weight: 500 700;
+  font-display: swap;
+  src: url("../assets/fonts/unbounded-latin.woff2") format("woff2");
+}
+
+:root[data-theme],
+:root:not([data-theme]) {
+  --nav-h: 0px;
+}
+:root[data-host-colors] {
+  --color-surface: var(--color-background-primary) !important;
+  --color-surface-alt: var(--color-background-secondary, var(--color-background-primary)) !important;
+  --color-ink: var(--color-text-primary) !important;
+  --color-ink-soft: var(--color-text-secondary, var(--color-text-primary)) !important;
+  --color-muted: var(--color-text-tertiary, var(--color-text-secondary)) !important;
+  --color-line: var(--color-border-tertiary, var(--color-border-secondary)) !important;
+  --color-line-strong: var(--color-border-secondary, var(--color-border-primary)) !important;
+}
+
+html, body { margin: 0; background: transparent; }
+body {
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+code, pre, kbd, .font-mono { font-variant-ligatures: none; }
+* { scrollbar-width: thin; scrollbar-color: var(--color-line-strong) transparent; }
+button { cursor: pointer; }
+
+/* ---------- the page ---------- */
+
+[data-mode="fullscreen"] { --room: 100dvh !important; }
+[data-mode="fullscreen"] .c-card { --pr-height: min(900px, var(--sheet)); max-width: 1240px; margin-inline: auto; }
+
+.c-card {
+  /* What is left for the sheet: the row above it takes 44px, and the edge below it 4. */
+  --sheet: calc(var(--room, 100000px) - var(--safe-top, 0px) - var(--safe-bottom, 0px) - 48px);
+  --pr-height: min(660px, var(--sheet));
+  padding: var(--safe-top, 0px) calc(var(--safe-right, 0px) + 2px) calc(var(--safe-bottom, 0px) + 4px) calc(var(--safe-left, 0px) + 2px);
+}
+.c-top {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 44px;
+  padding-inline: 4px;
+  font-size: 13px;
+  color: var(--color-muted);
+}
+.c-top > p { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.c-top > button {
+  display: inline-flex;
+  min-width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  padding-inline: 10px;
+  font-weight: 600;
+  color: var(--color-ink-soft);
+}
+.c-top > button:hover { background: var(--color-surface-alt); color: var(--color-ink); }
+.c-top > button:focus-visible, .c-talk:focus-visible { outline: 2px solid var(--color-brand); outline-offset: -2px; }
+
+/* A chat is flat, and nothing lies behind the sheet. It is as tall as what is
+   on it. Where the chat gives it less, it scrolls, and the buttons stay. */
+.q-stack { padding-top: 0; overflow-x: clip; }
+.q-edge { display: none; }
+.q-pr {
+  max-height: var(--sheet);
+  overflow: hidden auto;
+  border: 1px solid var(--color-line);
+  border-radius: 18px;
+  box-shadow: none;
+}
+@container q-pr (min-width: 860px) {
+  .q-pr { overflow: hidden; }
+}
+/* There is no room next to the sheet for it to lean into. */
+.q-pr:has(.q-merge:hover), .q-pr:has(.q-foot .q-send:hover) { transform: none; }
+.diff button { min-height: 32px; }
+@media (pointer: coarse) {
+  .diff button { min-height: 44px; }
+}
+
+/* What a phone cuts off, and the way to all of it, in the place of the two buttons. */
+.c-game { position: relative; }
+.c-game[data-cut="true"] .q-foot { visibility: hidden; }
+.c-more {
+  position: absolute;
+  inset: auto 1px 1px;
+  z-index: 5;
+  padding: 84px 12px 12px;
+  border-radius: 0 0 17px 17px;
+  background: linear-gradient(transparent, var(--color-surface) 76px);
+}
+.c-more > .q-btn { width: 100%; }
+
+/* While the pull request is on its way: the shape of one. */
+.c-waiting > .q-pr { display: grid; gap: 14px; padding: 24px 18px 18px; }
+.c-waiting i, .c-waiting span { display: block; height: 14px; border-radius: 7px; background: var(--color-line); }
+.c-waiting span { height: 180px; border-radius: 12px; }
+.c-lost { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding: 18px; font-size: 15px; }
+@media (prefers-reduced-motion: no-preference) {
+  .c-waiting :is(i, span) { animation: c-breathe 1400ms ease-in-out infinite alternate; }
+}
+@keyframes c-breathe { to { opacity: 0.45; } }
+
+/* What index.css has for the site. */
+.tab {
+  position: relative;
+  padding: 0.5rem 0.75rem;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+.tab::after {
+  content: "";
+  position: absolute;
+  inset: auto 0.75rem 0;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--color-brand);
+  transform: scaleX(0);
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tab:hover { color: var(--color-ink-soft); }
+.tab-active { color: var(--color-ink); }
+.tab-active::after { transform: scaleX(1); }
+.btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 1px solid var(--color-line-strong);
+  color: var(--color-ink-soft);
+  font-weight: 600;
+}
+.btn-outline:hover { background: var(--color-surface-alt); color: var(--color-ink); }
+.btn-outline:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+
+/* The quiet one of the two, on the navy plate. */
+.c-talk {
+  min-height: 44px;
+  border-radius: 13px;
+  padding-inline: 16px;
+  box-shadow: inset 0 0 0 1px rgb(157 180 255 / 0.36);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--color-night-ink);
+}
+.c-talk:hover { background: rgb(157 180 255 / 0.12); }
+/* With nothing to say yet it takes no room, but it has to be there to be heard later. */
+.q-standing:empty { display: contents; }
+.q-go[aria-disabled="true"] { opacity: 0.7; }

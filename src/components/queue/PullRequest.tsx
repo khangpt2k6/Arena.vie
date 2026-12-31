@@ -68,6 +68,7 @@ export function PullRequest({
   onSettled,
   keys = false,
   clock,
+  folded,
   children,
 }: {
   puzzle: DiffPuzzle
@@ -81,6 +82,8 @@ export function PullRequest({
   keys?: boolean
   /** A name for the clock, when the time matters enough to outlive a reload. */
   clock?: string
+  /** How many unchanged lines in a row start folded away, where there is little room. */
+  folded?: number | false
   /** What stands under the answer. A `data-next` button in it gets the focus and the Enter key. */
   children?: ReactNode
 }) {
@@ -150,11 +153,23 @@ export function PullRequest({
     const spot = code?.querySelector(culprit === undefined ? '.q-fine' : `[data-line="${culprit}"]`)
     if (!code || !spot) return
     const behavior = still || answered ? 'auto' : 'smooth'
-    // A line or two above it stays in view, fewer where there is little room for the reason under it.
-    const above = code.clientHeight / 10
-    if (isPane(code)) code.scrollTo({ top: code.scrollTop + spot.getBoundingClientRect().top - code.getBoundingClientRect().top - above, behavior })
+    const scrollPane = (how: ScrollBehavior) => {
+      // A line or two above it stays in view, fewer where there is little room for the reason under it.
+      const above = code.clientHeight / 10
+      code.scrollTo({ top: code.scrollTop + spot.getBoundingClientRect().top - code.getBoundingClientRect().top - above, behavior: how })
+    }
+    let wasPane = isPane(code)
+    if (wasPane) scrollPane(behavior)
     // An old answer opens at the top of the card, not in the middle of it.
     else if (!answered) spot.scrollIntoView({ block: 'start', behavior })
+    // Given more room, the code gets a pane of its own, and that one starts at the top of the file.
+    const room = new ResizeObserver(() => {
+      if (isPane(code) === wasPane) return
+      wasPane = !wasPane
+      if (wasPane) scrollPane('auto')
+    })
+    room.observe(code)
+    return () => room.disconnect()
   }, [answered, culprit, step, still])
 
   const notes = useMemo<LineNote[]>(() => {
@@ -176,6 +191,7 @@ export function PullRequest({
           notes={notes}
           picked={step === 'point' ? line : undefined}
           onPick={step === 'point' ? setLine : undefined}
+          folded={folded}
           top={
             end &&
             culprit === undefined && (

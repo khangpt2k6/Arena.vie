@@ -737,7 +737,7 @@ npm run gen-catalog                     # puts it in the list the app reads
 ```
 
 The app never imports `src/problems/index.ts`, since that would load every problem at once. It reads
-`src/problems/catalog.gen.ts`, one card per problem and an import for the rest. Run `npm run gen-catalog`
+`src/problems/cards.gen.ts`, one card per problem, and `loaders.gen.ts`, an import for the rest of each. Run `npm run gen-catalog`
 after any change to a title, a summary, a difficulty, a budget, topics, companies or the order. The build
 fails when the catalog is out of date.
 

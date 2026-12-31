@@ -689,7 +689,7 @@ export type ProblemKind = 'code' | 'workspace' | 'review' | 'quiz' | 'design'
 
 /**
  * What the list, the roadmap, the progress page and the landing page know
- * about a problem without downloading it. Generated into catalog.gen.ts.
+ * about a problem without downloading it. Generated into cards.gen.ts.
  */
 export type ProblemCard = Pick<
   Problem,

@@ -10,6 +10,8 @@ export interface Proof {
   fixed?: string
   /** How long the first one took here. Null when Python did not load and these are the recorded results. */
   ms: number | null
+  /** What to say about recorded results, where that is not for want of Python. */
+  note?: string
 }
 
 /** The engine stops an endless loop on its own. This is for a worker that hangs. */

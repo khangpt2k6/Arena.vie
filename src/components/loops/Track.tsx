@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 import type { LoopRound } from '../../data/loops/types'
-import { USUAL_MINUTES, lengthText, minutesOf, outcomeOf } from '../../lib/loops/play'
+import { USUAL_MINUTES, lengthText, minutesOf } from '../../lib/loops/length'
+import { outcomeOf } from '../../lib/loops/play'
 import type { Outcome } from '../../lib/loops/play'
 import type { RoundRun } from '../../lib/loops/state'
 import { KINDS } from './kinds'

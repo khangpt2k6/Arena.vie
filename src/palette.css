@@ -1,0 +1,371 @@
+/* The light palette, and the default. Every colour of the site resolves
+   through one of these, so a theme is a redefinition of this block rather than
+   a second copy of the stylesheet. The two blocks under it are the only places
+   a colour is stated twice. The landing page reads these too, and adds only
+   what it alone draws (components/landing/landing.css). So does the pull
+   request that opens inside a chat (src/card), which has nothing else of index.css.
+
+   White paper, navy ink and one blue family. Amber is the owl's eyes and the
+   Medium badge, nothing else. Green is left to mean a passing test, so the
+   brand never competes with a verdict. */
+@theme {
+  --color-brand: #2350ff;
+  --color-brand-dark: #1a3fe0;
+  --color-brand-soft: #ebf0ff;
+  --color-brand-ring: #b3c4ff;
+
+  /* The aurora ramp. Gradients and SVG stops only, never text. */
+  --color-aurora-1: #8fb0ff;
+  --color-aurora-2: #2350ff;
+  --color-aurora-3: #4f74ff;
+
+  /* The small sparkles beside the owl. Blue: its amber stays in its eyes. */
+  --color-owl-eye: #8fb0ff;
+  --color-owl-navy: #0a1338;
+
+  --color-ink: #0a1233;
+  --color-ink-soft: #3b4566;
+  --color-muted: #5f6a8a;
+  --color-line: #e4eaf8;
+  --color-line-strong: #cbd6f0;
+  /* The edge of a field. The two lines above only decorate; a box you type
+     in has to be found, and this is 3:1 on white. */
+  --color-input: #8593bd;
+  --color-surface: #ffffff;
+  --color-surface-alt: #f5f8ff;
+  /* The owl's drop shadow. Navy on the light paper so it reads as the owl's
+     own colour, plain black on the dark surface where navy would vanish. */
+  --owl-shadow: rgb(10 18 51 / 0.12);
+
+  --color-easy: #0f9f8f;
+  --color-medium: #e29a00;
+  --color-hard: #e5484d;
+  --color-advanced: #b01e8f;
+
+  /* The first three again, dark enough to be words: 5.5:1 or better on white.
+     Tailwind gives these to text-* alone, so a dot or a bar keeps the bright
+     one above. */
+  --text-color-easy: #0f766e;
+  --text-color-medium: #8a5a00;
+  --text-color-hard: #bd2c28;
+
+  /* A graded submission's three verdicts. Deeper than easy/medium/hard because
+     they carry text at 11px rather than filling a badge. */
+  --color-grade-pass: #0f766e;
+  --color-grade-part: #8a5a00;
+  --color-grade-fail: #c4302c;
+
+  /* Text on a brand fill. White on the light theme's blue, navy on the dark
+     theme's lighter blue (set in the dark blocks). */
+  --color-on-brand: #ffffff;
+
+  /* The parts of one chart, each 3:1 or better on a card. 3 is the cobalt in
+     both themes, for the biggest part. Give neighbours steps that are not next
+     to each other here. */
+  --color-chart-1: #0a1338;
+  --color-chart-2: #1a2f8f;
+  --color-chart-3: #2350ff;
+  --color-chart-4: #5b7dff;
+  --color-chart-5: #7d8bb3;
+
+  /* A categorical set: one hue per category, where the only requirement is that
+     neighbours are told apart. Used for depth in the class map, language on a
+     submission, observer kind, and parking level.
+
+     Numbered rather than named because that is what they are. Nothing here
+     means sky or indigo, only "not the previous one".
+
+     Fills and borders are these with an opacity modifier, never a lighter
+     shade: an alpha composites over the card it sits on, so one value works on
+     a white card and on a near black one. That is why only the hue needs a
+     dark value. */
+  --color-accent-1: #1f6aa0;
+  --color-accent-2: #4338ca;
+  --color-accent-3: #b45309;
+  --color-accent-4: #5b678c;
+
+  --font-sans: Arial, Helvetica, sans-serif;
+  --font-mono: "Geist Mono", "JetBrains Mono", Consolas, "Cascadia Mono", "SF Mono", Menlo, ui-monospace, monospace;
+  /* Page titles and the wordmark. It runs wide, so it is set at 600 with the
+     tracking pulled in, and never for a line that has to fit a lot. */
+  --font-display: "Unbounded", Arial, Helvetica, sans-serif;
+}
+
+/* The night: the landing's navy bands, the doorway into an interview, and any
+   card that is a stage rather than paper. It stays dark in both themes. Royal
+   is the solid cobalt of a button. Measured: night ink on night 17.5:1, night
+   muted 11.2:1, sky on night 9.2:1, white on royal 5.7:1.
+
+   Amber is an old name. It is a pale blue now, so whatever still asks for it
+   lands in the family. */
+@theme {
+  --color-night: #070b1c;
+  --color-night-2: #0f1a4a;
+  --color-night-raised: #0d142e;
+  --color-night-ink: #eef2ff;
+  --color-night-muted: #b6c3ec;
+  --color-night-line: rgb(157 180 255 / 0.2);
+  --color-royal: #2350ff;
+  --color-sky: #8fb0ff;
+  --color-amber: #8fb0ff;
+  --color-amber-text: var(--color-brand-dark);
+}
+
+/* Everything below was a literal hex somewhere in this file. Naming them is
+   what makes a second theme a list of values rather than a second stylesheet.
+   Grouped by what they belong to, not by colour. */
+:root {
+  --scroll-thumb: #cbd6f0;
+  --scroll-thumb-hover: #a9b8df;
+
+  /* Depth. One soft shadow in the ink's own navy. */
+  --shadow-card: 0 1px 2px rgb(10 18 51 / 0.04), 0 14px 36px -18px rgb(10 18 51 / 0.18);
+  --shadow-pop: 0 1px 2px rgb(10 18 51 / 0.05), 0 20px 44px -20px rgb(10 18 51 / 0.24);
+  --shadow-float: 0 2px 6px rgb(10 18 51 / 0.05), 0 28px 64px -24px rgb(10 18 51 / 0.26);
+  --glow-brand: 0 0 0 4px rgb(35 80 255 / 0.18);
+
+  /* The solid button, coloured through like jelly. Cobalt in both themes: the
+     dark theme's brand is a pale blue made for words. */
+  --btn-face: linear-gradient(180deg, #4a72ff 0%, #2350ff 48%, #1c45ea 100%);
+  --btn-face-hover: linear-gradient(180deg, #5a7fff 0%, #2c58ff 48%, #1f49f0 100%);
+
+  /* A slab: a navy panel with an edge of light, cobalt once it is open, and the
+     unlit lamps of the screen in it. Cut for the landing's deck and used by the
+     banners, the podium and the empty screens. The same in both themes. */
+  --slab: linear-gradient(170deg, #1a2c80 0%, #0d1849 46%, #091233 100%);
+  --slab-open: radial-gradient(90% 80% at 78% 0%, #5f86ff 0%, transparent 60%),
+    linear-gradient(165deg, #2f5bff 0%, #1c46ee 45%, #0f2494 100%);
+  --slab-lip: inset 0 0 0 1px rgb(157 180 255 / 0.22), inset 0 1.5px 0 rgb(255 255 255 / 0.4),
+    inset 0 -26px 36px -26px rgb(137 170 255 / 0.6);
+  --slab-lamps: radial-gradient(circle, rgb(190 208 255 / 0.17) 1px, transparent 1.5px) 0 0 / 8px 8px;
+
+  /* A damped spring, about 34% over at the first swing. */
+  --spring: linear(0, 0.147, 0.485, 0.86, 1.158, 1.319, 1.343, 1.264, 1.136, 1.011, 0.921, 0.881, 0.886, 0.922, 0.968, 1.008, 1.034, 1.042, 1.036, 1.022, 1.006, 0.994, 0.987, 0.985, 0.989, 0.994, 0.999, 1.003, 1);
+  /* A heavier one, about 11% over, for whole panels. */
+  --spring-soft: linear(0, 0.086, 0.283, 0.515, 0.73, 0.902, 1.02, 1.087, 1.113, 1.111, 1.092, 1.066, 1.04, 1.018, 1.002, 0.992, 0.988, 0.987, 0.988, 0.991, 0.994, 0.997, 0.999, 1.001, 1);
+
+  /* The dot grid on the page ground. */
+  --ground-dot: rgb(35 80 255 / 0.08);
+
+  /* Navbar height, for anything that sticks under it. Two rows on a phone. */
+  --nav-h: 105px;
+
+  /* A live session's chrome. See the room section further down for why it is
+     a dark band even in the light theme. */
+  --room-bar: #0a1338;
+  --room-bar-raised: #131f52;
+  --room-bar-line: rgb(255 255 255 / 0.1);
+  --room-bar-text: #eef2ff;
+  --room-bar-dim: #9aa8d4;
+  --room-bar-under: transparent;
+  /* The band separates itself by being darker than the page. In the dark theme
+     that is no longer available, so the signal moves to this edge. */
+  --room-bar-edge: transparent;
+  --room-code-hover: #1a2860;
+  --room-code-text: #ffffff;
+
+  /* The room's neutral ramp: the shell's cool paper and navy ink,
+     stepped by value only. Every surface, line and word inside the room is
+     one of these (the room scope further down points the shared names at
+     them). Light climbs from the recessed ground to the white editor. The
+     dark blocks keep the order, so the editor is still the most raised.
+
+     Near black a contrast ratio says little about whether two tones read as
+     two zones, so the dark steps are spaced by lightness instead: ground,
+     control, reading and work sit at L* 1, 7, 11 and 16. The editor stops
+     there because the dark syntax palette's comments are 4.5:1 on it and
+     would fall under that any lighter. Ratios are in the room section. */
+  --room-ground: #d9e1f3;
+  --room-inset: #e0e7f7;
+  --room-control: #e9effb;
+  --room-hover: #e0e7f7;
+  --room-reading: #f4f7ff;
+  --room-work: #ffffff;
+  --room-line: #d2dbf0;
+  --room-ink: #0a1233;
+  --room-ink-2: #3b4566;
+  --room-ink-3: #535e80;
+  --room-ink-4: #737d9d;
+  /* A text safe aurora. The brand is about 5:1 on the control tone; small
+     aurora text, the caret and the focus ring take its dark step for a little
+     more (about 6.4:1). */
+  --room-aurora-text: var(--color-brand-dark);
+  /* Red, tuned the same way: the shell's --color-hard is 3.7:1 on the reading
+     tone, this is 5.1:1, and white on it clears 5:1 for the flag badges. */
+  --room-danger: color-mix(in srgb, var(--color-hard) 80%, var(--room-ink));
+  --room-danger-fill: var(--room-danger);
+
+  --room-tile-bg: #070b1c;
+  --room-skel-bg: #e0e7f7;
+  --room-skel-sheen: rgb(255 255 255 / 0.85);
+
+  --diff-missing: rgb(10 18 51 / 0.05);
+}
+
+@media (min-width: 640px) {
+  :root { --nav-h: 60px; }
+}
+
+/* Dark, for a visitor who has told their operating system so and has not
+   overridden it here. Excluding an explicit light choice is what lets the
+   toggle win in both directions. */
+@media (prefers-color-scheme: dark) {
+  /* Paper and ink in the owl's deep navy rather than neutral near black, so a
+     dark page is one night palette with the landing's navy bands. Measured on
+     the card surface: ink 16.2, secondary ink 10.7, muted 6.5, brand 8.5. */
+  :root:not([data-theme="light"]) {
+    --color-brand: #8fb0ff;
+    --color-brand-dark: #6f95ff;
+    --color-brand-soft: #131d45;
+    --color-brand-ring: #2e4391;
+    --color-on-brand: #071233;
+
+    --color-ink: #eef2ff;
+    --color-ink-soft: #bcc6e4;
+    --color-muted: #8e9abf;
+    --color-line: #1a2344;
+    --color-line-strong: #2b3763;
+    --color-input: #5a6aa3;
+    --color-surface: #0d142e;
+    --color-surface-alt: #070b1c;
+    --owl-shadow: rgb(0 0 0 / 0.5);
+
+    /* Lifted, because the light theme's teal, amber and red are all too dark
+       to read as a badge on a dark card. They are readable as words too, so
+       the word shades fold back into them. */
+    --color-easy: #2dd4bf;
+    --color-medium: #fbbf24;
+    --color-hard: #f87171;
+    --color-advanced: #f472d0;
+    --text-color-easy: var(--color-easy);
+    --text-color-medium: var(--color-medium);
+    --text-color-hard: var(--color-hard);
+
+    --color-chart-1: #c9d7ff;
+    --color-chart-2: #8fb0ff;
+    --color-chart-3: #3d63ff;
+    --color-chart-4: #5b7dff;
+    --color-chart-5: #7d8bb3;
+
+    --scroll-thumb: #2b3763;
+    --scroll-thumb-hover: #3b4a80;
+
+    --shadow-card: 0 14px 36px -18px rgb(0 0 0 / 0.6);
+    --shadow-pop: 0 20px 44px -20px rgb(0 0 0 / 0.7);
+    --shadow-float: 0 28px 64px -24px rgb(0 0 0 / 0.75);
+    --glow-brand: 0 0 0 4px rgb(143 176 255 / 0.2);
+
+    --ground-dot: rgb(143 176 255 / 0.07);
+
+    --room-bar: #060a1a;
+    --room-bar-raised: #0d142e;
+    --room-bar-under: rgb(255 255 255 / 0.06);
+    --room-bar-edge: rgb(79 116 255 / 0.55);
+
+    --room-ground: #02040c;
+    --room-inset: #070b1c;
+    --room-control: #0d142e;
+    --room-hover: #182142;
+    --room-reading: #141c39;
+    --room-work: #1b2549;
+    --room-line: #28325a;
+    --room-ink: #eef2ff;
+    --room-ink-2: #b6c0e0;
+    --room-ink-3: #8e99bf;
+    --room-ink-4: #6d789f;
+    --room-aurora-text: var(--color-brand);
+    --room-danger: var(--color-hard);
+    --room-danger-fill: color-mix(in srgb, var(--color-hard) 72%, #000000);
+
+    --room-skel-bg: #182142;
+    --room-skel-sheen: rgb(255 255 255 / 0.07);
+
+    --color-grade-pass: #2dd4bf;
+    --color-grade-part: #fbbf24;
+    --color-grade-fail: #f87171;
+    --diff-missing: rgb(238 242 255 / 0.06);
+
+    --color-accent-1: #5fb3ec;
+    --color-accent-2: #a5b4fc;
+    --color-accent-3: #fbbf24;
+    --color-accent-4: #8e9abf;
+  }
+}
+
+/* The same values again for an explicit choice. It comes after the media block
+   on purpose: both selectors carry the same specificity, so source order is
+   what makes the toggle beat the operating system. */
+:root[data-theme="dark"] {
+  --color-brand: #8fb0ff;
+  --color-brand-dark: #6f95ff;
+  --color-brand-soft: #131d45;
+  --color-brand-ring: #2e4391;
+  --color-on-brand: #071233;
+
+  --color-ink: #eef2ff;
+  --color-ink-soft: #bcc6e4;
+  --color-muted: #8e9abf;
+  --color-line: #1a2344;
+  --color-line-strong: #2b3763;
+  --color-input: #5a6aa3;
+  --color-surface: #0d142e;
+  --color-surface-alt: #070b1c;
+  --owl-shadow: rgb(0 0 0 / 0.5);
+
+  --color-easy: #2dd4bf;
+  --color-medium: #fbbf24;
+  --color-hard: #f87171;
+  --color-advanced: #f472d0;
+  --text-color-easy: var(--color-easy);
+  --text-color-medium: var(--color-medium);
+  --text-color-hard: var(--color-hard);
+
+  --color-chart-1: #c9d7ff;
+  --color-chart-2: #8fb0ff;
+  --color-chart-3: #3d63ff;
+  --color-chart-4: #5b7dff;
+  --color-chart-5: #7d8bb3;
+
+  --scroll-thumb: #2b3763;
+  --scroll-thumb-hover: #3b4a80;
+
+  --shadow-card: 0 14px 36px -18px rgb(0 0 0 / 0.6);
+  --shadow-pop: 0 20px 44px -20px rgb(0 0 0 / 0.7);
+  --shadow-float: 0 28px 64px -24px rgb(0 0 0 / 0.75);
+  --glow-brand: 0 0 0 4px rgb(143 176 255 / 0.2);
+
+  --ground-dot: rgb(143 176 255 / 0.07);
+
+  --room-bar: #060a1a;
+  --room-bar-raised: #0d142e;
+  --room-bar-under: rgb(255 255 255 / 0.06);
+  --room-bar-edge: rgb(79 116 255 / 0.55);
+
+  --room-ground: #02040c;
+  --room-inset: #070b1c;
+  --room-control: #0d142e;
+  --room-hover: #182142;
+  --room-reading: #141c39;
+  --room-work: #1b2549;
+  --room-line: #28325a;
+  --room-ink: #eef2ff;
+  --room-ink-2: #b6c0e0;
+  --room-ink-3: #8e99bf;
+  --room-ink-4: #6d789f;
+  --room-aurora-text: var(--color-brand);
+  --room-danger: var(--color-hard);
+  --room-danger-fill: color-mix(in srgb, var(--color-hard) 72%, #000000);
+
+  --room-skel-bg: #182142;
+  --room-skel-sheen: rgb(255 255 255 / 0.07);
+
+  --color-grade-pass: #2dd4bf;
+  --color-grade-part: #fbbf24;
+  --color-grade-fail: #f87171;
+  --diff-missing: rgb(238 242 255 / 0.06);
+
+  --color-accent-1: #5fb3ec;
+  --color-accent-2: #a5b4fc;
+  --color-accent-3: #fbbf24;
+  --color-accent-4: #8e9abf;
+}

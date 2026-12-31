@@ -2,15 +2,26 @@
  * The MCP server end to end, without the network: the official client on one
  * side, the round's own code on the other, and a relay in memory between.
  * Both protocol generations have to see the same tools and get the same work done.
+ * What a pull request looks like in a chat is held up by check_card.ts.
  */
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client'
+import { another } from '../server/mcp/queue'
+import { companyCalled } from '../server/mcp/practice'
 import { createArena } from '../server/mcp/server'
 import type { Relay } from '../server/mcp/relay'
+import { CARD_URI, SITE, readDealt } from '../src/card/wire'
+import { COMPANY_TAGS } from '../src/data/companyTags'
+import { LOOPS } from '../src/data/loops'
 import { Desk } from '../src/lib/agent/desk'
 import type { DeskHost } from '../src/lib/agent/desk'
 import { codeOf, newCode, readCall } from '../src/lib/agent/wire'
 import type { AssistMessage } from '../src/lib/ai/assistant'
 import type { Answered, ProposedWrite } from '../src/lib/ai/loop'
+import { culpritLine } from '../src/lib/queue/call'
+import { AHEAD, dailyFor, dayNumber } from '../src/lib/queue/daily'
+import { problems } from '../src/problems/cards'
+import { ALL_DIFFS } from '../src/problems/diffs/all'
+import { THEME_LABELS } from '../src/problems/diffs/types'
 
 let failed = 0
 function check(what: string, ok: boolean, detail?: unknown): void {
@@ -72,6 +83,9 @@ const until = async (what: () => boolean) => {
   for (let tries = 0; tries < 200 && !what(); tries += 1) await new Promise((resolve) => setTimeout(resolve, 5))
 }
 
+/** A round's relay and nothing in it, for what needs none. */
+const page = { page: '/agents', card: '<p>The card</p>', icon: 'data:image/png;base64,AAAA' }
+
 type Era = 'modern' | 'legacy'
 
 async function connect(era: Era, server: ReturnType<typeof createArena>) {
@@ -86,7 +100,7 @@ async function connect(era: Era, server: ReturnType<typeof createArena>) {
   const call = async (name: string, args: Record<string, unknown>) => {
     const result = await client.callTool({ name, arguments: args })
     const [first] = result.content as { type: string; text?: string }[]
-    return { text: first?.text ?? '', failed: result.isError === true }
+    return { text: first?.text ?? '', failed: result.isError === true, dealt: readDealt(result._meta), forModel: result.structuredContent }
   }
   return { client, call }
 }
@@ -108,7 +122,7 @@ check('a long name is cut', readCall({ id: 'abcd', tool: 'x', args: {}, by: { na
 for (const era of ['modern', 'legacy'] as const) {
   const code = newCode()
   const here = round()
-  const server = createArena({ relay: memoryRelay(new Map([[code, here]])), page: '/agents' })
+  const server = createArena({ relay: memoryRelay(new Map([[code, here]])), ...page })
   const { client, call } = await connect(era, server)
   const said = (what: string) => `${era}: ${what}`
   const spoken = client.getNegotiatedProtocolVersion() ?? ''
@@ -116,9 +130,15 @@ for (const era of ['modern', 'legacy'] as const) {
 
   const { tools } = await client.listTools()
   check(said('the tools are there'), ['join_round', 'list_files', 'read_file', 'edit_file', 'write_file', 'run_command', 'wait_for_answer', 'post_message'].every((name) => tools.some((tool) => tool.name === name)), tools.map((tool) => tool.name))
-  check(said('every tool has a title and says whether it only reads'), tools.every((tool) => tool.title && typeof tool.annotations?.readOnlyHint === 'boolean'))
+  // What the app directories of Claude and ChatGPT turn a server down for.
+  for (const { name, title, description, annotations } of tools) {
+    check(said(`${name} has a title that fits`), Boolean(title) && title!.length <= 60, title)
+    check(said(`${name} says what it is`), Boolean(description) && description!.length <= 1024)
+    check(said(`${name} says what it does to things`), [annotations?.readOnlyHint, annotations?.destructiveHint, annotations?.openWorldHint].every((hint) => typeof hint === 'boolean'), annotations)
+  }
   const { prompts } = await client.listPrompts()
-  check(said('the join prompt is there'), prompts.some((prompt) => prompt.name === 'join'))
+  check(said('the prompts are there'), ['join', 'daily'].every((name) => prompts.some((prompt) => prompt.name === name)))
+  check(said('the owl comes along'), client.getServerVersion()?.icons?.[0]?.src === page.icon, client.getServerVersion())
 
   const join = await call('join_round', { code: code.toLowerCase().replace('-', ' ') })
   check(said('joining hands over the task'), !join.failed && join.text.includes('Make the total right.') && join.text.includes('src/cart.py'), join)
@@ -183,6 +203,110 @@ for (const era of ['modern', 'legacy'] as const) {
   await client.close()
 }
 
+// ------------------------------------------------------- the merge queue
+
+const today = new Date().toISOString().slice(0, 10)
+const dayAfter = (day: string, days: number) => new Date(Date.parse(day) + days * 86_400_000).toISOString().slice(0, 10)
+
+for (const era of ['modern', 'legacy'] as const) {
+  const { client, call } = await connect(era, createArena({ relay: memoryRelay(new Map()), ...page, callsPerMinute: 10_000 }))
+  const said = (what: string) => `${era}: ${what}`
+
+  const { resources } = await client.listResources()
+  const { contents } = await client.readResource({ uri: CARD_URI })
+  const [sheet] = contents as { mimeType?: string; text?: string; _meta?: { ui?: { csp?: { resourceDomains?: string[] } } } }[]
+  check(said('the card is on the list'), resources.some(({ uri }) => uri === CARD_URI))
+  check(said('and is a page chat apps know how to show'), sheet.mimeType === 'text/html;profile=mcp-app' && sheet.text === page.card, sheet)
+  check(said('that may ask the site for its typeface'), sheet._meta?.ui?.csp?.resourceDomains?.includes(SITE) === true, sheet._meta)
+  const { tools } = await client.listTools()
+  const shows = tools.filter((tool) => (tool._meta?.ui as { resourceUri?: string } | undefined)?.resourceUri === CARD_URI).map(({ name }) => name)
+  check(said('it comes up with the two tools that deal one'), shows.sort().join() === 'daily_pull_request,next_pull_request', shows)
+
+  const daily = await call('daily_pull_request', {})
+  check(said('the daily needs no arguments, and says it guessed the day'), daily.dealt?.puzzle.id === dailyFor(ALL_DIFFS, today)!.id && daily.dealt.day === today && typeof daily.dealt.guessedAt === 'number', daily.dealt)
+  for (const date of [today, dayAfter(today, 1), '2026-12-30', '2026-12-31']) {
+    if (dayNumber(date) > dayNumber(today) + 1) continue
+    const one = await call('daily_pull_request', { date })
+    check(said(`the one of ${date} is the one on the site`), one.dealt?.puzzle.id === dailyFor(ALL_DIFFS, date)!.id && one.dealt.guessedAt === undefined, one.dealt?.puzzle.id)
+  }
+  for (const date of ['tomorrow', '2026-02-30', '2026-13-01', '2026-12-29', dayAfter(today, 2), '']) {
+    const no = await call('daily_pull_request', { date })
+    check(said(`there is none for "${date}"`), no.failed && !no.dealt, no.text)
+  }
+
+  // Through the whole queue without an answer to be seen, and then each one judged every way there is.
+  const seen: string[] = []
+  for (;;) {
+    const next = await call('next_pull_request', { seen, rating: 1200 })
+    if (!next.dealt) {
+      check(said('the end of the queue is no error'), !next.failed && next.text.startsWith('That was all of them'), next.text)
+      break
+    }
+    const { puzzle } = next.dealt
+    check(said(`${puzzle.id} comes up once`), !seen.includes(puzzle.id))
+    if (seen.includes(puzzle.id)) break
+    seen.push(puzzle.id)
+    const open = [puzzle.after, puzzle.context?.text, puzzle.ask, puzzle.claim].join('\n')
+    check(said(`${puzzle.id} keeps its answer from the model`), next.forModel === undefined && ![puzzle.why, `about ${THEME_LABELS[puzzle.theme].toLowerCase()}`, ...(open.includes(puzzle.proof.call) ? [] : [puzzle.proof.call])].some((part) => next.text.includes(part)), next.text)
+    check(said(`${puzzle.id} can be read without the card`), [puzzle.id, puzzle.title, puzzle.ask, puzzle.claim, puzzle.path, ...(puzzle.context ? [puzzle.context.text.trimEnd()] : [])].every((part) => next.text.includes(part)) && puzzle.after.trimEnd().split('\n').every((line, at) => !line.trim() || next.text.split('\n').some((row) => row.trimStart().startsWith(`${at + 1} `) && row.endsWith(line))))
+  }
+  const soon = Array.from({ length: AHEAD }, (_, days) => dailyFor(ALL_DIFFS, dayAfter(today, days))!.id)
+  check(said('nothing of the coming week is given away'), soon.every((id) => !seen.includes(id)))
+  check(said('and nothing else is held back'), seen.length === ALL_DIFFS.length - new Set(soon).size, [seen.length, ALL_DIFFS.length])
+
+  for (const puzzle of ALL_DIFFS) {
+    const at = culpritLine(puzzle)
+    const judge = (verdict: string, line?: number) => call('judge_pull_request', { id: puzzle.id, verdict, ...(line ? { line } : {}) })
+    const merged = await judge('merge')
+    const sent = await judge('send_back', at ?? 1)
+    const [good, bad] = at === undefined ? [merged, sent] : [sent, merged]
+    check(said(`${puzzle.id}: the right call is right`), good.text.startsWith('That is the right call.') && good.text.includes(puzzle.why), good.text.slice(0, 200))
+    check(said(`${puzzle.id}: the wrong one is not`), bad.text.startsWith('That is the wrong call.') && bad.text.includes(puzzle.why), bad.text.slice(0, 200))
+    if (at === undefined) continue
+    check(said(`${puzzle.id}: half right without the line`), (await judge('send_back')).text.startsWith('Sending it back is right, but no line was named.'))
+    const past = puzzle.after.trimEnd().split('\n').length + 1
+    check(said(`${puzzle.id}: a line that is not there is an error`), (await judge('send_back', past)).failed)
+  }
+  check(said('nor can one be judged that does not exist'), (await call('judge_pull_request', { id: 'nope', verdict: 'merge' })).failed)
+
+  check(said('a theme is kept to'), (await call('next_pull_request', { theme: 'security' })).dealt?.puzzle.theme === 'security')
+  await client.close()
+}
+check('the next one is close to the rating', [900, 1300, 1700].every((rating) => Math.abs(another([], rating, undefined, today, () => 0.99)!.rating - rating) <= 100))
+
+// ------------------------------------------------------- what to practise
+
+{
+  const { client, call } = await connect('modern', createArena({ relay: memoryRelay(new Map()), ...page, callsPerMinute: 10_000 }))
+  const slugsIn = (text: string) => [...text.matchAll(/\/problem\/([a-z0-9-]+)(?=\n|$)/g)].map((match) => match[1])
+  const cardOf = (slug: string) => problems.find((card) => card.slug === slug)
+
+  for (const about of ['sliding window', 'graphs', 'rate limiter', 'LRU cache', 'sql', 'typescript?']) {
+    const { text } = await call('find_problems', { about, limit: 20 })
+    const found = slugsIn(text)
+    check(`"${about}" finds problems that are there, or says so`, found.length ? found.every((slug) => cardOf(slug)) : text.startsWith('Nothing fits'), text.slice(0, 200))
+  }
+  for (const [about, slug] of [['parking lot', 'parking-lot'], ['rate limiter', 'rate-limiter'], ['tic tac toe', 'tic-tac-toe'], ['hit counter', 'hit-counter'], ['LRU cache', 'lru-cache']]) check(`"${about}" finds ${slug} first`, slugsIn((await call('find_problems', { about })).text)[0] === slug)
+  const google = slugsIn((await call('find_problems', { company: 'google', difficulty: 'Medium', minutes: 40, limit: 20 })).text)
+  check('every filter is kept to', google.length > 0 && google.every((slug) => { const card = cardOf(slug)!; return card.companies?.includes('google') && card.difficulty === 'Medium' && card.budgetMinutes <= 40 }), google)
+  check('six without a limit', slugsIn((await call('find_problems', {})).text).length === 6)
+  const rounds = await call('find_problems', { track: 'ai' })
+  check('an AI round says how the agent itself can join', rounds.text.includes('?agent=own') && slugsIn(rounds.text).every((slug) => cardOf(slug)?.category === 'ai'), rounds.text.slice(0, 300))
+  check('a company nobody has heard of is said to be unknown', (await call('find_problems', { company: 'Initech' })).text.includes('Stripe'))
+
+  for (const loop of LOOPS) {
+    const { name } = COMPANY_TAGS[loop.company]
+    for (const typed of [name, name.toLowerCase(), loop.company, ` ${name.toUpperCase()} `]) check(`"${typed}" is ${name}`, companyCalled(typed) === loop.company, companyCalled(typed))
+    const { text } = await call('company_interview', { company: name })
+    const missing = [...loop.rounds.flatMap((round) => [round.name, round.what, round.basis]), ...loop.sources.map((source) => source.url), `/loop/${loop.company}`, `not affiliated with ${name}`].filter((part) => !text.includes(part))
+    check(`${name}: all of its loop is told`, missing.length === 0, missing)
+    check(`${name}: every problem it names is there`, slugsIn(text).every((slug) => cardOf(slug)))
+  }
+  check('a company that was not looked into is said so', (await call('company_interview', { company: 'Initech' })).text.includes('has not looked into'))
+  for (const typed of ['', '  ', '!!', 'a']) check(`"${typed}" is no company`, companyCalled(typed) === null)
+  await client.close()
+}
+
 // The same call twice, which happens when a broadcast is sent again.
 {
   const here = round()
@@ -196,11 +320,11 @@ for (const era of ['modern', 'legacy'] as const) {
 
 // The address itself.
 {
-  const server = createArena({ relay: memoryRelay(new Map()), page: '/agents', callsPerMinute: 3 })
+  const server = createArena({ relay: memoryRelay(new Map()), ...page, callsPerMinute: 3 })
   const post = (body: unknown, headers: Record<string, string> = {}) =>
     server.fetch(new Request('http://arena.test/mcp', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream', ...headers }, body: JSON.stringify(body) }))
-  const page = await server.fetch(new Request('http://arena.test/mcp', { headers: { accept: 'text/html,application/xhtml+xml' } }))
-  check('a person in a browser is sent to the page', page.status === 302 && page.headers.get('location') === 'http://arena.test/agents')
+  const visit = await server.fetch(new Request('http://arena.test/mcp', { headers: { accept: 'text/html,application/xhtml+xml' } }))
+  check('a person in a browser is sent to the page', visit.status === 302 && visit.headers.get('location') === 'http://arena.test/agents')
   check('a preflight is answered', (await server.fetch(new Request('http://arena.test/mcp', { method: 'OPTIONS' }))).headers.get('access-control-allow-origin') === '*')
   const old = { jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} }
   const statuses = []

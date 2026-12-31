@@ -1,9 +1,11 @@
+import { execFile } from 'node:child_process'
 import { pathToFileURL } from 'node:url'
+import { promisify } from 'node:util'
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { localTests } from './scripts/local-tests.mjs'
-import { BUNDLE, bundleMcp, nodeHandler } from './scripts/mcp-bundle.mjs'
+import { BUNDLE, nodeHandler } from './scripts/mcp-bundle.mjs'
 
 /** Lets `npm run dev` judge a suite that is edited here and not published yet. */
 const unpublishedTests: Plugin = {
@@ -21,17 +23,23 @@ const unpublishedTests: Plugin = {
 const mcpHere: Plugin = {
   name: 'mcp-here',
   configureServer(server) {
-    let handler: ReturnType<typeof nodeHandler> | null = null
+    let handler: Promise<ReturnType<typeof nodeHandler>> | null = null
+    // In a process of its own, because in this one everything is built for development.
+    const bundled = async () => {
+      await promisify(execFile)(process.execPath, ['scripts/mcp-bundle.mjs'], { cwd: server.config.root })
+      const fresh = await import(`${pathToFileURL(BUNDLE).href}?${Date.now()}`)
+      return nodeHandler(fresh.default.fetch)
+    }
     server.watcher.on('change', (file) => {
-      if (/[\\/](server[\\/]mcp|src[\\/]lib[\\/]agent)[\\/]/.test(file)) handler = null
+      if (/[\\/](server[\\/]mcp|src)[\\/]/.test(file)) handler = null
     })
-    server.middlewares.use('/mcp', async (request, response) => {
-      if (!handler) {
-        await bundleMcp()
-        const fresh = await import(`${pathToFileURL(BUNDLE).href}?${Date.now()}`)
-        handler = nodeHandler(fresh.default.fetch)
+    server.middlewares.use('/mcp', async (request, response, next) => {
+      try {
+        await (await (handler ??= bundled()))(request, response)
+      } catch (error) {
+        handler = null
+        next(error)
       }
-      await handler(request, response)
     })
   },
 }

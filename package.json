@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "npm run gen-catalog -- --check && tsc -b && vite build && vite build --ssr src/entry-prerender.tsx --outDir dist-ssr && npm run prerender && node scripts/mcp-bundle.mjs",
+    "build": "npm run gen-catalog -- --check && tsc -b && vite build && vite build --ssr src/entry-prerender.tsx --outDir dist-ssr && npm run prerender && node scripts/mcp-bundle.mjs --check-dist",
     "preview": "vite preview",
     "typecheck": "tsc -b --noEmit",
     "gen": "node scripts/py.mjs scripts/fill_expected.py",
@@ -13,7 +13,7 @@
     "verify:one": "tsx --import ./scripts/register-hooks.mjs scripts/verify.ts",
     "verify:solutions": "npm run gen-catalog -- --check && tsx --import ./scripts/register-hooks.mjs scripts/gen_formats.ts --check && tsx --import ./scripts/register-hooks.mjs scripts/check_leetcode.ts && tsx --import ./scripts/register-hooks.mjs scripts/verify.ts && tsx --import ./scripts/register-hooks.mjs scripts/check_visuals.ts && tsx --import ./scripts/register-hooks.mjs scripts/check_hatch.ts && tsx --import ./scripts/register-hooks.mjs scripts/check_reset.ts && tsx --import ./scripts/register-hooks.mjs scripts/check_clock.ts && tsx --import ./scripts/register-hooks.mjs scripts/check_import_cases.ts && tsx --import ./scripts/register-hooks.mjs scripts/check_trace.ts && tsx --import ./scripts/register-hooks.mjs scripts/check_clock_render.tsx && tsx --import ./scripts/register-hooks.mjs scripts/check_system_design.ts",
     "verify:authoring": "node scripts/py.mjs scripts/check_levels.py && node scripts/py.mjs scripts/check_specs.py && node scripts/py.mjs scripts/check_samples.py && node scripts/py.mjs scripts/check_examples.py && node scripts/py.mjs scripts/check_difficulty.py && node scripts/py.mjs scripts/check_budget.py && node scripts/py.mjs scripts/check_design.py && node scripts/py.mjs scripts/check_debug.py && node scripts/py.mjs scripts/check_integration.py && node scripts/py.mjs scripts/check_tutorial.py && node scripts/py.mjs scripts/check_review.py && node scripts/py.mjs scripts/gen_codebase.py --check && node scripts/py.mjs scripts/problem_tests.py check",
-    "verify:rounds": "tsx --import ./scripts/register-hooks.mjs scripts/check_ai_offline.ts && tsx --import ./scripts/register-hooks.mjs scripts/check_replay.ts && tsx --import ./scripts/register-hooks.mjs scripts/check_rook.ts && tsx --import ./scripts/register-hooks.mjs scripts/check_rook_talk.ts && tsx --import ./scripts/register-hooks.mjs scripts/check_rook_walks.ts && tsx --import ./scripts/register-hooks.mjs scripts/check_diffs.ts && tsx --import ./scripts/register-hooks.mjs scripts/check_engine.ts && tsx --import ./scripts/register-hooks.mjs scripts/check_queue.ts && tsx --import ./scripts/register-hooks.mjs scripts/check_loops.ts && tsx --import ./scripts/register-hooks.mjs scripts/check_welcome.ts && tsx --import ./scripts/register-hooks.mjs scripts/check_mcp.ts",
+    "verify:rounds": "tsx --import ./scripts/register-hooks.mjs scripts/check_ai_offline.ts && tsx --import ./scripts/register-hooks.mjs scripts/check_replay.ts && tsx --import ./scripts/register-hooks.mjs scripts/check_rook.ts && tsx --import ./scripts/register-hooks.mjs scripts/check_rook_talk.ts && tsx --import ./scripts/register-hooks.mjs scripts/check_rook_walks.ts && tsx --import ./scripts/register-hooks.mjs scripts/check_diffs.ts && tsx --import ./scripts/register-hooks.mjs scripts/check_engine.ts && tsx --import ./scripts/register-hooks.mjs scripts/check_queue.ts && tsx --import ./scripts/register-hooks.mjs scripts/check_loops.ts && tsx --import ./scripts/register-hooks.mjs scripts/check_welcome.ts && tsx --import ./scripts/register-hooks.mjs scripts/check_mcp.ts && tsx --import ./scripts/register-hooks.mjs scripts/check_card.ts",
     "tests:pull": "node scripts/py.mjs scripts/problem_tests.py pull",
     "tests:push": "node scripts/py.mjs scripts/problem_tests.py push",
     "tests:check": "node scripts/py.mjs scripts/problem_tests.py check",
@@ -54,7 +54,8 @@
     "check-queue": "tsx --import ./scripts/register-hooks.mjs scripts/check_queue.ts",
     "check-loops": "tsx --import ./scripts/register-hooks.mjs scripts/check_loops.ts",
     "check-welcome": "tsx --import ./scripts/register-hooks.mjs scripts/check_welcome.ts",
-    "check-mcp": "tsx --import ./scripts/register-hooks.mjs scripts/check_mcp.ts"
+    "check-mcp": "tsx --import ./scripts/register-hooks.mjs scripts/check_mcp.ts",
+    "check-card": "tsx --import ./scripts/register-hooks.mjs scripts/check_card.ts"
   },
   "dependencies": {
     "@excalidraw/excalidraw": "^0.18.1",
@@ -78,6 +79,8 @@
   },
   "devDependencies": {
     "@modelcontextprotocol/client": "^2.6.0",
+    "@modelcontextprotocol/core": "^2.6.0",
+    "@modelcontextprotocol/ext-apps": "^2.2.0",
     "@modelcontextprotocol/server": "^2.6.0",
     "@tailwindcss/vite": "^4.0.0",
     "@types/node": "^24.19.5",
@@ -90,6 +93,7 @@
     "tailwindcss": "^4.0.0",
     "tsx": "^4.23.13",
     "typescript": "^5.7.2",
-    "vite": "^6.0.5"
+    "vite": "^6.0.5",
+    "zod": "^4.6.7"
   }
 }

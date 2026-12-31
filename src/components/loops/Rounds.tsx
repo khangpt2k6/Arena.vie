@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import type { CompanyLoop, LoopRound } from '../../data/loops/types'
-import { lengthText } from '../../lib/loops/play'
+import { lengthText } from '../../lib/loops/length'
 import type { ProblemProgress, ProblemStatus } from '../../lib/storage'
 import { getCard } from '../../problems/catalog'
 import { DifficultyBadge } from '../badges'

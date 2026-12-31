@@ -110,7 +110,7 @@ export function Terminal({ puzzle, hurry, onDone }: { puzzle: DiffPuzzle; /** Sk
             {proof && beat >= 3 && <Row label="With the fix" value={proof.fixed ?? want} tone="good" />}
           </div>
           <p className="q-ran">
-            {proof && beat >= beats && (proof.ms === null ? 'Python did not load here. These are recorded results.' : `Ran in your browser in ${Math.max(1, Math.round(proof.ms))} ms`)}
+            {proof && beat >= beats && (proof.ms === null ? (proof.note ?? 'Python did not load here. These are recorded results.') : `Ran in your browser in ${Math.max(1, Math.round(proof.ms))} ms`)}
           </p>
         </div>
       </div>

@@ -77,9 +77,10 @@ export function fullDiff(before: string, after: string): DiffRow[] {
 
 /**
  * The diff with long unchanged runs folded into gaps. `open` lists the row
- * index of every gap the reader has expanded, so it stays expanded.
+ * index of every gap the reader has expanded, so it stays expanded. A run
+ * shorter than `least` is not worth a click.
  */
-export function foldDiff(rows: DiffRow[], open: ReadonlySet<number>): DiffRow[] {
+export function foldDiff(rows: DiffRow[], open: ReadonlySet<number>, least = 3): DiffRow[] {
   const near = rows.map(() => false)
   rows.forEach((row, index) => {
     if (row.kind === ' ') return
@@ -97,7 +98,7 @@ export function foldDiff(rows: DiffRow[], open: ReadonlySet<number>): DiffRow[] 
     }
     let end = index
     while (end < rows.length && !near[end]) end += 1
-    if (open.has(index) || end - index <= 2) {
+    if (open.has(index) || end - index < least) {
       out.push(...rows.slice(index, end))
     } else {
       out.push({ kind: 'gap', start: index, count: end - index })

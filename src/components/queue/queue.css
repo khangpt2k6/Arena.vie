@@ -611,7 +611,8 @@
     padding: 0;
   }
   .q-term { order: 0; margin: 10px 0 10px 10px; }
-  .q-verdict { display: flex; min-width: 0; flex-direction: column; padding: 13px 14px 11px 18px; }
+  /* Under the red lamps, which reach down 22px. */
+  .q-verdict { display: flex; min-width: 0; flex-direction: column; padding: 21px 14px 11px 18px; }
   .q-word { padding: 0; font-size: 20px; }
   .q-detail { padding: 0; }
   .q-detail > span { display: block; }
@@ -654,7 +655,7 @@
   .q-tabs { flex: none; border-top: 0; padding-inline: 10px; }
   .q-tab { gap: 8px; font-size: 14px; }
   .q-tab-path { font-size: 12.5px; }
-  .q-code { min-height: 0; flex: 1; overflow-y: auto; overscroll-behavior: contain; }
+  .q-code { min-height: 0; flex: 1; overflow-y: auto; }
   .q-code > .font-mono { font-size: 13px; line-height: 1.68; padding-block: 10px; }
   .q-code .grid { grid-template-columns: 3rem 1.5rem minmax(0, 1fr); }
   .q-code .q-fix .grid { grid-template-columns: 1.3rem minmax(0, 1fr); }
