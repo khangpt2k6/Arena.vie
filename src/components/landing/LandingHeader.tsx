@@ -7,16 +7,18 @@ import { isSupabaseConfigured } from '../../lib/supabase'
 import { LandingLockup } from './LandingLockup'
 
 const ANCHORS = [
-  { href: '#ai-round', label: 'Assessment' },
-  { href: '#agent', label: 'AI Prep Assistant' },
-  { href: '#rounds', label: 'Interview Stages' },
+  { href: '#merge', label: 'Merge queue' },
+  { href: '#ai-round', label: 'AI round' },
+  { href: '#review', label: 'The review' },
+  { href: '#rounds', label: 'Interview stages' },
+  { href: '#loops', label: 'Loops' },
 ]
 
 /**
  * The landing page's own header, in place of the app navbar.
  *
  * A visitor here has not decided to practice yet, so the bar offers the page
- * (anchors to its sections) and one way in, rather than the app's six
+ * (anchors to its sections) and one way in, rather than the app's own
  * destinations. The anchors drop off below lg; the call to action never does.
  *
  * The bar is solid and sits above the hero, never over it. `solid` only

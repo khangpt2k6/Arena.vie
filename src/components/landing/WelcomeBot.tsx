@@ -10,8 +10,8 @@ const WelcomePanel = lazy(loadPanel)
 
 /** Dismissed for this tab only; a new visit gets the hello again. */
 const TEASER_KEY = 'oop-arena.welcome-teaser'
-/** How far down the page, in screens, before the hello may show. */
-const TEASER_AFTER = 0.8
+/** How far down the page, in screens, before the hello may show: past the pull request to merge (MergeThis). */
+const TEASER_AFTER = 2.2
 /** Then it leaves by itself, so it never sits on what is being read. */
 const TEASER_FOR_MS = 7000
 
@@ -33,8 +33,7 @@ function dismissTeaser(): void {
 
 /**
  * Owl's welcome on the landing page: a launcher in the corner, a one line
- * hello once the visitor has scrolled past the first screen (which has its own
- * way to Owl), and the chat itself on a click or when a section asks for it
+ * hello once the visitor is past the first two sections, and the chat itself on a click or when a section asks for it
  * (owlBus). The hello never opens the panel on
  * its own; a visitor who came to read is left to read.
  */
@@ -103,7 +102,8 @@ export function WelcomeBot() {
   return (
     <>
       {teaser && (
-        <div className="l-teaser animate-pop-in" role="status">
+        // Not on a phone, where it covers what is being read.
+        <div className="l-teaser animate-pop-in max-sm:hidden" role="status">
           <button type="button" className="l-teaser-body" onClick={() => show('teaser')}>
             <span className="block text-[13.5px] font-semibold text-ink">Hello, I'm Owl.</span>
             <span className="mt-0.5 block text-[12.5px] leading-5 text-ink-soft">

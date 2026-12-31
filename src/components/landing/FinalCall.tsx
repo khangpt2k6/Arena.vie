@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { track } from '../../lib/analytics'
+import { VIP_OPEN_TO_ALL } from '../../lib/vipInfo'
 import { ParticleField } from './ParticleField'
 import { reveal } from './motion'
 import { openOwl } from './owlBus'
@@ -39,7 +40,11 @@ export function FinalCall() {
             Plan with Owl
           </button>
         </div>
-        <p className="l-fineprint mt-6">No installation. Every algorithms problem is free.</p>
+        <p className="l-fineprint mt-6">
+          {VIP_OPEN_TO_ALL
+            ? 'No installation, no account. Everything is free right now.'
+            : 'No installation. Every algorithms problem is free.'}
+        </p>
       </div>
     </section>
   )

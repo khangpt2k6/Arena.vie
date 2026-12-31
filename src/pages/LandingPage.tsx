@@ -3,6 +3,7 @@ import { Navigate, useLocation } from 'react-router-dom'
 import { LandingHeader } from '../components/landing/LandingHeader'
 import { Hero } from '../components/landing/Hero'
 import { RoundSwitcher } from '../components/landing/RoundSwitcher'
+import { MergeThis } from '../components/landing/MergeThis'
 import { AiRound } from '../components/landing/AiRound'
 import { RoundReview } from '../components/landing/RoundReview'
 import { PrepAgent } from '../components/landing/PrepAgent'
@@ -58,6 +59,7 @@ export function LandingPage() {
       <LandingHeader />
       <main id="main">
         <Hero />
+        <MergeThis />
         <AiRound />
         <RoundReview />
         <RoundSwitcher />

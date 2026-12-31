@@ -65,6 +65,9 @@ export function AiRound() {
             Choose an assessment
           </h3>
           <AssessmentDeck />
+          <p className="l-fineprint mt-6">
+            Practice rounds based on public reports. Not affiliated with these companies.
+          </p>
         </div>
       </div>
     </section>

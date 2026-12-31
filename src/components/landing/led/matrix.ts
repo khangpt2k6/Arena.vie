@@ -52,6 +52,12 @@ function lamps(dpr: number): HTMLCanvasElement {
 }
 
 /** Plays a scene on a wall of lamps. Null where there is no 2D canvas. */
+/**
+ * Somewhere in every scene with plenty on screen: the still picture, and what a
+ * closed panel that does not run shows, so none of them is ever empty.
+ */
+const REST = 3.4
+
 export function createMatrix(canvas: HTMLCanvasElement, scene: Scene, still: boolean): Matrix | null {
   const out = canvas.getContext('2d')
   const small = document.createElement('canvas')
@@ -159,9 +165,7 @@ export function createMatrix(canvas: HTMLCanvasElement, scene: Scene, still: boo
     draw()
   }
 
-  // Somewhere in the loop with plenty on screen, for the still picture and so
-  // the closed panels do not all start empty.
-  clock = 3.4
+  clock = REST
   resize()
 
   return {
@@ -172,7 +176,9 @@ export function createMatrix(canvas: HTMLCanvasElement, scene: Scene, still: boo
         warmth = 0
       }
       open = next
-      if (!running) draw()
+      if (running) return
+      if (!open) clock = REST
+      draw()
     },
     setRunning(next) {
       if (next === running || still) return

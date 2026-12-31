@@ -16,7 +16,7 @@
  */
 import { COMPANY_TAGS } from '../../data/companyTags'
 import type { CompanyTag } from '../../problems/types'
-import { VIP_PRICE, ADMIN_CONTACT } from '../../lib/vipInfo'
+import { VIP_OPEN_TO_ALL, VIP_PRICE, ADMIN_CONTACT } from '../../lib/vipInfo'
 import { ROUNDS } from './rounds'
 
 export interface WelcomeAction {
@@ -338,7 +338,9 @@ const INTENTS: Intent[] = [
     keys: [['price', 3], ['pricing', 3], ['cost', 3], ['free', 2], ['vip', 3], ['pay', 2], ['paid', 2], ['how much', 3], ['bao nhieu', 3], ['mien phi', 3]],
     reply: () => ({
       intent: 'pricing',
-      text: `**Free:** mock interview rooms, every algorithms problem and 10 classic OOP problems.\n\n**VIP, one payment of ${VIP_PRICE}:** everything else. No subscription.`,
+      text: VIP_OPEN_TO_ALL
+        ? `**Everything is free right now**, with no account.\n\n**When VIP starts:** mock interview rooms, every algorithms problem and 10 classic OOP problems stay free. The rest is one payment of ${VIP_PRICE}, no subscription.`
+        : `**Free:** mock interview rooms, every algorithms problem and 10 classic OOP problems.\n\n**VIP, one payment of ${VIP_PRICE}:** everything else. No subscription.`,
       actions: [{ label: 'See VIP', to: '/vip' }],
       suggestions: ['Start an assessment', 'What is an AI-assisted interview?'],
     }),

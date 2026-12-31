@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { track } from '../../lib/analytics'
 import { ALL_COMPANY_TAGS, COMPANY_TAGS } from '../../data/companyTags'
@@ -11,10 +11,10 @@ import { reveal } from './motion'
 
 type CompanyId = (typeof ALL_COMPANY_TAGS)[number]
 
-/** How many chips the still list shows before "See all". */
+/** How many chips the still list shows. All of them are on the page behind the link. */
 const VISIBLE = 12
 const LIST_ID = 'company-chips'
-const LIST_LABEL = 'Filter problems by company'
+const LIST_LABEL = 'Interview loops by company'
 
 /*
  * Logos that are a wordmark rather than a square mark get a wide tile so the
@@ -44,12 +44,12 @@ function ChipLogo({ id }: { id: CompanyId }) {
   )
 }
 
-/** One company as a link to the problem list filtered to it. */
+/** One company as a link to its interview loop. */
 function CompanyChip({ id }: { id: CompanyId }) {
   return (
     <li>
       <Link
-        to={`/problems?company=${id}`}
+        to={`/loop/${id}`}
         onClick={() => track('landing_cta', { cta: 'company', company: id })}
         className="l-co"
       >
@@ -66,11 +66,11 @@ function CompanyChip({ id }: { id: CompanyId }) {
  * right under them and again in the footer.
  *
  * Set centred, unlike the sections around it. Every company rides a two-row
- * belt, most problems first; "See all" lays them out still, to find one by
- * name. Under reduced motion there is no belt, just the first twelve.
+ * belt, most problems first, and the page behind the link has all of their
+ * loops on one scale. Under reduced motion there is no belt, just the first
+ * twelve.
  */
 export function CompanyPatterns() {
-  const [expanded, setExpanded] = useState(false)
   const still = useReducedMotion()
   // Counted over the list a new visitor sees (see stats.ts), so no chip opens
   // on an empty list. Until the registry is in, the chips wait.
@@ -81,25 +81,24 @@ export function CompanyPatterns() {
       .sort((a, b) => count(b) - count(a))
       .map((id) => <CompanyChip key={id} id={id} />)
   }, [stats])
-  const canExpand = !still || chips.length > VISIBLE
 
   return (
-    <section aria-labelledby="companies-title" className="l-section">
+    <section id="loops" aria-labelledby="companies-title" className="l-section">
       <div className="l-wrap">
         <div ref={reveal} data-reveal className="l-co-head">
           <h2 id="companies-title" className="l-h2">
-            Modeled on publicly reported interview formats
+            Play the loop your company gives
           </h2>
-          <p className="l-lede">Some problems follow interview formats that candidates describe in public write-ups.</p>
+          <p className="l-lede">Every round in its order and length, put together from what candidates report in public.</p>
         </div>
       </div>
 
       {chips.length > 0 && (
         <>
           <div ref={reveal} data-reveal className="l-co-body [--i:1]">
-            {expanded || still ? (
+            {still ? (
               <ul id={LIST_ID} aria-label={LIST_LABEL} className="l-wrap l-co-list">
-                {expanded ? chips : chips.slice(0, VISIBLE)}
+                {chips.slice(0, VISIBLE)}
               </ul>
             ) : (
               <CompanyBelt id={LIST_ID} label={LIST_LABEL}>
@@ -107,17 +106,9 @@ export function CompanyPatterns() {
               </CompanyBelt>
             )}
           </div>
-          {canExpand && (
-            <button
-              type="button"
-              className="l-link l-co-all"
-              aria-expanded={expanded}
-              aria-controls={LIST_ID}
-              onClick={() => setExpanded((open) => !open)}
-            >
-              {expanded ? 'Show fewer' : `See all ${chips.length} companies`}
-            </button>
-          )}
+          <Link to="/loops" onClick={() => track('landing_cta', { cta: 'loops' })} className="l-link l-co-all">
+            See all {chips.length} loops, drawn to scale
+          </Link>
         </>
       )}
 

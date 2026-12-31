@@ -4,9 +4,13 @@ import { LandingLockup } from './LandingLockup'
 
 const LINKS = [
   { to: '/problems', label: 'Problems' },
+  { to: '/queue', label: 'Merge queue' },
+  { to: '/loops', label: 'Interview loops' },
+  { to: '/interview', label: 'Interview rooms' },
   { to: '/roadmap', label: 'Roadmap' },
-  { to: '/interview', label: 'Interview' },
   { to: '/guide', label: 'Scoring guide' },
+  { to: '/privacy', label: 'Privacy' },
+  { to: '/terms', label: 'Terms' },
 ]
 
 export function LandingFooter() {

@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { ALL_COMPANY_TAGS, companiesOf } from '../../data/companyTags'
-import { isRarelyAsked } from '../../problems/tiers'
 import type { CompanyTag, Difficulty } from '../../problems/types'
 
 /*
@@ -28,11 +27,10 @@ export interface LandingStats {
 let pending: Promise<LandingStats> | null = null
 
 export function loadLandingStats(): Promise<LandingStats> {
-  pending ??= import('../../problems').then(({ problems }) => {
-    const shown = problems.filter((problem) => !isRarelyAsked(problem))
+  pending ??= Promise.all([import('../../problems'), import('../../lib/scope')]).then(([{ problems }, { usualProblems }]) => {
     const byCompany: Partial<Record<CompanyTag, number>> = {}
     for (const id of ALL_COMPANY_TAGS) {
-      byCompany[id] = shown.filter((problem) => companiesOf(problem).includes(id)).length
+      byCompany[id] = usualProblems.filter((problem) => companiesOf(problem).includes(id)).length
     }
     const samples: Record<string, SampleFacts> = {}
     for (const problem of problems) {

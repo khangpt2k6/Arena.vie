@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
-import { VIP_PRICE } from '../../lib/vipInfo'
+import { VIP_OPEN_TO_ALL, VIP_PRICE } from '../../lib/vipInfo'
 import { Plus } from './icons'
 import { reveal } from './motion'
 
@@ -8,11 +8,9 @@ import { reveal } from './motion'
  * Native details and summary: keyboard and screen reader behaviour for free,
  * and every answer is in the page for search and for find in page.
  *
- * The account answer is deliberately exact. With Supabase configured, the
- * editor and the judge sit behind a free sign in (ProblemPage and
- * CodebasePage lock on `isSupabaseConfigured && !session`), while reading a
- * free problem and joining a room as a guest do not. Everything outside the
- * free set (src/lib/access.ts) needs VIP.
+ * The account answer is deliberately exact. A guest reads, runs and submits
+ * (GUESTS_CAN_CODE in src/lib/access.ts) and joins a room. Progress on a
+ * second device, hosting a room and the live model take a session.
  */
 const QUESTIONS = [
   {
@@ -29,7 +27,9 @@ const QUESTIONS = [
   },
   {
     q: 'Is Arena.vie free?',
-    a: `Mock interview rooms, every algorithms problem and 10 classic OOP problems are free. VIP adds the rest for one payment of ${VIP_PRICE}.`,
+    a: VIP_OPEN_TO_ALL
+      ? `Yes, everything is free right now. When VIP starts, mock interview rooms, every algorithms problem and 10 classic OOP problems stay free, and the rest is one payment of ${VIP_PRICE}.`
+      : `Mock interview rooms, every algorithms problem and 10 classic OOP problems are free. VIP adds the rest for one payment of ${VIP_PRICE}.`,
   },
   {
     q: 'Do I need to install anything?',
@@ -37,7 +37,7 @@ const QUESTIONS = [
   },
   {
     q: 'Do I need an account?',
-    a: 'Not to read the free problems or join a mock interview as a guest. Running and submitting code requires a free sign in.',
+    a: 'No account needed to read, run or submit, or to join a mock interview. Sign in to save progress across devices, to host a room and to use a live AI model.',
   },
 ]
 

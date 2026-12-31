@@ -37,8 +37,7 @@ const PROMPTS = [
  * here. The prompts open the landing page's welcome chat (WelcomeBot) rather
  * than linking away, so a visitor gets an answer without leaving the page.
  *
- * The page's one band before the last: navy, the abilities on the left and
- * the chat card on the right.
+ * A navy band: the abilities on the left and the chat card on the right.
  */
 export function PrepAgent() {
   return (
@@ -48,7 +47,7 @@ export function PrepAgent() {
           <h2 id="agent-title" className="l-h2">
             Meet Owl, your AI prep assistant
           </h2>
-          <p className="l-lede">Owl coaches on every page of the app: hints first, the full solution only on request.</p>
+          <p className="l-lede">Owl sits beside every coding problem: hints first, the full solution only on request.</p>
 
           <ul className="l-abilities">
             {ABILITIES.map((ability, index) => (
