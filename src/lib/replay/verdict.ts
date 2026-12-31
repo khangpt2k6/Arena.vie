@@ -16,6 +16,7 @@
 import { positionKey, stageOf, watchOf } from './timeline'
 import type { CallMoment, HandMoment, Moment, Timeline } from './timeline'
 import type { Files, Grade, ReplayEvent } from './types'
+import type { DiffTheme } from '../../problems/diffs/types'
 
 export type CallMark =
   /** Turned down a diff whose bug the visible tests do not show. */
@@ -90,6 +91,8 @@ export interface TakeTruth {
   note: string
   /** Text of the offending line, to point at. */
   culprit?: string
+  /** What kind of mistake it is. */
+  theme?: DiffTheme
 }
 
 export type Grades = ReadonlyMap<string, Grade>

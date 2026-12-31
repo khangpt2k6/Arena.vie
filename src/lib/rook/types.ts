@@ -1,3 +1,5 @@
+import type { DiffTheme } from '../../problems/diffs/types'
+
 /**
  * Rook, the scripted agent.
  *
@@ -44,6 +46,8 @@ export interface RookTake {
   read: string[]
   edits: RookEdit[]
   flawed: boolean
+  /** What kind of mistake it is, for a flawed take. The merge queue sorts its pull requests the same way. */
+  theme?: DiffTheme
   /** Shown in the review only: what was wrong with it, or why it was right. */
   note: string
   /** Text found on the offending line, for a flawed take. */

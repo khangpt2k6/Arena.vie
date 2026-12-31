@@ -9,10 +9,14 @@
  * check that the two references agree.
  *
  *   npx tsx scripts/verify.ts [slug]
+ *
+ * With no slug it splits the problems over a few processes. Perf cases are
+ * timed, so a problem that fails next to others runs again on its own, and
+ * that run is the one that counts.
  */
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawn } from 'node:child_process'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { availableParallelism, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { problems } from '../src/problems'
 import { runnerFor, sameAnswer } from '../src/problems/leetcode'
@@ -161,14 +165,75 @@ interface Failure {
 const failures: Failure[] = []
 let checked = 0
 
-const wanted = process.argv[2]
+/** `--part 2/4` is one process of a split run: every fourth problem, starting with the third. */
+const [part, parts] = process.argv[2] === '--part' ? process.argv[3].split('/').map(Number) : [0, 1]
+const wanted = process.argv[2] === '--part' ? undefined : process.argv[2]
 const selected: Problem[] = wanted
   ? problems.filter((problem) => problem.slug === wanted)
-  : problems
+  : problems.filter((_, index) => index % parts === part)
 
 if (wanted && selected.length === 0) {
   console.error(`No problem with slug "${wanted}"`)
   process.exit(1)
+}
+
+interface Report {
+  checked: number
+  failures: Failure[]
+}
+
+/** This script again, in its own process, with its lines passed through. */
+function runSelf(...args: string[]): Promise<Report> {
+  return new Promise((resolve, reject) => {
+    const child = spawn(process.execPath, [...process.execArgv, process.argv[1], ...args], {
+      stdio: ['ignore', 'inherit', 'inherit', 'ipc'],
+    })
+    let report: Report | undefined
+    child.on('message', (message) => (report = message as Report))
+    child.on('error', reject)
+    child.on('exit', (code) =>
+      report ? resolve(report) : reject(new Error(`verify ${args.join(' ')} stopped early with code ${code}`)),
+    )
+  })
+}
+
+/** Says what was found and ends the process. A split run hears it as a message and prints it itself. */
+function finish({ checked, failures }: Report, count: number): void {
+  if (process.send) {
+    process.send({ checked, failures } satisfies Report)
+    process.disconnect()
+    return
+  }
+  if (failures.length > 0) {
+    console.log(`\n${failures.length} failures:\n`)
+    for (const failure of failures.slice(0, 40)) {
+      console.log(`- [${failure.problem}] ${failure.test}\n${failure.detail}\n`)
+    }
+    if (failures.length > 40) console.log(`...and ${failures.length - 40} more`)
+    process.exit(1)
+  }
+  console.log(`\nAll ${checked} cases pass across ${count} problems.`)
+}
+
+// Half the cores, so the timed cases still have room.
+const PROCESSES = Math.min(4, Math.floor(availableParallelism() / 2))
+if (!wanted && parts === 1 && PROCESSES > 1) {
+  rmSync(workDir, { recursive: true, force: true })
+  const found = await Promise.all(
+    Array.from({ length: PROCESSES }, (_, index) => runSelf('--part', `${index}/${PROCESSES}`)),
+  )
+  const suspects = new Set(found.flatMap((report) => report.failures.map((failure) => failure.problem)))
+  for (const slug of suspects) {
+    if (!problems.some((problem) => problem.slug === slug)) continue
+    console.log(`\n${slug} failed next to other problems. Once more on its own:`)
+    for (const report of found) report.failures = report.failures.filter((failure) => failure.problem !== slug)
+    found.push({ checked: 0, failures: (await runSelf(slug)).failures })
+  }
+  finish(
+    { checked: found.reduce((sum, report) => sum + report.checked, 0), failures: found.flatMap((report) => report.failures) },
+    problems.length,
+  )
+  process.exit(0)
 }
 
 /** What one language's run of every case found. */
@@ -572,19 +637,10 @@ rmSync(workDir, { recursive: true, force: true })
 
 // A slug in the rarely asked list that no problem carries hides nothing and would
 // quietly start hiding the next problem to take that name.
-for (const slug of RARELY_ASKED) {
+for (const slug of part === 0 ? RARELY_ASKED : []) {
   if (!problems.some((problem) => problem.slug === slug)) {
     failures.push({ problem: slug, test: '-', detail: 'listed in src/problems/tiers.ts but no such problem' })
   }
 }
 
-if (failures.length > 0) {
-  console.log(`\n${failures.length} failures:\n`)
-  for (const failure of failures.slice(0, 40)) {
-    console.log(`- [${failure.problem}] ${failure.test}\n${failure.detail}\n`)
-  }
-  if (failures.length > 40) console.log(`...and ${failures.length - 40} more`)
-  process.exit(1)
-}
-
-console.log(`\nAll ${checked} cases pass across ${selected.length} problems.`)
+finish({ checked, failures }, selected.length)

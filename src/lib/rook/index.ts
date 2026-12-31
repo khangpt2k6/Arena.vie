@@ -34,7 +34,13 @@ export function truthsOf(script: RookScript): (take: string) => TakeTruth | unde
   for (const stage of script.stages) {
     for (const step of stage.steps) {
       for (const take of step.takes) {
-        truths.set(take.id, { flawed: take.flawed, stage: stage.stage, note: take.note, ...(take.culprit ? { culprit: take.culprit } : {}) })
+        truths.set(take.id, {
+          flawed: take.flawed,
+          stage: stage.stage,
+          note: take.note,
+          ...(take.culprit ? { culprit: take.culprit } : {}),
+          ...(take.theme ? { theme: take.theme } : {}),
+        })
       }
     }
   }

@@ -203,6 +203,7 @@ def _stamp(self, now: int, content: bytes) -> str:
                 },
               ],
               flawed: true,
+              theme: 'concurrency',
               culprit: 'return self.etags.issue(now, crc32(content))',
               note: 'The same bytes give the same checksum. Write a blob twice in one second, or tag it with `set_metadata`, and the ETag does not change, so a stale `if_match` still goes through. The `EtagSource` docstring rules that out: "the same second with the same bytes".',
             },
@@ -313,6 +314,7 @@ def _stamp(self, now: int, content: bytes) -> str:
             self._evict_lru()
     self._entries[path] = _Entry(props, now + self.ttl)`),
               flawed: true,
+              theme: 'caching',
               culprit: 'self._entries[path] = _Entry(props, now + self.ttl)',
               note: 'A put has to make the path the most recently used. Writing to a key an `OrderedDict` already has keeps its old place, so with `logs/a` and `logs/b` cached, putting `logs/a` again leaves it next in line to be evicted.',
             },
@@ -324,6 +326,7 @@ def _stamp(self, now: int, content: bytes) -> str:
               why: 'Take the old entry out first, so a put is always the most recent.',
               edits: popFirst('        self._evict_lru()'),
               flawed: true,
+              theme: 'caching',
               culprit: 'self._evict_lru()',
               note: 'Dropping the expired entries can make room, and this evicts all the same. In a cache for two with a TTL of 30, put `logs/a`, then `logs/b` ten seconds later. At second 30 a new path drops `logs/a`, which has expired, and then `logs/b`, which is still live. With both expired it crashes.',
             },

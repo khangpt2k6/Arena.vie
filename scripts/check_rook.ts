@@ -28,6 +28,7 @@ import type { Question } from '../src/lib/replay/explain'
 import { Recorder, filesAtEnd, freshReplay } from '../src/lib/replay/recorder'
 import { chatUpTo } from '../src/lib/replay/resume'
 import { buildTimeline, positionsOf, stageOf } from '../src/lib/replay/timeline'
+import { seenInRound, spotsOf } from '../src/lib/spots'
 import { judgeTimeline, scoreJudgment } from '../src/lib/replay/verdict'
 import type { CallVerdict } from '../src/lib/replay/verdict'
 import type { Files, Grade, Replay } from '../src/lib/replay/types'
@@ -70,6 +71,7 @@ function checkText(slug: string, script: RookScript, fail: (message: string) => 
       if (take.note.length > NOTE_MAX) fail(`${take.id} note is ${take.note.length} characters, ${NOTE_MAX} at most`)
       if (take.why.length > 90) fail(`${take.id} why is ${take.why.length} characters, 90 at most`)
       if (take.flawed && !take.culprit) fail(`${take.id} is flawed and names no line`)
+      if (take.flawed !== Boolean(take.theme)) fail(`${take.id}: a flawed take has a theme, and only a flawed one`)
     }
   }
   const openers = steps.map((step) => step.takes[0])
@@ -273,6 +275,11 @@ async function check(slug: string): Promise<string[]> {
       if (flawed && !call.culprit) fail(`${player.name}: ${call.moment.take} points at no line`)
       if (showMarks) report.push(`      ${call.mark.padEnd(9)} ${call.moment.take!.padEnd(22)} +${call.gained.length} -${call.lost.length}  line ${call.culprit ?? '-'}  ${call.proof ? call.proof.test.replace(/^.*::/, '') + ': ' + call.proof.message.slice(0, 70) : ''}`)
     }
+    // The progress page counts the wrong diffs straight from the recording, so it has to agree with the marks.
+    const spots = spotsOf(seenInRound(replay, truthOf))
+    const total = (key: 'stopped' | 'through') => spots.reduce((sum, spot) => sum + spot[key], 0)
+    if (total('stopped') !== counts.brilliant + counts.catch) fail(`${player.name}: ${total('stopped')} wrong diffs counted as stopped, the review says ${counts.brilliant + counts.catch}`)
+    if (total('through') !== counts.mistake + counts.blunder) fail(`${player.name}: ${total('through')} wrong diffs counted as let through, the review says ${counts.mistake + counts.blunder}`)
     // The same round with the answers hidden, the way a live model's round is judged.
     const blind = judge(() => undefined).filter((entry): entry is CallVerdict => entry?.kind === 'call')
     // Scaffolding moves no test, so without the script it can only be called quiet.
