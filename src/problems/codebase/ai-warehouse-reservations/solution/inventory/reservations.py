@@ -59,8 +59,8 @@ class ReservationService:
                     take = min(qty, self.ledger.total_available(sku))
                     if take < qty:
                         owed[sku] = owed.get(sku, 0) + qty - take
-                if take == 0:
-                    continue
+                    if take == 0:
+                        continue
                 # The part that can be held follows the same rules as any line.
                 for allocation in plan_allocation(self.ledger, self.warehouses, sku, take):
                     self.ledger.hold(allocation.warehouse, allocation.sku, allocation.qty)
@@ -91,9 +91,8 @@ class ReservationService:
         reservation = self._find(reservation_id)
         self._require_open(reservation)
         self._return_holds(reservation)
-        # A released reservation no longer owes anything, so it drops out of
-        # backorders() through its status.
         reservation.status = RELEASED
+        reservation.backorders.clear()
 
     def commit(self, reservation_id: str) -> None:
         """The order shipped. "Stage 2" in README.md has the rules."""

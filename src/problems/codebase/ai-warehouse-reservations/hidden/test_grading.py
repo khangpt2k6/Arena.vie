@@ -221,6 +221,8 @@ def test_stage3_without_backorder_nothing_changes():
     service, ledger, _clock = build()
     with pytest.raises(InsufficientStock):
         service.reserve("O-1", [("MUG-01", 20)], backorder=False)
+    with pytest.raises(InvalidQuantity):
+        service.reserve("O-1", [("MUG-01", 2), ("TEE-M", 0)])
     assert levels(ledger, "MUG-01") == [(6, 0), (10, 0), (3, 0)]
 
 
@@ -364,7 +366,7 @@ def test_stage3_releasing_a_backorder_leaves_the_queue():
     first = service.reserve("O-1", [("MUG-01", 3)], backorder=True)
     second = service.reserve("O-2", [("MUG-01", 2)], backorder=True)
     service.release(first.id)
-    assert service.get(first.id).status == "released"
+    assert (service.get(first.id).status, service.get(first.id).backorders) == ("released", {})
     assert service.backorders("MUG-01") == [(second.id, 2)]
     assert ledger.held("EWR", "MUG-01") == 0
     assert service.restock("ORD", "MUG-01", 2) == [second.id]

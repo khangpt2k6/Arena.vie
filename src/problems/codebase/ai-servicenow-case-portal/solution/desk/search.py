@@ -1,6 +1,7 @@
 """Case search for the portal."""
 
-from dataclasses import dataclass
+import re
+from dataclasses import dataclass, replace
 
 from desk.access import can_view, visible_comments
 from desk.errors import BadRequest
@@ -30,8 +31,8 @@ def search_cases(cases, user, text, sla, now, *, state=None, overdue=False, limi
     if not 1 <= limit <= MAX_LIMIT:
         raise BadRequest(f"limit must be between 1 and {MAX_LIMIT}")
 
-    # Plain text, not a pattern: what the user typed is data.
-    needle = text.casefold()
+    # What the user typed is data, not a pattern.
+    pattern = re.compile(re.escape(text), re.IGNORECASE)
 
     hits = []
     for case in cases:
@@ -41,7 +42,8 @@ def search_cases(cases, user, text, sla, now, *, state=None, overdue=False, limi
             continue
         if overdue and not sla.is_overdue(case, now):
             continue
-        hit = _match(case, user, needle)
+        # Matched without the comments this user may not read.
+        hit = _match(replace(case, comments=visible_comments(user, case)), pattern)
         if hit is not None:
             hits.append((case.updated_at, hit))
 
@@ -50,13 +52,13 @@ def search_cases(cases, user, text, sla, now, *, state=None, overdue=False, limi
     return [hit for _, hit in hits[:limit]]
 
 
-def _match(case, user, needle):
-    """The first place the text shows up: the title, the description, then the comments this user may read."""
-    if needle in case.title.casefold():
+def _match(case, pattern):
+    """The first place the text shows up: the title, then the description, then the comments."""
+    if pattern.search(case.title):
         return Hit(case.id, case.title, "title", case.title)
-    if needle in case.description.casefold():
+    if pattern.search(case.description):
         return Hit(case.id, case.title, "description", case.description)
-    for comment in visible_comments(user, case):
-        if needle in comment.text.casefold():
+    for comment in case.comments:
+        if pattern.search(comment.text):
             return Hit(case.id, case.title, "comment", comment.text)
     return None

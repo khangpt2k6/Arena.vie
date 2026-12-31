@@ -356,6 +356,7 @@ def test_stage3_bad_children_are_reported_against_the_top_rule():
         {"kind": "no_such_kind"},
         {"kind": "amount_over", "limit": "forty"},
         {"kind": "amount_over"},
+        {"kind": "amount_over", "limit": "40.00", "category": 5},
         {"kind": "category_in", "categories": []},
         "on_weekend",
         {"kind": "any", "rules": [{"kind": "on_weekend"}, {"kind": "all", "rules": [{"kind": "mystery"}]}]},

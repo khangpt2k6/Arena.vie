@@ -40,5 +40,5 @@ def build_rule(rule_id: str, entry: dict):
         raise
     except KeyError as missing:
         raise PolicyError(rule_id, f"{kind} needs a {missing.args[0]!r} field") from None
-    except (TypeError, ValueError, ArithmeticError) as error:
+    except (AttributeError, TypeError, ValueError, ArithmeticError) as error:
         raise PolicyError(rule_id, f"bad {kind} entry: {error}") from None
