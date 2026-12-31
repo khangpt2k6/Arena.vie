@@ -104,7 +104,7 @@ html:has(.landing) {
   outline: 2px solid var(--l-accent);
   outline-offset: 3px;
 }
-.landing :is(.l-deep, .l-ink-card) :is(a, button, summary):focus-visible { outline-color: var(--l-on-deep-mark); }
+.landing .l-deep :is(a, button, summary):focus-visible { outline-color: var(--l-on-deep-mark); }
 .landing .l-deep .l-card :is(a, button, summary):focus-visible { outline-color: var(--l-accent); }
 
 /* ---------- layout ---------- */
@@ -405,16 +405,6 @@ html:has(.landing) {
 
 .l-arrow { transition: translate 200ms ease; }
 
-/* The photograph. */
-.l-photo {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 3 / 2;
-  border-radius: 16px;
-  object-fit: cover;
-}
-
 /* A capture dressed as a browser window. */
 .l-frame {
   overflow: hidden;
@@ -461,7 +451,7 @@ html:has(.landing) {
   aspect-ratio: 16 / 10;
   background: var(--color-surface-alt);
 }
-.l-frame-screen > :is(img, video) {
+.l-frame-screen > video {
   position: absolute;
   inset: 0;
   height: 100%;
@@ -469,12 +459,6 @@ html:has(.landing) {
   object-fit: cover;
   object-position: top left;
 }
-/* On the dark page a capture is dimmed a step, so a white app screen is not
-   the brightest thing in view. Photographs are left alone. */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .l-frame .l-frame-screen > :is(img, video) { filter: brightness(0.8) saturate(0.95); }
-}
-:root[data-theme="dark"] .l-frame .l-frame-screen > :is(img, video) { filter: brightness(0.8) saturate(0.95); }
 
 /* ---------- numbered steps ---------- */
 
@@ -1197,71 +1181,6 @@ html:has(.landing) {
 }
 .l-play:hover { background: var(--l-accent-soft); color: var(--l-accent); }
 
-/* ---------- mock interviews ---------- */
-
-/* Layered, not side by side: the photograph runs the page's full width, the
-   steps come up over its lower left in a navy card, and the lobby capture
-   overlaps its lower right edge. */
-.l-mock {
-  position: relative;
-  margin-top: 2.5rem;
-}
-@media (min-width: 1024px) {
-  .l-mock { margin-top: 3.5rem; }
-}
-.l-mock-photo { position: relative; }
-.l-mock-photo > .l-photo {
-  aspect-ratio: 4 / 3;
-  object-position: 50% 22%;
-}
-@media (min-width: 640px) {
-  .l-mock-photo > .l-photo { aspect-ratio: 2 / 1; }
-}
-@media (min-width: 1024px) {
-  .l-mock-photo > .l-photo { aspect-ratio: 12 / 5; }
-}
-.l-mock-over {
-  position: relative;
-  z-index: 2;
-  display: grid;
-  gap: 1.75rem;
-  margin-top: -3.5rem;
-  padding-inline: 0.75rem;
-}
-@media (min-width: 640px) {
-  .l-mock-over { margin-top: -6rem; padding-inline: 2rem; }
-}
-@media (min-width: 1024px) {
-  .l-mock-over {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    align-items: start;
-    gap: 3rem;
-    margin-top: -15rem;
-    padding-inline: 3rem;
-  }
-  .l-mock-lobby { margin-top: 9.5rem; }
-}
-
-/* A navy card with white type, for steps laid over a photograph. */
-.l-ink-card {
-  border-color: var(--l-on-deep-line);
-  background: var(--l-deep);
-  color: #ffffff;
-  box-shadow: var(--shadow-float);
-  padding: 1.4rem 1.4rem 1.6rem;
-}
-@media (min-width: 640px) {
-  .l-ink-card { padding: 1.75rem 2rem 2rem; }
-}
-.l-ink-card .l-steplist { margin-top: 0; }
-.l-ink-card .l-steplist > li { border-color: var(--l-on-deep-line); }
-.l-ink-card .l-steplist > li:first-child { border-top: 0; padding-top: 0.2rem; }
-.l-ink-card .l-steplist > li:last-child { border-bottom: 0; padding-bottom: 0.2rem; }
-.l-ink-card .l-stepnum { color: var(--l-on-deep-mark); }
-.l-ink-card .l-step-title { color: #ffffff; }
-.l-ink-card .l-step-body { color: var(--l-on-deep-soft); }
-.l-ink-card .l-link { color: var(--l-on-deep-mark); }
-
 /* ---------- companies ---------- */
 
 /* Set centred, unlike the sections around it. */
@@ -1323,7 +1242,7 @@ html:has(.landing) {
   color: var(--color-muted);
 }
 
-/* A company: its real logo on a white tile, and the name.
+/* A company: its real logo on a white tile, and the name if the logo is not the name.
    Square marks get a square tile; wordmarks get a wide one so the letters
    read; Intuit's wordmark, drawn in a thin band across a square file, gets a
    wide tile cropped in on that band. */
@@ -1341,6 +1260,8 @@ html:has(.landing) {
   color: var(--color-ink);
 }
 .l-co:hover { color: var(--l-accent); }
+/* A wordmark says the name itself. */
+.l-co[data-spelled] { padding-right: 0.35rem; }
 .l-co-logo {
   display: grid;
   place-items: center;
@@ -1724,7 +1645,7 @@ html:has(.landing) {
 
 /* Cards and buttons are one material: a slab of clear jelly. The glass is a
    see-through face with a bright top lip and blue light pooled along the
-   bottom. It only blurs what is behind it where something is (a photo, the
+   bottom. It only blurs what is behind it where something is (the orbs, the
    particles, the page under a floating button); over a plain ground the blur
    would cost frames and show nothing.
    The tokens are set per theme at the top of the file. */
@@ -1735,7 +1656,7 @@ html:has(.landing) {
   box-shadow: var(--l-glass-lip), var(--l-glass-drop);
 }
 .landing :is(.l-card, .l-teaser) { box-shadow: var(--l-glass-lip-lg), var(--shadow-float); }
-.landing :is(.l-outline, .l-play, .l-teaser, .coach-launcher, .l-ink-card, .l-owl-card) {
+.landing :is(.l-outline, .l-play, .l-teaser, .coach-launcher, .l-owl-card) {
   -webkit-backdrop-filter: blur(14px) saturate(1.5);
   backdrop-filter: blur(14px) saturate(1.5);
 }
@@ -1773,8 +1694,7 @@ html:has(.landing) {
 }
 
 /* On navy: the solid button is white jelly, the other one clear. */
-.landing .l-deep .l-hero-actions .l-cta,
-.landing .l-ink-card .l-outline {
+.landing .l-deep .l-hero-actions .l-cta {
   border-color: transparent;
   background: linear-gradient(180deg, #ffffff 0%, #eef3ff 50%, #d3dfff 100%);
   color: var(--l-deep);
@@ -1783,8 +1703,7 @@ html:has(.landing) {
     inset 0 -9px 14px -8px rgb(35 80 255 / 0.35),
     0 12px 24px -12px rgb(0 0 0 / 0.6);
 }
-.landing .l-deep .l-hero-actions .l-cta:hover,
-.landing .l-ink-card .l-outline:hover {
+.landing .l-deep .l-hero-actions .l-cta:hover {
   background: linear-gradient(180deg, #ffffff 0%, #ffffff 50%, #e1e9ff 100%);
   color: var(--l-deep);
 }
@@ -1800,14 +1719,6 @@ html:has(.landing) {
   border-color: var(--l-glass-line);
   background: var(--l-glass);
   box-shadow: var(--l-glass-lip), var(--l-glass-drop);
-}
-
-/* Navy glass over the photograph, dark enough for white type on a bright
-   part of it. */
-.landing .l-ink-card {
-  border-color: rgb(157 180 255 / 0.28);
-  background: linear-gradient(180deg, rgb(16 28 78 / 0.76), rgb(10 19 56 / 0.95) 72%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), var(--shadow-float);
 }
 
 /* Owl's card is clear glass on the navy band, so its type and hairlines are
@@ -1857,8 +1768,8 @@ html:has(.landing) {
 }
 /* Less see-through where the system asks for it. */
 @media (prefers-reduced-transparency: reduce) {
-  .landing :is(.l-card:not(.l-ink-card, .l-owl-card), .l-co, .l-teaser, .l-outline, .coach-launcher) { background: var(--l-card); }
-  .landing :is(.l-ink-card, .l-owl-card) { background: var(--l-deep); }
+  .landing :is(.l-card:not(.l-owl-card), .l-co, .l-teaser, .l-outline, .coach-launcher) { background: var(--l-card); }
+  .landing .l-owl-card { background: var(--l-deep); }
 }
 
 /* The wobble. Under the pointer a slab quivers once and settles; pressed, it

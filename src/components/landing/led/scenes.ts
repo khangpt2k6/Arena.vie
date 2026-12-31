@@ -32,7 +32,7 @@ export const dice = (n: number) => {
 }
 
 /** 3 by 5 letters, each row three bits. */
-const FONT: Record<string, number[]> = {
+export const FONT: Record<string, number[]> = {
   '0': [7, 5, 5, 5, 7],
   '1': [2, 6, 2, 2, 7],
   '2': [7, 1, 7, 4, 7],

@@ -1,15 +1,22 @@
 import { useEffect, useRef } from 'react'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
-import { useInView } from './motion'
+import { useResolvedTheme } from '../../hooks/useTheme'
+import { useInView, useNear } from './motion'
+
+/** The clip filmed in the theme the page is in, so a dark page never holds a white screen. */
+export function useClip(name: string): { src: string; poster: string } {
+  const file = useResolvedTheme() === 'dark' ? `${name}-dark` : name
+  return { src: `/landing/${file}.mp4`, poster: `/landing/${file}.webp` }
+}
 
 /**
  * A short screen recording that plays itself only while it is on screen.
  *
- * Muted, looped and inline so mobile browsers allow it to autoplay. Nothing
- * downloads until it first plays (preload none), and it pauses again as soon
- * as it scrolls away or stops being the round in front. With reduced motion
- * asked for it never starts: the poster, which is the clip's last frame and
- * so its payoff, is all that shows.
+ * Muted, looped and inline so mobile browsers allow it to autoplay. The poster
+ * loads when the frame is about to scroll in and the clip when it first plays,
+ * and it pauses again as soon as it scrolls away or stops being the round in
+ * front. With reduced motion asked for it never starts: the poster, which is
+ * the clip's last picture and so its payoff, is all that shows.
  *
  * `paused` is the visitor's own choice from the play toggle on the frame,
  * which is how an autoplaying clip stays stoppable.
@@ -22,7 +29,7 @@ export function LoopVideo({
   state,
   className = '',
 }: {
-  /** Base name in public/landing: name.webm, name.mp4 and the name.webp poster. */
+  /** The clip's name in rounds.ts. */
   name: string
   label: string
   active?: boolean
@@ -34,6 +41,8 @@ export function LoopVideo({
   const ref = useRef<HTMLVideoElement>(null)
   const reduced = useReducedMotion()
   const inView = useInView(ref, 0.3)
+  const near = useNear(ref)
+  const { src, poster } = useClip(name)
   const play = active && inView && !reduced && !paused
 
   useEffect(() => {
@@ -45,7 +54,8 @@ export function LoopVideo({
     } else {
       video.pause()
     }
-  }, [play])
+    // A new source, when the theme flips, starts out paused.
+  }, [play, src])
 
   return (
     <video
@@ -54,16 +64,15 @@ export function LoopVideo({
       loop
       playsInline
       preload="none"
-      poster={`/landing/${name}.webp`}
+      src={near ? src : undefined}
+      poster={near ? poster : undefined}
       width={1280}
       height={800}
       aria-label={label}
+      aria-hidden={active ? undefined : true}
       data-state={state}
       className={className}
-    >
-      <source src={`/landing/${name}.webm`} type="video/webm" />
-      <source src={`/landing/${name}.mp4`} type="video/mp4" />
-    </video>
+    />
   )
 }
 

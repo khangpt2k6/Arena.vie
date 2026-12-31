@@ -4,4 +4,4 @@
 import { defineConfig, mergeConfig } from 'vite'
 import base from '../vite.config.ts'
 
-export default mergeConfig(base, defineConfig({ server: { hmr: false } }))
+export default defineConfig((env) => mergeConfig(base(env), { server: { hmr: false } }))

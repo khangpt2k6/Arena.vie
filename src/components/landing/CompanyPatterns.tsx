@@ -44,17 +44,20 @@ function ChipLogo({ id }: { id: CompanyId }) {
   )
 }
 
-/** One company as a link to its interview loop. */
+/** One company as a link to its interview loop. A wordmark already spells the name, so the name is only read out. */
 function CompanyChip({ id }: { id: CompanyId }) {
+  const { name, logo } = COMPANY_TAGS[id]
+  const spelled = Boolean(logo && LOGO_SHAPE[id])
   return (
     <li>
       <Link
         to={`/loop/${id}`}
         onClick={() => track('landing_cta', { cta: 'company', company: id })}
         className="l-co"
+        data-spelled={spelled || undefined}
       >
         <ChipLogo id={id} />
-        {COMPANY_TAGS[id].name}
+        <span className={spelled ? 'sr-only' : undefined}>{name}</span>
       </Link>
     </li>
   )

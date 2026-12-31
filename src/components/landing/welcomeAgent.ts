@@ -17,6 +17,7 @@
 import { COMPANY_TAGS } from '../../data/companyTags'
 import type { CompanyTag } from '../../problems/types'
 import { VIP_OPEN_TO_ALL, VIP_PRICE, ADMIN_CONTACT } from '../../lib/vipInfo'
+import { LANDING_FACTS } from './facts.gen'
 import { ROUNDS } from './rounds'
 
 export interface WelcomeAction {
@@ -46,9 +47,9 @@ export interface WelcomeReply {
 
 export const MAIN_SUGGESTIONS = [
   'What is an AI-assisted interview?',
+  "What is Stripe's loop?",
+  'What is the merge queue?',
   'Draw the agent loop',
-  'Make a Big-O cheat sheet',
-  'Show a video walkthrough',
   'Plan two weeks of prep',
 ]
 
@@ -100,7 +101,8 @@ function companyNote(company: CompanyTag): string {
   const lead = round
     ? `For **${name}**, start with ${round}.`
     : `For **${name}**, filter the problem list by its tag.`
-  return `${lead} Confirm with your recruiter that AI is allowed.`
+  const loop = LANDING_FACTS.loops[company] ? ` Its [interview loop](/loop/${company}) has every round in order.` : ''
+  return `${lead}${loop} Confirm with your recruiter that AI is allowed.`
 }
 
 interface Intent {
@@ -117,9 +119,12 @@ function pickClip(normal: string): (typeof ROUNDS)[number] {
     [/ (review|pr) /, 'review'],
     [/ (algorithm|algorithms|leetcode) /, 'algorithms'],
     [/ (simulation|codesignal) /, 'simulation'],
+    [/ (javascript|js|frontend|quiz) /, 'javascript'],
+    [/ (oop|object oriented|parking lot|class design) /, 'oop'],
+    [/ (integration|api) /, 'integration'],
   ]
   const id = wanted.find(([pattern]) => pattern.test(normal))?.[1] ?? 'debugging'
-  return ROUNDS.find((round) => round.id === id && round.media.kind === 'video') ?? ROUNDS.find((round) => round.id === 'debugging')!
+  return ROUNDS.find((round) => round.id === id)!
 }
 
 const MAKERS: Intent[] = [
@@ -176,7 +181,7 @@ const MAKERS: Intent[] = [
       return {
         intent: 'video',
         text: `A short recording of the **${round.chip}** stage.`,
-        artifact: { kind: 'video', clip: round.media.name },
+        artifact: { kind: 'video', clip: round.clip },
         actions: [{ label: 'Open this problem', to: `/problem/${round.sample}` }],
         suggestions: [
           round.id === 'design' ? 'Show a PR review video' : 'Show a system design video',
@@ -190,6 +195,53 @@ const MAKERS: Intent[] = [
 const INTENTS: Intent[] = [
   ...MAKERS,
   {
+    id: 'queue',
+    keys: [
+      ['merge queue', 5], ['would you merge', 5], ['merge this', 4], ['merge', 2], ['queue', 3], ['pull request', 3], ['pull requests', 3],
+      ['review ai', 3], ['ai code', 3], ['generated code', 3], ['daily', 2], ['rating', 2], ['drill', 2],
+    ],
+    reply: () => ({
+      intent: 'queue',
+      text: [
+        'A pull request, and one decision: **merge it or send it back**. Some are fine, and some break something the visible tests do not show.',
+        'Your answer is checked by running the tests on both sides of the change. Play rated, take the one daily pull request, work a three minute shift, or drill the kinds you miss.',
+      ].join('\n\n'),
+      actions: [{ label: 'Open the merge queue', to: '/queue' }],
+      suggestions: ['What is an AI-assisted interview?', 'Plan two weeks of prep'],
+    }),
+  },
+  {
+    id: 'loop',
+    keys: [
+      ['loop', 3], ['loops', 3], ['interview process', 4], ['hiring process', 4], ['how many rounds', 4], ['what rounds', 4], ['which rounds', 4],
+      ['round by round', 4], ['onsite', 3], ['superday', 3], ['final round', 3], ['process', 2], ['interview at', 3], ['interview like', 3],
+      ['quy trinh', 3], ['bao nhieu vong', 4], ['may vong', 4], ['phong van', 1],
+    ],
+    reply: (message) => {
+      const company = findCompany(message)
+      const rounds = company ? LANDING_FACTS.loops[company] : undefined
+      if (!company || !rounds) {
+        return {
+          intent: 'loop',
+          text: `${Object.keys(LANDING_FACTS.loops).length} companies, each with its rounds in order, as far as the company and its candidates describe them. Every round has problems to play, and a mock run puts the whole loop on the clock.`,
+          actions: [{ label: 'See all loops', to: '/loops' }],
+          suggestions: ["What is Rippling's loop?", "What is Microsoft's loop?"],
+        }
+      }
+      const name = COMPANY_TAGS[company].name
+      return {
+        intent: 'loop',
+        text: [
+          `**${name}**, as far as the company and its candidates describe it:`,
+          rounds.map((round, index) => `${index + 1}. ${round}`).join('\n'),
+          'Each round has problems to play, and a mock run puts them all on the clock.',
+        ].join('\n\n'),
+        actions: [{ label: `Open ${name}'s loop`, to: `/loop/${company}` }],
+        suggestions: [`Plan it for ${name}`, 'What is the merge queue?'],
+      }
+    },
+  },
+  {
     id: 'modes',
     keys: [['agent mode', 3], ['chat mode', 3], ['chat or agent', 3], ['agent', 1], ['difference', 1], [' vs ', 1], ['tools', 1], ['tool', 1]],
     reply: () => ({
@@ -197,6 +249,7 @@ const INTENTS: Intent[] = [
       text: [
         '**Chat mode** answers questions about the files you share.',
         '**Agent mode** works in the repository with four tools (`list_files`, `read_file`, `write_file`, `run_command`), and each write waits for your approval.',
+        '**Rook** is a scripted agent that needs no account. Some of its changes are wrong on purpose.',
       ].join('\n\n'),
       actions: [{ label: 'Open Ride Fares', to: '/problem/ai-ride-fares' }],
       suggestions: ['What lowers my score?', 'Start an assessment'],
@@ -217,6 +270,8 @@ const INTENTS: Intent[] = [
         '- **Problem solving**: finding the real cause.',
         '- **Verification**: running the tests before you finish.',
         '- **AI use**: specific prompts, and reading every diff.',
+        '',
+        'The review after the round also replays every change you accepted or rejected and runs the tests on both sides of it. That gives a judgment score out of 100, with no model involved.',
       ].join('\n'),
       actions: [{ label: 'Sample scorecard', to: '#ai-round' }],
       suggestions: ['Assessment tips', 'Start an assessment'],
@@ -281,7 +336,10 @@ const INTENTS: Intent[] = [
           '- Days 8 to 10: [Ride Fares](/problem/ai-ride-fares) in chat mode, then [Expense Policy](/problem/ai-rippling-expense-policy).',
           '- Days 11 to 12: the same assessments in agent mode.',
           '- Day 13: [Design a URL Shortener](/problem/design-url-shortener).',
-          '- Day 14: a mock interview in an [interview room](/interview).',
+          '- Every day: one pull request in the [merge queue](/queue).',
+          company && LANDING_FACTS.loops[company]
+            ? `- Day 14: [${COMPANY_TAGS[company].name}'s loop](/loop/${company}) as a mock run.`
+            : '- Day 14: a mock interview in an [interview room](/interview).',
           company ? `\n${companyNote(company)}` : '\nName your company and I will tailor the plan.',
         ].join('\n'),
         actions: [
@@ -327,6 +385,7 @@ const INTENTS: Intent[] = [
         '- **Prompts on the server**: a Supabase edge function builds and validates every request.',
         '- **Routing with fallback**: ordered models per request kind, streamed over SSE.',
         '- **Anchored LLM judge**: a JSON scorecard anchored on hidden test results.',
+        '- **A judgment score without a model**: every accept and reject is checked by running the tests both ways.',
         '- **Live evals**: `npm run check-ai` drives the agent loop against real pytest.',
       ].join('\n'),
       actions: [{ label: 'See it in action', to: '#ai-round' }],
@@ -422,8 +481,9 @@ export function route(message: string): Routed | null {
     if (score > (best?.score ?? 0)) best = { intent, score }
   }
   if (!best || best.score < CONFIDENT) {
+    // A company on its own is a question about its interview.
     const company = findCompany(message)
-    if (company) return { reply: INTENTS.find((intent) => intent.id === 'start')!.reply(message), score: CONFIDENT }
+    if (company) return { reply: INTENTS.find((intent) => intent.id === 'loop')!.reply(message), score: CONFIDENT }
     return null
   }
   return { reply: best.intent.reply(message), score: best.score }

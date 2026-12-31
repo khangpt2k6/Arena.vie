@@ -1,13 +1,12 @@
 import type { ReactNode } from 'react'
 
 /**
- * A screenshot dressed as a browser window. The screenshots are the page's
- * main proof, so the chrome is deliberately plain: three dots and the page
- * title, nothing that competes with the app inside it.
+ * The app dressed as a browser window. What it holds is the page's main proof,
+ * so the chrome is deliberately plain: three dots and a title, nothing that
+ * competes with the app inside it.
  *
- * Every capture is 16:10 (screenshots at 1440 x 900, recordings at 1280 x
- * 800, see scripts/capture_landing.py), so the screen keeps that box before
- * anything arrives and nothing below it jumps.
+ * Recordings are 16:10 (scripts/screencast.py), so the screen keeps that box
+ * before anything arrives and nothing below it jumps.
  */
 export function BrowserFrame({
   title,
@@ -15,7 +14,7 @@ export function BrowserFrame({
   children,
 }: {
   title: string
-  /** The screen's aspect ratio, for a capture cropped tighter than 16:10. */
+  /** The screen's aspect ratio, for something that is not 16:10. */
   ratio?: string
   children: ReactNode
 }) {
@@ -34,12 +33,4 @@ export function BrowserFrame({
       </div>
     </figure>
   )
-}
-
-/** The two widths a landing screenshot is saved at: `width` and twice that. */
-export function shotSources(name: string, width = 1440): { src: string; srcSet: string } {
-  return {
-    src: `/landing/${name}.webp`,
-    srcSet: `/landing/${name}.webp ${width}w, /landing/${name}@2x.webp ${width * 2}w`,
-  }
 }

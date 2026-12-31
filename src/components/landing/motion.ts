@@ -68,3 +68,22 @@ export function useInView<T extends Element>(ref: RefObject<T | null>, ratio = 0
   }, [ref, ratio])
   return inView
 }
+
+/** True from the moment the element is within a screen of being seen. For what should load just before it is. */
+export function useNear<T extends Element>(ref: RefObject<T | null>): boolean {
+  const [near, setNear] = useState(false)
+  useEffect(() => {
+    const node = ref.current
+    if (!node || near) return
+    if (typeof IntersectionObserver === 'undefined') {
+      setNear(true)
+      return
+    }
+    const observer = new IntersectionObserver(([entry]) => entry.isIntersecting && setNear(true), {
+      rootMargin: '100% 0px',
+    })
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [ref, near])
+  return near
+}

@@ -3,7 +3,7 @@ import type { KeyboardEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { track } from '../../lib/analytics'
 import { useLandingStats } from './stats'
-import { BrowserFrame, shotSources } from './BrowserFrame'
+import { BrowserFrame } from './BrowserFrame'
 import { LoopVideo, PlayToggle } from './LoopVideo'
 import { reveal, useInView } from './motion'
 import { ROUNDS } from './rounds'
@@ -39,8 +39,8 @@ function useStack(onView: OnView) {
   const [visited, setVisited] = useState<ReadonlySet<number>>(() => new Set([0, 1]))
   const current = useRef(0)
 
-  // Mounting a round's media is what starts its poster or screenshot loading,
-  // so the next round is always mounted one step ahead of the reader.
+  // Mounting a round's clip is what loads its poster, so the next round is
+  // always mounted one step ahead of the reader.
   const warm = useCallback((index: number) => {
     setVisited((was) => {
       if (was.has(index) && (index + 1 >= ROUNDS.length || was.has(index + 1))) return was
@@ -67,7 +67,7 @@ function useStack(onView: OnView) {
 }
 
 /**
- * The framed media for the round in front.
+ * The framed clip of the round in front.
  *
  * Every round already shown stays mounted underneath and the one in front
  * fades in on top, so a switch crossfades instead of flashing an empty frame.
@@ -92,33 +92,19 @@ function RoundStage({
         if (!visited.has(index)) return null
         const front = index === active
         const state = front ? 'active' : index === previous ? 'under' : 'hidden'
-        return entry.media.kind === 'video' ? (
+        return (
           <LoopVideo
             key={entry.id}
-            name={entry.media.name}
-            label={entry.mediaLabel}
+            name={entry.clip}
+            label={entry.clipLabel}
             active={front}
             paused={paused}
             className="l-shot"
             state={state}
           />
-        ) : (
-          <img
-            key={entry.id}
-            {...shotSources(entry.media.name)}
-            sizes="(min-width: 1200px) 760px, (min-width: 1024px) 64vw, 100vw"
-            width={1440}
-            height={900}
-            alt={front ? entry.mediaLabel : ''}
-            aria-hidden={front ? undefined : true}
-            loading="lazy"
-            decoding="async"
-            className="l-shot"
-            data-state={state}
-          />
         )
       })}
-      {round.media.kind === 'video' && <PlayToggle paused={paused} onToggle={() => setPaused((was) => !was)} />}
+      <PlayToggle paused={paused} onToggle={() => setPaused((was) => !was)} />
     </BrowserFrame>
   )
 }

@@ -87,15 +87,184 @@ export const LANDING_FACTS: LandingStats = {
       "difficulty": "Medium",
       "budgetMinutes": 40
     },
-    "js-tagged-logger": {
-      "title": "Tagged logger: closures, prototypes, bind",
-      "difficulty": "Medium",
-      "budgetMinutes": 40
+    "quiz-event-loop-basics": {
+      "title": "Output: sync, microtask, macrotask",
+      "difficulty": "Easy",
+      "budgetMinutes": 5
     },
     "design-url-shortener": {
       "title": "Design a URL Shortener",
       "difficulty": "Easy",
       "budgetMinutes": 45
     }
+  },
+  "loops": {
+    "microsoft": [
+      "Online assessment, 75 min",
+      "Final interview 1, 45 min",
+      "Final interview 2, 45 min",
+      "AI-assisted coding (CoreAI teams)"
+    ],
+    "google": [
+      "Online assessment, 90 min",
+      "Coding interview 1, 45 min",
+      "Coding interview 2, 45 min",
+      "Team matching"
+    ],
+    "amazon": [
+      "Online assessment: coding question, 40 min",
+      "Online assessment: fix a repository, 60 min",
+      "Final interview: Leadership Principles, 30 min",
+      "Final interview: coding, 30 min"
+    ],
+    "meta": [
+      "Recruiter call, 15 min",
+      "Online assessment, 70 min",
+      "Coding interview, 45 min",
+      "AI-enabled coding (rare for interns), 60 min"
+    ],
+    "servicenow": [
+      "Manager round, 30 min",
+      "AI-enabled exercise, 45 min",
+      "Coding without AI, 45 min"
+    ],
+    "rippling": [
+      "Online assessment",
+      "Coding screen, 60 min",
+      "Onsite: coding, 60 min",
+      "Onsite: project talk, 45 min",
+      "Team match"
+    ],
+    "stripe": [
+      "Online assessment, 60 min",
+      "Team screen, 60 min",
+      "AI coding session, 60 min",
+      "Integration round, 60 min",
+      "Manager chat"
+    ],
+    "doordash": [
+      "LeetCode round, 60 min",
+      "Interactive Coding Round, 60 min",
+      "Engineering Values chat, 30 min"
+    ],
+    "linkedin": [
+      "HackerRank assessment",
+      "Recruiter call, 20 min",
+      "Technical interview, 60 min",
+      "Hiring manager interview, 60 min"
+    ],
+    "intuit": [
+      "Online assessment, 75 min",
+      "Karat technical interview, 60 min",
+      "Behavioral interview"
+    ],
+    "adobe": [
+      "HackerRank assessment, 75 min",
+      "Technical interview, 60 min",
+      "Final round: behavioral panel, 45 min"
+    ],
+    "tesla": [
+      "Recruiter call",
+      "Technical interview, 45 min",
+      "Second technical, set by the team, 45 min",
+      "Hiring manager interview, 30 min"
+    ],
+    "mongodb": [
+      "Recruiter call, 30 min",
+      "Karat screen, 60 min",
+      "Final: object oriented programming, 45 min",
+      "Final: algorithms, 45 min",
+      "Final: behavioral, 45 min"
+    ],
+    "notion": [
+      "Talent call, 15 min",
+      "Take-home, 180 min",
+      "Onsite: practical coding, 60 min",
+      "Onsite: take-home review and debugging, 60 min",
+      "Engineering manager chat, 45 min"
+    ],
+    "persona": [
+      "Online assessment, 90 min",
+      "Coding screen with AI, 60 min",
+      "Onsite: code review and refactoring",
+      "Onsite: data modeling",
+      "Onsite: behavioral"
+    ],
+    "decagon": [
+      "Recruiter call",
+      "Phone screen, 45 min",
+      "Onsite: AI coding",
+      "Onsite: system design",
+      "Onsite: project deep dive and culture"
+    ],
+    "openai": [
+      "Recruiter call, 20 min",
+      "New grad assessment",
+      "Coding interview",
+      "Final: coding",
+      "Final: behavioral"
+    ],
+    "gemini": [
+      "Online assessment",
+      "Recruiter call",
+      "Technical interview, 60 min",
+      "Behavioral interview"
+    ],
+    "hubspot": [
+      "Online assessment, 90 min",
+      "Recruiter call, 30 min",
+      "System design, 60 min",
+      "Live coding, 60 min",
+      "JavaScript interview, front end only, 60 min"
+    ],
+    "ziprecruiter": [
+      "CodeSignal assessment",
+      "Recruiter call",
+      "Technical phone screen, 50 min",
+      "Final round"
+    ],
+    "ramp": [
+      "Online assessment, 90 min",
+      "Recruiter screen, 20 min",
+      "Technical phone interview, 60 min",
+      "Final, part 1: coding by hand",
+      "Final, part 2: coding with AI",
+      "Final, part 3: behavioral"
+    ],
+    "palantir": [
+      "Online assessment, 90 min",
+      "Recruiter call, 20 min",
+      "Coding interview, 45 min",
+      "Decomposition, 60 min",
+      "Learning, 60 min",
+      "Hiring manager call, 60 min"
+    ],
+    "morganstanley": [
+      "HireVue recorded interview",
+      "Superday: technical interview, 45 min",
+      "Superday: resume and core values"
+    ],
+    "janestreet": [
+      "Technical interview over Zoom, 45 min",
+      "Onsite: 3 coding interviews, 60 min each",
+      "Onsite trial: check code, use an LLM"
+    ],
+    "citadel": [
+      "HackerRank assessment, 75 min",
+      "First round: video interview, 45 min",
+      "Superday: 3 technical interviews, 45 min each",
+      "Leadership or team call"
+    ],
+    "twosigma": [
+      "HackerRank assessment, 75 min",
+      "Technical: 3 interviews, 60 min each",
+      "Behavioral: up to 3 interviews, 45 min each"
+    ],
+    "optiver": [
+      "Online assessment, 90 min",
+      "Recruiter or behavioral interview",
+      "Technical interview, 60 min",
+      "System design interview, 40 min"
+    ]
   }
 }

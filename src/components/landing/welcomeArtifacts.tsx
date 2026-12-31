@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type { CSSProperties, ReactNode, Ref } from 'react'
 import { createPortal } from 'react-dom'
+import { useClip } from './LoopVideo'
 import { ROUNDS } from './rounds'
 import type { WelcomeArtifact } from './welcomeAgent'
 
@@ -311,7 +312,8 @@ const VIDEO_STAGES = ['Writing the storyboard', 'Rendering frames', 'Adding the 
 function Video({ clip, fresh, onReady }: { clip: string; fresh: boolean; onReady?: () => void }) {
   const phase = usePhases(fresh, 5200, 0, onReady)
   const [progress, setProgress] = useState(fresh ? 0 : 100)
-  const round = ROUNDS.find((entry) => entry.media.name === clip)
+  const round = ROUNDS.find((entry) => entry.clip === clip)
+  const { src, poster } = useClip(clip)
 
   useEffect(() => {
     if (phase !== 'making') return
@@ -329,7 +331,7 @@ function Video({ clip, fresh, onReady }: { clip: string; fresh: boolean; onReady
     <div className="l-gen">
       <Head working={phase !== 'done'} label={phase === 'done' ? 'Video ready' : `Generating video · ${progress}%`}>
         {phase === 'done' && (
-          <a className="l-gen-btn" href={`/landing/${clip}.mp4`} download>
+          <a className="l-gen-btn" href={src} download>
             Download
           </a>
         )}
@@ -344,10 +346,7 @@ function Video({ clip, fresh, onReady }: { clip: string; fresh: boolean; onReady
             </span>
           </span>
         ) : (
-          <video autoPlay muted loop playsInline controls preload="auto" poster={`/landing/${clip}.webp`} aria-label={round?.mediaLabel}>
-            <source src={`/landing/${clip}.webm`} type="video/webm" />
-            <source src={`/landing/${clip}.mp4`} type="video/mp4" />
-          </video>
+          <video autoPlay muted loop playsInline controls preload="auto" src={src} poster={poster} aria-label={round?.clipLabel} />
         )}
       </div>
     </div>
