@@ -5,15 +5,15 @@ import type { AgentHost, ProposedWrite } from '../../lib/ai/agent'
 import { AFTER_A_NO, agentLoop } from '../../lib/ai/loop'
 import { loadRook, rookThink, takeOf } from '../../lib/rook'
 import type { Tape } from '../../lib/replay/useTape'
-import { ASSIST_LIMITS } from '../../lib/ai/assistant'
+import { ASSIST_LIMITS, briefly, isOver } from '../../lib/ai/assistant'
 import type { AiSettings, AssistMessage, ToolCall } from '../../lib/ai/assistant'
 import { Rook } from '../Rook'
 import { DiffCount, DiffView } from '../diff/DiffView'
 import { ClashNote, landing } from './OfferPane'
 import type { Decision, Offer } from './OfferPane'
 import { Answer, modelLabel } from './AssistantPanel'
-import { COLUMN, Chip, Composer, EmptyState, ICONS, Icon, TimelineItem, UserPrompt } from './assistantUi'
-import type { Dot, Starter } from './assistantUi'
+import { COLUMN, Chip, Composer, EmptyState, ICONS, Icon, Stuck, TimelineItem, UserPrompt } from './assistantUi'
+import type { Dot, Starter, WayOut } from './assistantUi'
 
 /** The page's side of the agent: its files and its runtime. Writes land only after Accept. */
 export interface AgentWorkspace {
@@ -237,6 +237,7 @@ export function AgentChat({
   tape,
   settings,
   blocked,
+  waysOut,
   model,
   onModel,
   onOpenSettings,
@@ -255,6 +256,8 @@ export function AgentChat({
   settings: AiSettings
   /** Why nothing can be sent with these settings, or null. */
   blocked: string | null
+  /** What still works when the live model does not. */
+  waysOut: WayOut[]
   /** The model that answered last, for the chip. */
   model: string
   onModel: (model: string) => void
@@ -274,7 +277,7 @@ export function AgentChat({
   const [busy, setBusy] = useState(false)
   const [startedAt, setStartedAt] = useState(0)
   const [, tick] = useState(0)
-  const [error, setError] = useState('')
+  const [error, setError] = useState<unknown>(null)
   const [autoAccept, setAutoAccept] = useState(false)
   const [pending, setPending] = useState<{ change: ProposedWrite; resolve: (accepted: boolean) => void } | null>(null)
   // Diffs of this visit's writes, by call id. Not saved: a reload shows the new content instead.
@@ -303,8 +306,10 @@ export function AgentChat({
     abort.current?.abort()
     setMessages([])
     setDiffs({})
-    setError('')
+    setError(null)
   }, [clearSignal])
+  // Another agent or another key: what stopped the last one says nothing about this one.
+  useEffect(() => setError(null), [rook, settings])
   useEffect(() => {
     const box = scroller.current
     if (box) box.scrollTop = box.scrollHeight
@@ -316,12 +321,12 @@ export function AgentChat({
   }, [busy])
 
   /** Lets the agent work on a conversation until it has nothing left to do, or is stopped. */
-  const work = async (history: AssistMessage[]) => {
+  const work = async (history: AssistMessage[], again = false) => {
     const asked = history.filter((message) => message.role === 'user').at(-1)
     if (!asked || busy || blocked) return
-    tape.note((recorder) => recorder.asked(asked.content, 'agent'))
+    if (!again) tape.note((recorder) => recorder.asked(asked.content, 'agent'))
     setMessages(history)
-    setError('')
+    setError(null)
     setBusy(true)
     setStartedAt(Date.now())
     const controller = new AbortController()
@@ -379,7 +384,7 @@ export function AgentChat({
       if (controller.signal.aborted) setMessages([...settle(latest), { role: 'assistant', content: '*(stopped)*', at: Date.now() }])
       else {
         setMessages(settle(latest))
-        setError(caught instanceof Error ? caught.message : String(caught))
+        setError(caught)
       }
     } finally {
       pendingRef.current?.resolve(false)
@@ -522,10 +527,14 @@ export function AgentChat({
               )}
             </div>
           )}
-          {error && (
-            <p role="alert" className="mt-3 rounded-lg border border-hard/30 bg-hard/5 px-3 py-2 text-[12.5px] text-hard">
-              {error}
-            </p>
+          {error !== null && (
+            <div className="mt-3">
+              <Stuck
+                failed
+                text={briefly(error)}
+                ways={[...(isOver(error) ? [] : [{ label: 'Try again', onClick: () => void work(settle(messages), true) }]), ...(rook ? [] : waysOut)]}
+              />
+            </div>
           )}
         </div>
       </div>
@@ -541,13 +550,7 @@ export function AgentChat({
           </div>
         )}
         {blocked ? (
-          <button
-            type="button"
-            onClick={onOpenSettings}
-            className="press w-full rounded-2xl border border-dashed border-line px-3 py-3 text-left text-[12.5px] text-muted hover:text-ink"
-          >
-            {blocked}
-          </button>
+          <Stuck text={blocked} ways={waysOut} />
         ) : (
           <Composer
             value={input}
@@ -564,7 +567,7 @@ export function AgentChat({
                   onClick={() => setAutoAccept((value) => !value)}
                   title={autoAccept ? 'Edits apply without asking. The scorecard sees this.' : 'Every edit waits for your yes. Click to auto-accept.'}
                 >
-                  <Icon path={autoAccept ? ICONS.bolt : ICONS.hand} className="h-3 w-3" filled={autoAccept} />
+                  <Icon path={autoAccept ? ICONS.bolt : ICONS.hand} className="h-3 w-3 @max-[160px]:hidden" filled={autoAccept} />
                   {autoAccept ? 'Auto-edit' : 'Ask first'}
                 </Chip>
                 <Chip onClick={onOpenSettings} title={rook ? 'Rook, the scripted agent. Click to switch to a live model.' : 'Model and key settings'}>

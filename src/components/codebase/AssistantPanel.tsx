@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Marked } from 'marked'
-import type { Tokens } from 'marked'
-import { codeBlock, escapeHtml, handleCodeCopy, highlightPython } from '../../lib/highlight'
+import { handleCodeCopy } from '../../lib/highlight'
 import {
   ASSIST_LIMITS,
+  NOT_SAFE,
   aiReadiness,
+  briefly,
+  isOver,
+  isSafeEndpoint,
   loadAiSettings,
   loadChat,
   saveAiSettings,
@@ -12,59 +14,21 @@ import {
   streamAssist,
 } from '../../lib/ai/assistant'
 import type { AiSettings, AssistMessage } from '../../lib/ai/assistant'
+import { openSignIn } from '../../lib/signIn'
+import { isSupabaseConfigured } from '../../lib/supabase'
+import { VIP_OPEN_TO_ALL } from '../../lib/vipInfo'
 import type { Files } from './workspaceState'
 import { AgentChat } from './AgentPanel'
-import { COLUMN, Chip, Composer, EmptyState, ICONS, Icon, IconButton, TimelineItem, UserPrompt, shortModel } from './assistantUi'
-import type { Starter } from './assistantUi'
+import { COLUMN, Chip, Composer, EmptyState, ICONS, Icon, IconButton, Stuck, TimelineItem, UserPrompt, shortModel } from './assistantUi'
+import type { Starter, WayOut } from './assistantUi'
 import type { AgentWorkspace } from './AgentPanel'
 import type { Offer } from './OfferPane'
 import { hasRook } from '../../lib/rook'
 import type { Tape } from '../../lib/replay/useTape'
 import { Rook } from '../Rook'
+import { safeMarkdown } from '../coach/Markdown'
 
-const FENCE = /<pre><code(?: class="language-([\w-]+)")?>([\s\S]*?)<\/code><\/pre>/g
-
-function unescape(html: string): string {
-  return html
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/&amp;/g, '&')
-}
-
-/*
- * Model output is not trusted the way a README is: raw HTML is shown as text,
- * only http links survive, and images are reduced to their alt text so an
- * answer cannot load anything.
- */
-const chatMarked = new Marked({
-  gfm: true,
-  breaks: true,
-  async: false,
-  renderer: {
-    html(token: Tokens.HTML | Tokens.Tag) {
-      return escapeHtml(token.text)
-    },
-    link(token: Tokens.Link) {
-      const inner = this.parser.parseInline(token.tokens)
-      return /^https?:\/\//i.test(token.href)
-        ? `<a href="${escapeHtml(token.href)}" target="_blank" rel="noreferrer noopener">${inner}</a>`
-        : inner
-    },
-    image(token: Tokens.Image) {
-      return escapeHtml(token.text)
-    },
-  },
-})
-
-function renderAnswer(source: string): string {
-  const rendered = chatMarked.parse(source) as string
-  return rendered.replace(FENCE, (_full, language: string | undefined, body: string) => {
-    const text = unescape(body).replace(/\n$/, '')
-    return codeBlock(!language || language === 'python' || language === 'py' ? highlightPython(text) : escapeHtml(text))
-  })
-}
+const renderAnswer = safeMarkdown({ fence: 'python' })
 
 type Share = 'open' | 'all'
 type Mode = 'chat' | 'agent'
@@ -144,8 +108,20 @@ export function Answer({ text }: { text: string }) {
   )
 }
 
-export function Settings({ initial, onSave, onCancel }: { initial: AiSettings; onSave: (next: AiSettings) => void; onCancel: () => void }) {
-  const [draft, setDraft] = useState(initial)
+export function Settings({
+  initial,
+  startOn = initial.mode,
+  onSave,
+  onCancel,
+}: {
+  initial: AiSettings
+  /** The side to open on, for a button that says "Use my own key". */
+  startOn?: AiSettings['mode']
+  onSave: (next: AiSettings) => void
+  onCancel: () => void
+}) {
+  const [draft, setDraft] = useState<AiSettings>({ ...initial, mode: startOn })
+  const unsafe = draft.mode === 'custom' && draft.baseUrl.trim() !== '' && !isSafeEndpoint(draft.baseUrl)
   const field =
     'w-full rounded-lg border border-line bg-surface px-2.5 py-1.5 font-mono text-[12px] text-ink outline-none focus:border-brand-ring focus:shadow-[0_0_0_3px_var(--color-brand-soft)]'
   const label = 'flex flex-col gap-1 text-[11px] font-semibold uppercase tracking-[0.05em] text-muted'
@@ -166,12 +142,21 @@ export function Settings({ initial, onSave, onCancel }: { initial: AiSettings; o
         ))}
       </div>
       {draft.mode === 'server' ? (
-        <p className="text-[12px] text-muted">Runs on the site's key and picks the model per task. Needs a signed in VIP account.</p>
+        <p className="text-[12px] text-muted">
+          Runs on the site's key and picks the model per task. Needs {VIP_OPEN_TO_ALL ? 'an account' : 'a VIP account'}.
+        </p>
       ) : (
         <>
           <label className={label}>
             Endpoint
-            <input className={field} value={draft.baseUrl} onChange={(event) => setDraft({ ...draft, baseUrl: event.target.value })} spellCheck={false} />
+            <input
+              className={field}
+              value={draft.baseUrl}
+              onChange={(event) => setDraft({ ...draft, baseUrl: event.target.value })}
+              aria-invalid={unsafe}
+              spellCheck={false}
+            />
+            {unsafe && <span className="text-[11.5px] font-medium normal-case tracking-normal text-hard">{NOT_SAFE}</span>}
           </label>
           <label className={label}>
             API key
@@ -189,14 +174,25 @@ export function Settings({ initial, onSave, onCancel }: { initial: AiSettings; o
             Model
             <input className={field} value={draft.model} onChange={(event) => setDraft({ ...draft, model: event.target.value })} placeholder="auto" spellCheck={false} />
           </label>
-          <p className="text-[11.5px] text-muted">Any OpenAI compatible endpoint. On OpenAI, <code>auto</code> picks the model per task. The key never leaves this browser.</p>
+          <p className="text-[11.5px] text-muted">
+            Any OpenAI compatible endpoint. On OpenAI, <code>auto</code> picks the model per task. The key is kept in this browser and sent only to this endpoint.
+          </p>
         </>
       )}
-      <div className="flex justify-end gap-1.5">
+      <div className="flex items-center justify-end gap-1.5">
+        {initial.apiKey && (
+          <button
+            type="button"
+            onClick={() => onSave({ ...draft, apiKey: '', mode: 'server' })}
+            className="press mr-auto rounded-lg px-2 py-1 text-[12px] font-semibold text-hard hover:bg-hard/10"
+          >
+            Forget my key
+          </button>
+        )}
         <button type="button" onClick={onCancel} className="press rounded-lg px-3 py-1 text-[12px] font-semibold text-muted hover:text-ink">
           Cancel
         </button>
-        <button type="button" onClick={() => onSave(draft)} className="btn-amber press h-7 px-3.5 text-[12px]">
+        <button type="button" onClick={() => onSave(draft)} disabled={unsafe} className="btn-amber press h-7 px-3.5 text-[12px]">
           Save
         </button>
       </div>
@@ -243,10 +239,11 @@ export function AssistantPanel({
   const [messages, setMessages] = useState<AssistMessage[]>(() => loadChat(slug))
   const [input, setInput] = useState('')
   const [partial, setPartial] = useState<string | null>(null)
-  const [error, setError] = useState('')
+  const [error, setError] = useState<unknown>(null)
   const [model, setModel] = useState('')
   const [settings, setSettings] = useState<AiSettings>(loadAiSettings)
-  const [editingSettings, setEditingSettings] = useState(false)
+  /** Which side of the settings is up, or false. */
+  const [editingSettings, setEditingSettings] = useState<AiSettings['mode'] | false>(false)
   const [share, setShare] = useState<Share>('open')
   const [confirmClear, setConfirmClear] = useState(false)
   const scripted = hasRook(slug)
@@ -281,14 +278,19 @@ export function AssistantPanel({
   const blocked = aiReadiness(settings, signedIn)
   const busy = partial !== null
 
-  const send = async (text: string) => {
+  const send = (text: string) => {
     const content = text.trim()
     if (!content || busy || blocked || tooBig) return
-    const history = [...messages, { role: 'user' as const, content: content.slice(0, ASSIST_LIMITS.messageChars), at: Date.now() }]
     tape.note((recorder) => recorder.asked(content, 'chat'))
-    setMessages(history)
     setInput('')
-    setError('')
+    void ask([...messages, { role: 'user' as const, content: content.slice(0, ASSIST_LIMITS.messageChars), at: Date.now() }])
+  }
+
+  /** Gets an answer to the last message of a conversation. */
+  const ask = async (history: AssistMessage[]) => {
+    if (busy || blocked || tooBig) return
+    setMessages(history)
+    setError(null)
     setPartial('')
     const controller = new AbortController()
     abort.current = controller
@@ -311,7 +313,7 @@ export function AssistantPanel({
         // Keep what arrived before Stop, so a long answer is not lost.
         if (streamed) setMessages((current) => [...current, { role: 'assistant', content: `${streamed}\n\n*(stopped)*` }])
       } else {
-        setError(caught instanceof Error ? caught.message : String(caught))
+        setError(caught)
       }
     } finally {
       setPartial(null)
@@ -331,7 +333,7 @@ export function AssistantPanel({
       return
     }
     setMessages([])
-    setError('')
+    setError(null)
   }
 
   const pickMode = (next: Mode) => {
@@ -343,6 +345,35 @@ export function AssistantPanel({
     }
   }
 
+  const pickAgent = (next: AgentChoice) => {
+    setAgent(next)
+    try {
+      localStorage.setItem(AGENT_KEY, next)
+    } catch {
+      /* Blocked. The choice lasts for this visit. */
+    }
+    if (next === 'rook') setEditingSettings(false)
+  }
+
+  const needsAccount = settings.mode === 'server' && !signedIn && isSupabaseConfigured
+  const stopped = blocked && (needsAccount ? 'A live model needs an account, or a key of your own.' : blocked)
+  const waysOut: WayOut[] = [
+    ...(needsAccount ? [{ label: 'Sign in', onClick: () => openSignIn('Sign in to use a live model') }] : []),
+    { label: settings.mode === 'custom' ? 'Open the settings' : 'Use my own key', onClick: () => setEditingSettings('custom') },
+    ...(scripted
+      ? [
+          {
+            label: 'Work with Rook',
+            mark: <Rook size={15} />,
+            onClick: () => {
+              pickAgent('rook')
+              pickMode('agent')
+            },
+          },
+        ]
+      : []),
+  ]
+
   return (
     <div
       data-full={full}
@@ -352,7 +383,7 @@ export function AssistantPanel({
       }}
       className={`group flex min-h-0 flex-col bg-surface ${full ? 'animate-backdrop-in fixed inset-0 z-50' : 'h-full'}`}
     >
-      <div className="flex h-11 shrink-0 items-center gap-2 border-b border-line px-2.5">
+      <div className="@container flex h-11 shrink-0 items-center gap-2 border-b border-line px-2.5">
         <div className="flex rounded-lg bg-surface-alt p-0.5" role="tablist" aria-label="Assistant mode">
           {(['chat', 'agent'] as const).map((value) => (
             <button
@@ -361,17 +392,17 @@ export function AssistantPanel({
               role="tab"
               aria-selected={mode === value}
               onClick={() => pickMode(value)}
-              className={`press flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[12px] font-semibold transition-colors ${mode === value ? 'bg-surface text-ink shadow-sm' : 'text-muted hover:text-ink'}`}
+              className={`press flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[12px] font-semibold transition-colors @max-[200px]:px-1.5 ${mode === value ? 'bg-surface text-ink shadow-sm' : 'text-muted hover:text-ink'}`}
               title={value === 'chat' ? 'Answers questions. Cannot touch your files.' : 'Reads files, runs tests, edits with your yes.'}
             >
-              <Icon path={value === 'chat' ? ICONS.spark : ICONS.bolt} className="h-3.5 w-3.5" />
+              <Icon path={value === 'chat' ? ICONS.spark : ICONS.bolt} className="h-3.5 w-3.5 @max-[270px]:hidden" />
               {value === 'chat' ? 'Chat' : 'Agent'}
             </button>
           ))}
         </div>
         <span className="ml-auto flex items-center gap-0.5">
           <IconButton label={confirmClear ? 'Click again to clear' : 'New conversation'} path={ICONS.plus} onClick={clear} danger={confirmClear} />
-          <IconButton label="Settings" path={ICONS.sliders} onClick={() => setEditingSettings((value) => !value)} active={editingSettings} />
+          <IconButton label="Settings" path={ICONS.sliders} onClick={() => setEditingSettings((value) => (value ? false : settings.mode))} active={editingSettings !== false} />
           <IconButton label={full ? 'Exit fullscreen (Esc)' : 'Fullscreen'} path={full ? ICONS.collapse : ICONS.expand} onClick={() => setFull((value) => !value)} />
         </span>
       </div>
@@ -379,28 +410,19 @@ export function AssistantPanel({
       {editingSettings && (
         <div className={COLUMN}>
           {mode === 'agent' && scripted && (
-            <AgentPicker
-              value={agent}
-              onPick={(next) => {
-                setAgent(next)
-                try {
-                  localStorage.setItem(AGENT_KEY, next)
-                } catch {
-                  /* Blocked. The choice lasts for this visit. */
-                }
-                if (next === 'rook') setEditingSettings(false)
-              }}
-            />
+            <AgentPicker value={agent} onPick={pickAgent} />
           )}
           {!(mode === 'agent' && rook) && (
             <Settings
+              key={editingSettings}
               initial={settings}
+              startOn={editingSettings}
               onCancel={() => setEditingSettings(false)}
               onSave={(next) => {
                 setSettings(next)
                 saveAiSettings(next)
                 setEditingSettings(false)
-                setError('')
+                setError(null)
               }}
             />
           )}
@@ -416,10 +438,11 @@ export function AssistantPanel({
           rook={rook}
           tape={tape}
           settings={settings}
-          blocked={rook ? null : blocked}
+          blocked={rook ? null : stopped}
+          waysOut={waysOut}
           model={model}
           onModel={setModel}
-          onOpenSettings={() => setEditingSettings(true)}
+          onOpenSettings={() => setEditingSettings(settings.mode)}
           carryOn={carryOn}
           onBusyChange={onBusyChange}
           onOffer={onOffer}
@@ -459,28 +482,22 @@ export function AssistantPanel({
                 )}
               </div>
             )}
-            {error && (
-              <p role="alert" className="mt-3 rounded-lg border border-hard/30 bg-hard/5 px-3 py-2 text-[12.5px] text-hard">
-                {error}
-              </p>
+            {error !== null && (
+              <div className="mt-3">
+                <Stuck failed text={briefly(error)} ways={[...(isOver(error) ? [] : [{ label: 'Try again', onClick: () => void ask(messages) }]), ...waysOut]} />
+              </div>
             )}
           </div>
         </div>
 
         <div className={`${COLUMN} shrink-0 px-3 pt-1 pb-3`}>
-          {blocked ? (
-            <button
-              type="button"
-              onClick={() => setEditingSettings(true)}
-              className="press w-full rounded-2xl border border-dashed border-line px-3 py-3 text-left text-[12.5px] text-muted hover:text-ink"
-            >
-              {blocked}
-            </button>
+          {stopped ? (
+            <Stuck text={stopped} ways={waysOut} />
           ) : (
             <Composer
               value={input}
               onChange={setInput}
-              onSubmit={() => void send(input)}
+              onSubmit={() => send(input)}
               onStop={() => abort.current?.abort()}
               busy={busy}
               disabled={tooBig}
@@ -498,7 +515,7 @@ export function AssistantPanel({
                       {Object.keys(shared).length} {share === 'open' ? 'open' : 'all'}
                     </span>
                   </Chip>
-                  <Chip onClick={() => setEditingSettings(true)} title="Model and key settings">
+                  <Chip onClick={() => setEditingSettings(settings.mode)} title="Model and key settings">
                     <span className="truncate">{modelLabel(model, settings)}</span>
                   </Chip>
                 </>

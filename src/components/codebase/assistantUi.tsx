@@ -140,6 +140,39 @@ const DOT: Record<Dot, string> = {
   ask: 'bg-brand',
 }
 
+export interface WayOut {
+  label: string
+  onClick: () => void
+  mark?: ReactNode
+}
+
+/** Why there is no answer, with everything that still works as a button. */
+export function Stuck({ text, ways, failed = false }: { text: string; ways: WayOut[]; failed?: boolean }) {
+  return (
+    <div
+      role={failed ? 'alert' : undefined}
+      className={`flex flex-col gap-2 rounded-xl border px-3 py-2.5 text-[12.5px] leading-snug ${failed ? 'border-hard/30 bg-hard/5 text-hard' : 'border-line bg-surface-alt/60 text-ink-soft'}`}
+    >
+      <p>{text}</p>
+      {ways.length > 0 && (
+        <div className="flex flex-wrap gap-1.5">
+          {ways.map((way) => (
+            <button
+              key={way.label}
+              type="button"
+              onClick={way.onClick}
+              className="press inline-flex h-7 items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 text-[12px] font-semibold text-ink hover:border-brand-ring"
+            >
+              {way.mark}
+              {way.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
 /** One step on the timeline: a dot in the gutter and a rail down to the next step. */
 export function TimelineItem({ dot, last = false, children }: { dot: Dot; last?: boolean; children: ReactNode }) {
   return (
@@ -214,7 +247,7 @@ export function Composer({
         className="block max-h-40 min-h-[3rem] w-full resize-none bg-transparent px-3 pt-2.5 pb-1 text-[13px] leading-[1.45] text-ink outline-none placeholder:text-muted"
       />
       <div className="flex items-center gap-1.5 px-2 pb-2">
-        <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden">{chips}</div>
+        <div className="@container flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden">{chips}</div>
         {busy ? (
           <button
             type="button"

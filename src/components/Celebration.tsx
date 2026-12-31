@@ -1,5 +1,7 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo } from 'react'
+import { GuestLine } from './GuestLine'
 import { Owl } from './Owl'
+import { Modal } from './ui/Modal'
 
 const COLORS = ['#2350ff', '#8fb0ff', '#1a2f8f', '#4f74ff', '#c9d7ff', '#5b7dff']
 
@@ -79,34 +81,12 @@ export function Celebration({
   /** Set when the round was recorded, which makes its review the thing to do next. */
   onReview?: () => void
 }) {
-  const [visible, setVisible] = useState(false)
-
-  useEffect(() => {
-    setVisible(Boolean(details))
-  }, [details])
-
-  useEffect(() => {
-    if (!details) return
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose()
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [details, onClose])
-
-  if (!details || !visible) return null
+  if (!details) return null
+  const noun = details.levelNoun ?? (details.tutorial ? 'Step' : 'Level')
 
   return (
-    <div
-      className="animate-backdrop-in fixed inset-0 z-50 grid place-items-center bg-night/45 px-4 backdrop-blur-[3px]"
-      role="dialog"
-      aria-modal="true"
-      onClick={onClose}
-    >
-      <div
-        className="animate-pop-in relative w-full max-w-md overflow-hidden rounded-[20px] border border-line bg-surface px-6 pb-7 pt-8 text-center shadow-float sm:px-8"
-        onClick={(event) => event.stopPropagation()}
-      >
+    <Modal labelledBy="celebration-title" onClose={onClose} className="max-w-md">
+      <div className="relative overflow-hidden px-6 pb-7 pt-8 text-center sm:px-8">
         {/* A blue wash across the top, under the confetti. */}
         <div
           aria-hidden="true"
@@ -118,15 +98,15 @@ export function Celebration({
           mood={details.coreDone ? 'graduate' : details.unlockedLevel ? 'thumbsup' : 'celebrate'}
           size={140}
           motion="hop"
-          className="relative mx-auto"
+          className="relative"
           eager
         />
 
-        <h2 className="relative mt-3 font-display text-[20px] font-semibold tracking-[-0.04em] text-ink">
+        <h2 id="celebration-title" className="relative mt-3 font-display text-[20px] font-semibold tracking-[-0.04em]">
           {details.coreDone
             ? 'Core done'
             : details.unlockedLevel
-            ? `${details.levelNoun ?? (details.tutorial ? 'Step' : 'Level')} ${details.levelsCleared} cleared`
+            ? `${noun} ${details.levelsCleared} cleared`
             : details.firstSolve
               ? 'First solve!'
               : details.tutorial
@@ -150,7 +130,7 @@ export function Celebration({
             ...(details.totalLevels > 1
               ? [
                   {
-                    label: `${details.levelNoun ?? (details.tutorial ? 'Step' : 'Level')}s`,
+                    label: `${noun}s`,
                     value: `${details.levelsCleared}/${details.totalLevels}`,
                   },
                 ]
@@ -170,7 +150,8 @@ export function Celebration({
           </button>
           {details.unlockedLevel ? (
             <button type="button" onClick={onClose} className="btn-brand press h-10">
-              Start {details.coreDone ? 'stretch level' : details.tutorial ? 'step' : 'level'} {details.unlockedLevel}
+              Start {details.coreDone ? 'stretch ' : ''}
+              {noun.toLowerCase()} {details.unlockedLevel}
             </button>
           ) : (
             onNext && (
@@ -185,7 +166,8 @@ export function Celebration({
             </button>
           )}
         </div>
+        <GuestLine className="relative mt-5" />
       </div>
-    </div>
+    </Modal>
   )
 }

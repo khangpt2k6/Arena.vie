@@ -53,6 +53,8 @@ export interface AssistRequest {
   kind?: AssistKind
   /** Agent rounds: every path in the repository, so it knows what to read. */
   paths?: string[]
+  /** The problem's id, for the server's record of the call. The model never sees it. */
+  slug?: string
 }
 
 export const ASSIST_LIMITS = {
@@ -60,8 +62,12 @@ export const ASSIST_LIMITS = {
   fileChars: 80_000,
   /** Messages kept. Older turns are dropped from the front. */
   messages: 30,
-  /** Characters in one message. */
+  /** Characters in one message somebody typed. */
   messageChars: 8_000,
+  /** Characters in one earlier answer. The model writes longer than people do. */
+  answerChars: 24_000,
+  /** Every message together, for the kinds that are not agent. */
+  chatChars: 100_000,
   /** An agent turn is a run of tool calls, so its history is longer. */
   agentMessages: 120,
   /** One agent message: a whole file written or a test run's output. */
@@ -252,8 +258,8 @@ export function streams(request: AssistRequest): boolean {
 
 const MAX_TOKENS: Record<AssistKind | 'chat', number> = { chat: 4_000, design: 4_000, agent: 8_000, grade: 3_000, coach: 3_000 }
 
-// Reasoning models that take no temperature: o3, o4-mini, gpt-5, gpt-5-mini and the like.
-const NO_TEMPERATURE = /(^|\/)(o\d(-mini|-pro)?|gpt-5(-mini|-nano|-pro|-codex)?)(-\d{4}-\d\d-\d\d)?$/i
+// Reasoning models that take no temperature: o3, gpt-5-mini, gpt-6.1-terra and the like.
+const NO_TEMPERATURE = /(^|\/)(o\d(-mini|-pro)?|gpt-5(-mini|-nano|-pro|-codex)?|gpt-6(\.\d+)?-\w+)(-\d{4}-\d\d-\d\d)?$/i
 
 /**
  * Which OpenAI models answer which kind of request, tried in order: the next
@@ -261,14 +267,16 @@ const NO_TEMPERATURE = /(^|\/)(o\d(-mini|-pro)?|gpt-5(-mini|-nano|-pro|-codex)?)
  * watches arrive (chat, coach, design feedback) and the agent's tool loop go
  * to gpt-5.4-mini, which is fast and calls tools well. The scorecard is a
  * judgment nobody watches stream, so it goes to the reasoning model first.
+ * gpt-6.1-terra takes tools on the Responses API only, so the agent has no
+ * second model.
  * The server's ASSIST_ROUTES secret (JSON, same shape) overrides any entry.
  */
 export const MODEL_ROUTES: Record<AssistKind | 'chat', string[]> = {
-  chat: ['gpt-5.4-mini', 'gpt-5-mini'],
-  coach: ['gpt-5.4-mini', 'gpt-5-mini'],
-  design: ['gpt-5.4-mini', 'gpt-5-mini'],
-  agent: ['gpt-5.4-mini', 'gpt-5-mini'],
-  grade: ['gpt-5-mini', 'gpt-5.4-mini'],
+  chat: ['gpt-5.4-mini', 'gpt-6.1-terra'],
+  coach: ['gpt-5.4-mini', 'gpt-6.1-terra'],
+  design: ['gpt-5.4-mini', 'gpt-6.1-terra'],
+  agent: ['gpt-5.4-mini'],
+  grade: ['gpt-6.1-terra', 'gpt-5.4-mini'],
 }
 
 /** How hard a reasoning model thinks per kind. Low keeps chat and the agent quick. */
@@ -338,10 +346,11 @@ function validToolCalls(value: unknown): value is ToolCall[] {
 /** The request if it is well formed and inside the limits, otherwise why not. */
 export function validateAssist(body: unknown): AssistRequest | string {
   if (typeof body !== 'object' || body === null) return 'The request is not an object.'
-  const { problem, files, messages, kind, paths } = body as Record<string, unknown>
+  const { problem, files, messages, kind, paths, slug } = body as Record<string, unknown>
   if (kind !== undefined && kind !== 'design' && kind !== 'agent' && kind !== 'grade' && kind !== 'coach') return 'The request kind is unknown.'
   const agent = kind === 'agent'
   if (typeof problem !== 'string' || problem.length > 200) return 'The problem title is missing.'
+  if (slug !== undefined && (typeof slug !== 'string' || slug.length > 120)) return 'The problem id is malformed.'
   if (typeof files !== 'object' || files === null || Array.isArray(files)) return 'The files are missing.'
   let chars = 0
   for (const [path, text] of Object.entries(files)) {
@@ -355,13 +364,13 @@ export function validateAssist(body: unknown): AssistRequest | string {
   }
   if (!Array.isArray(messages) || messages.length === 0) return 'There is no message to answer.'
   const maxMessages = agent ? ASSIST_LIMITS.agentMessages : ASSIST_LIMITS.messages
-  const maxChars = agent ? ASSIST_LIMITS.agentMessageChars : ASSIST_LIMITS.messageChars
   if (messages.length > maxMessages) return 'The conversation is too long. Clear it and start again.'
   let total = 0
   for (const message of messages) {
     if (typeof message !== 'object' || message === null) return 'A message is malformed.'
     const { role, content, tool_calls, tool_call_id } = message as Record<string, unknown>
     if (role !== 'user' && role !== 'assistant' && !(agent && role === 'tool')) return 'A message has an unknown role.'
+    const maxChars = agent ? ASSIST_LIMITS.agentMessageChars : role === 'user' ? ASSIST_LIMITS.messageChars : ASSIST_LIMITS.answerChars
     if (typeof content !== 'string' || content.length > maxChars) return 'A message is too long.'
     total += content.length
     if (tool_calls !== undefined) {
@@ -370,7 +379,7 @@ export function validateAssist(body: unknown): AssistRequest | string {
     }
     if (role === 'tool' && (typeof tool_call_id !== 'string' || tool_call_id.length > 100)) return 'A tool result is malformed.'
   }
-  if (agent && total > ASSIST_LIMITS.agentChars) return 'The agent conversation is too long. Clear it and start again.'
+  if (total > (agent ? ASSIST_LIMITS.agentChars : ASSIST_LIMITS.chatChars)) return 'The conversation is too long. Clear it and start again.'
   const last = (messages[messages.length - 1] as AssistMessage).role
   if (last !== 'user' && !(agent && last === 'tool')) return 'The last message must be yours.'
   return {
@@ -379,5 +388,6 @@ export function validateAssist(body: unknown): AssistRequest | string {
     messages: messages as AssistMessage[],
     ...(kind ? { kind: kind as AssistKind } : {}),
     ...(paths ? { paths: paths as string[] } : {}),
+    ...(slug ? { slug } : {}),
   }
 }

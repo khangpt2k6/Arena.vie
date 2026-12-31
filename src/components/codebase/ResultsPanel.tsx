@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import type { CaseResult, JudgeResult } from '../../lib/judge'
+import { GuestLine } from '../GuestLine'
 
 interface Props {
   result: JudgeResult | null
@@ -73,6 +74,8 @@ export function ResultsPanel({ result, live, running, progress, reviewHref, assi
           </svg>
         </Link>
       )}
+
+      {result && !running && <GuestLine className="mb-3" />}
 
       {failed.map((entry) => (
         <div key={entry.test.id} className="mb-2.5 overflow-hidden rounded-lg border border-hard/25">

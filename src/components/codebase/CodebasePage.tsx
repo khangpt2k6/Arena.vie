@@ -114,7 +114,10 @@ export function CodebasePage({ problem }: { problem: Problem }) {
   const [notice, setNotice] = useState('')
   const [timeUp, setTimeUp] = useState(false)
   const [phone, setPhone] = useState(() => typeof window !== 'undefined' && window.innerWidth < 760)
-  const [explorerOpen, setExplorerOpen] = useState(() => typeof window === 'undefined' || window.innerWidth >= 760)
+  // With the assistant beside the editor, a tablet has no room for a third column.
+  const [explorerOpen, setExplorerOpen] = useState(
+    () => typeof window === 'undefined' || window.innerWidth >= (assisted ? 1024 : 760),
+  )
   const [assistantOpen, setAssistantOpen] = useState(true)
   const [agentBusy, setAgentBusy] = useState(false)
   // The files as last submitted this sitting, so the leave warning knows what is new.
@@ -426,9 +429,18 @@ export function CodebasePage({ problem }: { problem: Problem }) {
             </span>
           )}
         </div>
-        <div className="ml-1 hidden min-w-0 items-center gap-2 lg:flex">
+        <div className="ml-1 flex min-w-0 items-center gap-2 max-lg:sr-only">
           <h1 className="truncate text-[14px] font-bold text-ink">{problem.title}</h1>
           <DifficultyBadge value={problem.difficulty} />
+          {assisted && (
+            <span
+              className="hidden shrink-0 cursor-help items-center gap-1.5 text-[11.5px] font-medium text-muted xl:flex"
+              title="Every edit and every answer you give is kept in this browser. After you submit, the review runs the tests on each one."
+            >
+              <span className="h-1.5 w-1.5 rounded-full bg-hard" aria-hidden />
+              Recording
+            </span>
+          )}
         </div>
       </nav>
 
@@ -472,7 +484,7 @@ export function CodebasePage({ problem }: { problem: Problem }) {
         </button>
       </div>
 
-      <div className="flex min-w-0 items-center justify-end gap-1.5">
+      <div className="flex items-center justify-end gap-1.5">
         {assisted && !phone && (
           <button
             type="button"
@@ -540,7 +552,7 @@ export function CodebasePage({ problem }: { problem: Problem }) {
             <button
               type="button"
               onClick={() => closeTab(key)}
-              className="mr-1.5 grid h-5 w-5 place-items-center rounded text-muted opacity-60 hover:bg-surface-alt hover:text-ink group-hover:opacity-100"
+              className="mr-1 grid h-6 w-6 place-items-center rounded text-muted hover:bg-surface-alt hover:text-ink"
               aria-label={`Close ${basename(path)}`}
             >
               <svg viewBox="0 0 16 16" className="h-3 w-3" fill="none" aria-hidden>
