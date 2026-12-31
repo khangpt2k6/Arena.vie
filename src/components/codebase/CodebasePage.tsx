@@ -256,6 +256,7 @@ export function CodebasePage({ problem }: { problem: Problem }) {
     () => ({
       paths: () => Object.keys(filesRef.current),
       read: (path) => filesRef.current[path],
+      starter: (path) => starter[path],
       write: (path, content) => {
         filesRef.current = { ...filesRef.current, [path]: content }
         setFiles((current) => ({ ...current, [path]: content }))
@@ -268,7 +269,7 @@ export function CodebasePage({ problem }: { problem: Problem }) {
         return runtime.runCommand({ files: filesRef.current, command, timeoutMs: COMMAND_TIMEOUT_MS })
       },
     }),
-    [locked, runtime],
+    [locked, runtime, starter],
   )
 
   const runInTerminal = useCallback((line: string) => {

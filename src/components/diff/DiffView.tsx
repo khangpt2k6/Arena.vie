@@ -4,6 +4,7 @@ import { escapeHtml, highlightPython } from '../../lib/highlight'
 import { diffStat, foldDiff, fullDiff, splitHighlighted } from '../../lib/review'
 import type { DiffRow } from '../../lib/review'
 import { markHtml, rowSpans } from './marks'
+import './diff.css'
 
 export type NoteTone = 'bad' | 'good' | 'plain'
 

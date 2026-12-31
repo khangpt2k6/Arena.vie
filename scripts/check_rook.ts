@@ -31,15 +31,8 @@ import { buildTimeline, positionsOf, stageOf } from '../src/lib/replay/timeline'
 import { judgeTimeline, scoreJudgment } from '../src/lib/replay/verdict'
 import type { CallVerdict } from '../src/lib/replay/verdict'
 import type { Files, Grade, Replay } from '../src/lib/replay/types'
+import { PROBLEMS } from './check_rook_rounds'
 import { Engine } from './engine'
-
-const PROBLEMS: Record<string, () => Promise<Problem>> = {
-  'ai-ride-fares': async () => (await import('../src/problems/codebase/ai-ride-fares/meta')).aiRideFares,
-  'ai-warehouse-reservations': async () => (await import('../src/problems/codebase/ai-warehouse-reservations/meta')).aiWarehouseReservations,
-  'ai-rippling-expense-policy': async () => (await import('../src/problems/codebase/ai-rippling-expense-policy/meta')).aiRipplingExpensePolicy,
-  'ai-microsoft-blob-service': async () => (await import('../src/problems/codebase/ai-microsoft-blob-service/meta')).aiMicrosoftBlobService,
-  'ai-servicenow-case-portal': async () => (await import('../src/problems/codebase/ai-servicenow-case-portal/meta')).aiServicenowCasePortal,
-}
 
 const args = process.argv.slice(2)
 const talkAt = args.indexOf('--talk')
@@ -131,7 +124,7 @@ async function play(script: RookScript, problem: Problem, engine: Engine, player
   }
   const think: Think = async (messages) => {
     clock += 600
-    return { ...rookMove(script, messages, { read: (path) => files[path] }), model: 'rook' }
+    return { ...rookMove(script, messages, { read: (path) => files[path], starter: (path) => starter[path] }), model: 'rook' }
   }
 
   for (const stage of script.stages) {
@@ -167,7 +160,8 @@ async function scriptOf(slug: string): Promise<RookScript> {
 async function talk(slug: string, prompts: string[]): Promise<void> {
   const script = await scriptOf(slug)
   const engine = new Engine()
-  let files: Files = { ...(await PROBLEMS[slug]()).workspace!.files }
+  const starter = (await PROBLEMS[slug]()).workspace!.files
+  let files: Files = { ...starter }
   let history: AssistMessage[] = []
   for (const line of prompts) {
     const merges = line.startsWith('+')
@@ -184,7 +178,7 @@ async function talk(slug: string, prompts: string[]): Promise<void> {
       },
     }
     const think: Think = async (messages) => {
-      const move = rookMove(script, messages, { read: (path) => files[path] })
+      const move = rookMove(script, messages, { read: (path) => files[path], starter: (path) => starter[path] })
       if (move.content) console.log(`ROOK   ${move.content}`)
       for (const call of move.toolCalls) if (call.function.name !== 'write_file') console.log(`       ${call.function.name} ${call.function.arguments}`)
       return { ...move, model: 'rook' }
@@ -307,7 +301,7 @@ async function check(slug: string): Promise<string[]> {
       let offered = ''
       await agentLoop({
         history: [...chatUpTo(replay, timeline, call.moment), { role: 'user', content: 'Carry on.' }],
-        think: async (messages) => ({ ...rookMove(script, messages, { read: (path) => before[path] }), model: 'rook' }),
+        think: async (messages) => ({ ...rookMove(script, messages, { read: (path) => before[path], starter: (path) => workspace.files[path] }), model: 'rook' }),
         onUpdate: () => {},
         signal: new AbortController().signal,
         host: {

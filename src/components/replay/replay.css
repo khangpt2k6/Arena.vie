@@ -28,15 +28,6 @@
   }
 }
 
-/* The part of a changed line that moved. */
-.diff-new,
-.diff-cut {
-  border-radius: 3px;
-  color: inherit;
-}
-.diff-new { background: color-mix(in srgb, var(--color-easy) 26%, transparent); }
-.diff-cut { background: color-mix(in srgb, var(--color-hard) 22%, transparent); }
-
 /* The night band holds the graph, and is the one loud thing on the page. */
 .replay-band {
   background:

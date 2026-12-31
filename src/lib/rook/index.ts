@@ -1,14 +1,20 @@
 import type { Think } from '../ai/loop'
 import type { TakeTruth } from '../replay/verdict'
 import { rookMove } from './brain'
+import type { RookView } from './whose'
 import type { RookScript } from './types'
 
-export { rookMove, takeOf } from './brain'
+export { rookMove } from './brain'
+export { takeOf } from './topic'
 export type { RookScript, RookStage, RookStep, RookTake } from './types'
 
 /** Loaded with the round, so a script costs nothing until somebody opens it. */
 const SCRIPTS: Record<string, () => Promise<{ rook: RookScript }>> = {
   'ai-ride-fares': () => import('../../problems/codebase/ai-ride-fares/rook'),
+  'ai-warehouse-reservations': () => import('../../problems/codebase/ai-warehouse-reservations/rook'),
+  'ai-rippling-expense-policy': () => import('../../problems/codebase/ai-rippling-expense-policy/rook'),
+  'ai-microsoft-blob-service': () => import('../../problems/codebase/ai-microsoft-blob-service/rook'),
+  'ai-servicenow-case-portal': () => import('../../problems/codebase/ai-servicenow-case-portal/rook'),
 }
 
 export const ROOK_SLUGS = Object.keys(SCRIPTS)
@@ -28,7 +34,7 @@ export function truthsOf(script: RookScript): (take: string) => TakeTruth | unde
   for (const stage of script.stages) {
     for (const step of stage.steps) {
       for (const take of step.takes) {
-        truths.set(take.id, { flawed: take.flawed, note: take.note, ...(take.culprit ? { culprit: take.culprit } : {}) })
+        truths.set(take.id, { flawed: take.flawed, stage: stage.stage, note: take.note, ...(take.culprit ? { culprit: take.culprit } : {}) })
       }
     }
   }
@@ -58,9 +64,9 @@ function pause(ms: number, signal: AbortSignal): Promise<void> {
 }
 
 /** Rook as the mind behind the shared agent loop. */
-export function rookThink(script: RookScript, read: (path: string) => string | undefined): Think {
+export function rookThink(script: RookScript, view: RookView): Think {
   return async (history, signal) => {
-    const move = rookMove(script, history, { read })
+    const move = rookMove(script, history, view)
     await pause(pace(move), signal)
     return { ...move, model: 'rook' }
   }

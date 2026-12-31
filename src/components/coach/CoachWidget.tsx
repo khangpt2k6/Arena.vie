@@ -71,8 +71,8 @@ export function CoachWidget() {
 
   useEffect(() => () => abortRef.current?.abort(), [])
 
-  // The rooms have their own chat and every pixel of the screen is spoken for.
-  if (/^\/interview\/(?!history)[^/]+/.test(pathname)) return null
+  // The rooms and the AI rounds have their own chat, and every pixel of the screen is spoken for.
+  if (scope.problem?.workspace || /^\/interview\/(?!history)[^/]+/.test(pathname)) return null
 
   const settings = loadAiSettings()
   const notReady = aiReadiness(settings, Boolean(session))

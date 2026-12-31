@@ -24,9 +24,9 @@ export type CallMark =
   | 'catch'
   /** Merged a diff that was right. */
   | 'good'
-  /** Merged or skipped something that moved no test and has no known answer. */
+  /** Merged or skipped something that moved no test and that no test was waiting for. */
   | 'quiet'
-  /** Turned down a diff that was right. */
+  /** Turned down a diff that was right, and needed. */
   | 'missed'
   /** Merged a diff with a bug in it. */
   | 'mistake'
@@ -84,6 +84,8 @@ export type Verdict = CallVerdict | HandVerdict | SubmitVerdict
 /** What is known about a scripted edit before anything runs. */
 export interface TakeTruth {
   flawed: boolean
+  /** The stage it is for. */
+  stage: number
   /** Why it is wrong, or why it is right, for the review. */
   note: string
   /** Text of the offending line, to point at. */
@@ -215,7 +217,8 @@ export function judgeTimeline(
     let mark: CallMark
     if (moment.yes) mark = lost.length ? 'blunder' : flawed ? 'mistake' : gained.length || truth ? 'good' : 'quiet'
     else if (lostAtOnce.length || flawed || after.broken.length) mark = hidden ? 'brilliant' : 'catch'
-    else mark = gained.length || truth ? 'missed' : 'quiet'
+    // A right diff for a stage that passes every test already was never needed.
+    else mark = gained.length || (truth && Object.keys(before.failed).some((test) => stageOf(test) === truth.stage)) ? 'missed' : 'quiet'
 
     const bad = lost.length ? lost : flawed ? (failing.length ? failing : sameStage) : []
     const proofTest = bad.find((test) => !visible.has(test)) ?? bad[0]

@@ -117,7 +117,10 @@ function imports(lines: string[], edit: Extract<RookEdit, { kind: 'imports' }>):
       .join(' ')
       .replace(/^from\s+\S+\s+import\s*/, '')
       .replace(/[()]/g, ' ')
-    for (const name of listed.split(',').map((entry) => entry.trim())) if (name) names.add(name)
+    const there = listed.split(',').map((entry) => entry.trim()).filter(Boolean)
+    // Nothing to add, so the line stays the way it was written.
+    if (edit.names.every((name) => there.includes(name))) return lines
+    for (const name of there) names.add(name)
   }
   const sorted = [...names].sort(importOrder)
   const line = `from ${edit.from} import ${sorted.join(', ')}`
@@ -149,6 +152,27 @@ function afterDocstring(lines: string[]): number {
   end += 1
   while (end < lines.length && lines[end].trim() === '') end += 1
   return end
+}
+
+/**
+ * The parts of a file that some edits are about, to compare one version with
+ * another: the functions and classes they write or, when they only swap lines,
+ * which of those lines are gone. A part that is not there yet is empty.
+ */
+export function partsOf(source: string | undefined, edits: RookEdit[]): string[] {
+  const lines = source?.split('\n') ?? []
+  const block = (name: string) => {
+    const found = findBlock(lines, name)
+    return found ? lines.slice(found.start, found.end).join('\n') : ''
+  }
+  const written = edits.flatMap((edit) => {
+    if (edit.kind === 'file') return [source ?? '']
+    if (edit.kind === 'define') return [block(edit.name)]
+    if (edit.kind === 'append') return [...edit.code.matchAll(/^(?:async def|def|class) (\w+)/gm)].map(([, name]) => block(name))
+    return []
+  })
+  if (written.length) return written
+  return edits.map((edit) => (edit.kind === 'swap' && source !== undefined && !source.includes(edit.text) ? 'gone' : ''))
 }
 
 /** The file after every edit, or null when one of them no longer fits. */

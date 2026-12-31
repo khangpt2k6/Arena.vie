@@ -19,6 +19,8 @@ import type { Dot, Starter } from './assistantUi'
 export interface AgentWorkspace {
   paths(): string[]
   read(path: string): string | undefined
+  /** The file as the round handed it out. */
+  starter(path: string): string | undefined
   write(path: string, content: string): void
   run(command: string): Promise<{ output: string; code: number }>
 }
@@ -371,7 +373,7 @@ export function AgentChat({
     try {
       const script = rook ? await loadRook(slug) : null
       const done = script
-        ? await agentLoop({ ...turn, think: rookThink(script, (path) => workspace.read(path)) })
+        ? await agentLoop({ ...turn, think: rookThink(script, workspace) })
         : await runAgent({ ...turn, problem: title, readme: workspace.read('README.md'), settings })
       if (done.model) onModel(done.model)
     } catch (caught) {

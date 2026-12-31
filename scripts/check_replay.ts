@@ -15,7 +15,7 @@ import { AFTER_A_NO, agentLoop, writeOutcome } from '../src/lib/ai/loop'
 import type { AssistMessage } from '../src/lib/ai/assistant'
 import { settle } from '../src/lib/ai/agent'
 import { ROOK_SLUGS, loadRook, rookMove, takeOf } from '../src/lib/rook'
-import { stageIn } from '../src/lib/rook/brain'
+import { stageIn } from '../src/lib/rook/words'
 import { pack, peekLink, unpack } from '../src/lib/replay/pack'
 import { fingerprint, land, patchOf, patched } from '../src/lib/replay/patch'
 import { Recorder, filesAtEnd, freshReplay } from '../src/lib/replay/recorder'
@@ -215,7 +215,7 @@ async function stopped(slug: string) {
   const { problems } = await import('../src/problems')
   const files = problems.find((entry) => entry.slug === slug)!.workspace!.files
   const read = (path: string) => files[path]
-  const think = async (history: AssistMessage[]) => ({ ...rookMove(script, history, { read }), model: 'rook' })
+  const think = async (history: AssistMessage[]) => ({ ...rookMove(script, history, { read, starter: read }), model: 'rook' })
   const run = async () => ({ output: 'FAILED tests/test_x.py::test_stage1_a\n=== 1 failed in 0.01s ===', code: 1 })
   const offered: string[] = []
   let latest: AssistMessage[] = [{ role: 'user', content: 'Do Stage 1.' }]
