@@ -13,7 +13,7 @@ import { Owl } from '../components/Owl'
 import { useCountUp } from '../hooks/useCountUp'
 import { headlineOf } from '../lib/replay/story'
 import { takeUpFrom } from '../lib/replay/resume'
-import { useReview, useSharedRound, useStoredRound } from '../lib/replay/useReview'
+import { useReview, useSampleRound, useSharedRound, useStoredRound } from '../lib/replay/useReview'
 import type { Opened, Review, Round } from '../lib/replay/useReview'
 
 function Notice({ title, children, href, action }: { title: string; children: ReactNode; href: string; action: string }) {
@@ -167,8 +167,9 @@ function ReviewScreen({ round }: { round: Round }) {
               <Arrow flip />
               <span className="truncate">{problem.title}</span>
             </Link>
+            {round.sample && <span className="shrink-0 rounded-full border border-night-line px-2.5 py-0.5 text-[12px] font-semibold text-night-muted">Sample round</span>}
             <span className="ml-auto" />
-            {round.shared ? (
+            {round.shared || round.sample ? (
               <Link to={`/problem/${problem.slug}`} className="btn-brand press h-8 shrink-0 px-4 py-0 text-[13px]">
                 Play it yourself
               </Link>
@@ -242,15 +243,20 @@ function StoredRound({ id }: { id: string }) {
   return <Opening opened={useStoredRound(id)} />
 }
 
+function SampleRound() {
+  return <Opening opened={useSampleRound()} />
+}
+
 function SharedRound({ data }: { data: string }) {
   return <Opening opened={useSharedRound(data)} />
 }
 
-/** A recorded round, taken apart move by move: one from this browser, or one that came in a link. */
+/** A recorded round, taken apart move by move: one from this browser, one that came in a link, or the sample. */
 export default function ReplayPage() {
   const { id = '' } = useParams()
   const { hash } = useLocation()
   const data = hash.slice(1)
+  if (id === 'sample') return <SampleRound />
   return id === 'shared' ? <SharedRound key={data} data={data} /> : <StoredRound key={id} id={id} />
 }
 

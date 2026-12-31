@@ -55,7 +55,7 @@ export async function gradeTimeline({
   onGrades,
   signal,
   grade = inThisTab,
-  remember = true,
+  known,
 }: {
   slug: string
   timeline: Timeline
@@ -63,13 +63,13 @@ export async function gradeTimeline({
   onGrades: (grades: ReadonlyMap<string, Grade>, done: number, total: number) => void
   signal: AbortSignal
   grade?: Grader
-  /** Whether to use the grades kept in this browser. Off for a replay somebody else sent. */
-  remember?: boolean
+  /** Grades to start from. Without it they are read from this browser and kept there, which is only right for a round of its own. */
+  known?: ReadonlyMap<string, Grade>
 }): Promise<void> {
   const positions = positionsOf(timeline)
-  const known = remember ? await loadGrades(slug, suite.key) : new Map<string, Grade>()
+  const start = known ?? (await loadGrades(slug, suite.key))
   if (signal.aborted) return
-  let grades: ReadonlyMap<string, Grade> = new Map(positions.flatMap(({ key }) => (known.has(key) ? [[key, known.get(key)!] as const] : [])))
+  let grades: ReadonlyMap<string, Grade> = new Map(positions.flatMap(({ key }) => (start.has(key) ? [[key, start.get(key)!] as const] : [])))
   const left = positions.filter(({ key }) => !grades.has(key))
   onGrades(grades, positions.length - left.length, positions.length)
   let failure: unknown = null
@@ -78,7 +78,7 @@ export async function gradeTimeline({
       const result = await grade(position, suite.tests)
       if (signal.aborted) return
       grades = new Map(grades).set(position.key, result)
-      if (remember) void saveGrade(slug, suite.key, position.key, result)
+      if (!known) void saveGrade(slug, suite.key, position.key, result)
     } catch (caught) {
       if (signal.aborted) return
       failure = caught
