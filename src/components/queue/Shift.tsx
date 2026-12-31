@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
+import { track } from '../../lib/analytics'
 import { formatDuration } from '../../lib/clock'
 import type { Call } from '../../lib/queue/call'
 import { dayOf, withoutDailies } from '../../lib/queue/daily'
@@ -33,6 +34,7 @@ export function ShiftMode({ bank, onSettled }: { bank: Bank; onSettled: () => vo
   const finish = (shift: Shift) => {
     const best = getQueue().bestShift
     act({ type: 'shift', handled: shift.handled })
+    track('queue_shift_ended', { handled: shift.handled })
     setOver({ shift, best })
     onSettled()
   }

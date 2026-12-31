@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { track } from '../../lib/analytics'
 import { formatDuration } from '../../lib/clock'
 import { dailyFor, dayOf, isPlayed, longDate, shareText } from '../../lib/queue/daily'
 import type { Bank } from '../../lib/queue/order'
@@ -26,6 +27,7 @@ function Share({ played }: { played: Played }) {
       const url = `${window.location.origin}${import.meta.env.BASE_URL}queue?mode=daily`
       await navigator.clipboard.writeText(shareText({ ...played, right: played.score > 0, url }))
       setLabel('Copied')
+      track('queue_daily_shared')
     } catch {
       setLabel('Could not copy')
     }
@@ -60,6 +62,7 @@ export function Daily({ bank, day, onSettled }: { bank: Bank; day: string; onSet
           onAnswer={(made) => {
             setLate(isPlayed(day, getQueue().daily))
             setPlayed(act({ type: 'daily', answer: { ...made, day, id: puzzle.id }, at: Date.now() }).daily)
+            track('queue_answered', { id: puzzle.id, score: made.score, mode: 'daily' })
           }}
           onSettled={onSettled}
         >

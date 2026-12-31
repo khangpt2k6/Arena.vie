@@ -1,5 +1,5 @@
-import { use, useCallback, useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { use, useCallback, useEffect, useMemo, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Daily, useToday } from '../components/queue/Daily'
 import { Linked, RatedQueue } from '../components/queue/RatedQueue'
 import { ShiftMode } from '../components/queue/Shift'
@@ -10,6 +10,8 @@ import { longDate, streakOn } from '../lib/queue/daily'
 import { getQueue } from '../lib/queue/store'
 import { prewarm } from '../lib/runtime'
 import { loadDiffs } from '../problems/diffs'
+import { THEME_LABELS } from '../problems/diffs/types'
+import type { DiffTheme } from '../problems/diffs/types'
 
 const MODES = [
   { value: 'queue', label: 'Queue' },
@@ -30,6 +32,10 @@ export default function QueuePage() {
   useEffect(() => prewarm('python'), [])
 
   const linked = params.get('pr')
+  /** One kind of mistake to drill, from "Where bugs get past you". */
+  const asked = params.get('theme')
+  const theme = asked && asked in THEME_LABELS ? (asked as DiffTheme) : null
+  const some = useMemo(() => (theme ? all.filter((puzzle) => puzzle.theme === theme) : all), [all, theme])
   const mode = MODES.find(({ value }) => value === params.get('mode'))?.value ?? 'queue'
   const score = mode === 'daily' ? streakOn(today, shown.daily) : shown.bestShift
 
@@ -41,7 +47,12 @@ export default function QueuePage() {
           className="q-head"
           actions={
             <>
-              {mode === 'queue' ? (
+              {theme ? (
+                <p className="q-standing">
+                  Only <b>{THEME_LABELS[theme]}</b>
+                  <Link to="/queue">All kinds</Link>
+                </p>
+              ) : mode === 'queue' ? (
                 <Standing state={shown} />
               ) : (
                 <p className="q-standing">
@@ -72,7 +83,7 @@ export default function QueuePage() {
         ) : mode === 'shift' ? (
           <ShiftMode bank={all} onSettled={catchUp} />
         ) : (
-          <RatedQueue bank={all} onSettled={catchUp} />
+          <RatedQueue key={theme} bank={some} drill={theme !== null} onSettled={catchUp} />
         )}
         <Record bank={all} state={shown} />
       </div>

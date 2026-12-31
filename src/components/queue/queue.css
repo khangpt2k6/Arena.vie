@@ -460,6 +460,9 @@
 .q-pips > i[data-on="true"] { background: #ffffff; }
 .q-standing { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 10px; font-size: 13.5px; line-height: 1.35; text-wrap: balance; color: var(--color-ink-soft); }
 .q-standing > b { font-family: var(--font-display); font-size: 19px; font-weight: 600; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--color-ink); }
+.q-standing > a { border-radius: 4px; font-weight: 600; color: var(--color-brand-dark); }
+.q-standing > a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.q-standing > a:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
 .q-after .q-standing { font-size: 13px; color: var(--color-night-ink); }
 .q-after .q-standing > b { font-size: 21px; color: #ffffff; }
 .q-delta { border-radius: 99px; padding: 2px 9px; background: rgb(255 255 255 / 0.16); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; color: #ffffff; }
@@ -469,7 +472,10 @@
 .q-record > h2 { font-size: 13.5px; font-weight: 700; color: var(--color-ink-soft); }
 .q-record > ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px 28px; margin-top: 10px; }
 .q-record li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; font-size: 13px; color: var(--color-ink-soft); }
-.q-record li > span:last-of-type { color: var(--color-muted); font-variant-numeric: tabular-nums; }
+.q-record li > a { border-radius: 4px; font-weight: 600; color: var(--color-ink); }
+.q-record li > a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.q-record li > a:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+.q-record li > span { color: var(--color-muted); font-variant-numeric: tabular-nums; }
 .q-record li > i { grid-column: 1 / -1; height: 4px; overflow: hidden; border-radius: 9px; background: var(--color-line); }
 .q-record li > i::after { content: ""; display: block; height: 100%; width: calc(var(--share) * 100%); border-radius: inherit; background: var(--color-brand); }
 

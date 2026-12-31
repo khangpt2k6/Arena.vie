@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { CSSProperties } from 'react'
+import { Link } from 'react-router-dom'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import type { Bank } from '../../lib/queue/order'
 import { HIDDEN_FOR, ratingText } from '../../lib/queue/rating'
@@ -73,7 +74,7 @@ export function Move({ before, after }: { before: QueueState; after: QueueState 
   )
 }
 
-/** The bugs met so far by theme, the ones that let the most through first. One bug says nothing, so a theme needs two. */
+/** The bugs met so far by theme, the ones that let the most through first. One bug says nothing, so a theme needs two. Each opens a drill. */
 export function Record({ bank, state }: { bank: Bank; state: QueueState }) {
   const spots = spotsOf(seenInQueue(bank, state.met)).filter(({ stopped, through }) => stopped + through > 1)
   if (!spots.length) return null
@@ -83,7 +84,7 @@ export function Record({ bank, state }: { bank: Bank; state: QueueState }) {
       <ul>
         {spots.map(({ theme, label, stopped, through }) => (
           <li key={theme}>
-            <span>{label}</span>
+            <Link to={`/queue?theme=${theme}`}>{label}</Link>
             <span>
               {stopped} of {stopped + through} caught
             </span>
