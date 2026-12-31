@@ -1,0 +1,419 @@
+/* An interview loop drawn to scale. Four tones, told apart by their fill and
+   not by hue: a talk is hollow, a test you sit alone is hatched, live coding
+   is solid blue, and a round with an AI in it is the ink of the page. */
+
+/* ---------- the stage ---------- */
+
+.loop-stage {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  border-radius: 24px;
+  padding: 22px 18px 20px;
+  background: var(--slab);
+  box-shadow: var(--slab-lip), var(--shadow-float);
+  color: #fff;
+}
+.loop-stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--slab-lamps);
+  -webkit-mask-image: linear-gradient(200deg, #000, transparent 62%);
+  mask-image: linear-gradient(200deg, #000, transparent 62%);
+}
+@media (min-width: 640px) {
+  .loop-stage { padding: 28px 30px 26px; }
+}
+
+/* ---------- the track ---------- */
+
+.loop-scale {
+  container: loop / inline-size;
+  position: relative;
+  overflow-x: clip;
+  overflow-clip-margin: 4px;
+}
+.loop-track {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  isolation: isolate;
+}
+.loop-round {
+  position: relative;
+  min-width: 0;
+  padding-left: 44px;
+  animation: loop-in 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--at) * 70ms);
+}
+.loop-block {
+  --ink: #fff;
+  --soft: #cdd9ff;
+  --lit: #fff;
+  --unlit: rgb(255 255 255 / 0.3);
+  --fill: rgb(255 255 255 / 0.2);
+  --head: #fff;
+  position: relative;
+  display: flex;
+  width: 100%;
+  min-height: max(84px, calc(var(--minutes) * 1.7px));
+  flex-direction: column;
+  overflow: clip;
+  border-radius: 6px;
+  padding: 11px 14px 12px;
+  text-align: left;
+  color: var(--ink);
+  outline: none;
+}
+.loop-round:first-child .loop-block { border-radius: 16px 16px 6px 6px; }
+.loop-round:last-child .loop-block { border-radius: 6px 6px 16px 16px; }
+.loop-round:only-child .loop-block { border-radius: 16px; }
+.loop-round[data-tone='talk'] .loop-block {
+  background: rgb(157 180 255 / 0.07);
+  box-shadow: inset 0 0 0 1.5px rgb(157 180 255 / 0.6);
+}
+.loop-round[data-tone='alone'] .loop-block {
+  background: repeating-linear-gradient(135deg, #2b4bc4 0 5px, #1c3290 5px 10px);
+  box-shadow: inset 0 0 0 1px rgb(157 180 255 / 0.4);
+}
+.loop-round[data-tone='live'] .loop-block {
+  background: linear-gradient(180deg, #3f68ff, #2350ff);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35);
+}
+.loop-round[data-tone='ai'] .loop-block {
+  --ink: #0a1338;
+  --soft: #3b4566;
+  --lit: #2350ff;
+  --unlit: #b3c4ff;
+  --fill: rgb(35 80 255 / 0.17);
+  --head: #2350ff;
+  background: linear-gradient(180deg, #fff, #dfe7ff);
+}
+button.loop-block { transition: translate 200ms cubic-bezier(0.22, 1, 0.36, 1), filter 200ms ease; }
+button.loop-block:hover { filter: brightness(1.08); translate: 0 -2px; }
+button.loop-block:focus-visible { box-shadow: 0 0 0 2px #0d1849, 0 0 0 4px #fff; }
+
+/* Words over the hatching need a calm ground. */
+.loop-round[data-tone='alone'] :is(.loop-top, .loop-name, .loop-foot) { text-shadow: 0 0 8px #14246b, 0 0 3px #14246b; }
+
+.loop-top {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--soft);
+}
+.loop-top svg { flex: none; color: var(--ink); }
+.loop-kind { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.loop-name {
+  position: relative;
+  margin-top: 5px;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.loop-foot {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-top: auto;
+  padding-top: 8px;
+  font-size: 13px;
+  color: var(--soft);
+}
+.loop-minutes { font-variant-numeric: tabular-nums; }
+.loop-lamps { display: flex; gap: 4px; }
+.loop-lamps i,
+.loop-outcome::before {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--unlit);
+}
+.loop-lamps i[data-lit='true'] { background: var(--lit); box-shadow: 0 0 8px var(--lit); }
+.loop-outcome {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.loop-outcome::before { content: ''; width: 8px; height: 8px; }
+.loop-round[data-state='cleared'] .loop-outcome::before,
+.loop-round[data-state='talked'] .loop-outcome::before { background: var(--lit); box-shadow: 0 0 9px var(--lit); }
+.loop-round[data-state='part'] .loop-outcome::before { background: linear-gradient(90deg, var(--lit) 50%, var(--unlit) 50%); }
+.loop-round[data-state='none'] .loop-outcome::before { background: #f5a524; box-shadow: 0 0 9px #f5a524; }
+
+/* The time that has gone into a round, with a bright edge while it is going. */
+.loop-used {
+  position: absolute;
+  inset: 0;
+  background: var(--fill);
+  transform-origin: 0 0;
+  scale: 1 var(--used);
+}
+.loop-round[data-state='on'] .loop-used { transition: scale 1s linear; }
+.loop-round[data-state='on'] .loop-block { box-shadow: 0 0 0 2px #fff, 0 0 34px rgb(143 176 255 / 0.55); }
+.loop-round[data-state='on'] .loop-used::after {
+  content: '';
+  position: absolute;
+  background: var(--head);
+}
+/* Past the end of a round. */
+.loop-block::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(var(--over) * 100%);
+  background: rgb(245 165 36 / 0.5);
+}
+.loop-track[data-run='true'] .loop-round[data-state='unplayed']:not([data-current='true']) .loop-block { opacity: 0.55; }
+.loop-track[data-run='true'] .loop-round[data-state='unplayed'][data-tone='ai']:not([data-current='true']) .loop-block { opacity: 0.8; background: linear-gradient(180deg, #9db1f2, #7f95e2); }
+.loop-track[data-run='true'] .loop-round[data-state='unplayed'][data-current='true'] .loop-block { box-shadow: 0 0 0 2px rgb(255 255 255 / 0.85); }
+
+/* The same round given more than once: a seam for each. */
+.loop-round[data-times] .loop-block {
+  --part: calc((100% + 3px) / var(--times));
+  -webkit-mask: repeating-linear-gradient(180deg, #000 0 calc(var(--part) - 3px), rgb(0 0 0 / 0.35) calc(var(--part) - 3px) var(--part));
+  mask: repeating-linear-gradient(180deg, #000 0 calc(var(--part) - 3px), rgb(0 0 0 / 0.35) calc(var(--part) - 3px) var(--part));
+}
+
+.loop-tick {
+  position: absolute;
+  top: 2px;
+  left: 0;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: #b6c3ec;
+}
+.loop-end { position: static; display: block; margin-top: 6px; }
+
+@container loop (min-width: 720px) {
+  .loop-track { flex-direction: row; gap: 3px; }
+  .loop-round {
+    container: loop-round / inline-size;
+    flex: var(--minutes) 1 0;
+    padding: 0 0 26px;
+  }
+  .loop-block { height: 126px; min-height: 0; padding: 13px 14px 12px; }
+  .loop-round:first-child .loop-block { border-radius: 16px 6px 6px 16px; }
+  .loop-round:last-child .loop-block { border-radius: 6px 16px 16px 6px; }
+  .loop-used { scale: var(--used) 1; }
+  .loop-round[data-state='on'] .loop-used::after { inset: 0 0 0 auto; width: 3px; }
+  .loop-block::after { inset: 0 0 0 auto; width: calc(var(--over) * 100%); height: auto; }
+  .loop-tick { top: auto; bottom: 0; left: 1px; }
+  .loop-round[data-times] .loop-block {
+    -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 calc(var(--part) - 3px), rgb(0 0 0 / 0.35) calc(var(--part) - 3px) var(--part));
+    mask-image: repeating-linear-gradient(90deg, #000 0 calc(var(--part) - 3px), rgb(0 0 0 / 0.35) calc(var(--part) - 3px) var(--part));
+  }
+  .loop-end { position: absolute; right: 1px; bottom: 0; left: auto; margin: 0; }
+
+  /* Time passing over a loop nobody is playing. */
+  .loop-track[data-run='false']::after {
+    content: '';
+    position: absolute;
+    inset: 0 auto 26px 0;
+    width: 90px;
+    translate: -90px 0;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, rgb(214 225 255 / 0.28));
+    box-shadow: 2px 0 0 rgb(238 242 255 / 0.9);
+    opacity: 0;
+    animation: loop-pass 9s 1.2s linear infinite;
+  }
+}
+@container loop-round (max-width: 150px) {
+  .loop-lamps { gap: 3px; }
+  .loop-lamps i { width: 6px; height: 6px; }
+  .loop-name { font-size: 14.5px; }
+}
+@container loop-round (max-width: 112px) {
+  .loop-block { padding-inline: 10px 8px; }
+  .loop-kind { display: none; }
+  .loop-name { font-size: 13.5px; }
+}
+
+@keyframes loop-in {
+  from { opacity: 0; translate: 0 10px; }
+}
+@keyframes loop-pass {
+  0% { translate: -90px 0; opacity: 0; }
+  4%, 70% { opacity: 1; }
+  74%, 100% { translate: calc(100cqw - 92px) 0; opacity: 0; }
+}
+
+/* ---------- a list of loops on one scale ---------- */
+
+.loop-mini {
+  position: relative;
+  display: flex;
+  width: 100%;
+  gap: 2px;
+}
+/* A line for every hour, through all the rows. */
+.loop-mini::before {
+  content: '';
+  position: absolute;
+  inset: -5px 0;
+  background: repeating-linear-gradient(90deg, var(--color-line) 0 1px, transparent 1px calc((100% - 12px) * 60 / var(--longest)));
+}
+.loop-mini i {
+  position: relative;
+  flex: none;
+  width: calc((100% - 12px) * var(--minutes) / var(--longest));
+  height: 26px;
+  border-radius: 3px;
+}
+.loop-mini i:first-child { border-radius: 8px 3px 3px 8px; }
+.loop-mini i:last-child { border-radius: 3px 8px 8px 3px; }
+.loop-mini i:only-child { border-radius: 8px; }
+.loop-mini i[data-tone='talk'], .loop-key[data-tone='talk'] { background: var(--color-surface); box-shadow: inset 0 0 0 1.5px var(--color-input); }
+.loop-mini i[data-tone='alone'], .loop-key[data-tone='alone'] {
+  background: repeating-linear-gradient(135deg, var(--color-brand) 0 3px, var(--color-surface) 3px 6px);
+  box-shadow: inset 0 0 0 1px var(--color-brand);
+}
+.loop-mini i[data-tone='live'], .loop-key[data-tone='live'] { background: var(--color-brand); }
+.loop-mini i[data-tone='ai'], .loop-key[data-tone='ai'] { background: var(--color-ink); }
+.loop-key { display: inline-block; width: 22px; height: 12px; border-radius: 4px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .loop-round, .loop-track[data-run='false']::after { animation: none; }
+  .loop-round[data-state='on'] .loop-used { transition: none; }
+}
+
+/* ---------- on the stage ---------- */
+
+.loop-body { display: flex; flex-direction: column; margin-top: 24px; }
+/* On a phone the thing to do comes first, and the drawing after it. */
+@media (max-width: 719px) {
+  .loop-body[data-run='true'] .loop-talk { order: -1; margin: 0 0 24px; }
+}
+
+.loop-talk {
+  margin-top: 22px;
+  border-top: 1px solid var(--color-night-line);
+  padding-top: 20px;
+  animation: loop-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.loop-question {
+  max-width: 34ch;
+  font-family: var(--font-display);
+  font-size: clamp(20px, 2.6vw, 27px);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+  animation: loop-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.loop-go,
+.loop-soft {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  border-radius: 999px;
+  padding: 0 22px;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+  outline: none;
+  transition: translate 160ms cubic-bezier(0.22, 1, 0.36, 1), background-color 160ms ease, box-shadow 160ms ease;
+}
+.loop-go {
+  background: linear-gradient(180deg, #fff 0%, #eef3ff 50%, #d3dfff 100%);
+  box-shadow: inset 0 1px 0 #fff, 0 12px 26px -12px rgb(143 176 255 / 0.9);
+  color: #0a1338;
+}
+.loop-go:hover { translate: 0 -1px; box-shadow: inset 0 1px 0 #fff, 0 16px 34px -12px rgb(143 176 255 / 1); }
+.loop-soft {
+  min-height: 38px;
+  padding: 0 16px;
+  background: rgb(157 180 255 / 0.1);
+  box-shadow: inset 0 0 0 1px rgb(157 180 255 / 0.34);
+  font-size: 14px;
+  color: var(--color-night-ink);
+}
+.loop-soft:hover { background: rgb(157 180 255 / 0.2); }
+:is(.loop-go, .loop-soft):active { translate: 0 1px; }
+:is(.loop-go, .loop-soft):focus-visible { box-shadow: 0 0 0 2px #0d1849, 0 0 0 4px #fff; }
+
+.loop-rec { width: 9px; height: 9px; border-radius: 50%; background: rgb(255 255 255 / 0.4); }
+.loop-rec[data-on='true'] { background: #ff5a5f; animation: loop-rec 1.4s ease-in-out infinite; }
+@keyframes loop-rec { 50% { opacity: 0.35; } }
+
+.loop-day { display: flex; flex-direction: column; gap: 4px; }
+.loop-day input {
+  height: 38px;
+  border-radius: 10px;
+  padding: 0 12px;
+  background: rgb(157 180 255 / 0.1);
+  box-shadow: inset 0 0 0 1px rgb(157 180 255 / 0.4);
+  color-scheme: dark;
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+  outline: none;
+}
+.loop-day input:focus-visible { box-shadow: inset 0 0 0 2px #fff; }
+
+/* A lamp beside a problem: lit when it is done, half lit when it was tried. */
+.loop-status {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--color-input);
+}
+.loop-status:is([data-status='solved'], [data-status='cleared'], [data-status='talked']) { background: var(--color-brand); box-shadow: 0 0 9px color-mix(in srgb, var(--color-brand) 60%, transparent); }
+.loop-status:is([data-status='attempted'], [data-status='part']) { background: linear-gradient(90deg, var(--color-brand) 50%, transparent 50%); box-shadow: inset 0 0 0 1.5px var(--color-brand); }
+.loop-status[data-status='none'] { background: #f5a524; box-shadow: 0 0 9px #f5a524; }
+.loop-status[data-status='queue'] { border-radius: 3px; background: var(--color-ink); box-shadow: none; }
+.loop-stage .loop-status { --color-brand: #cfdcff; --color-input: rgb(207 220 255 / 0.5); }
+
+@media (prefers-reduced-motion: reduce) {
+  .loop-talk, .loop-question, .loop-rec[data-on='true'] { animation: none; }
+}
+
+/* The list. One column for the names, one for the drawings, and the hours run through every row. */
+.loop-legend,
+.loop-row {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px 14px;
+  padding: 12px 16px;
+}
+.loop-legend { border-bottom: 1px solid var(--color-line); }
+.loop-legend > ul { grid-column: 1 / -1; }
+.loop-hours { position: relative; grid-column: 1 / -1; height: 16px; margin-right: 12px; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--color-muted); }
+.loop-hours span { position: absolute; translate: -50% 0; white-space: nowrap; }
+.loop-hours span:first-child { translate: 0 0; }
+.loop-row { position: relative; overflow: clip; border-top: 1px solid var(--color-line); transition: background-color 160ms ease; }
+.loop-row:first-child { border-top: 0; }
+.loop-row:hover { background: var(--color-surface-alt); }
+.loop-row:has(a:focus-visible) { box-shadow: inset 0 0 0 2px var(--color-brand); }
+.loop-row .loop-mini { grid-column: 1 / -1; }
+.loop-row .loop-mini i { transform-origin: 0 50%; animation: loop-draw 620ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes loop-draw { from { scale: 0 1; } }
+@media (min-width: 860px) {
+  .loop-legend, .loop-row { grid-template-columns: 36px 232px minmax(0, 1fr); padding-inline: 20px; }
+  .loop-legend > ul { grid-column: 1 / -1; }
+  .loop-hours { grid-column: 3; }
+  .loop-row .loop-mini { grid-column: 3; }
+  .loop-row .loop-mini::before { inset: -24px 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loop-row .loop-mini i { animation: none; }
+}
