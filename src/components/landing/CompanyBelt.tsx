@@ -54,6 +54,8 @@ export function CompanyBelt({ id, label, children }: { id: string; label: string
     }
 
     const build = () => {
+      // Hidden, so there is nothing to lay out. The observer below builds it once it has a width.
+      if (!belt.clientWidth) return
       const at = travelled() / length
       const first = !runs.length
       runs.forEach((run) => run.cancel())
