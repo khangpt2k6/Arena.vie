@@ -188,6 +188,10 @@ export function positionsOf(timeline: Timeline): Position[] {
   for (const moment of timeline.moments) {
     if (moment.kind === 'call' && moment.yes) found.delete(positionKey(moment.after))
   }
+  // A diff that only takes lines out has none to watch, so the plain run is the one it needs.
+  for (const moment of timeline.moments) {
+    if (moment.kind === 'call' && !watchOf(moment)) want(moment.ifMerged)
+  }
   want(timeline.start)
   return [...found.values()]
 }

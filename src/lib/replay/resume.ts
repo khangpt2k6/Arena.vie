@@ -14,9 +14,9 @@ import type { Files, Replay } from './types'
 
 export function chatUpTo(replay: Replay, timeline: Timeline, moment: Moment): AssistMessage[] {
   const offers = new Map(timeline.moments.flatMap((entry) => (entry.kind === 'call' ? [[entry.id, entry] as const] : [])))
-  // The diff in question goes too. It is about to be made again.
+  // The diff in question goes too, with what was said above it. Both are about to be made again.
   const shown = moment.kind === 'call' ? replay.events.findIndex((event) => event.k === 'diff' && event.id === moment.id) : -1
-  const until = shown >= 0 ? shown : moment.at
+  const until = shown < 0 ? moment.at : replay.events[shown - 1]?.k === 'say' ? shown - 1 : shown
   const chat: AssistMessage[] = []
   const at = (t: number) => replay.startedAt + t
   const used = (t: number, name: string, args: Record<string, string>, id: string, result: string) => {

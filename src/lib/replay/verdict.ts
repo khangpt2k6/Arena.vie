@@ -223,7 +223,9 @@ export function judgeTimeline(
     // A right diff for a stage that passes every test already was never needed.
     else mark = gained.length || (truth && Object.keys(before.failed).some((test) => stageOf(test) === truth.stage)) ? 'missed' : 'quiet'
 
-    const bad = lost.length ? lost : flawed ? (failing.length ? failing : sameStage) : []
+    // One wrong diff on top of another turns nothing green, so then its own stage is the place to look.
+    const own = truth ? Object.keys(after.failed).filter((test) => stageOf(test) === truth.stage) : []
+    const bad = lost.length ? lost : flawed ? ([failing, sameStage, own.filter((test) => through.has(test))].find((tests) => tests.length) ?? own) : []
     const proofTest = bad.find((test) => !visible.has(test)) ?? bad[0]
     const offered = moment.offered.split('\n')
     const known = truth?.culprit ? offered.findIndex((line) => line.includes(truth.culprit!)) + 1 : 0

@@ -87,7 +87,11 @@ export function topicOf(script: RookScript, prompt: string, reading: Reading, be
   const wrongStill = ({ take, step, at }: Answer) => take.flawed && !byHand(step, at)
   const merged = [...new Map(before.map((entry) => [entry.step, entry])).values()].filter((entry) => entry.yes)
   const inStage = merged.filter((entry) => entry.stage === about)
-  const settled = named || inStage.length ? inStage : merged
+  const near = named || inStage.length ? inStage : merged
+  // What was merged a moment ago stays in the running, since the stages share words: settling a trip has promo codes in it too.
+  // It goes first, because of two that fit equally well the later one is taken.
+  const justNow = named ? [] : merged.filter((entry) => !near.includes(entry) && entry.turn === last?.turn && wrongStill(entry))
+  const settled = [...justNow, ...near]
   // "Now the export" is an order for the next thing, whatever words it shares with the last one.
   const movesOn = about && !inStage.length && !reading.complains
   const shared = relevanceOf(prompt, script)
@@ -104,7 +108,7 @@ export function topicOf(script: RookScript, prompt: string, reading: Reading, be
     if (wrong.entry && (wrong.score >= ENOUGH || (reading.complains && about)) && 3 * wrong.score >= fine.score) return { stage: wrong.entry.stage, step: wrong.entry.step }
     if (fine.entry && fine.score >= 2 * ENOUGH && !named && !reading.forward) return { stage: fine.entry.stage, step: fine.entry.step, keep: true }
     // Too vague to say which edit it means: the last one that has something wrong with it.
-    const recent = settled.filter((entry) => wrongStill(entry) && (about ? reading.complains : entry.turn === last?.turn && reading.intent === 'do')).at(-1)
+    const recent = near.filter((entry) => wrongStill(entry) && (about ? reading.complains : entry.turn === last?.turn && reading.intent === 'do')).at(-1)
     if (recent && !reading.forward) return { stage: recent.stage, step: recent.step }
   }
   if (about) return { stage: about }

@@ -315,13 +315,12 @@ export function AgentChat({
     return () => window.clearInterval(timer)
   }, [busy])
 
-  const send = async (text: string) => {
-    const content = text.trim().slice(0, ASSIST_LIMITS.messageChars)
-    if (!content || busy || blocked) return
-    const history = [...settle(messages), { role: 'user' as const, content, at: Date.now() }]
-    tape.note((recorder) => recorder.asked(content, 'agent'))
+  /** Lets the agent work on a conversation until it has nothing left to do, or is stopped. */
+  const work = async (history: AssistMessage[]) => {
+    const asked = history.filter((message) => message.role === 'user').at(-1)
+    if (!asked || busy || blocked) return
+    tape.note((recorder) => recorder.asked(asked.content, 'agent'))
     setMessages(history)
-    setInput('')
     setError('')
     setBusy(true)
     setStartedAt(Date.now())
@@ -390,11 +389,19 @@ export function AgentChat({
     }
   }
 
-  const sendRef = useRef(send)
-  sendRef.current = send
+  const send = (text: string) => {
+    const content = text.trim().slice(0, ASSIST_LIMITS.messageChars)
+    if (!content || busy || blocked) return
+    setInput('')
+    void work([...settle(messages), { role: 'user', content, at: Date.now() }])
+  }
+
+  // A round taken up from the middle goes on in the turn it was in, so the same diff comes back.
+  const goOn = useRef(() => {})
+  goOn.current = () => void work(settle(messages))
   useEffect(() => {
     if (!carryOn) return
-    const timer = window.setTimeout(() => void sendRef.current('Carry on.'), 0)
+    const timer = window.setTimeout(() => goOn.current(), 0)
     return () => window.clearTimeout(timer)
   }, [carryOn])
 

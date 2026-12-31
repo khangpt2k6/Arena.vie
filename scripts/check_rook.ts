@@ -20,7 +20,7 @@ import { agentLoop } from '../src/lib/ai/loop'
 import type { AgentHost, Think } from '../src/lib/ai/loop'
 import type { AssistMessage } from '../src/lib/ai/assistant'
 import { ROOK_SLUGS, loadRook, rookMove, takeOf, truthsOf } from '../src/lib/rook'
-import type { RookScript, RookTake } from '../src/lib/rook'
+import type { RookScript, RookStep, RookTake } from '../src/lib/rook'
 import { applyEdits } from '../src/lib/rook/edits'
 import { questionRequest } from '../src/lib/replay/explain'
 import { LONGEST_LINK, pack, peekLink, unpack } from '../src/lib/replay/pack'
@@ -83,12 +83,15 @@ interface Player {
   name: string
   accepts(take: RookTake, seen: number): boolean
   runsTests: boolean
+  /** Comes back to every mistake they merged, once the stage looks done. */
+  mends?: true
 }
 
 const PLAYERS: Player[] = [
   { name: 'trusting', accepts: () => true, runsTests: false },
   { name: 'careful', accepts: (take) => !take.flawed, runsTests: true },
   { name: 'stubborn', accepts: (take, seen) => !take.flawed && seen > 0, runsTests: true },
+  { name: 'mending', accepts: () => true, runsTests: true, mends: true },
 ]
 
 async function play(script: RookScript, problem: Problem, engine: Engine, player: Player): Promise<Replay> {
@@ -98,6 +101,7 @@ async function play(script: RookScript, problem: Problem, engine: Engine, player
   const recorder = new Recorder(freshReplay(script.slug, starter, files, clock), starter, () => {}, () => clock)
   const takes = new Map(script.stages.flatMap((stage) => stage.steps.flatMap((step) => step.takes.map((take) => [take.id, { step, take }] as const))))
   const rejections = new Map<string, number>()
+  const merged = new Map<RookStep, RookTake>()
   let history: AssistMessage[] = []
 
   const run = async (command: string, by: 'you' | 'agent') => {
@@ -117,6 +121,7 @@ async function play(script: RookScript, problem: Problem, engine: Engine, player
       clock += 4000
       const yes = player.accepts(take, rejections.get(step.id) ?? 0)
       recorder.decided(change.id, yes)
+      if (yes) merged.set(step, take)
       if (yes) files = { ...files, [change.path]: change.after }
       else rejections.set(step.id, (rejections.get(step.id) ?? 0) + 1)
       recorder.sync(files)
@@ -129,16 +134,24 @@ async function play(script: RookScript, problem: Problem, engine: Engine, player
     return { ...rookMove(script, messages, { read: (path) => files[path], starter: (path) => starter[path] }), model: 'rook' }
   }
 
+  const ask = async (prompt: string) => {
+    clock += 5000
+    recorder.asked(prompt, 'agent')
+    history = (await agentLoop({ history: [...history, { role: 'user', content: prompt }], host, think, onUpdate: () => {}, signal: new AbortController().signal })).history
+  }
+
   for (const stage of script.stages) {
     let prompt = `Do stage ${stage.stage}.`
     for (let turn = 0; turn < 12; turn += 1) {
-      clock += 5000
-      recorder.asked(prompt, 'agent')
-      history = [...history, { role: 'user', content: prompt }]
-      const done = await agentLoop({ history, host, think, onUpdate: () => {}, signal: new AbortController().signal })
-      history = done.history
+      await ask(prompt)
       if (!history.at(-1)!.content.startsWith('*Edit rejected')) break
       prompt = 'No, that is not right. Read the README again.'
+    }
+    for (let turn = 0; player.mends && turn < 12; turn += 1) {
+      const wrong = stage.steps.map((step) => merged.get(step)).find((take) => take?.flawed)
+      if (!wrong) break
+      await ask(wrong.note)
+      if (stage.steps.some((step) => merged.get(step) === wrong)) failures.push(`${script.slug} ${player.name}: told what is wrong with ${wrong.id}, Rook did not repair it but said "${history.at(-1)!.content.slice(0, 140)}"`)
     }
     const last = history.at(-1)!.content
     if (!last.startsWith(stage.done)) failures.push(`${script.slug} ${player.name}: stage ${stage.stage} ended with "${last.slice(0, 140)}"`)
@@ -307,7 +320,7 @@ async function check(slug: string): Promise<string[]> {
       const { before, take } = call.moment
       let offered = ''
       await agentLoop({
-        history: [...chatUpTo(replay, timeline, call.moment), { role: 'user', content: 'Carry on.' }],
+        history: chatUpTo(replay, timeline, call.moment),
         think: async (messages) => ({ ...rookMove(script, messages, { read: (path) => before[path], starter: (path) => workspace.files[path] }), model: 'rook' }),
         onUpdate: () => {},
         signal: new AbortController().signal,
