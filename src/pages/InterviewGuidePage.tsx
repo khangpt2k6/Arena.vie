@@ -2,9 +2,7 @@ import { useId, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { problems } from '../problems'
 import { useProgress } from '../hooks/useProgress'
-import { GuideBot } from '../components/GuideBot'
 import { PageHeader } from '../components/ui/PageHeader'
-import { Sparkle } from '../components/brand/Sparkle'
 import { DIMENSIONS, SHARE_TOTAL, SLOT_MINUTES } from '../lib/interviewGuide'
 import type { Dimension, DimensionId } from '../lib/interviewGuide'
 
@@ -27,22 +25,15 @@ import type { Dimension, DimensionId } from '../lib/interviewGuide'
  */
 
 /**
- * The paragraph that keeps the percentages honest. Named because the bot has to
- * know which element it is never allowed to sit on.
- */
-const HONESTY = 'scoring-honesty'
-
-/**
- * The owl's colours, one per row: sky, royal and navy from its feathers,
- * amber from its eye, and slate. Neighbours on the ring never share a family,
- * so the rows a reader has to tell apart stay apart.
+ * One chart colour per row. Neighbours on the ring are never next to each
+ * other in the ramp, so the rows a reader has to tell apart stay apart.
  */
 const HUE: Record<DimensionId, { fill: string; bg: string }> = {
-  clarify: { fill: 'var(--color-aurora-1)', bg: 'bg-aurora-1' },
-  entities: { fill: 'var(--color-aurora-3)', bg: 'bg-aurora-3' },
-  code: { fill: 'var(--color-aurora-4)', bg: 'bg-aurora-4' },
-  complexity: { fill: 'var(--color-owl-eye)', bg: 'bg-owl-eye' },
-  followups: { fill: 'var(--color-accent-4)', bg: 'bg-accent-4' },
+  clarify: { fill: 'var(--color-chart-1)', bg: 'bg-chart-1' },
+  entities: { fill: 'var(--color-chart-3)', bg: 'bg-chart-3' },
+  code: { fill: 'var(--color-chart-5)', bg: 'bg-chart-5' },
+  complexity: { fill: 'var(--color-chart-2)', bg: 'bg-chart-2' },
+  followups: { fill: 'var(--color-chart-4)', bg: 'bg-chart-4' },
 }
 
 const TOP_SHARE = Math.max(...DIMENSIONS.map((item) => item.share))
@@ -140,8 +131,6 @@ function ShareRing({ lit, onLight }: { lit: DimensionId | null; onLight: (id: Di
           </div>
         </div>
       </div>
-      <Sparkle size={16} className="absolute -right-1 top-3 text-brand" />
-      <Sparkle size={10} delay={1.3} duration={3.2} className="absolute bottom-6 left-0 text-ink-soft" />
     </div>
   )
 }
@@ -226,9 +215,7 @@ function DimensionCard({
 export function InterviewGuidePage() {
   const progress = useProgress()
 
-  // Which row the reader is on. It dims the ring and the flow, and it is the
-  // same value the bot talks about, so the two can never disagree about what
-  // is being read.
+  // Which row the reader is on. It dims the rest of the ring and the flow.
   const [lit, setLit] = useState<DimensionId | null>(null)
 
   const solved = problems.filter((problem) => progress[problem.slug]?.status === 'solved').length
@@ -237,7 +224,7 @@ export function InterviewGuidePage() {
 
   return (
     <div className="mx-auto max-w-[1040px] px-4 pb-24">
-      <PageHeader owl="reading" title="How the hour is scored" />
+      <PageHeader title="How the hour is scored" />
 
       <section className="card animate-fade-up overflow-hidden p-5 sm:p-8" aria-labelledby="weights-heading">
         <h2 id="weights-heading" className="text-[12px] font-bold text-muted">
@@ -280,7 +267,7 @@ export function InterviewGuidePage() {
           </ol>
         </div>
 
-        <p id={HONESTY} className="mt-6 border-t border-line pt-4 text-[12px] leading-5 text-muted">
+        <p className="mt-6 border-t border-line pt-4 text-[12px] leading-5 text-muted">
           Shares of the score, not odds of an offer. Rubrics vary, so trust the order more than the exact
           numbers.
         </p>
@@ -458,8 +445,6 @@ export function InterviewGuidePage() {
           </Link>
         </div>
       </section>
-
-      <GuideBot active={lit} clearOf={HONESTY} />
     </div>
   )
 }

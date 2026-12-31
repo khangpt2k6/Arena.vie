@@ -1,16 +1,15 @@
 import type { ReactNode } from 'react'
-import { Owl, type OwlMood } from '../Owl'
+import type { OwlMood } from '../Owl'
 
 /** Page title row: h1, optional count chip, actions on the right. Owns the top spacing, so its container needs no top padding. */
 export function PageHeader({
   title,
-  owl,
   count,
   actions,
   className = '',
 }: {
   title: ReactNode
-  /** The page's owl, beside the title. Pick the mood for what the page is for. */
+  /** Not drawn. Ask Owl is the page's one owl; some pages still pass this. */
   owl?: OwlMood
   /** Shown in a chip beside the title, e.g. 38. */
   count?: ReactNode
@@ -21,8 +20,7 @@ export function PageHeader({
   return (
     <div className={`animate-fade-up flex flex-wrap items-center gap-x-4 gap-y-3 pt-7 pb-5 sm:pt-10 sm:pb-6 ${className}`}>
       <div className="flex min-w-0 items-center gap-2.5">
-        {owl && <Owl mood={owl} size={52} motion="pop" eager className="-my-3 -ml-1" />}
-        <h1 className="truncate font-display text-[24px] font-normal leading-8 tracking-[0.005em] text-ink sm:text-[30px] sm:leading-9">
+        <h1 className="truncate font-display text-[20px] font-semibold leading-8 tracking-[-0.04em] text-ink sm:text-[28px] sm:leading-9">
           {title}
         </h1>
         {count !== undefined && count !== null && (

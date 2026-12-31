@@ -24,7 +24,7 @@ const linkClass = ({ isActive }: { isActive: boolean }) =>
   [
     'press relative z-[1] shrink-0 rounded-full px-3 py-1.5 text-sm font-semibold transition-colors duration-200',
     'outline-none focus-visible:ring-2 focus-visible:ring-brand',
-    isActive ? 'text-ink' : 'text-ink-soft hover:text-ink',
+    isActive ? 'text-brand-dark' : 'text-ink-soft hover:text-ink',
   ].join(' ')
 
 function SolvedRing({ solved, total }: { solved: number; total: number }) {
@@ -112,7 +112,7 @@ export function Navbar() {
       <div aria-hidden="true" className="shrink-0" style={{ height }} />
       <header
         ref={header}
-        className="site-navbar fixed inset-x-0 top-0 z-30 border-b border-line bg-surface/80 backdrop-blur-md backdrop-saturate-150"
+        className="site-navbar fixed inset-x-0 top-0 z-30 border-b border-line bg-surface/90 backdrop-blur-md backdrop-saturate-150"
       >
         {/*
           Five links and four controls do not fit a phone on one row. Rather than
@@ -139,7 +139,7 @@ export function Navbar() {
             <span
               aria-hidden="true"
               data-ready={ready}
-              className="slide-indicator rounded-full bg-brand-soft shadow-[inset_0_0_0_1px_rgb(255_161_22/0.22)]"
+              className="slide-indicator rounded-full bg-brand-soft shadow-[inset_0_0_0_1px_var(--color-brand-ring)]"
               style={pill}
             />
             {LINKS.map((link) => (
@@ -152,19 +152,22 @@ export function Navbar() {
           </nav>
 
           <div className="ml-auto flex shrink-0 items-center gap-2">
-            {plan.status === 'ready' &&
-              (plan.vip ? (
-                <VipPill />
-              ) : (
-                <Link
-                  to="/vip"
-                  className="btn-icon press border-medium/40 px-3 text-medium hover:text-medium"
-                  title="Unlock every track"
-                >
-                  <LockGlyph className="h-3.5 w-3.5" />
-                  <span className="text-[12.5px] font-bold">Go VIP</span>
-                </Link>
-              ))}
+            {/* A phone has no room for it: it pushed the links onto a third row. */}
+            <span className="hidden sm:contents">
+              {plan.status === 'ready' &&
+                (plan.vip ? (
+                  <VipPill />
+                ) : (
+                  <Link
+                    to="/vip"
+                    className="btn-icon press border-brand-ring px-3 text-brand-dark hover:text-brand-dark"
+                    title="Unlock every track"
+                  >
+                    <LockGlyph className="h-3.5 w-3.5" />
+                    <span className="text-[12.5px] font-bold">Go VIP</span>
+                  </Link>
+                ))}
+            </span>
             <Link
               to="/progress"
               className="btn-icon press hidden pl-[7px] pr-3 tabular-nums sm:inline-flex"

@@ -1,5 +1,4 @@
 import { useRef, useState } from 'react'
-import type { CSSProperties } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { isSupabaseConfigured } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
@@ -8,7 +7,10 @@ import { createRoom, ensureSession, joinRoom } from '../lib/room/api'
 import { rememberSeat } from '../lib/room/handle'
 import { PageHeader } from '../components/ui/PageHeader'
 import { EmptyState } from '../components/ui/EmptyState'
-import { Sparkle } from '../components/brand/Sparkle'
+import { SignInPanel } from '../components/SignInPanel'
+import { Lamps } from '../components/dashboard/Lamps'
+import { voices } from '../components/dashboard/bannerScenes'
+import { useInView } from '../components/landing/motion'
 import { ProblemPicker } from '../components/lobby/ProblemPicker'
 import { Segmented } from '../components/ui/Segmented'
 import { MODE_PARAM } from '../lib/board/mode'
@@ -17,13 +19,9 @@ import { ProblemWheel } from '../components/leetcode/ProblemWheel'
 import { ProctorChoice } from '../components/lobby/ProctorChoice'
 import { PROCTOR_PARAM } from '../lib/room/proctorSetting'
 import { ShuffleIcon } from '../components/leetcode/icons'
-import { Owl } from '../components/Owl'
 
 const CODE_LENGTH = 6
 const CODE_HINT = 'ABC234'
-
-// The orbit behind the two cards, in the 1120 x 420 stage it is drawn in.
-const STAGE_ORBIT = "path('M20 210 A540 190 0 1 0 1100 210 A540 190 0 1 0 20 210')"
 
 function ArrowIcon() {
   return (
@@ -62,9 +60,7 @@ function CodeSlots({ code }: { code: string }) {
         return (
           <span
             key={index}
-            className={`relative grid h-14 place-items-center rounded-xl border bg-surface font-mono text-[22px] font-semibold text-ink shadow-[inset_0_-2px_0_var(--color-surface-alt)] transition-[border-color,box-shadow,transform] duration-200 sm:h-16 sm:text-[26px] ${
-              char ? 'border-line-strong' : 'border-line'
-            } ${
+            className={`relative grid h-14 place-items-center rounded-xl border border-input bg-surface font-mono text-[22px] font-semibold text-ink transition-[border-color,box-shadow,transform] duration-200 sm:h-16 sm:text-[26px] ${
               current
                 ? 'group-focus-within:-translate-y-0.5 group-focus-within:border-brand group-focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-brand-ring)_60%,transparent)]'
                 : ''
@@ -72,7 +68,7 @@ function CodeSlots({ code }: { code: string }) {
           >
             {char ??
               (code.length === 0 ? (
-                <span className={`text-line-strong ${current ? 'group-focus-within:opacity-0' : ''}`}>
+                <span className={`opacity-50 ${current ? 'group-focus-within:opacity-0' : ''}`}>
                   {CODE_HINT[index]}
                 </span>
               ) : (
@@ -93,6 +89,9 @@ function CodeSlots({ code }: { code: string }) {
 export function InterviewLobbyPage() {
   const navigate = useNavigate()
   const { session, guest } = useAuth()
+
+  const lamps = useRef<HTMLDivElement>(null)
+  const seen = useInView(lamps, 0.3)
 
   const [title, setTitle] = useState('Interview')
   // A coding round opens on a problem and the editor, a design round on the
@@ -133,8 +132,8 @@ export function InterviewLobbyPage() {
   if (!isSupabaseConfigured) {
     return (
       <div className="mx-auto max-w-[1040px] px-4 pb-16">
-        <PageHeader owl="warrior" title="Interview rooms" />
-        <EmptyState title="No backend configured" owl="sweat" />
+        <PageHeader title="Interview rooms" />
+        <EmptyState title="No backend configured" />
       </div>
     )
   }
@@ -187,13 +186,13 @@ export function InterviewLobbyPage() {
     }
   }
 
+  const heading = 'font-display text-[18px] font-semibold tracking-[-0.04em] text-ink'
   const label = 'mb-1.5 block text-[12px] font-semibold text-ink-soft'
 
   return (
-    <div className="overflow-x-clip">
+    <>
       <div className="mx-auto max-w-[1040px] px-4 pb-20">
         <PageHeader
-          owl="warrior"
           title="Interview rooms"
           actions={
             <>
@@ -219,186 +218,135 @@ export function InterviewLobbyPage() {
           </p>
         )}
 
-        <div className="relative lg:pb-12 lg:pt-14">
-          {/* The two doors sit inside one orbit, the wordmark's ring at room scale. */}
-          <div
-            className="pointer-events-none absolute left-1/2 top-1/2 hidden h-[420px] w-[1120px] -translate-x-1/2 -translate-y-1/2 -rotate-[5deg] lg:block"
-            aria-hidden="true"
-          >
-            <svg viewBox="0 0 1120 420" className="absolute inset-0 h-full w-full overflow-visible">
-              <defs>
-                <linearGradient id="lobby-orbit" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0" stopColor="var(--color-aurora-1)" />
-                  <stop offset="0.55" stopColor="var(--color-aurora-3)" />
-                  <stop offset="1" stopColor="var(--color-aurora-4)" />
-                </linearGradient>
-              </defs>
-              <ellipse
-                cx="560"
-                cy="210"
-                rx="540"
-                ry="190"
-                fill="none"
-                stroke="url(#lobby-orbit)"
-                strokeOpacity="0.55"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                pathLength={100}
-                strokeDasharray="0.5 1.5"
-                className="animate-dash-flow"
-                style={{ '--dash-dur': '90s' } as CSSProperties}
-              />
-            </svg>
-            <span
-              className="animate-orbit absolute left-0 top-0 h-2.5 w-2.5 rounded-full bg-linear-to-br from-aurora-1 to-aurora-3 shadow-[0_0_0_4px_color-mix(in_srgb,var(--color-aurora-2)_22%,transparent),0_0_14px_color-mix(in_srgb,var(--color-aurora-2)_60%,transparent)]"
-              style={{ offsetPath: STAGE_ORBIT, '--orbit-dur': '26s' } as CSSProperties}
-            />
-            <Sparkle size={22} className="absolute left-[97%] top-[44%] text-brand" />
-            <Sparkle size={10} delay={2.1} duration={2.6} className="absolute left-[66%] top-[96%] text-brand" />
-          </div>
+        <div className="grid gap-4 lg:grid-cols-[1.15fr_1fr] lg:gap-6">
+          <section aria-labelledby="join-heading" className="card card-slab animate-fade-up p-5 sm:p-7">
+            {/* The banner that leads here plays this too. */}
+            <div ref={lamps} aria-hidden="true" className="h-24 sm:h-32" style={{ background: 'var(--slab-lamps)' }}>
+              <Lamps scene={voices} live={seen} />
+            </div>
+            <h2 id="join-heading" className={`mt-4 ${heading}`}>
+              Join with a code
+            </h2>
 
-          <div className="stagger relative grid gap-4 lg:grid-cols-2 lg:gap-7">
-            <section
-              aria-labelledby="join-heading"
-              className="card relative overflow-hidden p-5 sm:p-7"
+            <label className="group relative mt-5 block">
+              <input
+                value={code}
+                onChange={(event) => {
+                  setCode(event.target.value.toUpperCase())
+                  warm()
+                }}
+                placeholder={CODE_HINT}
+                maxLength={CODE_LENGTH}
+                autoCapitalize="characters"
+                autoComplete="off"
+                spellCheck={false}
+                aria-label="Room code"
+                className="absolute inset-0 z-10 h-full w-full cursor-text bg-transparent text-[16px] text-transparent caret-transparent outline-none placeholder:text-transparent selection:bg-transparent"
+              />
+              <CodeSlots code={code} />
+            </label>
+
+            <label className="mt-5 block">
+              <span className={label}>Your name</span>
+              <input
+                value={guestName}
+                onChange={(event) => setGuestName(event.target.value)}
+                placeholder="Guest"
+                className="input"
+              />
+            </label>
+
+            <button
+              type="button"
+              onClick={() => void enter()}
+              disabled={joining || code.trim().length < CODE_LENGTH}
+              className="btn-brand press group mt-5 h-11 w-full text-[15px] disabled:bg-white/20 disabled:text-white disabled:opacity-100"
             >
-              <div
-                className="pointer-events-none absolute -left-24 -top-28 h-72 w-72 rounded-full bg-[radial-gradient(closest-side,var(--color-brand-soft),transparent)]"
-                aria-hidden="true"
-              />
-              <div className="relative">
-                <div className="flex items-center gap-3">
-                  <Owl mood="wink" size={52} motion="pop" eager className="-my-2 -ml-1" />
-                  <h2 id="join-heading" className="text-[17px] font-bold text-ink">
-                    Join with a code
-                  </h2>
-                  <Sparkle size={13} delay={0.6} className="ml-auto text-brand lg:hidden" />
+              {joining ? 'Joining...' : 'Join room'}
+              {!joining && <ArrowIcon />}
+            </button>
+          </section>
+
+          <section aria-labelledby="host-heading" className="card animate-fade-up flex flex-col p-5 [animation-delay:60ms] sm:p-7">
+            <h2 id="host-heading" className={heading}>
+              Open a room
+            </h2>
+
+            {session ? (
+              <div className="mt-6 flex flex-1 flex-col">
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <label className="block">
+                    <span className={label}>Title</span>
+                    <input
+                      value={title}
+                      onChange={(event) => setTitle(event.target.value)}
+                      placeholder="Interview"
+                      className="input"
+                    />
+                  </label>
+                  <label className="block">
+                    <span className={label}>Your name</span>
+                    <input
+                      value={hostName}
+                      onChange={(event) => setHostName(event.target.value)}
+                      placeholder={profileOf(session.user).name}
+                      className="input"
+                    />
+                  </label>
                 </div>
-
-                <label className="group relative mt-6 block">
-                  <input
-                    value={code}
-                    onChange={(event) => {
-                      setCode(event.target.value.toUpperCase())
-                      warm()
-                    }}
-                    placeholder={CODE_HINT}
-                    maxLength={CODE_LENGTH}
-                    autoCapitalize="characters"
-                    autoComplete="off"
-                    spellCheck={false}
-                    aria-label="Room code"
-                    className="absolute inset-0 z-10 h-full w-full cursor-text bg-transparent text-[16px] text-transparent caret-transparent outline-none placeholder:text-transparent selection:bg-transparent"
+                <div className="mt-4">
+                  <span className={`block ${label}`}>Interview type</span>
+                  <Segmented<RoomMode>
+                    label="Interview type"
+                    value={mode}
+                    onChange={setMode}
+                    options={[
+                      { value: 'coding', label: 'Coding' },
+                      { value: 'design', label: 'System design' },
+                    ]}
                   />
-                  <CodeSlots code={code} />
-                </label>
-
-                <label className="mt-5 block">
-                  <span className={label}>Your name</span>
-                  <input
-                    value={guestName}
-                    onChange={(event) => setGuestName(event.target.value)}
-                    placeholder="Guest"
-                    className="input"
-                  />
-                </label>
-
+                </div>
+                {mode === 'coding' && (
+                  <div className="mt-4">
+                    <label htmlFor="lobby-problem" className={`block ${label}`}>
+                      Problem
+                    </label>
+                    <div className="flex gap-2">
+                      <div className="min-w-0 flex-1">
+                        <ProblemPicker id="lobby-problem" value={slug} onChange={setSlug} />
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setWheelOpen(true)}
+                        className="btn-outline press h-11 w-11 shrink-0 p-0"
+                        aria-label="Shuffle for a problem"
+                        title="Lucky draw"
+                      >
+                        <ShuffleIcon />
+                      </button>
+                    </div>
+                  </div>
+                )}
+                {/* Pushes the button to the card's foot, and still keeps a gap when
+                    the form fills the card. An auto margin alone went to zero. */}
+                <div className="min-h-5 flex-1" aria-hidden />
                 <button
                   type="button"
-                  onClick={() => void enter()}
-                  disabled={joining || code.trim().length < CODE_LENGTH}
-                  className="btn-amber press group mt-5 h-11 w-full text-[15px] disabled:border-line disabled:bg-surface-alt disabled:text-muted disabled:opacity-100"
+                  onClick={() => setAskProctor(true)}
+                  disabled={creating}
+                  className="btn-brand press group h-11 w-full text-[15px]"
                 >
-                  {joining ? 'Joining...' : 'Join room'}
-                  {!joining && <ArrowIcon />}
+                  {creating ? 'Opening...' : 'Open room'}
+                  {!creating && <ArrowIcon />}
                 </button>
               </div>
-            </section>
-
-            <section aria-labelledby="host-heading" className="card relative flex flex-col p-5 sm:p-7">
-              <div className="flex items-center gap-3">
-                <Owl mood="checklist" size={52} motion="pop" eager className="-my-2 -ml-1" />
-                <h2 id="host-heading" className="text-[17px] font-bold text-ink">
-                  Open a room
-                </h2>
+            ) : (
+              <div className="mt-1">
+                <p className="mb-5 text-[13px] text-muted">Hosting needs an account.</p>
+                <SignInPanel compact />
               </div>
-
-              {session ? (
-                <div className="mt-6 flex flex-1 flex-col">
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <label className="block">
-                      <span className={label}>Title</span>
-                      <input
-                        value={title}
-                        onChange={(event) => setTitle(event.target.value)}
-                        placeholder="Interview"
-                        className="input"
-                      />
-                    </label>
-                    <label className="block">
-                      <span className={label}>Your name</span>
-                      <input
-                        value={hostName}
-                        onChange={(event) => setHostName(event.target.value)}
-                        placeholder={profileOf(session.user).name}
-                        className="input"
-                      />
-                    </label>
-                  </div>
-                  <div className="mt-4">
-                    <span className={`block ${label}`}>Interview type</span>
-                    <Segmented<RoomMode>
-                      label="Interview type"
-                      value={mode}
-                      onChange={setMode}
-                      options={[
-                        { value: 'coding', label: 'Coding' },
-                        { value: 'design', label: 'System design' },
-                      ]}
-                    />
-                  </div>
-                  {mode === 'coding' && (
-                    <div className="mt-4">
-                      <label htmlFor="lobby-problem" className={`block ${label}`}>
-                        Problem
-                      </label>
-                      <div className="flex gap-2">
-                        <div className="min-w-0 flex-1">
-                          <ProblemPicker id="lobby-problem" value={slug} onChange={setSlug} />
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => setWheelOpen(true)}
-                          className="btn-outline press h-11 w-11 shrink-0 p-0"
-                          aria-label="Shuffle for a problem"
-                          title="Lucky draw"
-                        >
-                          <ShuffleIcon />
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                  {/* Pushes the button to the card's foot, and still keeps a gap when
-                      the form fills the card. An auto margin alone went to zero. */}
-                  <div className="min-h-5 flex-1" aria-hidden />
-                  <button
-                    type="button"
-                    onClick={() => setAskProctor(true)}
-                    disabled={creating}
-                    className="btn-brand press group h-11 w-full text-[15px]"
-                  >
-                    {creating ? 'Opening...' : 'Open room'}
-                    {!creating && <ArrowIcon />}
-                  </button>
-                </div>
-              ) : (
-                <div className="mt-6 flex flex-1 flex-col items-center justify-center gap-3 rounded-xl border border-line bg-surface-alt/60 px-4 py-10 text-center">
-                  <Owl mood="cool" size={96} />
-                  <p className="text-[14px] font-semibold text-ink-soft">Sign in to open a room.</p>
-                </div>
-              )}
-            </section>
-          </div>
+            )}
+          </section>
         </div>
       </div>
       {wheelOpen && (
@@ -417,6 +365,6 @@ export function InterviewLobbyPage() {
           onClose={() => setAskProctor(false)}
         />
       )}
-    </div>
+    </>
   )
 }

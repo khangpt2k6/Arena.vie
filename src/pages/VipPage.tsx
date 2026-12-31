@@ -5,8 +5,6 @@ import { FREE_OOP, isFreeProblem } from '../lib/access'
 import { useAuth } from '../lib/auth'
 import { VIP_PRICE, confirmCheckout, startCheckout, usePlan } from '../lib/plan'
 import { isSupabaseConfigured } from '../lib/supabase'
-import { Owl } from '../components/Owl'
-import { Sparkle } from '../components/brand/Sparkle'
 import { SignInPanel } from '../components/SignInPanel'
 import { ContactAdmin, LockGlyph } from '../components/vip/Vip'
 
@@ -107,18 +105,15 @@ function BuyBox() {
 
   if (plan.trial) {
     return (
-      <div className="flex items-start gap-3">
-        <Owl mood="celebrate" size={56} motion="pop" eager className="-my-2 shrink-0" />
-        <div>
-          <p className="text-[15px] font-bold text-ink">VIP is free for everyone right now</p>
-          <p className="mt-0.5 text-[13px] leading-5 text-muted">
-            Every track is open while the trial runs, with nothing to pay. The AI assistant needs a signed in account.
-          </p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <Link to="/problems" className="btn-brand press h-9 px-3.5 text-[13px]">
-              Start practicing
-            </Link>
-          </div>
+      <div>
+        <p className="text-[15px] font-bold text-ink">VIP is free for everyone right now</p>
+        <p className="mt-0.5 text-[13px] leading-5 text-muted">
+          Every track is open while the trial runs, with nothing to pay. The AI assistant needs a signed in account.
+        </p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <Link to="/problems" className="btn-brand press h-9 px-3.5 text-[13px]">
+            Start practicing
+          </Link>
         </div>
       </div>
     )
@@ -145,21 +140,18 @@ function BuyBox() {
           ? `Paid${plan.since ? ` on ${new Date(plan.since).toLocaleDateString()}` : ''}. Thank you.`
           : 'Granted by an admin.'
     return (
-      <div className="flex items-start gap-3">
-        <Owl mood="celebrate" size={56} motion="pop" eager className="-my-2 shrink-0" />
-        <div>
-          <p className="text-[15px] font-bold text-ink">You have VIP</p>
-          <p className="mt-0.5 text-[13px] leading-5 text-muted">{how}</p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <Link to="/problems" className="btn-brand press h-9 px-3.5 text-[13px]">
-              Back to problems
+      <div>
+        <p className="text-[15px] font-bold text-ink">You have VIP</p>
+        <p className="mt-0.5 text-[13px] leading-5 text-muted">{how}</p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <Link to="/problems" className="btn-brand press h-9 px-3.5 text-[13px]">
+            Back to problems
+          </Link>
+          {plan.admin && (
+            <Link to="/admin" className="btn-outline press h-9 px-3.5 text-[13px]">
+              Grant access
             </Link>
-            {plan.admin && (
-              <Link to="/admin" className="btn-outline press h-9 px-3.5 text-[13px]">
-                Grant access
-              </Link>
-            )}
-          </div>
+          )}
         </div>
       </div>
     )
@@ -197,11 +189,11 @@ export default function VipPage() {
   return (
     <div className="mx-auto max-w-[980px] px-4 pb-16 pt-8 sm:pt-12">
       <div className="animate-fade-up text-center">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-medium/10 px-3 py-1 text-[12px] font-bold tracking-[0.06em] text-medium uppercase ring-1 ring-inset ring-medium/35">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-3 py-1 text-[12px] font-bold tracking-[0.06em] text-brand-dark uppercase ring-1 ring-inset ring-brand-ring">
           <LockGlyph className="h-3 w-3" />
           VIP
         </span>
-        <h1 className="mt-4 text-[30px] font-extrabold leading-tight tracking-[-0.03em] text-ink sm:text-[40px]">
+        <h1 className="mt-4 font-display text-[24px] font-semibold leading-tight tracking-[-0.045em] text-ink sm:text-[36px]">
           Every round, unlocked
         </h1>
         <p className="mx-auto mt-3 max-w-[560px] text-[15px] leading-6 text-muted">
@@ -218,7 +210,7 @@ export default function VipPage() {
             Free
           </h2>
           <p className="mt-2 text-[34px] font-extrabold tracking-[-0.03em] text-ink">$0</p>
-          <ul className="mt-5 grid gap-3">
+          <ul className="mt-5 grid gap-3 md:mt-9">
             {FREE_ITEMS.map((item) => (
               <li key={item} className="flex gap-3 text-[14px] leading-5 text-ink-soft">
                 <Tick on={false} />
@@ -229,17 +221,21 @@ export default function VipPage() {
         </section>
 
         <section
-          className="card animate-fade-up relative p-6 shadow-float ring-2 ring-brand [animation-delay:120ms]"
+          className="card animate-fade-up overflow-hidden p-6 shadow-float [animation-delay:120ms]"
           aria-labelledby="plan-vip"
         >
-          <Sparkle size={14} className="absolute right-5 top-5 text-brand" />
-          <h2 id="plan-vip" className="text-[13px] font-bold tracking-[0.1em] text-brand-dark uppercase">
-            VIP
-          </h2>
-          <p className="mt-2 flex items-baseline gap-2">
-            <span className="text-[34px] font-extrabold tracking-[-0.03em] text-ink">{VIP_PRICE}</span>
-            <span className="text-[13px] font-semibold text-muted">once, for life</span>
-          </p>
+          <div
+            className="-mx-6 -mt-6 px-6 pb-4 pt-6 text-white"
+            style={{ background: 'var(--slab-open)', boxShadow: 'var(--slab-lip)' }}
+          >
+            <h2 id="plan-vip" className="text-[13px] font-bold tracking-[0.1em] uppercase">
+              VIP
+            </h2>
+            <p className="mt-2 flex items-baseline gap-2">
+              <span className="text-[34px] font-extrabold tracking-[-0.03em]">{VIP_PRICE}</span>
+              <span className="text-[13px] font-semibold">once, for life</span>
+            </p>
+          </div>
           <ul className="mt-5 grid gap-3">
             {VIP_ITEMS.map((item) => (
               <li key={item} className="flex gap-3 text-[14px] leading-5 text-ink">

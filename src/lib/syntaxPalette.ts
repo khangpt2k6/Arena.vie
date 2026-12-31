@@ -33,6 +33,7 @@ export type ThemeName = 'light' | 'dark'
 
 export const SYNTAX: Record<ThemeName, Record<TokenId, string>> = {
   // Monaco's stock `vs` theme, which is what these panels have always shown.
+  // Only cls is a step darker, to stay 4.5:1 on the tint of an added line.
   light: {
     com: '#008000',
     str: '#a31515',
@@ -42,7 +43,7 @@ export const SYNTAX: Record<ThemeName, Record<TokenId, string>> = {
     fn: '#795e26',
     call: '#795e26',
     bi: '#795e26',
-    cls: '#267f99',
+    cls: '#1f7089',
     dec: '#af00db',
     self: '#001080',
     plain: '#1f2328',
@@ -69,11 +70,10 @@ export const SYNTAX: Record<ThemeName, Record<TokenId, string>> = {
 /** Every token id, so a consumer can walk the set without repeating it. */
 export const TOKEN_IDS = Object.keys(SYNTAX.light) as TokenId[]
 
-/**
- * The editor chrome, per theme. Only the values that differ between themes live
- * here; the brand accents are shared and stay in editorTheme.ts.
- */
+/** The editor chrome, per theme: white paper or the app's night, and its blues. */
 export interface EditorChrome {
+  /** The caret and the box around a matched bracket. --color-brand in index.css. */
+  accent: string
   background: string
   lineNumber: string
   lineHighlight: string
@@ -89,29 +89,31 @@ export interface EditorChrome {
 
 export const EDITOR_CHROME: Record<ThemeName, EditorChrome> = {
   light: {
+    accent: '#2350ff',
     background: '#ffffff',
-    lineNumber: '#b9bec4',
-    lineHighlight: '#f4f7fb',
-    selection: '#cfe0fd',
-    selectionSoft: '#e6effe',
-    wordHighlight: '#dde8fd',
-    wordHighlightStrong: '#c8dafc',
-    indentGuide: '#eceef0',
-    bracketMatch: '#d6e4fd',
-    whitespace: '#e0e3e6',
-    stickyHover: '#f7f8fa',
+    lineNumber: '#8593bd',
+    lineHighlight: '#f5f8ff',
+    selection: '#cfdcff',
+    selectionSoft: '#e7edff',
+    wordHighlight: '#dfe7ff',
+    wordHighlightStrong: '#cad7ff',
+    indentGuide: '#e9edf8',
+    bracketMatch: '#d8e2ff',
+    whitespace: '#dbe2f3',
+    stickyHover: '#f5f8ff',
   },
   dark: {
-    background: '#0f1318',
-    lineNumber: '#5a626b',
-    lineHighlight: '#171c23',
-    selection: '#1c3a66',
-    selectionSoft: '#172b4a',
-    wordHighlight: '#18304f',
-    wordHighlightStrong: '#1d3c66',
-    indentGuide: '#212830',
-    bracketMatch: '#1a3254',
-    whitespace: '#2f353c',
-    stickyHover: '#171c23',
+    accent: '#8fb0ff',
+    background: '#0a1024',
+    lineNumber: '#56628c',
+    lineHighlight: '#121a37',
+    selection: '#213a80',
+    selectionSoft: '#182a5c',
+    wordHighlight: '#1a2e63',
+    wordHighlightStrong: '#223b7e',
+    indentGuide: '#1c2647',
+    bracketMatch: '#1d3169',
+    whitespace: '#2b3763',
+    stickyHover: '#121a37',
   },
 }

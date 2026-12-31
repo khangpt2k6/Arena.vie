@@ -6,7 +6,7 @@ export interface SegmentedOption<T extends string> {
   label: ReactNode
 }
 
-/** Filter switch (All / Hosted / Joined): rounded track, sliding ink thumb. Controlled, arrow keys move it. */
+/** Filter switch (All / Hosted / Joined): rounded track, sliding soft blue thumb. Controlled, arrow keys move it. */
 export function Segmented<T extends string>({
   options,
   value,
@@ -43,12 +43,12 @@ export function Segmented<T extends string>({
       ref={ref}
       role="radiogroup"
       aria-label={label}
-      className={`relative inline-flex shrink-0 items-center rounded-full border border-line bg-surface-alt p-[3px] shadow-[inset_0_1px_2px_rgb(28_26_22/0.05)] ${className}`}
+      className={`relative inline-flex shrink-0 items-center rounded-full border border-line bg-surface-alt p-[3px] ${className}`}
     >
       <span
         aria-hidden="true"
         data-ready={ready}
-        className="slide-indicator rounded-full bg-ink shadow-[0_1px_2px_rgb(28_26_22/0.18),0_4px_10px_-4px_rgb(28_26_22/0.35)]"
+        className="slide-indicator rounded-full bg-brand-soft shadow-[inset_0_0_0_1px_var(--color-brand-ring)]"
         style={style}
       />
       {options.map((option, index) => {
@@ -63,7 +63,7 @@ export function Segmented<T extends string>({
             onClick={() => onChange(option.value)}
             onKeyDown={(event) => step(event, index)}
             className={`press relative z-[1] inline-flex h-[30px] items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[13px] font-semibold outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-1 focus-visible:ring-offset-surface-alt ${
-              on ? 'text-surface' : 'text-ink-soft hover:text-ink'
+              on ? 'text-brand-dark' : 'text-ink-soft hover:text-ink'
             }`}
           >
             {option.label}

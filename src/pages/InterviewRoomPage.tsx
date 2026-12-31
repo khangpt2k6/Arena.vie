@@ -1021,10 +1021,8 @@ export function InterviewRoomPage() {
           {running ? 'Running' : 'Run'}
         </span>
       </button>
-      {/* Dark ink on the aurora. White on the green is under the contrast floor,
-          and this one sits on a light sheet where there is nothing to excuse
-          it. A room class rather than the shared button, which lifts and
-          glows: nothing in the room takes depth from a shadow. */}
+      {/* A room class rather than the shared button, which glows: nothing in
+          the room takes depth from a shadow. */}
       <button
         type="button"
         onClick={() => void submit()}
@@ -1740,10 +1738,10 @@ export function InterviewRoomPage() {
           disabled={!draft.trim()}
           aria-label="Send"
           className={`press room-focus grid h-9 w-9 shrink-0 place-items-center rounded-lg border transition-colors ${
-            // Ink, not aurora: everything in the sidebar is secondary to
-            // Submit, and a filled ink key is loud enough to say "ready".
+            // Soft, not solid: everything in the sidebar is secondary to
+            // Submit, and the tint is enough to say "ready".
             draft.trim()
-              ? 'border-ink bg-ink text-(--room-work) hover:opacity-90'
+              ? 'border-brand-ring bg-brand-soft text-brand-dark hover:border-brand'
               : 'border-line bg-surface text-(--room-ink-4)'
           }`}
         >
@@ -1883,7 +1881,7 @@ export function InterviewRoomPage() {
           <span className="room-dot" data-state={live ? 'live' : 'wait'} aria-hidden />
           <span
             className="room-eyebrow"
-            style={{ color: live ? 'var(--color-brand)' : 'var(--room-bar-dim)' }}
+            style={{ color: live ? 'var(--color-sky)' : 'var(--room-bar-dim)' }}
           >
             {live ? 'Live' : 'Syncing'}
           </span>
@@ -2251,7 +2249,7 @@ function LobbyLink() {
   return (
     <Link
       to="/interview"
-      className="press room-focus mt-5 inline-flex items-center gap-1.5 rounded-lg bg-brand px-3 py-2 text-sm font-semibold text-on-brand hover:bg-brand-dark"
+      className="press room-focus mt-5 inline-flex items-center gap-1.5 rounded-lg bg-royal px-3 py-2 text-sm font-semibold text-white hover:bg-[color-mix(in_srgb,var(--color-royal)_86%,#000)]"
     >
       Back to lobby
     </Link>

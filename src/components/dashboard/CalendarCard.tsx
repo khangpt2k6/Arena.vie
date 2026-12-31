@@ -84,9 +84,9 @@ export function CalendarCard() {
               <span
                 className={`grid h-7 w-7 place-items-center rounded-full text-[13px] tabular-nums ${
                   isToday
-                    ? 'bg-ink font-bold text-surface shadow-[0_0_0_3px_var(--color-brand-soft)]'
+                    ? 'bg-brand-soft font-bold text-brand-dark shadow-[inset_0_0_0_1px_var(--color-brand-ring)]'
                     : future
-                      ? 'text-muted/60'
+                      ? 'text-muted'
                       : lit
                         ? 'font-semibold text-ink'
                         : 'text-ink-soft'
@@ -109,7 +109,7 @@ export function CalendarCard() {
             streak ? 'bg-brand-soft text-ink' : 'text-muted'
           }`}
         >
-          <svg viewBox="0 0 16 16" className={`h-4 w-4 ${streak ? 'text-brand' : 'text-muted/70'}`} fill="currentColor" aria-hidden>
+          <svg viewBox="0 0 16 16" className={`h-4 w-4 ${streak ? 'text-brand' : 'text-muted'}`} fill="currentColor" aria-hidden>
             <path d="M8.6 1.2c.3 2.3-1 3.4-2.1 4.6C5.4 7 4.2 8.3 4.2 10.3A3.9 3.9 0 0 0 8 14.5a4 4 0 0 0 3.8-4.2c0-1.6-.7-2.7-1.4-3.4.1 1.2-.4 2-1.1 2.3.4-2.6-.1-5.8-.7-8Z" />
           </svg>
           {streak} {streak === 1 ? 'day' : 'days'}

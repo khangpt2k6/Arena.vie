@@ -1,10 +1,6 @@
 /**
  * The brand lockup for the app's own chrome: the owl logo with "Arena.vie"
- * beside it, the same lockup the landing page uses.
- *
- * The name is set in Geist at its heaviest, tracked tight,
- * because the owl is drawn the same way: flat, bold and angular. ".vie" takes
- * the brand violet and the dot takes the pink spark.
+ * beside it, the same lockup the landing page uses (LandingLockup.tsx).
  *
  * The image is decorative because the name is right next to it. Wrap the
  * lockup in a link with `wordmark-link` and an accessible name; the owl tips
@@ -15,8 +11,7 @@ export function Wordmark({ size = 'sm', className = '' }: { size?: 'sm' | 'lg'; 
     <span className={`wordmark wm-${size} ${className}`}>
       <img src="/brand/owl-128.webp" alt="" width={64} height={64} className="wm-owl" decoding="async" />
       <span>
-        Arena<span className="wm-dot">.</span>
-        <span className="wm-vie">vie</span>
+        Arena<span className="wm-vie">.vie</span>
       </span>
     </span>
   )

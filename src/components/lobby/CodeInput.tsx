@@ -76,9 +76,7 @@ export function CodeInput({
             ? 'border-hard/60 bg-hard/[0.04]'
             : current
               ? 'border-brand bg-surface shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-brand-ring)_60%,transparent)]'
-              : char
-                ? 'border-line-strong bg-surface'
-                : 'border-line bg-surface-alt'
+              : 'border-input bg-surface'
           return (
             <span key={index} className="contents">
               {index === CODE_LENGTH / 2 && <span className="h-0.5 w-2 shrink-0 rounded-full bg-line-strong sm:w-2.5" />}

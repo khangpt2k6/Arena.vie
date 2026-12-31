@@ -5,7 +5,6 @@ import { summariseKinds, whileAsking } from '../../lib/room/proctor'
 import type { Watched } from '../../lib/room/proctor'
 import { CALL_AUDIO } from '../../lib/room/media'
 import { ProfileAvatar } from '../ProfileAvatar'
-import { Owl } from '../Owl'
 
 /**
  * Four-way audio and video as a WebRTC mesh, signalled over the room's
@@ -693,7 +692,7 @@ export function RoomVideo({
       userId: selfId,
       displayName: 'You',
       role: 'guest',
-      colour: '#7c848c',
+      colour: '#7d8bb3',
       profile: { name: 'You', face: null, background: 'brand' },
       isSelf: true,
     },
@@ -769,7 +768,7 @@ export function RoomVideo({
 
       <div className="min-h-0 flex-1 overflow-y-auto">
         {/* The taken seats, plus one open chair when it squares the row. Four
-            tiles always meant a second row of sleeping owls in a two person
+            tiles always meant a second row of empty chairs in a two person
             interview, which pushed the panel into a scroll. Two columns beside
             the editor; one band in the stacked layout, where vertical space is
             the scarce thing. */}
@@ -802,10 +801,9 @@ export function RoomVideo({
             ),
           )}
           {Array.from({ length: open }, (_, index) => (
-            // A sleeping owl keeps the empty chair, so the tile reads as a seat
-            // still free rather than as broken video.
+            // Said in words, so the tile reads as a seat still free rather than
+            // as broken video.
             <div key={`open-${index}`} className="room-tile room-tile-open" title="Open seat">
-              <Owl mood="sleep" size={30} motion="none" className="room-tile-owl" />
               <span className="truncate px-1 text-[10px] font-semibold text-muted">Open seat</span>
             </div>
           ))}

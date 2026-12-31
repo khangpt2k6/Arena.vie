@@ -16,8 +16,6 @@ import { scoreLabel } from '../lib/analysis'
 import { formatDuration } from '../lib/clock'
 import { PageHeader } from '../components/ui/PageHeader'
 import { EmptyState } from '../components/ui/EmptyState'
-import { Sparkle } from '../components/brand/Sparkle'
-import { Owl, progressOwl } from '../components/Owl'
 
 const CATEGORIES = ['algorithm', 'javascript', 'pattern', 'classic', 'icf', 'debug', 'integration', 'tutorial', 'codebase', 'review', 'ai', 'design'] as const
 
@@ -27,8 +25,8 @@ export const _progressCategoriesExhaustive: Exclude<Category, (typeof CATEGORIES
   : never = 1
 
 /*
- * The hero tile is a night sky in both themes, like the banners on the list
- * page, so its colours are fixed: the lifted difficulty hues and the aurora.
+ * The hero tile is navy in both themes, like the banners on the list page, so
+ * its difficulty colours are fixed at the ones the dark theme uses.
  */
 const NIGHT_HUE: Record<Difficulty, string> = {
   Easy: '#2dd4bf',
@@ -78,10 +76,8 @@ function useArrived(): boolean {
 function AuroraGradient({ id }: { id: string }) {
   return (
     <linearGradient id={id} x1="1" y1="0" x2="0" y2="1">
-      <stop offset="0" stopColor="#7cc4ff" />
-      <stop offset="0.45" stopColor="#22d3ee" />
-      <stop offset="0.8" stopColor="#7c5cff" />
-      <stop offset="1" stopColor="#f472b6" />
+      <stop offset="0" stopColor="var(--color-aurora-1)" />
+      <stop offset="1" stopColor="var(--color-aurora-2)" />
     </linearGradient>
   )
 }
@@ -102,16 +98,12 @@ function SolvedHero({
   return (
     <section
       aria-label="Solved"
-      className="relative col-span-2 overflow-hidden rounded-2xl bg-[linear-gradient(135deg,#030814_0%,#071430_55%,#0c2152_100%)] p-5 text-white shadow-pop ring-1 ring-inset ring-white/10 sm:p-6 lg:row-span-2"
+      className="relative col-span-2 overflow-hidden rounded-2xl bg-[linear-gradient(135deg,var(--color-night),var(--color-night-2))] p-5 text-white shadow-pop ring-1 ring-inset ring-night-line sm:p-6 lg:row-span-2"
     >
-      {/* The glow: the owl's blues and a spark of its amber eye, drifting. */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        <div className="animate-drift absolute -left-10 -top-16 h-56 w-72 rounded-full bg-[radial-gradient(closest-side,rgb(58_155_242/0.3),transparent)] [--drift-dur:18s]" />
-        <div className="animate-drift absolute -bottom-20 right-[-40px] h-64 w-80 rounded-full bg-[radial-gradient(closest-side,rgb(31_85_208/0.34),transparent)] [--drift-delay:-6s] [--drift-dur:21s]" />
-        <div className="animate-drift absolute bottom-6 left-1/3 h-40 w-56 rounded-full bg-[radial-gradient(closest-side,rgb(242_154_14/0.14),transparent)] [--drift-delay:-11s] [--drift-dur:24s]" />
-        <Sparkle size={16} className="absolute right-6 top-6 text-owl-eye" />
-        <Sparkle size={9} delay={1.3} duration={3.4} className="absolute right-16 top-14 text-white/70" />
-      </div>
+      <div
+        aria-hidden="true"
+        className="animate-drift pointer-events-none absolute -left-24 -top-32 h-80 w-[28rem] rounded-full bg-[radial-gradient(closest-side,rgb(47_91_255/0.38),transparent)] [--drift-dur:22s]"
+      />
 
       <div className="relative flex h-full flex-col gap-6 sm:flex-row sm:items-center sm:gap-8">
         <div className="relative mx-auto grid h-[168px] w-[168px] shrink-0 place-items-center sm:mx-0">
@@ -133,17 +125,16 @@ function SolvedHero({
                 strokeDasharray="100"
                 strokeDashoffset={100 - percent}
                 className="animate-ring-draw"
-                style={{ filter: 'drop-shadow(0 0 6px rgb(34 211 238 / 0.5))' }}
+                style={{ filter: 'drop-shadow(0 0 6px rgb(143 176 255 / 0.45))' }}
               />
             )}
           </svg>
-          <Owl mood={progressOwl(solved, total)} size={64} className="absolute -bottom-3 -right-4" />
           <div className="text-center">
             <div className="text-[40px] font-extrabold leading-none tracking-[-0.03em] tabular-nums">
               {solved}
-              <span className="text-[18px] font-bold text-white/55">/{total}</span>
+              <span className="text-[18px] font-bold text-night-muted">/{total}</span>
             </div>
-            <div className="mt-1.5 text-[12px] font-bold uppercase tracking-[0.1em] text-white/60">Solved</div>
+            <div className="mt-1.5 text-[12px] font-bold uppercase tracking-[0.1em] text-night-muted">Solved</div>
           </div>
         </div>
 
@@ -156,7 +147,7 @@ function SolvedHero({
                 </span>
                 <span className="font-bold tabular-nums">
                   {done}
-                  <span className="font-semibold text-white/50">/{of}</span>
+                  <span className="font-semibold text-night-muted">/{of}</span>
                 </span>
               </div>
               <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/10">
@@ -279,7 +270,6 @@ export function ProgressPage() {
   return (
     <div className="mx-auto max-w-[1180px] px-4 pb-16 sm:px-6">
       <PageHeader
-        owl="flex"
         title="Progress"
         actions={
           <>
@@ -445,11 +435,7 @@ export function ProgressPage() {
             )}
           </header>
           {history.length === 0 ? (
-            <EmptyState
-              title="No submissions"
-              owl="coffee"
-              className="py-6"
-            />
+            <EmptyState title="No submissions" className="py-6" />
           ) : (
             <ol className="relative px-4 py-2">
               <span aria-hidden="true" className="absolute bottom-6 left-[21.5px] top-6 w-px bg-line" />

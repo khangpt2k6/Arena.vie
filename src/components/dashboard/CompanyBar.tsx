@@ -127,7 +127,7 @@ export function CompanyBar({
               title={COMPANY_TAGS[id].rounds}
               className={`press flex h-8 items-center gap-2 rounded-full border pl-1.5 pr-3 text-[13px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand ${
                 on
-                  ? 'border-brand bg-brand-soft text-ink'
+                  ? 'border-brand-ring bg-brand-soft text-brand-dark'
                   : 'border-line bg-surface text-ink-soft hover:border-line-strong hover:text-ink'
               }`}
             >
@@ -135,7 +135,7 @@ export function CompanyBar({
               {COMPANY_TAGS[id].name}
               <span
                 className={`rounded-full px-1.5 text-[11px] font-semibold leading-[18px] tabular-nums ${
-                  on ? 'bg-brand text-on-brand' : 'bg-surface-alt text-muted'
+                  on ? 'bg-surface text-brand-dark' : 'bg-surface-alt text-muted'
                 }`}
               >
                 {counts.get(id)}
@@ -184,7 +184,7 @@ export function CompanyBar({
               }}
               placeholder="Search companies"
               aria-label="Search companies"
-              className="h-9 w-full rounded-xl border border-line bg-surface-alt px-3 text-[13.5px] text-ink outline-none placeholder:text-muted focus:border-brand focus:ring-2 focus:ring-brand-ring"
+              className="h-9 w-full rounded-xl border border-input bg-surface px-3 text-[13.5px] text-ink outline-none placeholder:text-muted focus:border-brand focus:ring-2 focus:ring-brand-ring"
             />
             <ul className="mt-1.5 max-h-[300px] overflow-y-auto">
               {active && !needle && (

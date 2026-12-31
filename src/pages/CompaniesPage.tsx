@@ -55,7 +55,6 @@ export default function CompaniesPage() {
   return (
     <div className="mx-auto max-w-[1280px] px-4 pb-16">
       <PageHeader
-        owl="cool"
         title="Companies"
         count={shown.length}
         actions={
@@ -91,10 +90,10 @@ export default function CompaniesPage() {
               type="button"
               aria-pressed={on}
               onClick={() => set('type', value)}
-              className={`${PILL} ${on ? 'bg-ink text-surface' : 'text-ink-soft hover:bg-surface-alt hover:text-ink'}`}
+              className={`${PILL} ${on ? 'bg-brand-soft text-brand-dark shadow-[inset_0_0_0_1px_var(--color-brand-ring)]' : 'text-ink-soft hover:bg-surface hover:text-ink'}`}
             >
               {value ?? 'All'}
-              <span className={`text-[11px] tabular-nums ${on ? 'text-surface/70' : 'text-muted'}`}>
+              <span className={`text-[11px] tabular-nums ${on ? '' : 'text-muted'}`}>
                 {value ? perCategory.get(value) : companies.length}
               </span>
             </button>
@@ -114,13 +113,13 @@ export default function CompaniesPage() {
               onClick={() => pickTech(name)}
               className={`press inline-flex h-7 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-[12px] font-semibold transition-colors ${
                 on
-                  ? 'bg-ink text-surface'
+                  ? 'bg-brand-soft text-brand-dark shadow-[inset_0_0_0_1px_var(--color-brand-ring)]'
                   : 'bg-surface text-ink-soft shadow-[inset_0_0_0_1px_var(--color-line)] hover:text-ink'
               }`}
             >
               <TechIcon name={name} />
               {name}
-              <span className={`tabular-nums ${on ? 'text-surface/70' : 'text-muted'}`}>{count}</span>
+              <span className={`tabular-nums ${on ? '' : 'text-muted'}`}>{count}</span>
             </button>
           )
         })}
@@ -128,7 +127,7 @@ export default function CompaniesPage() {
           <button
             type="button"
             onClick={() => set('tech', null)}
-            className="press inline-flex h-7 items-center gap-1.5 rounded-lg bg-ink px-2.5 text-[12px] font-semibold text-surface"
+            className="press inline-flex h-7 items-center gap-1.5 rounded-lg bg-brand-soft px-2.5 text-[12px] font-semibold text-brand-dark shadow-[inset_0_0_0_1px_var(--color-brand-ring)]"
           >
             <TechIcon name={tech} />
             {tech}
@@ -139,7 +138,7 @@ export default function CompaniesPage() {
 
       {shown.length === 0 ? (
         <div className="mt-10">
-          <EmptyState title="No matches" owl="search" />
+          <EmptyState title="No matches" />
         </div>
       ) : (
         <div className="stagger mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">

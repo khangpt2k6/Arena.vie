@@ -139,7 +139,7 @@ function renderCall(call: TraceCall): string {
 }
 
 function Calls({ calls }: { calls: TraceCall[] }) {
-  if (calls.length === 0) return <span className="text-line-strong">-</span>
+  if (calls.length === 0) return <span className="text-muted">-</span>
   return (
     <span className="whitespace-pre-wrap">
       {calls.map((call, index) => (
@@ -151,9 +151,9 @@ function Calls({ calls }: { calls: TraceCall[] }) {
   )
 }
 
-function Lines({ values, muted }: { values: string[]; muted?: boolean }) {
+function Lines({ values }: { values: string[] }) {
   if (values.length === 0) {
-    return <span className={muted ? 'text-line-strong' : 'text-muted'}>-</span>
+    return <span className="text-muted">-</span>
   }
   return (
     <span className="whitespace-pre-wrap">
@@ -202,7 +202,7 @@ export function StepTable({ rows, showActual }: { rows: StepRow[]; showActual: b
                 </td>
               )}
               <td className="px-3 py-1.5 text-ink-soft">
-                <Lines values={row.expected} muted />
+                <Lines values={row.expected} />
               </td>
               {showActual && (
                 <td
@@ -215,7 +215,7 @@ export function StepTable({ rows, showActual }: { rows: StepRow[]; showActual: b
                   ) : row.unchecked ? (
                     <span className="font-sans text-[11px] text-muted">not compared</span>
                   ) : (
-                    <Lines values={row.actual ?? []} muted />
+                    <Lines values={row.actual ?? []} />
                   )}
                 </td>
               )}

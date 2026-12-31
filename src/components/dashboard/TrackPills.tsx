@@ -8,9 +8,8 @@ import type { Category } from '../../problems/types'
 import { useIndicator } from '../ui/useIndicator'
 
 /*
- * One track, one ink thumb that slides to the picked track. Each icon keeps a
- * hue from the categorical set until its pill is picked, then takes the label
- * colour so it reads on the thumb in both themes.
+ * One track, one soft blue thumb that slides to the picked track. The icons
+ * are quiet until their pill is picked, then take the label's colour.
  */
 
 const SHORT: Record<Category, string> = {
@@ -26,21 +25,6 @@ const SHORT: Record<Category, string> = {
   review: 'PR review',
   ai: 'AI round',
   design: 'System design',
-}
-
-const HUE: Record<Category, string> = {
-  algorithm: 'text-aurora-3',
-  javascript: 'text-medium',
-  icf: 'text-easy',
-  classic: 'text-accent-1',
-  pattern: 'text-accent-2',
-  debug: 'text-hard',
-  integration: 'text-aurora-3',
-  tutorial: 'text-brand-dark',
-  codebase: 'text-accent-1',
-  review: 'text-accent-3',
-  ai: 'text-brand-dark',
-  design: 'text-accent-2',
 }
 
 function Glyph({ children, className = '' }: { children: ReactNode; className?: string }) {
@@ -166,7 +150,7 @@ const LOCKED_TRACKS: ReadonlySet<Category> = new Set(
 
 const PILL =
   'press relative z-[1] flex h-8 shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-3.5 text-[13.5px] font-semibold outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-1 focus-visible:ring-offset-surface'
-const ON = 'text-surface'
+const ON = 'text-brand-dark'
 const OFF = 'text-ink-soft hover:text-ink'
 
 export function TrackPills({
@@ -235,7 +219,7 @@ export function TrackPills({
           <span
             aria-hidden="true"
             data-ready={ready}
-            className="slide-indicator rounded-full bg-ink shadow-[0_1px_2px_rgb(15_26_23/0.18),0_4px_10px_-4px_rgb(15_26_23/0.35)]"
+            className="slide-indicator rounded-full bg-brand-soft shadow-[inset_0_0_0_1px_var(--color-brand-ring)]"
             style={thumb}
           />
           <button
@@ -265,10 +249,10 @@ export function TrackPills({
                 }
                 className={`${PILL} ${on ? ON : OFF}`}
               >
-                <Glyph className={on ? '' : HUE[category]}>{SHAPE[category]}</Glyph>
+                <Glyph className={on ? '' : 'text-muted'}>{SHAPE[category]}</Glyph>
                 {SHORT[category]}
                 {!vip && LOCKED_TRACKS.has(category) && (
-                  <LockGlyph className={`h-3 w-3 ${on ? '' : 'text-medium'}`} />
+                  <LockGlyph className={`h-3 w-3 ${on ? '' : 'text-muted'}`} />
                 )}
               </button>
             )

@@ -187,7 +187,7 @@ function buildTheme(name: ThemeName): Monaco.editor.IStandaloneThemeData {
       'editor.lineHighlightBackground': chrome.lineHighlight,
       'editor.lineHighlightBorder': '#00000000',
       // Blue is the app's one accent, and a caret is where the action is.
-      'editorCursor.foreground': '#7c5cff',
+      'editorCursor.foreground': chrome.accent,
       'editor.selectionBackground': chrome.selection,
       'editor.inactiveSelectionBackground': chrome.selectionSoft,
       'editor.selectionHighlightBackground': chrome.selectionSoft,
@@ -196,9 +196,9 @@ function buildTheme(name: ThemeName): Monaco.editor.IStandaloneThemeData {
       // Indentation carries meaning in Python, so the active level is worth
       // brand in either theme.
       'editorIndentGuide.background1': chrome.indentGuide,
-      'editorIndentGuide.activeBackground1': '#93b8f8',
+      'editorIndentGuide.activeBackground1': '#8fb0ff',
       'editorBracketMatch.background': chrome.bracketMatch,
-      'editorBracketMatch.border': '#7c5cff',
+      'editorBracketMatch.border': chrome.accent,
       'editorBracketHighlight.foreground1': bracket1,
       'editorBracketHighlight.foreground2': bracket2,
       'editorBracketHighlight.foreground3': bracket3,

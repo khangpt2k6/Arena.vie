@@ -1,6 +1,5 @@
 import { useEffect } from 'react'
 import type { ReactNode } from 'react'
-import { Owl } from '../Owl'
 
 /**
  * Asked on the way out of the lobby: is the candidate proctored?
@@ -32,7 +31,7 @@ export function ProctorChoice({
 
   return (
     <div
-      className="animate-backdrop-in fixed inset-0 z-50 grid place-items-center bg-[rgb(4_10_8/0.42)] px-4 backdrop-blur-[3px]"
+      className="animate-backdrop-in fixed inset-0 z-50 grid place-items-center bg-night/45 px-4 backdrop-blur-[3px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="proctor-choice-title"
@@ -42,17 +41,12 @@ export function ProctorChoice({
         className="animate-pop-in relative w-full max-w-[480px] rounded-[20px] border border-line bg-surface px-5 pb-6 pt-5 shadow-float sm:px-7"
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="flex items-center gap-3">
-          <Owl mood="warrior" size={48} motion="none" />
-          <div className="min-w-0">
-            <h2 id="proctor-choice-title" className="text-[16px] font-bold text-ink">
-              Proctor this interview?
-            </h2>
-            <p className="mt-0.5 text-[13px] leading-5 text-ink-soft">
-              Arena proctoring keeps the candidate in the room and on the record.
-            </p>
-          </div>
-        </div>
+        <h2 id="proctor-choice-title" className="text-[16px] font-bold text-ink">
+          Proctor this interview?
+        </h2>
+        <p className="mt-0.5 text-[13px] leading-5 text-ink-soft">
+          Arena proctoring keeps the candidate in the room and on the record.
+        </p>
 
         <div className="mt-5 flex flex-col gap-2.5">
           <Option
@@ -125,7 +119,7 @@ function Option({
         <span className="flex items-center gap-2">
           <span className="text-[14px] font-bold text-ink">{busy ? 'Opening...' : title}</span>
           {badge && (
-            <span className="rounded-full bg-brand/10 px-2 text-[11px] leading-[18px] font-semibold text-brand">
+            <span className="rounded-full bg-brand-soft px-2 text-[11px] leading-[18px] font-semibold text-brand-dark">
               {badge}
             </span>
           )}

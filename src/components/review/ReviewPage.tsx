@@ -248,13 +248,13 @@ function FileDiff({
     return (
       <Fragment key={index}>
         <div className={`group grid grid-cols-[38px_38px_18px_minmax(0,1fr)] ${bg} ${line !== null ? tint(line) : ''}`}>
-          <span className="select-none pr-2 text-right text-muted/70">{row.kind === '+' ? '' : row.oldLine}</span>
+          <span className="select-none pr-2 text-right text-muted">{row.kind === '+' ? '' : row.oldLine}</span>
           {line !== null && !locked ? (
             <button
               type="button"
               onClick={() => onLine({ file: file.path, line })}
               title="Comment on this line"
-              className="relative self-start select-none pr-2 text-right text-muted/70 hover:text-brand-dark"
+              className="relative self-start select-none pr-2 text-right text-muted hover:text-brand-dark"
             >
               <span className="absolute top-1/2 left-0.5 grid h-4 w-4 -translate-y-1/2 place-items-center rounded bg-brand text-[12px] leading-none font-bold text-on-brand opacity-0 group-hover:opacity-100">
                 +
@@ -262,9 +262,9 @@ function FileDiff({
               {line}
             </button>
           ) : (
-            <span className="select-none pr-2 text-right text-muted/70">{line ?? ''}</span>
+            <span className="select-none pr-2 text-right text-muted">{line ?? ''}</span>
           )}
-          <span className={`select-none text-center ${row.kind === '+' ? 'text-easy' : row.kind === '-' ? 'text-hard' : 'text-muted/50'}`}>
+          <span className={`select-none text-center ${row.kind === '+' ? 'text-easy' : row.kind === '-' ? 'text-hard' : 'text-muted'}`}>
             {row.kind === ' ' ? '' : row.kind}
           </span>
           <code className="whitespace-pre-wrap pr-3 text-ink [overflow-wrap:anywhere]" dangerouslySetInnerHTML={{ __html: html || '&nbsp;' }} />

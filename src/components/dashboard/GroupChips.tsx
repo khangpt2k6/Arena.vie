@@ -23,7 +23,7 @@ export function GroupChips({
               aria-pressed={on}
               className={`press flex min-h-7 max-w-full items-center gap-1.5 rounded-[14px] border py-0.5 pl-2.5 pr-1 text-left text-[12.5px] font-semibold leading-snug outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand ${
                 on
-                  ? 'border-ink bg-ink text-surface'
+                  ? 'border-brand-ring bg-brand-soft text-brand-dark'
                   : 'border-line bg-surface-alt/70 text-ink-soft hover:border-line-strong hover:text-ink'
               }`}
             >
@@ -31,7 +31,7 @@ export function GroupChips({
               {group.title}
               <span
                 className={`shrink-0 rounded-full px-1.5 text-[11px] font-bold leading-[18px] tabular-nums ${
-                  on ? 'bg-brand text-on-brand' : 'bg-surface text-muted'
+                  on ? 'bg-surface text-brand-dark' : 'bg-surface text-muted'
                 }`}
               >
                 {problems.length}

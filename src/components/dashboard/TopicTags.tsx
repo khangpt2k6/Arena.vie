@@ -74,14 +74,14 @@ export function TopicTags({
               onClick={() => onPick(on ? null : tag.name)}
               aria-pressed={on}
               className={`press flex h-7 items-center gap-1.5 whitespace-nowrap rounded-md text-[14px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand ${
-                on ? 'text-ink' : 'text-ink-soft hover:text-ink'
+                on ? 'text-brand-dark' : 'text-ink-soft hover:text-ink'
               }`}
             >
               {tag.name}
               <span
                 className={`rounded-full px-1.5 text-[11px] font-semibold leading-[18px] tabular-nums transition-colors ${
                   on
-                    ? 'bg-brand text-on-brand'
+                    ? 'bg-brand-soft text-brand-dark shadow-[inset_0_0_0_1px_var(--color-brand-ring)]'
                     : 'bg-surface text-muted shadow-[inset_0_0_0_1px_var(--color-line)]'
                 }`}
               >

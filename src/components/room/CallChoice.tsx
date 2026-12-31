@@ -50,7 +50,7 @@ export function CallChoice({ onChoose }: { onChoose: (mode: CallMode) => void })
             type="button"
             onClick={() => onChoose('arena')}
             autoFocus
-            className="press room-focus flex w-full items-center justify-center gap-1.5 rounded-lg bg-brand px-3 py-2 text-[13px] font-semibold text-on-brand hover:bg-[color-mix(in_srgb,var(--color-brand)_88%,var(--color-on-brand))]"
+            className="press room-focus flex w-full items-center justify-center gap-1.5 rounded-lg bg-royal px-3 py-2 text-[13px] font-semibold text-white hover:bg-[color-mix(in_srgb,var(--color-royal)_86%,#000)]"
           >
             <MicIcon />
             Use Arena.vie mic and camera

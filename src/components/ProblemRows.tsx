@@ -23,11 +23,12 @@ import { VipChip } from './vip/Vip'
  * listed.
  *
  * Every cell has a fixed track and clips its own content, so a problem with
- * seven levels can never draw into the time column next to it.
+ * seven levels can never draw into the time column next to it. On a phone the
+ * title takes a line to itself and the rest goes under it.
  */
 
 const GRID =
-  'grid grid-cols-[20px_minmax(0,1fr)_60px_40px_28px] items-center gap-2 sm:grid-cols-[20px_minmax(0,1fr)_76px_44px_48px_28px] sm:gap-4'
+  'grid grid-cols-[20px_minmax(0,1fr)_28px] items-center gap-2 sm:grid-cols-[20px_minmax(0,1fr)_76px_44px_48px_28px] sm:gap-4'
 
 const DIFFICULTY_SHORT: Record<Difficulty, string> = { Easy: 'Easy', Medium: 'Med.', Hard: 'Hard', Advanced: 'Adv.' }
 const DIFFICULTY_TEXT: Record<Difficulty, string> = {
@@ -216,45 +217,49 @@ function Row({
 
   return (
     <li
-      className={`${GRID} row-hover group relative h-11 rounded-xl px-2.5 hover:bg-line/60 sm:px-3 has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-brand ${
+      className={`${GRID} row-hover group relative rounded-xl px-2.5 py-2 hover:bg-line/60 sm:h-11 sm:px-3 sm:py-0 has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-brand ${
         daily ? 'bg-brand-soft/70' : striped ? 'bg-surface-alt/80' : ''
       }`}
     >
       {daily ? <DailyMark /> : <StatusToggle slug={problem.slug} entry={entry} />}
       {/* The link's overlay covers the row, so the whole row opens the problem
           and the status and star buttons sit above it. */}
-      <span className="flex min-w-0 items-center gap-2">
-        <Link
-          to={`/problem/${problem.slug}`}
-          className="min-w-0 truncate text-sm font-medium text-ink outline-none after:absolute after:inset-0 after:rounded-xl"
-        >
-          <span className="tabular-nums text-muted">{number}.</span> {problem.title}
-        </Link>
-        {problem.quiz && (
-          <span
-            title="Output quiz: what does this code log?"
-            className="shrink-0 rounded-full bg-brand-soft px-1.5 py-px text-[10px] font-bold tracking-[0.04em] text-brand-dark uppercase ring-1 ring-inset ring-brand-ring/70"
+      <span className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 sm:contents">
+        <span className="contents min-w-0 items-center gap-2 sm:flex">
+          <Link
+            to={`/problem/${problem.slug}`}
+            className="min-w-0 truncate text-sm font-medium text-ink outline-none after:absolute after:inset-0 after:rounded-xl max-sm:basis-full"
           >
-            Quiz
+            <span className="tabular-nums text-muted">{number}.</span> {problem.title}
+          </Link>
+          <span className="flex shrink-0 items-center gap-2 empty:hidden max-sm:order-1">
+            {problem.quiz && (
+              <span
+                title="Output quiz: what does this code log?"
+                className="shrink-0 rounded-full bg-brand-soft px-1.5 py-px text-[10px] font-bold tracking-[0.04em] text-brand-dark uppercase ring-1 ring-inset ring-brand-ring/70"
+              >
+                Quiz
+              </span>
+            )}
+            {problem.systemDesign && (
+              <span
+                title="System design round: requirements, a whiteboard and follow-ups"
+                className="shrink-0 rounded-full bg-brand-soft px-1.5 py-px text-[10px] font-bold tracking-[0.04em] text-brand-dark uppercase ring-1 ring-inset ring-brand-ring/70"
+              >
+                Design
+              </span>
+            )}
+            {!vip && !isFreeProblem(problem) && <VipChip />}
+            {vip && <CompanyMarks ids={companiesOf(problem)} />}
+            {note}
           </span>
-        )}
-        {problem.systemDesign && (
-          <span
-            title="System design round: requirements, a whiteboard and follow-ups"
-            className="shrink-0 rounded-full bg-brand-soft px-1.5 py-px text-[10px] font-bold tracking-[0.04em] text-brand-dark uppercase ring-1 ring-inset ring-brand-ring/70"
-          >
-            Design
-          </span>
-        )}
-        {!vip && !isFreeProblem(problem) && <VipChip />}
-        {vip && <CompanyMarks ids={companiesOf(problem)} />}
-        {note}
-      </span>
-      <span className="min-w-0 truncate text-[12px] tabular-nums text-muted sm:text-[13px]">
-        {timeLabel(problem, entry)}
-      </span>
-      <span className={`min-w-0 truncate text-[13px] font-medium ${DIFFICULTY_TEXT[problem.difficulty]}`}>
-        {DIFFICULTY_SHORT[problem.difficulty]}
+        </span>
+        <span className="min-w-0 truncate text-[12px] tabular-nums text-muted sm:text-[13px]">
+          {timeLabel(problem, entry)}
+        </span>
+        <span className={`min-w-0 truncate text-[12px] font-medium sm:text-[13px] ${DIFFICULTY_TEXT[problem.difficulty]}`}>
+          {DIFFICULTY_SHORT[problem.difficulty]}
+        </span>
       </span>
       <span className="hidden min-w-0 overflow-hidden sm:block">
         <LevelMeter
@@ -343,7 +348,7 @@ export function ProblemRows({
         ))}
       </ul>
 
-      {items.length === 0 && <EmptyState title={empty} owl="search" className="py-8" />}
+      {items.length === 0 && <EmptyState title={empty} className="py-8" />}
     </div>
   )
 }

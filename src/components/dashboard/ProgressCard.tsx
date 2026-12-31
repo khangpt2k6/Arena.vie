@@ -2,11 +2,11 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { allDifficulties } from '../../problems'
 import type { Difficulty } from '../../problems/types'
-import { Owl, progressOwl } from '../Owl'
 
 const LABEL: Record<Difficulty, string> = { Easy: 'Easy', Medium: 'Med.', Hard: 'Hard', Advanced: 'Adv.' }
 const TEXT: Record<Difficulty, string> = { Easy: 'text-easy', Medium: 'text-medium', Hard: 'text-hard', Advanced: 'text-advanced' }
 const FILL: Record<Difficulty, string> = { Easy: 'bg-easy', Medium: 'bg-medium', Hard: 'bg-hard', Advanced: 'bg-advanced' }
+const STROKE: Record<Difficulty, string> = { Easy: 'stroke-easy', Medium: 'stroke-medium', Hard: 'stroke-hard', Advanced: 'stroke-advanced' }
 
 const R = 38
 const CIRCUMFERENCE = 2 * Math.PI * R
@@ -43,13 +43,12 @@ function Ring({
         const offset = -start
         start += span
         return (
-          <g key={level} className={TEXT[level]}>
+          <g key={level} className={STROKE[level]}>
             <circle
               cx="48"
               cy="48"
               r={R}
               fill="none"
-              stroke="currentColor"
               strokeOpacity="0.18"
               strokeWidth="6"
               strokeLinecap="round"
@@ -62,7 +61,6 @@ function Ring({
                 cy="48"
                 r={R}
                 fill="none"
-                stroke="currentColor"
                 strokeWidth="6"
                 strokeLinecap="round"
                 strokeDasharray={`${arrived ? fill : 0} ${CIRCUMFERENCE}`}
@@ -93,7 +91,6 @@ export function ProgressCard({
   return (
     <section className="card p-4" aria-label="Progress">
       <header className="mb-3 flex items-center">
-        <Owl mood={progressOwl(solved, count)} size={34} motion="none" className="-my-2 mr-1.5" />
         <h2 className="text-[15px] font-bold tracking-[-0.01em] text-ink">Progress</h2>
         <Link
           to="/progress"

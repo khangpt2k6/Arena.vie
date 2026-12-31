@@ -1,0 +1,124 @@
+/* The list page's banners: the landing's deck, a third as tall. The open slab
+   is wide and cobalt and plays its picture; the rest are narrow and still. A
+   slab's colours are the --slab tokens in index.css. */
+.deck-box { container-type: inline-size; }
+.deck {
+  --wide: 2.9;
+  --shut-min: 104px;
+  --open-min: 262px;
+  /* The open slab's width. What is in a slab is laid out at it all the time,
+     so nothing rewraps while the slabs move. */
+  --open: calc(
+    var(--open-min) + max(0px, 100cqw - var(--open-min) - 4 * var(--shut-min) - 40px) * var(--wide) /
+      (var(--wide) + 4)
+  );
+  display: flex;
+  gap: 10px;
+  height: 150px;
+  overflow-x: auto;
+}
+.deck-slab {
+  position: relative;
+  flex: 1 0 var(--shut-min);
+  contain: layout paint;
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--slab);
+  color: #ffffff;
+  text-align: left;
+}
+.deck-slab[data-open="true"] { flex: var(--wide) 0 var(--open-min); }
+.deck-slab:focus-visible { outline: 2px solid #ffffff; outline-offset: -5px; }
+/* The open colour, over the navy so it can fade in. */
+.deck-slab::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--slab-open);
+  opacity: 0;
+  transition: opacity 400ms ease;
+}
+.deck-slab[data-open="true"]::before { opacity: 1; }
+.deck-slab::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: var(--slab-lip);
+  pointer-events: none;
+}
+
+/* The lamps, dying away towards the words in the lower left. */
+.deck-screen {
+  position: absolute;
+  inset-block: 11px;
+  left: 50%;
+  width: calc(var(--open) - 22px);
+  translate: -50% 0;
+  background: var(--slab-lamps);
+  -webkit-mask-image: radial-gradient(90% 92% at 0% 100%, transparent 50%, #000 88%);
+  mask-image: radial-gradient(90% 92% at 0% 100%, transparent 50%, #000 88%);
+}
+
+/* Closed, just the name. */
+.deck-name {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  width: 6rem;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.035em;
+  transition: opacity 200ms ease 120ms;
+}
+.deck-slab[data-open="true"] .deck-name { opacity: 0; transition: opacity 100ms ease; }
+
+.deck-body {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  width: var(--open);
+  padding: 0 14px 14px 16px;
+  opacity: 0;
+  transition: opacity 100ms ease;
+}
+.deck-slab[data-open="true"] .deck-body { opacity: 1; transition: opacity 260ms ease 120ms; }
+.deck-title {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+}
+.deck-sub { display: block; margin-top: 3px; font-size: 13px; line-height: 1.3; color: #dfe7ff; }
+.deck-go {
+  display: grid;
+  flex: none;
+  place-items: center;
+  height: 30px;
+  width: 30px;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #ffffff 0%, #eef3ff 50%, #d3dfff 100%);
+  color: #0a1338;
+  box-shadow: 0 8px 16px -8px rgb(0 0 0 / 0.6);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .deck-slab {
+    transition: flex-grow 700ms var(--spring-soft), flex-basis 700ms var(--spring-soft), transform 600ms var(--spring);
+  }
+  .deck-slab:active { transform: scale(1.01, 0.97); transition-duration: 700ms, 700ms, 90ms; }
+  .deck-go > svg { transition: translate 200ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .deck-slab:hover .deck-go > svg { translate: 1.5px 0; }
+}
+
+@media (max-width: 639px) {
+  .deck { height: 136px; }
+}

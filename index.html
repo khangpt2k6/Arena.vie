@@ -4,7 +4,8 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/owl-icon.png" />
     <link rel="apple-touch-icon" href="/owl-touch.png" />
-    <meta name="theme-color" content="#6d3cf5" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#070b1c" media="(prefers-color-scheme: dark)" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Practice the AI-assisted coding interview in your browser: a real repository, a chat assistant, a coding agent and a scorecard on how you used them." />
     <title>Arena.vie: practice the AI-assisted coding interview</title>
@@ -24,7 +25,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Unbounded:wght@500..700&family=Geist+Mono:wght@400..600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500..700&family=Geist+Mono:wght@400..600&display=swap"
     />
     <!--
       Runs before the first paint, so a dark session never flashes a white page
@@ -34,6 +35,9 @@
 
       No value stored means system, which the stylesheet answers on its own
       through prefers-color-scheme, so there is nothing to stamp for it.
+
+      The browser's own bar only knows the system theme, so an explicit choice
+      is painted over both of its colours, now and on every later toggle.
     -->
     <script>
       try {
@@ -45,6 +49,14 @@
       } catch (e) {
         /* Site data blocked. System it is. */
       }
+      var bars = document.querySelectorAll('meta[name="theme-color"]')
+      function paintBar() {
+        var theme = document.documentElement.getAttribute('data-theme')
+        bars[0].content = theme === 'dark' ? '#070b1c' : '#ffffff'
+        bars[1].content = theme === 'light' ? '#ffffff' : '#070b1c'
+      }
+      paintBar()
+      new MutationObserver(paintBar).observe(document.documentElement, { attributeFilter: ['data-theme'] })
     </script>
     <script>
       // The page loaded mid-deploy and its main script is already gone. Reload

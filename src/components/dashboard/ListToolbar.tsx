@@ -47,7 +47,7 @@ const ROUND_ON = 'border-brand-ring bg-brand-soft text-ink hover:border-brand ho
 
 const CHIP =
   'press h-7 rounded-full border px-3 text-[13px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand'
-const CHIP_ON = 'border-ink bg-ink text-surface'
+const CHIP_ON = 'border-brand-ring bg-brand-soft text-brand-dark'
 const CHIP_OFF = 'border-line bg-surface-alt/70 hover:border-line-strong hover:bg-surface-alt'
 
 /** Closes on a click outside the box or on Escape. */
@@ -307,7 +307,7 @@ function RareToggle() {
       className={`${CHIP} flex items-center gap-1.5 ${show ? CHIP_ON : CHIP_OFF}`}
     >
       Rarely asked
-      <span className={`rounded-full px-1.5 text-[11px] font-bold leading-[18px] tabular-nums ${show ? 'bg-brand text-on-brand' : 'bg-surface text-muted'}`}>
+      <span className={`rounded-full px-1.5 text-[11px] font-bold leading-[18px] tabular-nums ${show ? 'bg-surface text-brand-dark' : 'bg-surface text-muted'}`}>
         {rareCount}
       </span>
     </button>
@@ -356,7 +356,7 @@ export function ListToolbar({
           value={query}
           onChange={(event) => onQuery(event.target.value)}
           placeholder="Search questions"
-          className="input h-9 rounded-full border-transparent bg-surface-alt pl-9 pr-3 text-[14px] focus:bg-surface [&::-webkit-search-cancel-button]:cursor-pointer"
+          className="input h-9 rounded-full pl-9 pr-3 text-[14px] [&::-webkit-search-cancel-button]:cursor-pointer"
         />
       </label>
 

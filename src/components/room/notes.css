@@ -103,7 +103,7 @@
 }
 .notes-doc [data-tone="up"] { --tone: var(--color-easy); }
 .notes-doc [data-tone="down"] { --tone: var(--color-hard); }
-.notes-doc [data-tone="ask"] { --tone: var(--color-aurora-3, #2d8cf0); }
+.notes-doc [data-tone="ask"] { --tone: var(--color-aurora-3); }
 .notes-doc [data-tone][data-stamp]::before { color: var(--tone); opacity: 1; }
 
 .notes-doc .ProseMirror p.is-editor-empty:first-child::before {
@@ -136,7 +136,7 @@
 .notes-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--tone); }
 .notes-tool[data-tone="up"] { --tone: var(--color-easy); }
 .notes-tool[data-tone="down"] { --tone: var(--color-hard); }
-.notes-tool[data-tone="ask"] { --tone: var(--color-aurora-3, #2d8cf0); }
+.notes-tool[data-tone="ask"] { --tone: var(--color-aurora-3); }
 .notes-tool[data-tone][aria-pressed="true"] { background: color-mix(in srgb, var(--tone) 16%, transparent); color: var(--color-ink); }
 
 .notes-keys kbd {

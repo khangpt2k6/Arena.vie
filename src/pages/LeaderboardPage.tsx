@@ -10,7 +10,6 @@ import { seedRoster } from '../lib/leaderboardSeed'
 import { ProfileAvatar } from '../components/ProfileAvatar'
 import { PageHeader } from '../components/ui/PageHeader'
 import { Segmented } from '../components/ui/Segmented'
-import { Sparkle } from '../components/brand/Sparkle'
 import type { Difficulty } from '../problems/types'
 
 const RANGES = [
@@ -18,7 +17,6 @@ const RANGES = [
   { value: 'all', label: 'All time' },
 ] as const
 
-const MEDAL = ['#f5b301', '#b8c2d1', '#d58b52'] as const
 const HUE: Record<Difficulty, string> = {
   Easy: 'var(--color-easy)',
   Medium: 'var(--color-medium)',
@@ -66,8 +64,8 @@ function Flame({ lit }: { lit: boolean }) {
     <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 shrink-0" aria-hidden="true">
       <path
         d="M8.2 1.6c.5 2.3 3.6 3.6 3.6 7.1A3.9 3.9 0 0 1 8 12.9a3.9 3.9 0 0 1-3.8-4.2c0-1.4.7-2.4 1.5-3.2.2 1 .7 1.6 1.3 1.9-.2-2 .2-4.2 1.2-5.8Z"
-        fill={lit ? '#fb923c' : 'none'}
-        stroke={lit ? '#ea580c' : 'currentColor'}
+        fill={lit ? 'var(--color-brand)' : 'none'}
+        stroke={lit ? 'var(--color-brand)' : 'currentColor'}
         strokeWidth="1.1"
         strokeLinejoin="round"
       />
@@ -77,15 +75,8 @@ function Flame({ lit }: { lit: boolean }) {
 
 function Crown() {
   return (
-    <svg viewBox="0 0 28 20" className="h-5 w-7 drop-shadow-[0_2px_6px_rgb(245_179_1/0.55)]" aria-hidden="true">
-      <path
-        d="M3 16.5 1.6 5.2l6.2 4.6L14 2l6.2 7.8 6.2-4.6L25 16.5Z"
-        fill="#f5b301"
-        stroke="#fde68a"
-        strokeWidth="1.2"
-        strokeLinejoin="round"
-      />
-      <circle cx="14" cy="12.2" r="1.7" fill="#fff7d6" />
+    <svg viewBox="0 0 28 20" className="h-5 w-7" fill="var(--color-sky)" aria-hidden="true">
+      <path d="M3 16.5 1.6 5.2l6.2 4.6L14 2l6.2 7.8 6.2-4.6L25 16.5Z" />
     </svg>
   )
 }
@@ -125,35 +116,30 @@ function PodiumStep({
       >
         <div className="h-6">{place === 0 && <Crown />}</div>
         <span
-          className="mt-1 rounded-full p-[3px]"
-          style={{ background: MEDAL[place], boxShadow: `0 0 0 4px ${MEDAL[place]}22, 0 10px 28px -8px ${MEDAL[place]}aa` }}
+          className="mt-1 rounded-full"
+          style={{ boxShadow: `0 0 0 3px ${place === 0 ? '#ffffff' : 'rgb(157 180 255 / 0.45)'}` }}
         >
           <ProfileAvatar profile={standing} size={size} />
         </span>
         <div className="mt-2.5 max-w-full truncate px-1 text-[13.5px] font-bold text-white sm:text-[15px]">
           {standing.name}
-          {standing.me && <span className="ml-1.5 text-[11px] font-bold text-amber">You</span>}
+          {standing.me && <span className="ml-1.5 text-[11px] font-bold text-sky">You</span>}
         </div>
         <div className="mt-0.5 text-[12.5px] font-bold tabular-nums text-white/70">
-          {count.toLocaleString()} <span className="font-semibold text-white/45">XP</span>
+          {count.toLocaleString()} <span className="font-semibold">XP</span>
         </div>
       </div>
 
       <div
-        className="relative mt-3 w-full max-w-[150px] overflow-hidden rounded-t-xl transition-[height] duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+        className="relative mt-4 w-full max-w-[150px] overflow-hidden rounded-t-2xl transition-[height] duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
         style={{
           height: arrived ? height : 0,
           transitionDelay: `${[300, 160, 60][place]}ms`,
-          background: `linear-gradient(180deg, ${MEDAL[place]}55 0%, ${MEDAL[place]}14 70%, transparent 100%)`,
-          boxShadow: `inset 0 1px 0 ${MEDAL[place]}aa, inset 1px 0 0 rgb(255 255 255 / 0.06), inset -1px 0 0 rgb(255 255 255 / 0.06)`,
+          background: `var(${place === 0 ? '--slab-open' : '--slab'})`,
+          boxShadow: 'var(--slab-lip)',
         }}
       >
-        <div
-          className="pt-3 text-center text-[34px] font-extrabold leading-none tracking-[-0.03em]"
-          style={{ color: MEDAL[place] }}
-        >
-          {place + 1}
-        </div>
+        <div className="pt-4 text-center font-display text-[30px] font-semibold leading-none text-white">{place + 1}</div>
       </div>
     </li>
   )
@@ -180,13 +166,13 @@ function YourStanding({
   return (
     <aside
       aria-label="Your standing"
-      className="flex w-full shrink-0 flex-col justify-between gap-5 rounded-2xl bg-white/[0.06] p-5 ring-1 ring-inset ring-white/10 backdrop-blur-sm lg:w-[300px]"
+      className="flex w-full shrink-0 flex-col justify-between gap-5 rounded-2xl bg-white/[0.06] p-5 ring-1 ring-inset ring-night-line lg:w-[300px]"
     >
       <div className="flex items-center gap-3">
         <ProfileAvatar profile={me} size={44} />
         <div className="min-w-0">
           <div className="truncate text-[15px] font-bold text-white">{me.name}</div>
-          <div className="text-[12px] font-semibold text-white/55">
+          <div className="text-[12px] font-semibold text-night-muted">
             {range === 'week' ? 'This week' : 'All time'}
           </div>
         </div>
@@ -194,22 +180,22 @@ function YourStanding({
 
       <div className="flex items-end justify-between gap-3">
         <div>
-          <div className="text-[11.5px] font-bold uppercase tracking-[0.1em] text-white/50">Rank</div>
+          <div className="text-[11.5px] font-bold uppercase tracking-[0.1em] text-night-muted">Rank</div>
           <div className="mt-1 text-[44px] font-extrabold leading-none tracking-[-0.03em] tabular-nums text-white">
             #{me.rank}
-            <span className="ml-1 text-[15px] font-bold text-white/45">/ {total}</span>
+            <span className="ml-1 text-[15px] font-bold text-night-muted">/ {total}</span>
           </div>
         </div>
         <div className="text-right">
-          <div className="text-[22px] font-extrabold leading-none tabular-nums text-amber">{count.toLocaleString()}</div>
-          <div className="mt-1 text-[11.5px] font-bold uppercase tracking-[0.1em] text-white/50">XP</div>
+          <div className="text-[22px] font-extrabold leading-none tabular-nums text-sky">{count.toLocaleString()}</div>
+          <div className="mt-1 text-[11.5px] font-bold uppercase tracking-[0.1em] text-night-muted">XP</div>
         </div>
       </div>
 
       <div>
         <div className="h-1.5 overflow-hidden rounded-full bg-white/10">
           <div
-            className="h-full rounded-full bg-[linear-gradient(90deg,#22d3ee,#7c5cff_55%,#f0abfc)] transition-[width] duration-1000 ease-out"
+            className="h-full rounded-full bg-linear-to-r from-royal to-sky transition-[width] duration-1000 ease-out"
             style={{ width: arrived ? `${share}%` : 0 }}
           />
         </div>
@@ -228,7 +214,7 @@ function YourStanding({
         </div>
       </div>
 
-      <Link to="/problems" className="btn-amber press h-9 justify-center text-[13px]">
+      <Link to="/problems" className="btn-brand press h-9 text-[13px]">
         Solve to climb
       </Link>
     </aside>
@@ -338,7 +324,6 @@ export function LeaderboardPage() {
   return (
     <div className="mx-auto max-w-[1180px] px-4 pb-16 sm:px-6">
       <PageHeader
-        owl="warrior"
         title="Leaderboard"
         count={standings.length}
         actions={<Segmented options={RANGES} value={range} onChange={setRange} label="Leaderboard range" />}
@@ -346,16 +331,12 @@ export function LeaderboardPage() {
 
       <section
         aria-label="Top three"
-        className="relative overflow-hidden rounded-2xl bg-[linear-gradient(135deg,var(--color-night)_0%,var(--color-night-2)_58%,#2c1a63_100%)] p-5 shadow-pop ring-1 ring-inset ring-white/10 sm:p-6"
+        className="relative overflow-hidden rounded-2xl bg-[linear-gradient(135deg,var(--color-night),var(--color-night-2))] p-5 shadow-pop ring-1 ring-inset ring-night-line sm:p-6"
       >
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-          <div className="animate-drift absolute -left-16 -top-20 h-64 w-80 rounded-full bg-[radial-gradient(closest-side,rgb(124_92_255/0.34),transparent)] [--drift-dur:18s]" />
-          <div className="animate-drift absolute -bottom-24 right-[18%] h-64 w-96 rounded-full bg-[radial-gradient(closest-side,rgb(34_211_238/0.16),transparent)] [--drift-delay:-7s] [--drift-dur:22s]" />
-          <div className="animate-drift absolute left-[38%] top-0 h-40 w-64 rounded-full bg-[radial-gradient(closest-side,rgb(245_179_1/0.16),transparent)] [--drift-delay:-12s] [--drift-dur:25s]" />
-          <Sparkle size={14} className="absolute left-[46%] top-5 text-amber" />
-          <Sparkle size={9} delay={1.1} duration={3.2} className="absolute left-[24%] top-12 text-white/70" />
-          <Sparkle size={10} delay={2} duration={3.8} className="absolute left-[63%] top-16 text-sky" />
-        </div>
+        <div
+          aria-hidden="true"
+          className="animate-drift pointer-events-none absolute -top-40 left-[8%] h-96 w-[34rem] rounded-full bg-[radial-gradient(closest-side,rgb(47_91_255/0.38),transparent)] [--drift-dur:22s]"
+        />
 
         <div className="relative flex flex-col gap-6 lg:flex-row lg:items-stretch">
           {/* The range is the key, so a switch replays the rise instead of sliding numbers under it. */}

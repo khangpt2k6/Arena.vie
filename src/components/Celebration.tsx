@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Owl } from './Owl'
-import { Sparkle } from './brand/Sparkle'
 
-const COLORS = ['#22d3ee', '#6d3cf5', '#1e1145', '#f472b6', '#f0abfc', '#ddd6fe']
+const COLORS = ['#2350ff', '#8fb0ff', '#1a2f8f', '#4f74ff', '#c9d7ff', '#5b7dff']
 
 function Confetti({ pieces = 40 }: { pieces?: number }) {
   const items = useMemo(
@@ -99,7 +98,7 @@ export function Celebration({
 
   return (
     <div
-      className="animate-backdrop-in fixed inset-0 z-50 grid place-items-center bg-[rgb(4_10_8/0.42)] px-4 backdrop-blur-[3px]"
+      className="animate-backdrop-in fixed inset-0 z-50 grid place-items-center bg-night/45 px-4 backdrop-blur-[3px]"
       role="dialog"
       aria-modal="true"
       onClick={onClose}
@@ -108,57 +107,22 @@ export function Celebration({
         className="animate-pop-in relative w-full max-w-md overflow-hidden rounded-[20px] border border-line bg-surface px-6 pb-7 pt-8 text-center shadow-float sm:px-8"
         onClick={(event) => event.stopPropagation()}
       >
-        {/* An aurora wash across the top, under the confetti. */}
+        {/* A blue wash across the top, under the confetti. */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-[radial-gradient(70%_100%_at_50%_0%,rgb(242_154_14/0.16),rgb(31_85_208/0.1)_55%,transparent)]"
+          className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-[radial-gradient(70%_100%_at_50%_0%,color-mix(in_srgb,var(--color-royal)_20%,transparent),transparent)]"
         />
         <Confetti />
 
-        {/* Owls sized to the news. A cleared level is a checkpoint with more to
-            do, so one owl gives it a thumbs up. Passing the last level is the
-            end of the problem and gets the whole flock, which is only ever seen
-            there; showing it at every checkpoint would spend it long before the
-            reader reaches the end. */}
-        <div className="relative mx-auto grid h-[150px] w-[240px] place-items-center">
-          {/* The brand orbit behind the owls, turning slowly, with its star. */}
-          <div aria-hidden="true" className="absolute inset-x-0 top-6 bottom-2 -rotate-[8deg]">
-            <svg viewBox="0 0 240 110" className="h-full w-full overflow-visible">
-              <ellipse
-                cx="120"
-                cy="62"
-                rx="112"
-                ry="40"
-                fill="none"
-                stroke="var(--color-line-strong)"
-                strokeWidth="1.5"
-                pathLength={100}
-                strokeDasharray="1.2 2.8"
-                className="animate-dash-flow"
-                style={{ '--dash-dur': '40s' } as React.CSSProperties}
-              />
-            </svg>
-          </div>
-          <Sparkle size={18} className="absolute right-5 top-3 text-brand" />
-          <Sparkle size={11} delay={1.1} duration={3.2} className="absolute left-7 top-10 text-owl-eye" />
-          {details.unlockedLevel && !details.coreDone ? (
-            <Owl mood="thumbsup" size={136} motion="hop" className="relative" eager />
-          ) : (
-            <>
-              <Owl mood="fire" size={60} motion="pop" className="absolute bottom-2 left-1 [animation-delay:350ms]" eager />
-              <Owl
-                mood={details.coreDone ? 'graduate' : 'celebrate'}
-                size={140}
-                motion="hop"
-                className="relative"
-                eager
-              />
-              <Owl mood="cheer" size={60} motion="pop" className="absolute bottom-2 right-1 [animation-delay:500ms]" eager />
-            </>
-          )}
-        </div>
+        <Owl
+          mood={details.coreDone ? 'graduate' : details.unlockedLevel ? 'thumbsup' : 'celebrate'}
+          size={140}
+          motion="hop"
+          className="relative mx-auto"
+          eager
+        />
 
-        <h2 className="relative mt-2 text-[22px] font-extrabold tracking-[-0.02em] text-ink">
+        <h2 className="relative mt-3 font-display text-[20px] font-semibold tracking-[-0.04em] text-ink">
           {details.coreDone
             ? 'Core done'
             : details.unlockedLevel

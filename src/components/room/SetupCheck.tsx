@@ -320,7 +320,7 @@ export function SetupCheck({
           <div className="flex min-w-0 flex-col items-center text-center">
             <Owl mood={ready ? OWL.ready : 'search'} size={56} motion="none" eager />
             <p className="setup-eyebrow mt-3">{ready ? 'All checks passed' : 'One check needs you'}</p>
-            <h2 id="setup-title" className="mt-1 font-display text-[26px] leading-tight font-bold text-ink">
+            <h2 id="setup-title" className="mt-1 font-display text-[22px] leading-tight font-semibold tracking-[-0.04em] text-ink">
               Ready to join?
             </h2>
             <p className="mt-1 max-w-full truncate text-[13px] text-ink-soft">{title || 'Interview'}</p>
@@ -381,7 +381,7 @@ export function SetupCheck({
             <Owl mood={ready ? OWL.ready : OWL[step.id]} size={56} motion="none" eager />
             <div className="min-w-0">
               <p className="setup-eyebrow">Setup check</p>
-              <h2 id="setup-title" className="truncate font-display text-[17px] font-bold text-night-ink">
+              <h2 id="setup-title" className="truncate font-display text-[15px] font-semibold tracking-[-0.03em] text-night-ink">
                 {title || 'Interview'}
               </h2>
               <p className="truncate text-[12px] text-night-muted">Joining as {name}</p>

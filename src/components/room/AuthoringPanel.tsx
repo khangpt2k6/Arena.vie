@@ -795,7 +795,7 @@ function ImportCases({
             type="button"
             onClick={commit}
             disabled={!count || Boolean(parsed.error)}
-            className="press room-focus rounded-lg bg-ink px-2.5 py-0.5 text-[11px] font-semibold text-surface hover:bg-ink-soft disabled:opacity-40"
+            className="press room-focus rounded-lg bg-royal px-2.5 py-0.5 text-[11px] font-semibold text-white hover:bg-[color-mix(in_srgb,var(--color-royal)_86%,#000)] disabled:opacity-40"
           >
             {replace ? 'Replace with' : 'Add'} {count || ''} {count === 1 ? 'case' : 'cases'}
           </button>
