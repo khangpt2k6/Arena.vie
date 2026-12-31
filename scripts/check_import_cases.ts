@@ -106,6 +106,7 @@ check('files: one plain file is not a pair', pairFiles([{ name: 'cases.json', te
 }
 check('markdown: tables render', renderStatement('| a | b |\n| - | - |\n| 1 | 2 |').includes('<table>'))
 check('markdown: raw html is shown as text', !renderStatement('<script>alert(1)</script>').includes('<script>'))
+check('markdown: so is half a tag after a <code>', !renderStatement('<code><img/src=x>').includes('<img'))
 check('markdown: a javascript link is not a link', !renderStatement('[x](javascript:alert(1))').includes('href'))
 check('markdown: an http link opens elsewhere', renderStatement('[x](https://example.com)').includes('target="_blank"'))
 check('markdown: an image loads nothing', !renderStatement('![alt](https://example.com/a.png)').includes('<img'))

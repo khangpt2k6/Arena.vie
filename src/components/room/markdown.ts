@@ -31,6 +31,12 @@ const statementMarked = new Marked({
     image(token: Tokens.Image) {
       return escapeHtml(token.text)
     },
+    // After a stray <code> or <pre> tag Marked takes the text for HTML of the
+    // author's and would let it through as it is.
+    text(token: Tokens.Text | Tokens.Escape) {
+      if ('escaped' in token) token.escaped = false
+      return false
+    },
     // h1 and h2 both land on h3, because the panel already has a title above
     // it and a second page level heading inside would read as a mistake.
     heading(token: Tokens.Heading) {
