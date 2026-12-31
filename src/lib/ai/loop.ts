@@ -19,12 +19,15 @@ export interface ProposedWrite {
   reason: string
 }
 
+/** The solver's answer to a diff: yes, no, yes by auto-accept, or no with a word on why. */
+export type Answered = boolean | 'auto' | { no: string }
+
 /** What the agent can touch, supplied by the page that owns the files. */
 export interface AgentHost {
   paths(): string[]
   read(path: string): string | undefined
-  /** Shows the diff and resolves with whether the solver accepted it, and whether by auto-accept. */
-  propose(change: ProposedWrite): Promise<boolean | 'auto'>
+  /** Shows the diff and resolves with what the solver made of it. */
+  propose(change: ProposedWrite): Promise<Answered>
   run(command: string): Promise<{ output: string; code: number }>
 }
 
@@ -96,7 +99,8 @@ function unlessStopped<T>(work: Promise<T>, signal: AbortSignal): Promise<T> {
   })
 }
 
-async function runTool(call: ToolCall, host: AgentHost, signal: AbortSignal): Promise<string> {
+/** Does one call and says how it went, in words every agent reads the same way. */
+export async function runTool(call: ToolCall, host: AgentHost, signal: AbortSignal): Promise<string> {
   const { path: asked, content, reason, command } = toolArgs(call)
   const path = asked === undefined ? undefined : normalizePath(asked)
   if (path === null) return `Error: ${asked} is not a path inside the project.`
@@ -112,11 +116,11 @@ async function runTool(call: ToolCall, host: AgentHost, signal: AbortSignal): Pr
       if (!path || content === undefined) return 'Error: write_file needs a path and the whole content.'
       const before = host.read(path) ?? null
       if (before === content) return 'No change: the file already has exactly that content.'
-      const accepted = await host.propose({ id: call.id, path, before, after: content, reason: reason ?? '' })
-      if (accepted === 'auto') return `Applied without review (the candidate turned on auto-accept). ${path} now has the new content.`
-      return accepted
-        ? `The candidate accepted the change. ${path} now has the new content.`
-        : `The candidate rejected the change to ${path}. The file is unchanged. Ask what they want instead of retrying.`
+      const answer = await host.propose({ id: call.id, path, before, after: content, reason: reason ?? '' })
+      if (answer === 'auto') return `Applied without review (the candidate turned on auto-accept). ${path} now has the new content.`
+      if (answer === true) return `The candidate accepted the change. ${path} now has the new content.`
+      const why = answer ? answer.no.trim() : ''
+      return `The candidate rejected the change to ${path}. The file is unchanged. ${why ? `They said: "${why}"` : 'Ask what they want instead of retrying.'}`
     }
     case 'run_command': {
       const line = (command ?? '').trim()

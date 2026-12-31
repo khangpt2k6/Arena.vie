@@ -103,7 +103,7 @@ async function play(): Promise<Replay> {
       const take = takeOf(change.id)!
       const call = planned.shift()
       if (call?.take !== take) throw new Error(`Rook offered ${take}, the plan has ${call?.take ?? 'nothing left'}`)
-      recorder.proposed(change.id, change.path, change.after, change.reason, 'rook', take)
+      recorder.proposed(change.id, change.path, change.after, change.reason, 'rook', { take })
       wait(call.read / 2)
       if (call.look) recorder.opened(call.look)
       wait(call.read / 2)
@@ -193,7 +193,7 @@ const short = [
   '}',
   '',
   `export const SAMPLE_REVIEW: { score: number; headline: string; total: number; before: number; moves: SampleMove[] } = ${JSON.stringify(
-    { score, headline: headlineOf(verdicts, replay.agent, 'they'), total: Object.keys(grades[0][1].failed).length + grades[0][1].passed.length, before: passedAt.get(positionKey(timeline.start)) ?? 0, moves },
+    { score, headline: headlineOf(verdicts, replay, 'they'), total: Object.keys(grades[0][1].failed).length + grades[0][1].passed.length, before: passedAt.get(positionKey(timeline.start)) ?? 0, moves },
     null,
     2,
   )}`,

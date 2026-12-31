@@ -117,7 +117,7 @@ async function play(script: RookScript, problem: Problem, engine: Engine, player
     propose: async (change) => {
       const id = takeOf(change.id)!
       const { step, take } = takes.get(id)!
-      recorder.proposed(change.id, change.path, change.after, change.reason, 'rook', id)
+      recorder.proposed(change.id, change.path, change.after, change.reason, 'rook', { take: id })
       clock += 4000
       const yes = player.accepts(take, rejections.get(step.id) ?? 0)
       recorder.decided(change.id, yes)

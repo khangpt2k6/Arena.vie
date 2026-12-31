@@ -57,6 +57,8 @@ export interface Replay {
   starter: string
   /** Who wrote the diffs. Absent until the first one. */
   agent?: AgentKind
+  /** What that agent calls itself, when it is one the candidate brought along. */
+  by?: string
   startedAt: number
   /**
    * Files that already differed from the problem's starter when recording

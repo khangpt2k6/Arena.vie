@@ -137,11 +137,12 @@ export class Recorder {
   }
 
   /** The diff is on screen. The clock for reading it starts now. */
-  proposed(id: string, path: string, after: string, why: string, agent: AgentKind, take?: string): void {
+  proposed(id: string, path: string, after: string, why: string, agent: AgentKind, { take, by }: { take?: string; by?: string } = {}): void {
     const was = this.files[path]
     const patch = patchOf(path, was, after)
     if (!patch) return
-    this.replay = { ...this.replay, agent }
+    const { by: _last, ...round } = this.replay
+    this.replay = { ...round, agent, ...(by ? { by } : {}) }
     this.offers.set(id, { patch, was, shownAt: this.now() })
     this.push({ k: 'diff', id, p: patch, why: why.slice(0, TEXT_LIMIT), ...(take ? { take } : {}) })
   }

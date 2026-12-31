@@ -34,7 +34,7 @@ import type { Offer } from './OfferPane'
 import { ScorecardPanel } from './ScorecardPanel'
 import type { Submission } from '../../lib/ai/grade'
 import { saveChat } from '../../lib/ai/assistant'
-import { saveAgentChat } from '../../lib/ai/agent'
+import { ownChat, saveAgentChat } from '../../lib/ai/agent'
 import type { TerminalRequest } from './Terminal'
 import { changes, decodeDraft, encodeDraft } from './workspaceState'
 import type { Files } from './workspaceState'
@@ -373,6 +373,7 @@ export function CodebasePage({ problem }: { problem: Problem }) {
       // remount stops a run in progress), the test results and the terminal.
       saveChat(problem.slug, [])
       saveAgentChat(problem.slug, [])
+      saveAgentChat(ownChat(problem.slug), [])
       setRound((count) => count + 1)
       setResult(null)
       setLive([])

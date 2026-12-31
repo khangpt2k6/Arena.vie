@@ -159,7 +159,7 @@ export function Explain({ review }: { review: Review }) {
     <section className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl bg-brand-soft px-5 py-4">
       <div className="min-w-0 flex-1 basis-72">
         <h2 className="text-[15px] font-bold text-ink">Explain it back</h2>
-        <p className="mt-0.5 text-[13.5px] text-ink-soft">{questions ? `${questions.length} short questions on code you merged. Read it and say what it returns.` : 'Writing questions from the code you merged.'}</p>
+        <p className="mt-0.5 text-[13.5px] text-ink-soft">{questions ? `${questions.length} short ${questions.length === 1 ? 'question' : 'questions'} on code you merged. Read it and say what it returns.` : 'Writing questions from the code you merged.'}</p>
       </div>
       <button type="button" disabled={!questions} onClick={start} className="btn-brand press h-10 px-5">
         {questions ? 'Start' : 'One moment'}

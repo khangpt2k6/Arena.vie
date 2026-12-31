@@ -63,7 +63,7 @@ function Result({ review }: { review: Review }) {
         <span className="font-display text-[56px] leading-none font-semibold tracking-[-0.05em] tabular-nums sm:text-[68px]">{judgment.score === null ? tests : score}</span>
         <span className="text-[13.5px] text-night-muted">{judgment.score === null ? `of ${round.total} tests` : 'judgment'}</span>
       </p>
-      <h1 className="mt-2.5 text-[17px] leading-snug font-bold text-balance">{headlineOf(verdicts!, round.replay.agent, review.voice)}</h1>
+      <h1 className="mt-2.5 text-[17px] leading-snug font-bold text-balance">{headlineOf(verdicts!, round.replay, review.voice)}</h1>
       <div className="mt-2.5 flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-[12.5px] text-night-muted">
         {judgment.score !== null && (
           <span className="tabular-nums">

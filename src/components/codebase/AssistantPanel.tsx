@@ -19,10 +19,12 @@ import { isSupabaseConfigured } from '../../lib/supabase'
 import { VIP_OPEN_TO_ALL } from '../../lib/vipInfo'
 import type { Files } from './workspaceState'
 import { AgentChat } from './AgentPanel'
+import { OwnAgent } from './OwnAgent'
 import { COLUMN, Chip, Composer, EmptyState, ICONS, Icon, IconButton, Stuck, TimelineItem, UserPrompt, shortModel } from './assistantUi'
 import type { Starter, WayOut } from './assistantUi'
 import type { AgentWorkspace } from './AgentPanel'
 import type { Offer } from './OfferPane'
+import { canBringAgent } from '../../lib/agent/useDesk'
 import { hasRook } from '../../lib/rook'
 import type { Tape } from '../../lib/replay/useTape'
 import { Rook } from '../Rook'
@@ -44,26 +46,31 @@ function loadMode(fallback: Mode): Mode {
   }
 }
 
-/** Who the agent is: Rook, the same for everybody, or a live model. */
-type AgentChoice = 'rook' | 'live'
+/** Who the agent is: Rook, the same for everybody, the candidate's own, or a live model. */
+type AgentChoice = 'rook' | 'own' | 'live'
 
 const AGENT_KEY = 'oop-arena.ai-agent-kind'
 
 function loadAgentChoice(): AgentChoice {
   try {
-    return localStorage.getItem(AGENT_KEY) === 'live' ? 'live' : 'rook'
+    // A link can ask for one, and that is worth more than what was used last.
+    const saved = new URLSearchParams(location.search).get('agent') ?? localStorage.getItem(AGENT_KEY)
+    return saved === 'live' || (saved === 'own' && canBringAgent) ? saved : 'rook'
   } catch {
     return 'rook'
   }
 }
 
-function AgentPicker({ value, onPick }: { value: AgentChoice; onPick: (next: AgentChoice) => void }) {
-  const options: { key: AgentChoice; name: string; about: string }[] = [
-    { key: 'rook', name: 'Rook', about: 'Scripted. Same edits and same mistakes for everyone, so scores compare. No key, no sign in.' },
-    { key: 'live', name: 'Live model', about: 'A real model. Every round is different.' },
-  ]
+const AGENTS: { key: AgentChoice; name: string; about: string }[] = [
+  { key: 'rook', name: 'Rook', about: 'Scripted. Same edits and same mistakes for everyone, so scores compare. No key, no sign in.' },
+  { key: 'own', name: 'Your agent', about: 'Claude Code, Codex, Cursor or any other that speaks MCP. It joins from your computer.' },
+  { key: 'live', name: 'Live model', about: 'A real model in this tab. Every round is different.' },
+]
+
+function AgentPicker({ value, scripted, onPick }: { value: AgentChoice; scripted: boolean; onPick: (next: AgentChoice) => void }) {
+  const options = AGENTS.filter(({ key }) => (key === 'rook' ? scripted : key === 'own' ? canBringAgent : true))
   return (
-    <div className="animate-slide-in mx-3 mt-2 grid grid-cols-2 gap-2" role="radiogroup" aria-label="Which agent">
+    <div className="animate-slide-in mx-3 mt-2 flex flex-col gap-1.5" role="radiogroup" aria-label="Which agent">
       {options.map((option) => (
         <button
           key={option.key}
@@ -74,7 +81,7 @@ function AgentPicker({ value, onPick }: { value: AgentChoice; onPick: (next: Age
           className={`press flex flex-col gap-1 rounded-xl border p-2.5 text-left ${value === option.key ? 'border-brand-ring bg-brand-soft' : 'border-line hover:bg-surface-alt'}`}
         >
           <span className="flex items-center gap-1.5 text-[12.5px] font-bold text-ink">
-            {option.key === 'rook' ? <Rook size={18} /> : <Icon path={ICONS.spark} className="h-4 w-4 text-muted" />}
+            {option.key === 'rook' ? <Rook size={18} /> : <Icon path={option.key === 'own' ? ICONS.plug : ICONS.spark} className="h-4 w-4 text-muted" />}
             {option.name}
           </span>
           <span className="text-[11.5px] leading-snug text-muted">{option.about}</span>
@@ -250,6 +257,7 @@ export function AssistantPanel({
   const [mode, setMode] = useState<Mode>(() => (carryOn ? 'agent' : loadMode(scripted ? 'agent' : 'chat')))
   const [agent, setAgent] = useState<AgentChoice>(loadAgentChoice)
   const rook = scripted && agent === 'rook'
+  const own = agent === 'own' && canBringAgent
   const [agentClears, setAgentClears] = useState(0)
   const [full, setFull] = useState(false)
   const abort = useRef<AbortController | null>(null)
@@ -352,7 +360,7 @@ export function AssistantPanel({
     } catch {
       /* Blocked. The choice lasts for this visit. */
     }
-    if (next === 'rook') setEditingSettings(false)
+    if (next !== 'live') setEditingSettings(false)
   }
 
   const needsAccount = settings.mode === 'server' && !signedIn && isSupabaseConfigured
@@ -409,10 +417,8 @@ export function AssistantPanel({
 
       {editingSettings && (
         <div className={COLUMN}>
-          {mode === 'agent' && scripted && (
-            <AgentPicker value={agent} onPick={pickAgent} />
-          )}
-          {!(mode === 'agent' && rook) && (
+          {mode === 'agent' && (scripted || canBringAgent) && <AgentPicker value={rook ? 'rook' : own ? 'own' : 'live'} scripted={scripted} onPick={pickAgent} />}
+          {!(mode === 'agent' && (rook || own)) && (
             <Settings
               key={editingSettings}
               initial={settings}
@@ -431,24 +437,39 @@ export function AssistantPanel({
 
       {/* Both modes stay mounted, so switching never cuts off a run in progress. */}
       <div className={`${mode === 'agent' ? 'flex' : 'hidden'} min-h-0 flex-1 flex-col`}>
-        <AgentChat
-          slug={slug}
-          title={title}
-          workspace={workspace}
-          rook={rook}
-          tape={tape}
-          settings={settings}
-          blocked={rook ? null : stopped}
-          waysOut={waysOut}
-          model={model}
-          onModel={setModel}
-          onOpenSettings={() => setEditingSettings(settings.mode)}
-          carryOn={carryOn}
-          onBusyChange={onBusyChange}
-          onOffer={onOffer}
-          onShowOffer={full ? undefined : onShowOffer}
-          clearSignal={agentClears}
-        />
+        {own ? (
+          <OwnAgent
+            slug={slug}
+            title={title}
+            workspace={workspace}
+            tape={tape}
+            onOpenSettings={() => setEditingSettings(settings.mode)}
+            onBusyChange={onBusyChange}
+            onOffer={onOffer}
+            onShowOffer={full ? undefined : onShowOffer}
+            clearSignal={agentClears}
+          />
+        ) : (
+          <AgentChat
+            slug={slug}
+            title={title}
+            workspace={workspace}
+            rook={rook}
+            tape={tape}
+            settings={settings}
+            blocked={rook ? null : stopped}
+            waysOut={waysOut}
+            model={model}
+            onModel={setModel}
+            onOpenSettings={() => setEditingSettings(settings.mode)}
+            onBringOwn={canBringAgent ? () => pickAgent('own') : undefined}
+            carryOn={carryOn}
+            onBusyChange={onBusyChange}
+            onOffer={onOffer}
+            onShowOffer={full ? undefined : onShowOffer}
+            clearSignal={agentClears}
+          />
+        )}
       </div>
 
       <div className={`${mode === 'chat' ? 'flex' : 'hidden'} min-h-0 flex-1 flex-col`}>

@@ -28,6 +28,9 @@ export const ICONS = {
   bolt: 'M9 1.5 3.5 9H8l-1 5.5L12.5 7H8l1-5.5Z',
   hand: 'M5.5 8V3.8a1 1 0 0 1 2 0V7.5M7.5 7V3a1 1 0 0 1 2 0v4M9.5 7V3.8a1 1 0 0 1 2 0V9c0 2.8-1.6 4.5-4 4.5-1.7 0-2.6-.8-3.6-2.4L2.6 8.6a1 1 0 0 1 1.7-1l1.2 1.4',
   files: 'M4.5 2.5h4.5l3 3v8h-7.5v-11ZM9 2.5v3h3',
+  copy: 'M5.5 5.5v-3h8v8h-3M2.5 5.5h8v8h-8v-8Z',
+  check: 'M3 8.5l3.2 3.2L13 5',
+  plug: 'M5.5 1.8v3M10.5 1.8v3M3.8 4.8h8.4v2.4a4.2 4.2 0 0 1-8.4 0V4.8ZM8 11.4v2.8',
 }
 
 export function Icon({ path, className = 'h-4 w-4', filled = false }: { path: string; className?: string; filled?: boolean }) {
@@ -78,6 +81,7 @@ export function EmptyState({
   starters,
   onPick,
   mark,
+  aside,
 }: {
   title: string
   hint: string
@@ -85,6 +89,8 @@ export function EmptyState({
   onPick: (prompt: string) => void
   /** Drawn in place of the plain spark. */
   mark?: ReactNode
+  /** Under the starters. */
+  aside?: ReactNode
 }) {
   return (
     <div className="flex h-full flex-col items-center justify-center gap-4 px-2 py-6 text-center">
@@ -110,6 +116,7 @@ export function EmptyState({
           </button>
         ))}
       </div>
+      {aside}
     </div>
   )
 }

@@ -1,7 +1,9 @@
+import { pathToFileURL } from 'node:url'
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { localTests } from './scripts/local-tests.mjs'
+import { BUNDLE, bundleMcp, nodeHandler } from './scripts/mcp-bundle.mjs'
 
 /** Lets `npm run dev` judge a suite that is edited here and not published yet. */
 const unpublishedTests: Plugin = {
@@ -11,6 +13,25 @@ const unpublishedTests: Plugin = {
       const text = await localTests(request.originalUrl?.split('/').pop() ?? '', { editedOnly: true })
       response.statusCode = text ? 200 : 204
       response.end(text ?? undefined)
+    })
+  },
+}
+
+/** Answers /mcp on the dev server with the same bundle production runs, so an agent can join a round on localhost. */
+const mcpHere: Plugin = {
+  name: 'mcp-here',
+  configureServer(server) {
+    let handler: ReturnType<typeof nodeHandler> | null = null
+    server.watcher.on('change', (file) => {
+      if (/[\\/](server[\\/]mcp|src[\\/]lib[\\/]agent)[\\/]/.test(file)) handler = null
+    })
+    server.middlewares.use('/mcp', async (request, response) => {
+      if (!handler) {
+        await bundleMcp()
+        const fresh = await import(`${pathToFileURL(BUNDLE).href}?${Date.now()}`)
+        handler = nodeHandler(fresh.default.fetch)
+      }
+      await handler(request, response)
     })
   },
 }
@@ -39,7 +60,7 @@ const landingOnly: Plugin = {
 }
 
 export default defineConfig(({ isSsrBuild }) => ({
-  plugins: [react(), tailwindcss(), unpublishedTests, registryStaysOut, landingOnly],
+  plugins: [react(), tailwindcss(), unpublishedTests, mcpHere, registryStaysOut, landingOnly],
   // Overridden in CI with --base=/OOP/ when publishing to GitHub Pages.
   base: '/',
   worker: { format: 'es' },

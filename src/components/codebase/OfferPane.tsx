@@ -8,6 +8,8 @@ export type Decision = 'yes' | 'always' | 'no'
 /** A diff waiting for the candidate, and the way to answer it. */
 export interface Offer {
   change: ProposedWrite
+  /** What the agent calls itself, when it is one the candidate brought along. */
+  by?: string
   decide: (choice: Decision) => void
 }
 
@@ -32,7 +34,7 @@ export function ClashNote() {
  * any other: the rest of the project stays one click away while it waits.
  */
 export function OfferPane({ offer, now, rook }: { offer: Offer; now: string | undefined; rook: boolean }) {
-  const { change, decide } = offer
+  const { change, by, decide } = offer
   const { before, after, clash } = landing(change, now)
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -40,7 +42,7 @@ export function OfferPane({ offer, now, rook }: { offer: Offer; now: string | un
         {rook && <Rook size={30} />}
         <div className="min-w-0 flex-1 basis-56">
           <p className="text-[13.5px] font-bold text-ink">
-            {rook ? 'Rook' : 'The agent'} wants to {change.before === null ? 'add' : 'change'} <span className="font-mono text-[12.5px] font-semibold">{change.path}</span>
+            {rook ? 'Rook' : (by ?? 'The agent')} wants to {change.before === null ? 'add' : 'change'} <span className="font-mono text-[12.5px] font-semibold">{change.path}</span>
           </p>
           {change.reason && <p className="truncate text-[12.5px] text-muted" title={change.reason}>{change.reason}</p>}
           {clash && <ClashNote />}

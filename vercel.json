@@ -3,6 +3,8 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "trailingSlash": false,
+  "fluid": true,
+  "functions": { "api/mcp.js": { "maxDuration": 60 } },
   "headers": [
     {
       "source": "/((?!assets/|sandbox\\.html).*)",
@@ -25,5 +27,8 @@
     { "source": "/problem/autocomplete-system", "destination": "/problem/amazon-autocomplete" },
     { "source": "/problem/text-editor-undo", "destination": "/problem/document-editor" }
   ],
-  "rewrites": [{ "source": "/(progress|admin|interview|replay)/:path*", "destination": "/app.html" }]
+  "rewrites": [
+    { "source": "/mcp", "destination": "/api/mcp" },
+    { "source": "/(progress|admin|interview|replay)/:path*", "destination": "/app.html" }
+  ]
 }

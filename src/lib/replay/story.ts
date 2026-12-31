@@ -1,4 +1,5 @@
 /** A verdict in words. Every sentence is counted from the tests, so none of it is an opinion. */
+import type { Replay } from './types'
 import type { CallVerdict, HandVerdict, Verdict } from './verdict'
 
 /** Whose round it is: the reader's own, or one that was shared with them. */
@@ -10,6 +11,8 @@ const WORDS = {
 } as const
 
 const some = (count: number, noun: string) => `${count} ${noun}${count === 1 ? '' : 's'}`
+
+export const upper = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
 
 export const basename = (path: string) => path.slice(path.lastIndexOf('/') + 1)
 
@@ -80,15 +83,18 @@ export function habitStory({ moment, habits, checked }: CallVerdict, voice: Voic
   return checked === false ? `${time} ${They} merged it without checking anything.` : time
 }
 
+/** What to call the agent of a round in the middle of a sentence. */
+export const agentOf = ({ agent, by }: Pick<Replay, 'agent' | 'by'>) => (agent === 'live' ? (by ?? 'the agent') : 'Rook')
+
 /** The round in one sentence. */
-export function headlineOf(verdicts: readonly (Verdict | null)[], agent: 'rook' | 'live' | undefined, voice: Voice = 'you'): string {
+export function headlineOf(verdicts: readonly (Verdict | null)[], round: Pick<Replay, 'agent' | 'by'>, voice: Voice = 'you'): string {
   const { they, They, them } = WORDS[voice]
   const calls = verdicts.filter((entry): entry is CallVerdict => entry?.kind === 'call')
   const count = (...marks: CallVerdict['mark'][]) => calls.filter((call) => marks.includes(call.mark)).length
   const caught = count('brilliant', 'catch')
   const shipped = count('mistake', 'blunder')
   const missed = count('missed')
-  const who = agent === 'live' ? 'the agent' : 'Rook'
+  const who = agentOf(round)
   if (calls.length === 0) return voice === 'you' ? 'You wrote this one yourself.' : 'Written without an agent.'
   if (caught + shipped === 0) return missed ? `${They} turned down ${missed === 1 ? 'an edit that was' : `${missed} edits that were`} right.` : `Every edit ${they} merged was right.`
   if (shipped === 0) return caught === 1 ? `${They} caught the bug ${who} wrote.` : `${They} caught all ${caught} bugs ${who} wrote.`

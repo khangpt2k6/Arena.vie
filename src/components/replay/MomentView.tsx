@@ -4,7 +4,7 @@ import type { Review } from '../../lib/replay/useReview'
 import type { Moment } from '../../lib/replay/timeline'
 import { stageOf, testLabel } from '../../lib/replay/timeline'
 import type { CallVerdict, HandVerdict } from '../../lib/replay/verdict'
-import { clockOf, habitStory, storyOf } from '../../lib/replay/story'
+import { agentOf, clockOf, habitStory, storyOf, upper } from '../../lib/replay/story'
 import { gradeAfter } from '../../lib/replay/verdict'
 import { DiffCount, DiffView } from '../diff/DiffView'
 import type { LineNote } from '../diff/DiffView'
@@ -144,7 +144,7 @@ function CallMomentView({ review, index, verdict }: { review: Review; index: num
       <div className="flex flex-col gap-1 text-[13px] text-muted">
         {moment.why && (
           <p>
-            <span className="font-semibold text-ink-soft">{review.round.replay.agent === 'live' ? 'The agent' : 'Rook'} said:</span> <Coded text={moment.why} />
+            <span className="font-semibold text-ink-soft">{upper(agentOf(review.round.replay))} said:</span> <Coded text={moment.why} />
           </p>
         )}
         <p>{habitStory(verdict, review.voice)}</p>

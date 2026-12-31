@@ -100,6 +100,9 @@ function isMessage(entry: unknown): entry is AssistMessage {
   return (role === 'user' || role === 'assistant' || role === 'tool') && typeof content === 'string'
 }
 
+/** The candidate's own agent keeps its timeline apart: what it did is no conversation another agent could go on with. */
+export const ownChat = (slug: string) => `${slug}:own`
+
 export function loadAgentChat(slug: string): AssistMessage[] {
   try {
     const raw = localStorage.getItem(STORE_PREFIX + slug)
