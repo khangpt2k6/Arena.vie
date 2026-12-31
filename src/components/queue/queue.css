@@ -1,0 +1,809 @@
+/* The merge queue. A pull request is one sheet of paper on a stack, the
+   verdict is a navy plate that lands on it, and the proof runs on the plate.
+
+   Everything is written for a phone first, and follows the room for the card
+   itself, whatever page it is on. From 600px the terminal and the verdict
+   stand side by side. From 860px so do the brief and the code, and the sheet
+   keeps one height. */
+
+/* The ring of lit lamps, as a length so it can be animated. */
+@property --q-ring {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+/* ---------- the page ---------- */
+
+/* Clip and not hidden: hidden would make this the box the sticky foot sticks to. */
+.q-page { overflow-x: clip; }
+/* The page gets longer when an answer is in. Its scrollbar has a place from the start, so nothing jumps aside. */
+:root:has(.q-page) { scrollbar-gutter: stable; }
+.q-wrap {
+  --pr-height: clamp(540px, 100dvh - var(--nav-h) - 124px, 800px);
+  max-width: 1240px;
+  margin-inline: auto;
+  padding: 0 10px 28px;
+}
+@media (min-width: 640px) {
+  .q-wrap { padding-inline: 24px; }
+}
+.q-head { padding-block: 14px 8px; }
+.q-head > :last-child { flex: 1 0 100%; flex-flow: row-reverse nowrap; justify-content: space-between; gap: 14px; text-align: right; }
+@media (min-width: 640px) {
+  .q-head { padding-block: 20px 10px; }
+  .q-head > :last-child { flex: none; flex-direction: row; }
+}
+/* From here up Ask Owl floats in the right margin, so there has to be one. */
+@media (min-width: 1280px) {
+  .q-wrap { max-width: min(1240px, 100vw - 152px); }
+}
+
+/* ---------- the stack ---------- */
+
+.q-stack {
+  --lift: 8px;
+  position: relative;
+  display: grid;
+  padding-top: calc(2 * var(--lift) + 2px);
+  scroll-margin-top: calc(var(--nav-h) + 6px);
+}
+.q-turn {
+  position: relative;
+  z-index: 1;
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+/* The next ones, seen from the front: blank, a little smaller, a little higher. */
+.q-edge {
+  position: absolute;
+  top: calc((2 - var(--i)) * var(--lift) + 2px);
+  inset-inline: calc(var(--i) * 12px);
+  height: 80px;
+  border-radius: 26px;
+  background: var(--color-surface);
+  box-shadow: 0 0 0 1px var(--color-line), var(--shadow-card);
+}
+.q-edge[data-far="true"] { background: color-mix(in srgb, var(--color-surface) 60%, var(--color-surface-alt)); }
+
+/* ---------- the sheet ---------- */
+
+.q-frame { container: q-pr / inline-size; }
+.q-pr {
+  --tabs: 46px;
+  position: relative;
+  overflow: clip;
+  border-radius: 24px;
+  background: var(--color-surface);
+  box-shadow: 0 0 0 1px var(--color-line), var(--shadow-float);
+  outline: none;
+}
+
+.q-brief { padding: 20px 18px 18px; }
+.q-from {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-ink-soft);
+}
+.q-rook {
+  display: block;
+  margin-left: -6px;
+}
+.q-ai {
+  border-radius: 5px;
+  padding: 1px 5px;
+  box-shadow: inset 0 0 0 1px var(--color-line-strong);
+  font-size: 11px;
+  line-height: 15px;
+  color: var(--color-muted);
+}
+.q-title {
+  margin-top: 10px;
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.32;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  color: var(--color-ink);
+}
+.q-label {
+  margin-top: 18px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--color-muted);
+}
+.q-ask {
+  margin-top: 4px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--color-ink);
+}
+.q-claim {
+  margin-top: 6px;
+  border-radius: 4px 16px 16px 16px;
+  padding: 10px 14px 11px;
+  background: var(--color-surface-alt);
+  box-shadow: inset 0 0 0 1px var(--color-line);
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--color-ink-soft);
+}
+
+.q-tabs {
+  display: flex;
+  align-items: stretch;
+  height: var(--tabs);
+  border-block: 1px solid var(--color-line);
+  padding-inline: 6px;
+}
+.q-tab {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  font-size: 13px;
+}
+.q-tab:focus-visible { outline: 2px solid var(--color-brand); outline-offset: -3px; border-radius: 8px; }
+.q-tab-path {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+.q-tab-tests { margin-left: auto; flex: none; padding-left: 4px; }
+.q-tab-tests::after { left: 4px; }
+.q-tab-tests > svg { color: var(--color-easy); }
+
+/* The code fits the width it gets. A phone gives up type size and some of the
+   gutter before it gives up characters. */
+.q-code > .font-mono { font-size: 11.5px; line-height: 1.7; }
+.q-code .grid { grid-template-columns: 1.95rem 0.95rem minmax(0, 1fr); }
+.q-code .q-fix .grid { grid-template-columns: 1.1rem minmax(0, 1fr); }
+.q-code [data-line] { scroll-margin-top: calc(var(--nav-h) + 40px); }
+@media (max-height: 500px) {
+  .q-code [data-line] { scroll-margin-top: var(--nav-h); }
+}
+/* These two are under 4.5:1 on the line pointed at and the line at fault. */
+.q-code .hl-num { color: color-mix(in srgb, var(--hl-num) 80%, var(--color-ink)); }
+.q-code .hl-com { color: color-mix(in srgb, var(--hl-com) 80%, var(--color-ink)); }
+.q-context {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  border-block: 1px solid var(--color-line);
+  padding-inline: 18px;
+  background: var(--color-surface-alt);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--color-ink-soft);
+}
+.q-context > span { font-family: var(--font-sans); font-weight: 400; color: var(--color-muted); }
+
+/* Pointing: the light goes to the code. The ask stays readable, it is what the line is held against. */
+.q-brief { transition: background 240ms ease; }
+.q-pr[data-step="point"] .q-brief { background: var(--color-surface-alt); }
+.q-pr[data-step="point"] .q-claim { background: var(--color-surface); }
+/* A glow on top of the code, because every row paints its own background. */
+.q-pane { position: relative; }
+.q-pane::after {
+  content: "";
+  position: absolute;
+  inset: var(--tabs) 0 0;
+  z-index: 2;
+  box-shadow: inset 0 0 0 1px var(--color-brand), inset 0 0 26px -6px color-mix(in srgb, var(--color-brand) 45%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 240ms ease;
+}
+.q-pr[data-step="point"] .q-pane::after { opacity: 1; }
+.q-pr[data-step="point"] .q-code .tabular-nums { color: var(--color-ink-soft); }
+/* The line pointed at, a step stronger than the one the mouse is over. */
+.q-pr[data-step="point"] .q-code .bg-brand-soft { background: color-mix(in srgb, var(--color-brand) 12%, var(--color-surface)); }
+.q-pr[data-step="point"] .q-code .bg-brand-soft > .tabular-nums { font-weight: 700; color: var(--color-ink); }
+
+/* ---------- the notes in the diff ---------- */
+
+.q-note {
+  padding: 12px 16px 14px 18px;
+  background: color-mix(in srgb, var(--color-hard) 7%, transparent);
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--color-ink);
+}
+.q-note-label { margin-top: 10px; font-size: 12.5px; font-weight: 700; color: var(--color-muted); }
+/* The line at fault. It was an added line, but green is the last thing it is now. */
+.q-code [data-line]:has(+ div > .q-note) { background: color-mix(in srgb, var(--color-hard) 14%, transparent); }
+.q-code [data-line]:has(+ div > .q-note) > .tabular-nums { font-weight: 700; color: var(--color-ink); }
+.q-fix {
+  margin-top: 6px;
+  overflow: clip;
+  border-radius: 10px;
+  background: var(--color-surface);
+  box-shadow: 0 0 0 1px var(--color-line);
+}
+.q-pointed { padding: 5px 16px 6px 18px; font-size: 13px; color: var(--color-ink-soft); background: var(--color-brand-soft); }
+.q-fine {
+  /* The line under the open tab goes out of sight with the tab. */
+  scroll-margin-top: calc(var(--nav-h) - 3px);
+  border-bottom: 1px solid var(--color-line);
+  padding: 13px 18px 14px;
+  background: color-mix(in srgb, var(--color-easy) 8%, transparent);
+  box-shadow: inset 3px 0 0 var(--color-easy);
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--color-ink);
+}
+
+/* ---------- the foot: the decision ---------- */
+
+.q-foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: grid;
+  grid-template: "say say" auto "back go" auto / 1fr 1fr;
+  gap: 9px 10px;
+  border-top: 1px solid var(--color-line);
+  padding: 10px 12px max(12px, env(safe-area-inset-bottom));
+  background: var(--color-surface);
+}
+.q-say {
+  grid-area: say;
+  min-width: 0;
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13.5px;
+  line-height: 20px;
+  color: var(--color-ink-soft);
+}
+.q-say b { font-weight: 700; color: var(--color-ink); }
+.q-say code { margin-left: 8px; font-family: var(--font-mono); font-size: 12px; color: var(--color-muted); }
+
+/* Both answers weigh the same. A quiet button beside a loud one would be a hint. */
+.q-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  border-radius: 14px;
+  padding: 0 20px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffffff;
+  transition: transform 600ms var(--spring), opacity 150ms ease;
+}
+.q-btn:active:not(:disabled) { transform: scale(1.02, 0.93); transition: transform 90ms ease-out; }
+.q-btn:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+.q-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.q-merge {
+  grid-area: go;
+  background: var(--btn-face) var(--color-royal);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), inset 0 -8px 12px -8px rgb(137 170 255 / 0.6),
+    0 10px 20px -12px rgb(35 80 255 / 0.65);
+}
+.q-send {
+  grid-area: back;
+  background: var(--slab);
+  box-shadow: inset 0 0 0 1px rgb(157 180 255 / 0.18), inset 0 1px 0 rgb(255 255 255 / 0.28),
+    inset 0 -10px 14px -10px rgb(137 170 255 / 0.5), 0 10px 20px -12px rgb(7 11 28 / 0.6);
+}
+.q-pr[data-step="point"] .q-send { grid-area: go; }
+.q-undo { grid-area: back; min-height: 48px; border-radius: 14px; font-size: 15px; }
+.q-key {
+  display: none;
+  min-width: 22px;
+  border-radius: 6px;
+  padding: 1px 6px;
+  background: rgb(7 11 28 / 0.2);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.24);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 18px;
+}
+.q-undo .q-key { background: var(--color-surface-alt); box-shadow: inset 0 0 0 1px var(--color-line-strong); color: var(--color-muted); }
+
+/* ---------- the plate: the verdict and its proof ---------- */
+
+/* Dark in both themes, so pass and fail take the dark theme's shades here.
+   A phone keeps half of its height for the reason above it. */
+.q-plate {
+  --pass: #2dd4bf;
+  --fail: #ff8f8f;
+  position: sticky;
+  bottom: 8px;
+  z-index: 3;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  max-height: min(50dvh, 520px);
+  margin: 8px;
+  overflow: clip;
+  border-radius: 18px;
+  padding: 15px 10px 10px;
+  background: var(--slab);
+  box-shadow: var(--slab-lip), 0 26px 50px -22px rgb(7 11 28 / 0.75);
+  color: var(--color-night-ink);
+}
+.q-lamps, .q-ripple, .q-flood, .q-alarm { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.q-lamps {
+  background: var(--slab-lamps);
+  -webkit-mask-image: linear-gradient(100deg, transparent 20%, #000 85%);
+  mask-image: linear-gradient(100deg, transparent 20%, #000 85%);
+}
+/* A ring of lamps that runs out from where the plate hit. */
+.q-ripple {
+  background: radial-gradient(circle, rgb(214 226 255 / 0.95) 1.1px, transparent 1.7px) 0 0 / 8px 8px;
+  -webkit-mask-image: radial-gradient(circle at 84% 45%, transparent calc(var(--q-ring) - 150px), #000 calc(var(--q-ring) - 40px), transparent var(--q-ring));
+  mask-image: radial-gradient(circle at 84% 45%, transparent calc(var(--q-ring) - 150px), #000 calc(var(--q-ring) - 40px), transparent var(--q-ring));
+}
+/* A right call. Not --slab-open: the words stand in its bright corner, where white is 3.3:1. On this it is 5.7:1 or better. */
+.q-flood, .q-flash[data-right="true"] {
+  background: linear-gradient(165deg, var(--color-royal) 25%, color-mix(in srgb, var(--color-royal) 45%, var(--color-night)) 100%);
+}
+/* Red lamps and not a red wash: over navy that would come out violet. They run along the top, clear of the words. */
+.q-alarm {
+  --reach: linear-gradient(#000 7px, transparent 22px);
+  background: radial-gradient(circle, #ff5a5f 1.7px, transparent 2.3px) 0 0 / 8px 8px;
+  -webkit-mask-image: var(--reach);
+  mask-image: var(--reach);
+}
+
+.q-verdict { display: contents; }
+.q-word {
+  order: 0;
+  padding-inline: 6px;
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.q-detail { order: 1; margin-top: 4px; padding-inline: 6px; font-size: 14px; line-height: 1.4; }
+.q-detail > span { font-size: 0.93em; }
+.q-theme { display: none; }
+.q-after { order: 3; display: flex; align-items: center; gap: 14px; margin-top: 10px; }
+.q-after > .q-standing { min-width: 0; padding-left: 6px; }
+.q-after > .q-go { flex: 1 0 118px; }
+
+.q-go {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 46px;
+  border-radius: 13px;
+  padding: 0 20px;
+  background: linear-gradient(180deg, #ffffff 0%, #eef3ff 50%, #d3dfff 100%);
+  box-shadow: inset 0 1px 0 #ffffff, inset 0 -9px 14px -8px rgb(35 80 255 / 0.35), 0 12px 24px -12px rgb(0 0 0 / 0.6);
+  font-size: 15.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--color-owl-navy);
+  transition: transform 600ms var(--spring);
+}
+.q-go:active { transform: scale(1.02, 0.93); transition: transform 90ms ease-out; }
+.q-go:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
+.q-go .q-key { background: rgb(10 19 56 / 0.08); box-shadow: inset 0 0 0 1px rgb(10 19 56 / 0.16); }
+
+/* ---------- the terminal ---------- */
+
+.q-term {
+  order: 2;
+  display: flex;
+  min-height: 0;
+  margin-top: 10px;
+  border-radius: 12px;
+  padding: 10px 12px;
+  background: rgb(5 8 22 / 0.8);
+  box-shadow: inset 0 0 0 1px rgb(157 180 255 / 0.14);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.6;
+}
+/* Everything else on the plate has its size. This gets what is left. */
+.q-log {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  overflow: hidden auto;
+  scrollbar-color: rgb(157 180 255 / 0.3) transparent;
+}
+.q-log > * { flex: none; }
+.q-log:focus-visible { outline: 1px solid var(--color-sky); outline-offset: 4px; border-radius: 4px; }
+.q-log[data-cut="true"] {
+  -webkit-mask-image: linear-gradient(transparent, #000 22px);
+  mask-image: linear-gradient(transparent, #000 22px);
+}
+.q-setup, .q-typed { white-space: pre-wrap; overflow-wrap: anywhere; }
+.q-typed { display: flex; gap: 1ch; font-size: 1.08em; }
+.q-typed > i { flex: none; font-style: normal; color: var(--color-sky); user-select: none; }
+.q-untyped { visibility: hidden; }
+.q-caret {
+  display: inline-block;
+  height: 1.15em;
+  width: 0.55em;
+  margin-right: -0.55em;
+  vertical-align: -0.2em;
+  background: var(--color-sky);
+}
+
+/* The rows have their place before they are there, so nothing moves when they land. */
+.q-out { border-top: 1px solid rgb(157 180 255 / 0.14); padding-top: 7px; }
+.q-rows { display: grid; align-content: start; min-height: calc(var(--rows) * 25px); }
+.q-row { display: grid; grid-template-columns: 7.4rem minmax(0, 1fr); min-height: 25px; align-content: center; align-items: baseline; gap: 10px; line-height: 25px; }
+.q-row > span { font-family: var(--font-sans); font-size: 13px; line-height: 1; color: var(--color-night-muted); }
+.q-row > code { justify-self: start; min-width: 0; overflow-wrap: anywhere; font-size: 15px; font-weight: 700; transition: color 200ms ease; }
+.q-row[data-size] > code { font-size: 12.5px; line-height: 19px; }
+.q-row[data-tone="good"] > code { color: var(--pass); }
+.q-row[data-tone="bad"] > code { color: var(--fail); }
+.q-ran { min-height: 17px; font-family: var(--font-sans); font-size: 12px; line-height: 17px; color: var(--color-night-muted); }
+.q-waiting { font-family: var(--font-sans); font-size: 12.5px; font-weight: 400; color: var(--color-night-muted); }
+
+/* ---------- where the player stands ---------- */
+
+.q-pips { display: inline-flex; gap: 5px; }
+.q-pips > i { height: 9px; width: 9px; border-radius: 99px; background: rgb(255 255 255 / 0.24); }
+.q-pips > i[data-on="true"] { background: #ffffff; }
+.q-standing { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 10px; font-size: 13.5px; line-height: 1.35; text-wrap: balance; color: var(--color-ink-soft); }
+.q-standing > b { font-family: var(--font-display); font-size: 19px; font-weight: 600; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--color-ink); }
+.q-after .q-standing { font-size: 13px; color: var(--color-night-ink); }
+.q-after .q-standing > b { font-size: 21px; color: #ffffff; }
+.q-delta { border-radius: 99px; padding: 2px 9px; background: rgb(255 255 255 / 0.16); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; color: #ffffff; }
+.q-plate:has(.q-flood) .q-delta { background: rgb(7 11 28 / 0.32); }
+
+.q-record { margin-top: 30px; }
+.q-record > h2 { font-size: 13.5px; font-weight: 700; color: var(--color-ink-soft); }
+.q-record > ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px 28px; margin-top: 10px; }
+.q-record li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; font-size: 13px; color: var(--color-ink-soft); }
+.q-record li > span:last-of-type { color: var(--color-muted); font-variant-numeric: tabular-nums; }
+.q-record li > i { grid-column: 1 / -1; height: 4px; overflow: hidden; border-radius: 9px; background: var(--color-line); }
+.q-record li > i::after { content: ""; display: block; height: 100%; width: calc(var(--share) * 100%); border-radius: inherit; background: var(--color-brand); }
+
+/* ---------- the slab: a card with no code on it ---------- */
+
+.q-slab {
+  --lamp: 4px;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-content: end;
+  justify-items: start;
+  min-height: min(560px, calc(100dvh - var(--nav-h) - 170px));
+  overflow: clip;
+  border-radius: 26px;
+  padding: 250px 22px 24px;
+  background: var(--slab);
+  box-shadow: var(--slab-lip), var(--shadow-float);
+  color: var(--color-night-ink);
+}
+.q-slab > :is(h2, p, ul) { max-width: var(--words); }
+.q-slab > h2 {
+  font-family: var(--font-display);
+  font-size: clamp(25px, 4.4cqw, 44px);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+.q-slab > p { margin-top: 10px; font-size: 16px; line-height: 1.55; }
+.q-slab > div { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin-top: 20px; }
+.q-slab > .q-facts { display: grid; font-size: 14px; font-weight: 700; }
+.q-link { border-radius: 6px; padding: 4px; font-size: 15px; font-weight: 700; white-space: nowrap; }
+.q-link:hover { color: #ffffff; text-decoration: underline; text-underline-offset: 4px; }
+.q-ways { display: flex; flex: none; align-items: center; gap: 8px; }
+.q-ways > .q-go { flex: 1; }
+.q-ways > .q-link { display: inline-flex; min-height: 44px; align-items: center; padding-inline: 8px; font-size: 14px; }
+.q-link:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
+/* Rook on a screen of lamps: his drawing, seen through a grid of holes. Two lamps to a unit of it, so his edges run between them and cut none in half. */
+.q-lamp-rook {
+  --rook-body: var(--color-sky);
+  --rook-deep: color-mix(in srgb, var(--color-sky) 34%, var(--color-night-2));
+  --rook-base: var(--rook-deep);
+  --holes: radial-gradient(closest-side, #000 67%, transparent 85%) 0 0 / var(--lamp) var(--lamp);
+  position: absolute;
+  top: 10px;
+  right: 0;
+  z-index: -1;
+  height: calc(64 * var(--lamp));
+  width: calc(64 * var(--lamp));
+  -webkit-mask: var(--holes);
+  mask: var(--holes);
+}
+
+/* With a list to show, a phone has less room for him. */
+.q-slab:has(.q-through) { --lamp: 2.5px; padding-top: 158px; }
+.q-slab:focus { outline: none; }
+.q-through { display: grid; width: 100%; gap: 7px; margin-top: 18px; }
+.q-through button {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1px 16px;
+  align-items: center;
+  border-radius: 13px;
+  padding: 10px 15px;
+  background: rgb(5 8 22 / 0.72);
+  box-shadow: inset 0 0 0 1px rgb(157 180 255 / 0.18);
+  text-align: left;
+  font-size: 13.5px;
+  color: var(--color-night-muted);
+  transition: background 160ms ease, box-shadow 160ms ease;
+}
+.q-through button:hover { background: rgb(5 8 22 / 0.94); box-shadow: inset 0 0 0 1px rgb(157 180 255 / 0.42); }
+.q-through button:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
+.q-through b { font-size: 15px; color: #ffffff; }
+.q-through span:last-child { grid-area: 1 / 2 / 3; font-weight: 700; color: var(--color-sky); }
+
+/* ---------- a shift ---------- */
+
+.q-hud { display: flex; align-items: center; justify-content: center; gap: 18px; color: var(--color-ink-soft); }
+.q-hud > b { min-width: 4.3em; font-family: var(--font-display); font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.q-hud > b[data-low="true"] { color: var(--color-hard); }
+.q-hud > span:last-child { min-width: 4.3em; font-weight: 700; color: var(--color-ink); }
+.q-incidents { display: inline-flex; gap: 6px; }
+.q-incidents > i { height: 11px; width: 11px; border-radius: 99px; background: var(--color-line-strong); }
+.q-incidents > i[data-on="true"] { background: var(--color-hard); }
+.q-flash {
+  position: absolute;
+  bottom: calc(100% + 16px);
+  left: 50%;
+  isolation: isolate;
+  overflow: clip;
+  width: max-content;
+  max-width: calc(100% - 28px);
+  translate: -50% 0;
+  border-radius: 20px;
+  padding: 20px 30px 22px;
+  background: var(--slab);
+  box-shadow: var(--slab-lip), 0 30px 60px -20px rgb(7 11 28 / 0.75);
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+  text-align: center;
+  text-wrap: balance;
+  color: #ffffff;
+}
+/* Half a second is all it gets, so these are on from the first frame. */
+.q-flash > .q-alarm { --reach: linear-gradient(#000 8px, transparent 20px calc(100% - 20px), #000 calc(100% - 8px)); }
+
+/* ---------- two columns on the plate: a tablet, or a phone on its side ---------- */
+
+@container q-pr (min-width: 600px) {
+  .q-slab, .q-slab:has(.q-through) {
+    --lamp: 4px;
+    --side: 28px;
+    /* Up to where Rook stands, and no further. */
+    --words: min(36rem, 100% + var(--side) - 50 * var(--lamp) - 40px);
+    padding: 30px var(--side);
+  }
+  .q-lamp-rook { top: 50%; right: 16px; translate: 0 -52%; }
+
+  .q-foot { grid-template: "back say go" 1fr / auto minmax(0, 1fr) auto; align-items: center; gap: 20px; }
+  .q-btn, .q-undo { min-width: 130px; }
+
+  .q-plate {
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr) 250px;
+    min-height: 216px;
+    max-height: clamp(216px, 50dvh, 520px);
+    padding: 0;
+  }
+  .q-term { order: 0; margin: 10px 0 10px 10px; }
+  .q-verdict { display: flex; min-width: 0; flex-direction: column; padding: 13px 14px 11px 18px; }
+  .q-word { padding: 0; font-size: 20px; }
+  .q-detail { padding: 0; }
+  .q-detail > span { display: block; }
+  .q-after { flex-direction: column; align-items: stretch; gap: 8px; margin-top: auto; padding-top: 8px; }
+  .q-after > .q-standing { padding: 0; }
+  .q-after > .q-go { flex: none; }
+}
+
+/* ---------- side by side ---------- */
+
+@container q-pr (min-width: 860px) {
+  .q-pr {
+    --tabs: 49px;
+    display: grid;
+    grid-template: minmax(0, 1fr) auto / clamp(310px, 31cqw, 356px) minmax(0, 1fr);
+    height: var(--pr-height, 660px);
+    /* The plate comes from in front of the sheet, so it may start outside it. */
+    overflow: visible;
+    border-radius: 26px;
+  }
+
+  .q-slab, .q-slab:has(.q-through) { --lamp: 6px; --side: 60px; min-height: var(--pr-height, 560px); padding-block: 56px; }
+  .q-flash { bottom: calc(100% + 150px); padding: 28px 44px 30px; font-size: 28px; }
+  .q-hud { gap: 26px; }
+  .q-hud > b { font-size: 24px; }
+
+  /* A place kept for the scrollbar, or the ask would wrap anew when the plate takes room. */
+  .q-brief {
+    grid-area: 1 / 1;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+    border-right: 1px solid var(--color-line);
+    border-top-left-radius: 26px;
+    padding: 24px 16px 24px 26px;
+  }
+  .q-title { font-size: 21px; }
+  .q-from { font-size: 14.5px; }
+
+  .q-pane { grid-area: 1 / 2; display: flex; min-width: 0; min-height: 0; flex-direction: column; }
+  .q-tabs { flex: none; border-top: 0; padding-inline: 10px; }
+  .q-tab { gap: 8px; font-size: 14px; }
+  .q-tab-path { font-size: 12.5px; }
+  .q-code { min-height: 0; flex: 1; overflow-y: auto; overscroll-behavior: contain; }
+  .q-code > .font-mono { font-size: 13px; line-height: 1.68; padding-block: 10px; }
+  .q-code .grid { grid-template-columns: 3rem 1.5rem minmax(0, 1fr); }
+  .q-code .q-fix .grid { grid-template-columns: 1.3rem minmax(0, 1fr); }
+  .q-note, .q-fine { padding-left: 24px; }
+  .q-context { position: sticky; top: 0; bottom: 0; padding-inline: 24px; }
+  .q-pr[data-step="answer"] .q-context { bottom: auto; }
+
+  .q-foot { position: relative; grid-column: 1 / 3; height: 76px; border-radius: 0 0 26px 26px; padding: 0 16px; }
+  .q-say { font-size: 16px; color: var(--color-ink); }
+  .q-say code { font-size: 13px; }
+  .q-btn, .q-undo { min-width: 164px; }
+
+  /* As tall as its terminal, between what the verdict needs and what the reason above it can spare. */
+  .q-plate {
+    position: relative;
+    bottom: 0;
+    grid-area: 2 / 1 / 3 / 3;
+    grid-template-columns: minmax(0, 1fr) 316px;
+    min-height: 264px;
+    max-height: max(264px, var(--pr-height, 660px) - 360px);
+    margin: 0 10px 10px;
+  }
+  .q-term { margin: 11px 0 11px 11px; padding: 14px 20px; font-size: 13px; }
+  .q-log { gap: 11px; }
+  .q-typed { font-size: 16px; }
+  .q-out { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; padding-top: 12px; }
+  .q-rows { flex: 1; min-height: calc(var(--rows) * 31px); }
+  .q-row { grid-template-columns: 8.6rem minmax(0, 1fr); min-height: 31px; line-height: 31px; }
+  .q-row > span { font-size: 14px; }
+  .q-row > code, .q-row[data-size="medium"] > code { font-size: 20px; line-height: 31px; }
+  .q-row[data-size="long"] > code { font-size: 13px; line-height: 21px; }
+  .q-ran { flex: none; line-height: 31px; }
+  .q-verdict { padding: 22px 20px 16px 26px; }
+  .q-word { font-size: 29px; line-height: 1.14; }
+  .q-detail { margin-top: 9px; font-size: 15px; line-height: 1.45; }
+  .q-detail > span { margin-top: 2px; }
+  .q-theme { display: inline; }
+  .q-after { gap: 11px; padding-top: 12px; }
+}
+@container q-pr (min-width: 860px) {
+  @media (hover: hover) {
+    .q-frame:not([data-keys="false"]) .q-key { display: inline-block; }
+  }
+}
+/* A laptop with little height: the ask and the claim should still fit without scrolling, and the fix above the plate. */
+@container q-pr (min-width: 860px) {
+  @media (max-height: 800px) {
+    .q-plate { min-height: 234px; max-height: max(234px, var(--pr-height, 660px) - 330px); }
+    .q-term { padding-block: 10px; }
+    .q-log { gap: 8px; }
+    .q-out { padding-top: 8px; }
+    .q-verdict { padding-block: 16px 13px; }
+    .q-word { font-size: 26px; }
+    .q-detail { margin-top: 7px; }
+    .q-after { gap: 9px; }
+    .q-brief { padding-block: 15px 10px; }
+    .q-title { margin-top: 7px; font-size: 19px; line-height: 1.26; }
+    .q-label { margin-top: 11px; }
+    .q-ask { margin-top: 3px; font-size: 14.5px; line-height: 1.48; }
+    .q-claim { margin-top: 5px; padding-block: 8px 9px; font-size: 13.5px; line-height: 1.48; }
+  }
+}
+@container q-pr (min-width: 1060px) {
+  .q-code > .font-mono { font-size: 13.5px; }
+  .q-slab, .q-slab:has(.q-through) { --lamp: 7px; }
+}
+
+/* ---------- motion ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The sheet moves a little the way it would go. Straight, because type that is turned by a hair goes soft. */
+  .q-pr { transition: transform 700ms var(--spring-soft); }
+  .q-pr:has(.q-merge:hover) { transform: translateX(5px); }
+  .q-pr:has(.q-foot .q-send:hover) { transform: translateX(-5px); }
+  .q-pr[data-step="point"]:has(.q-send:hover) { transform: none; }
+
+  /* The plate drops the last of the way, the sheet gives, and the lamps run out from the hit. */
+  .q-plate[data-lands="true"] { animation: q-land 250ms cubic-bezier(0.5, 0, 0.9, 0.45) both; }
+  .q-pr:has(> .q-plate[data-lands="true"]) { animation: q-thud 680ms var(--spring-soft) 240ms; }
+  /* Side by side, the code runs on under the plate until it has landed. Then it makes room. */
+  .q-pr:has(> .q-plate[data-lands="true"]) :is(.q-brief, .q-pane) { animation: q-under 250ms; }
+  .q-plate[data-lands="true"] .q-ripple { animation: q-ripple 1300ms cubic-bezier(0.2, 0.55, 0.35, 1) 230ms both; }
+
+  :is(.q-plate, .q-slab) > .q-alarm { animation: q-alarm 1100ms steps(1) both; }
+  .q-flash { animation: q-land 170ms cubic-bezier(0.5, 0, 0.9, 0.45) both; }
+  .q-incidents > i[data-on="true"] { animation: q-pip 700ms var(--spring) both; }
+  .q-flood { animation: q-flood 760ms cubic-bezier(0.3, 0.8, 0.3, 1) both; }
+  .q-word[data-new="true"] { animation: q-word 620ms var(--spring-soft) both; }
+  .q-detail { animation: q-up 420ms cubic-bezier(0.22, 1, 0.36, 1) 90ms both; }
+  .q-after { animation: q-up 420ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both; }
+  .q-caret { animation: q-fade 900ms steps(2, jump-none) infinite reverse; }
+  .q-waiting { animation: q-up 300ms ease 400ms both; }
+
+  /* A result is the heaviest thing on the plate. It stands on its line while it shrinks: any lower, and the terminal would show a scrollbar for a blink. */
+  .q-row > code { animation: q-result 520ms var(--spring-soft) both; transform-origin: 0 100%; }
+  .q-row > span { animation: q-fade 240ms ease both; }
+  .q-row[data-tone="bad"] > code { animation: q-result 520ms var(--spring-soft) both, q-shake 420ms ease 60ms; }
+
+  .q-note, .q-fine, .q-pointed { animation: q-open 460ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .q-pips > i[data-new="true"] { animation: q-pip 700ms var(--spring) 380ms both; }
+  .q-delta { animation: q-pip 700ms var(--spring) 380ms both; }
+
+  .q-rook[data-mood="hop"] { animation: q-hop 620ms ease-in-out; }
+  .q-rook[data-mood="topple"] { animation: q-topple 900ms both; }
+  .q-rook[data-mood="droop"] { animation: q-droop 500ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+  .q-turn[data-new="true"] { animation: q-rise 720ms var(--spring-soft) 90ms both; transform-origin: 50% 0; }
+  .q-edge[data-new="true"] { animation: q-edge 720ms var(--spring-soft) 90ms both; transform-origin: 50% 0; }
+  .q-turn[data-leaving] {
+    position: absolute;
+    inset: 0 0 auto;
+    top: calc(2 * var(--lift) + 2px + var(--from, 0px));
+    z-index: 2;
+    pointer-events: none;
+    animation: q-leave 460ms cubic-bezier(0.5, -0.06, 0.75, 0.5) both;
+  }
+  .q-turn[data-leaving="right"] { --way: 1; }
+  .q-turn[data-leaving="left"] { --way: -1; }
+}
+
+@keyframes q-land {
+  from { opacity: 0; transform: translateY(-46px) scale(1.09); box-shadow: 0 90px 90px -30px rgb(7 11 28 / 0.4); }
+  35% { opacity: 1; }
+}
+@keyframes q-thud { from { transform: translateY(9px) scale(0.994); } }
+@keyframes q-under { from, to { grid-row-end: 3; } }
+@keyframes q-ripple { from { --q-ring: 0px; } to { --q-ring: 1700px; } }
+@keyframes q-flood { from { clip-path: circle(0 at 84% 45%); } to { clip-path: circle(140% at 84% 45%); } }
+@keyframes q-alarm { 0%, 24%, 50% { opacity: 0; } 12%, 37%, 62% { opacity: 1; } }
+@keyframes q-word { from { opacity: 0; transform: translateY(16px) scale(1.12); } 40% { opacity: 1; } }
+@keyframes q-up { from { opacity: 0; transform: translateY(9px); } }
+@keyframes q-fade { from { opacity: 0; } }
+@keyframes q-result { from { opacity: 0; transform: scale(2.1); } 30% { opacity: 1; } }
+@keyframes q-shake { 20% { translate: -5px 0; } 45% { translate: 4px 0; } 70% { translate: -2px 0; } }
+@keyframes q-open { from { opacity: 0; transform: translateY(-8px); } }
+@keyframes q-pip { from { opacity: 0; transform: scale(0.3); } }
+@keyframes q-hop { 25% { transform: translateY(1px) scale(1.1, 0.86); } 55% { transform: translateY(-9px) scale(0.95, 1.06); } 85% { transform: scale(1.06, 0.93); } }
+/* Tipped over, the way a player gives up a game of chess. It comes to rest on its back, on the same ground. */
+@keyframes q-topple {
+  0% { transform: none; animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5); }
+  52% { transform: translateY(4px) rotate(-90deg); animation-timing-function: ease-out; }
+  68% { transform: translateY(2px) rotate(-77deg); animation-timing-function: ease-in; }
+  84% { transform: translateY(4px) rotate(-90deg); animation-timing-function: ease-out; }
+  91% { transform: translateY(3px) rotate(-86deg); animation-timing-function: ease-in; }
+  100% { transform: translateY(4px) rotate(-90deg); }
+}
+@keyframes q-droop { to { transform: rotate(-7deg) scale(1.03, 0.9); } }
+@keyframes q-rise { from { transform: translateY(calc(-1 * var(--lift))) scale(0.978); } }
+@keyframes q-edge { from { transform: translateY(calc(-1 * var(--lift))) scale(0.975); opacity: 0.4; } }
+@keyframes q-leave {
+  0% { transform: none; }
+  100% { transform: translateX(calc(var(--way) * (100% + 60px))) translateY(30px) rotate(calc(var(--way) * 7deg)); }
+}
+
+/* Asked to hold still, Rook still shows what happened, just without falling. */
+@media (prefers-reduced-motion: reduce) {
+  .q-rook[data-mood="topple"] { transform: translateY(4px) rotate(-90deg); }
+}

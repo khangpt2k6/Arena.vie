@@ -14,8 +14,8 @@ export function Rook({ size = 32, className = '', title }: { size?: number; clas
       aria-hidden={title ? undefined : true}
       aria-label={title}
     >
-      {/* base */}
-      <path d="M7 27.2c0-1.2 1-2.2 2.2-2.2h13.6c1.2 0 2.2 1 2.2 2.2v.6c0 .7-.5 1.2-1.2 1.2H8.200c-.7 0-1.200-.5-1.200-1.200v-.6Z" fill="var(--rook-deep, #0a1338)" />
+      {/* base, in the text colour: navy on a dark page would leave it standing on nothing */}
+      <path d="M7 27.2c0-1.2 1-2.2 2.2-2.2h13.6c1.2 0 2.2 1 2.2 2.2v.6c0 .7-.5 1.2-1.2 1.2H8.200c-.7 0-1.200-.5-1.200-1.200v-.6Z" fill="var(--rook-base, var(--color-ink, #0a1338))" />
       {/* body */}
       <path d="M10.600 13.500h10.800l1.500 11.500H9.100l1.500-11.500Z" fill="var(--rook-body, #2350ff)" />
       {/* crest */}

@@ -19,6 +19,8 @@ export type DiffTheme =
   | 'performance'
   | 'concurrency'
   | 'scope'
+  | 'library'
+  | 'tests'
 
 export const THEME_LABELS: Record<DiffTheme, string> = {
   boundaries: 'Boundaries',
@@ -33,6 +35,8 @@ export const THEME_LABELS: Record<DiffTheme, string> = {
   performance: 'Performance',
   concurrency: 'Concurrency',
   scope: 'Doing what was asked',
+  library: 'Library calls',
+  tests: 'Tests that cannot fail',
 }
 
 export interface SourceFile {

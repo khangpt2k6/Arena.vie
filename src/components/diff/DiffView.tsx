@@ -138,7 +138,7 @@ export function DiffView({
           onClick={pickable ? () => onPick(number) : undefined}
           className={`grid scroll-my-28 ${columns} ${chosen ? 'bg-brand-soft shadow-[inset_3px_0_0_var(--color-brand)]' : `${tint} ${edge}`} ${pickable ? 'cursor-pointer hover:bg-brand-soft' : ''}`}
         >
-          {numbers && <span className="pr-2.5 text-right text-muted/80 tabular-nums select-none">{number ?? row.oldLine}</span>}
+          {numbers && <span className="pr-2.5 text-right text-muted tabular-nums select-none">{number ?? row.oldLine}</span>}
           <span className={`text-center select-none ${row.kind === '+' ? 'text-easy' : row.kind === '-' ? 'text-hard' : ''}`} aria-hidden>
             {row.kind === ' ' ? '' : row.kind}
           </span>
@@ -160,7 +160,7 @@ export function DiffView({
       role={onPick ? 'group' : undefined}
       aria-label={onPick ? `${path}. Use the arrow keys to point at a line.` : undefined}
       onKeyDown={onKeyDown}
-      className={`py-1.5 font-mono text-[12.5px] leading-[1.65] outline-none ${className}`}
+      className={`diff py-1.5 font-mono text-[12.5px] leading-[1.65] outline-none ${className}`}
     >
       {shown.map(line)}
     </div>

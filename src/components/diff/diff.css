@@ -1,8 +1,13 @@
-/* The part of a changed line that moved. */
+/* What does not fit goes on a little further in, and not at the edge, where
+   Python would read it as a new statement. */
+.diff .grid > code { padding-left: 4ch; text-indent: -4ch; }
+
+/* The part of a changed line that moved. In plain ink: one character can decide
+   a review, and on these tints the code colours are under 4.5:1. */
 .diff-new,
 .diff-cut {
   border-radius: 3px;
-  color: inherit;
+  color: var(--color-ink);
 }
 .diff-new { background: color-mix(in srgb, var(--color-easy) 26%, transparent); }
 .diff-cut { background: color-mix(in srgb, var(--color-hard) 22%, transparent); }

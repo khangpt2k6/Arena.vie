@@ -11,6 +11,7 @@ export interface Span {
 
 /** The part of each line that differs, or null when the lines share too little to compare. */
 export function changedSpans(before: string, after: string): { before: Span; after: Span } | null {
+  if (!before.trim() || !after.trim()) return null
   const max = Math.min(before.length, after.length)
   let head = 0
   while (head < max && before[head] === after[head]) head += 1
