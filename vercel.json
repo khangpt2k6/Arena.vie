@@ -29,6 +29,6 @@
   ],
   "rewrites": [
     { "source": "/mcp", "destination": "/api/mcp" },
-    { "source": "/(progress|admin|interview|replay)/:path*", "destination": "/app.html" }
+    { "source": "/(progress|admin|interview|replay|signed-in)/:path*", "destination": "/app.html" }
   ]
 }

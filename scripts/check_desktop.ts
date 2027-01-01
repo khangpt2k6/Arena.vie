@@ -77,6 +77,7 @@ for (const [agent, system] of AGENTS) check(`${agent.slice(12, 45)} is ${system}
 // ---- names two files have to agree on
 
 check('the installers register the scheme the links use', appLink('/x').startsWith(`${app.build.protocols[0].schemes[0]}://`))
+check('the site answers where a sign in from the app comes out', /\(([\w|-]+)\)\/:path\*/.exec(read('vercel.json'))?.[1].split('|').includes('signed-in') === true)
 const server = read('server/mcp/round.ts')
 const registered = [...server.matchAll(/registerTool\(\s*'(\w+)'/g)].map(([, name]) => name)
 check('every tool of a round may be used without a second question', registered.length > 0 && registered.join() === ROUND_TOOLS.join(), { registered, ROUND_TOOLS })

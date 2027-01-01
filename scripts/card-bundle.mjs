@@ -31,7 +31,7 @@ export async function bundleCard() {
       cssCodeSplit: false,
       assetsInlineLimit: 0,
       modulePreload: false,
-      rollupOptions: { input: 'src/card/main.tsx', output: { inlineDynamicImports: true } },
+      rollupOptions: { input: fileURLToPath(new URL('../src/card/main.tsx', import.meta.url)), output: { inlineDynamicImports: true } },
     },
   })
   const js = output.filter((file) => file.type === 'chunk').map((file) => file.code).join('\n')
