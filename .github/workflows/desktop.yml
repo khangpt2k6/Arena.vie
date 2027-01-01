@@ -63,6 +63,9 @@ jobs:
       - run: npm run dist
         working-directory: desktop
         env: *site
+      # Opens it on the real system, with an agent that is only a script.
+      - run: ${{ runner.os == 'Linux' && 'xvfb-run -a' || '' }} npm run smoke
+        working-directory: desktop
       - uses: actions/upload-artifact@v7
         with:
           name: arena-vie-${{ matrix.os }}

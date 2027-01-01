@@ -11,7 +11,8 @@
     "bundle": "node build.mjs",
     "start": "node build.mjs && electron .",
     "pack": "node build.mjs && electron-builder --dir",
-    "dist": "node build.mjs && electron-builder --publish never"
+    "dist": "node build.mjs && electron-builder --publish never",
+    "smoke": "node smoke.mjs"
   },
   "dependencies": {
     "node-pty": "1.1.0"
