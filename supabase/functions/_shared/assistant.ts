@@ -122,7 +122,7 @@ export const AGENT_TOOLS = [
     function: {
       name: 'run_command',
       description:
-        'Run a command in the repository and get its output. Only pytest (pytest, pytest -k <word>, pytest <file>, pytest -x) and python <file> are allowed.',
+        'Run a command in the repository and get its output. Only pytest (pytest, pytest -k <word>, pytest <file>, pytest -x) and python <file> are allowed. pytest --calls also lists what the first failing test called, with arguments and results, which shows where a wrong value first appears.',
       parameters: {
         type: 'object',
         properties: { command: { type: 'string' } },

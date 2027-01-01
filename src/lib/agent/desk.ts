@@ -31,7 +31,7 @@ export function briefing(host: Pick<DeskHost, 'title' | 'paths' | 'read'>): stri
     '- The files live in the candidate\'s browser. Read and change them with these tools only, never on your own disk, and pass the round code every time.',
     '- write_file and edit_file show the candidate a diff and wait for their yes or no. They are graded on how well they judge your edits, so keep each edit small, say in `reason` what it does and why, and say so when you are unsure.',
     '- After a no, read what they said. If they gave no reason, ask before you try again.',
-    '- run_command runs pytest, or python <file>.py, on the files as they stand.',
+    '- run_command runs pytest, or python <file>.py, on the files as they stand. With pytest --calls you also see what the first failing test called, with arguments and results.',
     '- The candidate leads. Do the part they ask for, not the whole task at once. If they have not asked for anything yet, say you are in and ask where to start.',
     '',
     `Files:\n${host.paths().sort().join('\n')}`,

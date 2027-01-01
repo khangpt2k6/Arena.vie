@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import { loadAgentChat, runAgent, saveAgentChat, settle, toolArgs, writeOutcome } from '../../lib/ai/agent'
-import type { AgentHost } from '../../lib/ai/agent'
+import type { AgentHost, Trial } from '../../lib/ai/agent'
 import { AFTER_A_NO, agentLoop } from '../../lib/ai/loop'
 import { loadRook, rookThink } from '../../lib/rook'
 import type { Tape } from '../../lib/replay/useTape'
 import { ASSIST_LIMITS, briefly, isOver } from '../../lib/ai/assistant'
 import type { AiSettings, AssistMessage } from '../../lib/ai/assistant'
+import { LocalWork } from '../local/LocalWork'
 import { Rook } from '../Rook'
 import { Permission, agentRows, answerByKey, seconds } from './AgentSteps'
 import type { Offer } from './OfferPane'
@@ -22,7 +23,8 @@ export interface AgentWorkspace {
   /** The file as the round handed it out. */
   starter(path: string): string | undefined
   write(path: string, content: string): void
-  run(command: string): Promise<{ output: string; code: number }>
+  /** `over` holds files to use instead of the candidate's, for an agent that tries something out first. */
+  run(command: string, over?: Record<string, string>): Promise<{ output: string; code: number }>
 }
 
 const STARTERS: Starter[] = [
@@ -94,11 +96,14 @@ export function AgentChat({
   const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)
   const [startedAt, setStartedAt] = useState(0)
+  /** What a model on this computer tried in its scratch copy during this turn. */
+  const [trials, setTrials] = useState<Trial[]>([])
   const [, tick] = useState(0)
   const [error, setError] = useState<unknown>(null)
   const abort = useRef<AbortController | null>(null)
   const scroller = useRef<HTMLDivElement>(null)
   const field = useRef<HTMLTextAreaElement>(null)
+  const local = !rook && settings.mode === 'local' ? settings.local : undefined
   const { pending, diffs, autoAccept, setAutoAccept, propose, decide, drop, forgetDiffs } = useProposals({
     workspace,
     tape,
@@ -143,6 +148,7 @@ export function AgentChat({
     setMessages(history)
     setError(null)
     setBusy(true)
+    setTrials([])
     setStartedAt(Date.now())
     const controller = new AbortController()
     abort.current = controller
@@ -150,12 +156,13 @@ export function AgentChat({
     const host: AgentHost = {
       paths: () => workspace.paths(),
       read: (path) => workspace.read(path),
-      run: async (command) => {
-        const result = await workspace.run(command)
-        tape.note((recorder) => recorder.ran('agent', command, result.code, result.output))
+      run: async (command, over) => {
+        const result = await workspace.run(command, over)
+        // A try in a scratch copy is no part of the round. The candidate's files were not what ran.
+        if (!over) tape.note((recorder) => recorder.ran('agent', command, result.code, result.output))
         return result
       },
-      propose: (change) => propose(change, controller.signal),
+      propose: (change) => propose(change, controller.signal, local?.name),
     }
     const turn = {
       history,
@@ -179,7 +186,7 @@ export function AgentChat({
       const script = rook ? await loadRook(slug) : null
       const done = script
         ? await agentLoop({ ...turn, think: rookThink(script, workspace) })
-        : await runAgent({ ...turn, problem: title, readme: workspace.read('README.md'), settings })
+        : await runAgent({ ...turn, problem: title, readme: workspace.read('README.md'), settings, onTrial: (trial) => setTrials((current) => [...current, trial]) })
       if (done.model) onModel(done.model)
     } catch (caught) {
       if (controller.signal.aborted) setMessages([...settle(latest), { role: 'assistant', content: '*(stopped)*', at: Date.now() }])
@@ -268,6 +275,7 @@ export function AgentChat({
                     Working {seconds(Date.now() - startedAt)}
                     <span className="ml-1.5 rounded border border-line px-1 font-mono text-[10px]">esc</span> to stop
                   </span>
+                  {local && <LocalWork trials={trials} />}
                 </TimelineItem>
               )}
             </div>

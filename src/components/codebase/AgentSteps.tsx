@@ -202,6 +202,31 @@ export function answerByKey(event: KeyboardEvent<HTMLElement>, decide: (choice: 
   decide((['yes', 'always', 'no'] as const)[Number(event.key) - 1])
 }
 
+/** Several files read one after the other, with nothing said in between. One row says it. */
+function Reads({ paths, busy, last }: { paths: string[]; busy: boolean; last: boolean }) {
+  return (
+    <TimelineItem dot={busy ? 'busy' : 'ok'} last={last}>
+      <span className="text-[12.5px] font-bold text-ink">Read {paths.length} files</span>
+      <p className="mt-0.5 font-mono text-[11px] leading-[1.6] break-words text-ink-soft">{paths.join('  ')}</p>
+    </TimelineItem>
+  )
+}
+
+/** The files read one after the other from this message on, with nothing said in between, and the last message of that run. */
+function readsFrom(messages: AssistMessage[], index: number, results: Map<string | undefined, string>): { paths: string[]; end: number } {
+  const paths: string[] = []
+  let end = index
+  for (let at = index; at < messages.length; at += 1) {
+    const { role, content, ms = 0, tool_calls: calls = [] } = messages[at]
+    if (role === 'tool') continue
+    const path = calls.length === 1 && calls[0].function.name === 'read_file' ? toolArgs(calls[0]).path : undefined
+    if (role !== 'assistant' || !path || content || ms >= 1000 || results.get(calls[0].id)?.startsWith('Error:')) break
+    paths.push(path)
+    end = at
+  }
+  return { paths, end }
+}
+
 /** The timeline as rows. Every item in a turn shares one rail. */
 export function agentRows({
   messages,
@@ -218,15 +243,24 @@ export function agentRows({
 }): ReactNode[] {
   const results = new Map(messages.filter((message) => message.role === 'tool').map((message) => [message.tool_call_id, message.content]))
   const rows: ReactNode[] = []
+  let folded = -1
   messages.forEach((message, index) => {
-    if (message.role === 'tool') return
+    if (message.role === 'tool' || index <= folded) return
     if (message.role === 'user') {
       rows.push(<UserPrompt key={`u${index}`} text={message.content} at={message.at} />)
       return
     }
     const nextUser = messages.findIndex((entry, at) => at > index && entry.role === 'user')
     const turnEnd = nextUser < 0 ? messages.length : nextUser
-    const lastInTurn = !messages.slice(index + 1, turnEnd).some((entry) => entry.role === 'assistant') && !(busy && nextUser < 0)
+    const isLast = (at: number) => !messages.slice(at + 1, turnEnd).some((entry) => entry.role === 'assistant') && !(busy && nextUser < 0)
+    const lastInTurn = isLast(index)
+    const reads = readsFrom(messages, index, results)
+    if (reads.paths.length > 2) {
+      folded = reads.end
+      const open = messages[reads.end].tool_calls?.some((call) => !results.has(call.id)) ?? false
+      rows.push(<Reads key={`r${index}`} paths={reads.paths} busy={open} last={isLast(reads.end) && !pending} />)
+      return
+    }
     if (message.ms && message.ms >= 1000) {
       rows.push(
         <TimelineItem key={`t${index}`} dot="text">

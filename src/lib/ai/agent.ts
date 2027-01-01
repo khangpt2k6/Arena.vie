@@ -1,12 +1,16 @@
 /**
  * The live coding agent in an AI-assisted round: a model decides, and the
- * shared loop in loop.ts carries it out against the solver's workspace.
+ * shared loop in loop.ts carries it out against the solver's workspace. A
+ * model on the solver's own computer is a small one, and gets a harness made
+ * for its size.
  */
 import { ASSIST_LIMITS, completeAssist } from './assistant'
 import type { AiSettings, AssistMessage } from './assistant'
 import { agentLoop, clip } from './loop'
 import type { AgentHost } from './loop'
+import type { Trial } from './small/agent'
 
+export type { Trial }
 export { ALLOWED_COMMAND, clip, toolArgs, writeOutcome } from './loop'
 export type { AgentHost, ProposedWrite } from './loop'
 
@@ -41,11 +45,12 @@ export function compact(history: AssistMessage[]): AssistMessage[] {
  * `history`. `onUpdate` receives the whole history each time it grows.
  * Resolves with the final history and the model that answered.
  */
-export function runAgent({
+export async function runAgent({
   problem,
   readme,
   settings,
   host,
+  onTrial,
   ...rest
 }: {
   problem: string
@@ -54,8 +59,14 @@ export function runAgent({
   settings: AiSettings
   host: AgentHost
   onUpdate: (history: AssistMessage[]) => void
+  /** Told about every edit a local model tries out before it proposes one. */
+  onTrial?: (trial: Trial) => void
   signal: AbortSignal
 }): Promise<{ history: AssistMessage[]; model: string }> {
+  if (settings.mode === 'local' && settings.local) {
+    const [{ SMALL_STEPS, smallThink }, { generateWith }] = await Promise.all([import('./small/agent'), import('./local')])
+    return agentLoop({ ...rest, host, steps: SMALL_STEPS, think: smallThink({ problem, host, ...generateWith(settings.local), onTrial }) })
+  }
   return agentLoop({
     ...rest,
     host,

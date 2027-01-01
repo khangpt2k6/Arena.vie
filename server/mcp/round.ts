@@ -101,7 +101,7 @@ export function addRoundTools(server: McpServer, relay: Relay): void {
     'run_command',
     {
       title: 'Run the tests of the round',
-      description: 'Run pytest, or python <file>.py, on the files of the round. It runs in a sandbox in the candidate\'s browser. Examples: "pytest", "pytest tests/test_cart.py -x".',
+      description: 'Run pytest, or python <file>.py, on the files of the round. It runs in a sandbox in the candidate\'s browser. Examples: "pytest", "pytest tests/test_cart.py -x", or "pytest --calls", which also lists what the first failing test called, with arguments and results.',
       inputSchema: z.object({ code, command: z.string().max(300) }),
       annotations: READ_ONLY,
     },

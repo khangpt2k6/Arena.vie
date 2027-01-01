@@ -266,10 +266,10 @@ export function CodebasePage({ problem }: { problem: Problem }) {
         setTabs((current) => (current.includes(path) ? current : [...current, path]))
         setActive(path)
       },
-      run: async (command) => {
+      run: async (command, over) => {
         if (locked) return { output: 'Sign in to run code.\n', code: 1 }
         if (!runtime.runCommand) return { output: 'This runtime has no terminal.\n', code: 1 }
-        return runtime.runCommand({ files: filesRef.current, command, timeoutMs: COMMAND_TIMEOUT_MS })
+        return runtime.runCommand({ files: { ...filesRef.current, ...over }, command, timeoutMs: COMMAND_TIMEOUT_MS })
       },
     }),
     [locked, runtime, starter],

@@ -3,13 +3,13 @@ import type { KeyboardEvent } from 'react'
 import { loadAgentChat, ownChat, saveAgentChat, toolArgs } from '../../lib/ai/agent'
 import type { AssistMessage } from '../../lib/ai/assistant'
 import { AFTER_A_NO } from '../../lib/ai/loop'
-import { MCP_URL, agentClients, loadClient, saveClient } from '../../lib/agent/clients'
-import type { ClientKey } from '../../lib/agent/clients'
 import { Desk } from '../../lib/agent/desk'
 import { useDesk } from '../../lib/agent/useDesk'
 import type { Link } from '../../lib/agent/useDesk'
 import { codeOf, newCode } from '../../lib/agent/wire'
 import type { Tape } from '../../lib/replay/useTape'
+import { CopyLine } from '../CopyLine'
+import { AgentClients } from '../agents/AgentClients'
 import { Permission, agentRows, answerByKey } from './AgentSteps'
 import type { AgentWorkspace } from './AgentPanel'
 import type { Offer } from './OfferPane'
@@ -39,38 +39,6 @@ function keepCode(slug: string, code: string): string {
   return code
 }
 
-/** One line to paste somewhere else. The whole line is the button. */
-function CopyLine({ text, label }: { text: string; label: string }) {
-  const [copied, setCopied] = useState(false)
-  const line = useRef<HTMLSpanElement>(null)
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(text)
-      setCopied(true)
-      window.setTimeout(() => setCopied(false), 1600)
-    } catch {
-      // No clipboard here, so the text is selected for them to copy.
-      if (line.current) window.getSelection()?.selectAllChildren(line.current)
-    }
-  }
-  return (
-    <button
-      type="button"
-      onClick={() => void copy()}
-      aria-label={`Copy ${label}`}
-      className="group/copy flex w-full items-start gap-2 rounded-lg border border-line bg-surface-alt/60 px-2.5 py-2 text-left transition-colors hover:border-brand-ring hover:bg-brand-soft/40"
-    >
-      <span ref={line} className="min-w-0 flex-1 font-mono text-[11.5px] leading-[1.5] break-all text-ink select-text">
-        {text}
-      </span>
-      <span className={`flex shrink-0 items-center gap-1 text-[11px] font-semibold ${copied ? 'text-easy' : 'text-muted group-hover/copy:text-brand'}`} aria-live="polite">
-        <Icon path={copied ? ICONS.check : ICONS.copy} className="h-3.5 w-3.5" />
-        {copied ? 'Copied' : 'Copy'}
-      </span>
-    </button>
-  )
-}
-
 /** Their terminal on one side, this round on the other, and whether anything runs between them. */
 function Wire({ joined }: { joined: boolean }) {
   return (
@@ -94,40 +62,12 @@ const STATUS: Record<Link, string> = {
 }
 
 function Setup({ code, link }: { code: string; link: Link }) {
-  const [picked, setPicked] = useState<ClientKey>(loadClient)
-  const clients = useMemo(() => agentClients(MCP_URL), [])
-  const client = clients.find((entry) => entry.key === picked) ?? clients[0]
   return (
     <div className="flex flex-col gap-4">
       <ol className="flex flex-col gap-4 text-[12.5px] text-ink">
         <li className="flex flex-col gap-1.5">
           <span className="font-bold">1. Tell it where Arena is, once</span>
-          <div className="flex flex-wrap gap-1" role="radiogroup" aria-label="Which agent you use">
-            {clients.map((entry) => (
-              <button
-                key={entry.key}
-                type="button"
-                role="radio"
-                aria-checked={entry.key === client.key}
-                onClick={() => {
-                  setPicked(entry.key)
-                  saveClient(entry.key)
-                }}
-                className={`press rounded-full px-2.5 py-1 text-[11.5px] font-semibold ring-1 ring-inset ${entry.key === client.key ? 'bg-brand-soft text-ink ring-brand-ring' : 'text-muted ring-line hover:text-ink'}`}
-              >
-                {entry.name}
-              </button>
-            ))}
-          </div>
-          <CopyLine text={client.line} label="the line for your agent" />
-          <span className="flex flex-wrap items-center gap-2 text-[11.5px] text-muted">
-            {client.link && (
-              <a href={client.link} className="btn-outline press h-7 px-3 text-[11.5px]">
-                Add to {client.name}
-              </a>
-            )}
-            {client.where}
-          </span>
+          <AgentClients />
         </li>
         <li className="flex flex-col gap-1.5">
           <span className="font-bold">2. Then tell it this</span>

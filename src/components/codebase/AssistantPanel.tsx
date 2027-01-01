@@ -2,11 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { handleCodeCopy } from '../../lib/highlight'
 import {
   ASSIST_LIMITS,
-  NOT_SAFE,
   aiReadiness,
   briefly,
   isOver,
-  isSafeEndpoint,
   loadAiSettings,
   loadChat,
   saveAiSettings,
@@ -16,7 +14,6 @@ import {
 import type { AiSettings, AssistMessage } from '../../lib/ai/assistant'
 import { openSignIn } from '../../lib/signIn'
 import { isSupabaseConfigured } from '../../lib/supabase'
-import { VIP_OPEN_TO_ALL } from '../../lib/vipInfo'
 import type { Files } from './workspaceState'
 import { AgentChat } from './AgentPanel'
 import { OwnAgent } from './OwnAgent'
@@ -28,6 +25,8 @@ import { canBringAgent } from '../../lib/agent/useDesk'
 import { hasRook } from '../../lib/rook'
 import type { Tape } from '../../lib/replay/useTape'
 import { Rook } from '../Rook'
+import { ModelSettings } from '../ai/ModelSettings'
+import { Thinking } from '../ai/Thinking'
 import { safeMarkdown } from '../coach/Markdown'
 
 const renderAnswer = safeMarkdown({ fence: 'python' })
@@ -64,7 +63,7 @@ function loadAgentChoice(): AgentChoice {
 const AGENTS: { key: AgentChoice; name: string; about: string }[] = [
   { key: 'rook', name: 'Rook', about: 'Scripted. Same edits and same mistakes for everyone, so scores compare. No key, no sign in.' },
   { key: 'own', name: 'Your agent', about: 'Claude Code, Codex, Cursor or any other that speaks MCP. It joins from your computer.' },
-  { key: 'live', name: 'Live model', about: 'A real model in this tab. Every round is different.' },
+  { key: 'live', name: 'Live model', about: 'A real model, from the site, on your computer or with your key. Every round is different.' },
 ]
 
 function AgentPicker({ value, scripted, onPick }: { value: AgentChoice; scripted: boolean; onPick: (next: AgentChoice) => void }) {
@@ -99,6 +98,7 @@ const STARTERS: Starter[] = [
 
 /** The model chip's text: the model that last answered, or where answers will come from. */
 export function modelLabel(model: string, settings: AiSettings): string {
+  if (settings.mode === 'local') return settings.local?.name ?? 'No model yet'
   if (model) return shortModel(model)
   if (settings.mode === 'server' || settings.model.trim().toLowerCase() === 'auto') return 'Auto model'
   return shortModel(settings.model)
@@ -112,98 +112,6 @@ export function Answer({ text }: { text: string }) {
       onClick={(event) => handleCodeCopy(event.target)}
       dangerouslySetInnerHTML={{ __html: html }}
     />
-  )
-}
-
-export function Settings({
-  initial,
-  startOn = initial.mode,
-  onSave,
-  onCancel,
-}: {
-  initial: AiSettings
-  /** The side to open on, for a button that says "Use my own key". */
-  startOn?: AiSettings['mode']
-  onSave: (next: AiSettings) => void
-  onCancel: () => void
-}) {
-  const [draft, setDraft] = useState<AiSettings>({ ...initial, mode: startOn })
-  const unsafe = draft.mode === 'custom' && draft.baseUrl.trim() !== '' && !isSafeEndpoint(draft.baseUrl)
-  const field =
-    'w-full rounded-lg border border-line bg-surface px-2.5 py-1.5 font-mono text-[12px] text-ink outline-none focus:border-brand-ring focus:shadow-[0_0_0_3px_var(--color-brand-soft)]'
-  const label = 'flex flex-col gap-1 text-[11px] font-semibold uppercase tracking-[0.05em] text-muted'
-  return (
-    <div className="animate-slide-in mx-3 mt-2 flex flex-col gap-3 rounded-xl border border-line bg-surface-alt/50 p-3">
-      <div className="flex rounded-lg bg-surface-alt p-0.5" role="radiogroup" aria-label="Where the assistant runs">
-        {(['server', 'custom'] as const).map((mode) => (
-          <button
-            key={mode}
-            type="button"
-            role="radio"
-            aria-checked={draft.mode === mode}
-            onClick={() => setDraft({ ...draft, mode })}
-            className={`press flex-1 rounded-md px-2.5 py-1 text-[12px] font-semibold transition-colors ${draft.mode === mode ? 'bg-surface text-ink shadow-sm' : 'text-muted hover:text-ink'}`}
-          >
-            {mode === 'server' ? 'Arena.vie' : 'Own key'}
-          </button>
-        ))}
-      </div>
-      {draft.mode === 'server' ? (
-        <p className="text-[12px] text-muted">
-          Runs on the site's key and picks the model per task. Needs {VIP_OPEN_TO_ALL ? 'an account' : 'a VIP account'}.
-        </p>
-      ) : (
-        <>
-          <label className={label}>
-            Endpoint
-            <input
-              className={field}
-              value={draft.baseUrl}
-              onChange={(event) => setDraft({ ...draft, baseUrl: event.target.value })}
-              aria-invalid={unsafe}
-              spellCheck={false}
-            />
-            {unsafe && <span className="text-[11.5px] font-medium normal-case tracking-normal text-hard">{NOT_SAFE}</span>}
-          </label>
-          <label className={label}>
-            API key
-            <input
-              className={field}
-              type="password"
-              value={draft.apiKey}
-              onChange={(event) => setDraft({ ...draft, apiKey: event.target.value })}
-              placeholder="sk-..."
-              autoComplete="off"
-              spellCheck={false}
-            />
-          </label>
-          <label className={label}>
-            Model
-            <input className={field} value={draft.model} onChange={(event) => setDraft({ ...draft, model: event.target.value })} placeholder="auto" spellCheck={false} />
-          </label>
-          <p className="text-[11.5px] text-muted">
-            Any OpenAI compatible endpoint. On OpenAI, <code>auto</code> picks the model per task. The key is kept in this browser and sent only to this endpoint.
-          </p>
-        </>
-      )}
-      <div className="flex items-center justify-end gap-1.5">
-        {initial.apiKey && (
-          <button
-            type="button"
-            onClick={() => onSave({ ...draft, apiKey: '', mode: 'server' })}
-            className="press mr-auto rounded-lg px-2 py-1 text-[12px] font-semibold text-hard hover:bg-hard/10"
-          >
-            Forget my key
-          </button>
-        )}
-        <button type="button" onClick={onCancel} className="press rounded-lg px-3 py-1 text-[12px] font-semibold text-muted hover:text-ink">
-          Cancel
-        </button>
-        <button type="button" onClick={() => onSave(draft)} disabled={unsafe} className="btn-amber press h-7 px-3.5 text-[12px]">
-          Save
-        </button>
-      </div>
-    </div>
   )
 }
 
@@ -364,9 +272,10 @@ export function AssistantPanel({
   }
 
   const needsAccount = settings.mode === 'server' && !signedIn && isSupabaseConfigured
-  const stopped = blocked && (needsAccount ? 'A live model needs an account, or a key of your own.' : blocked)
+  const stopped = blocked && (needsAccount ? 'A live model needs an account. Or run one on this computer, free and with no account.' : blocked)
   const waysOut: WayOut[] = [
     ...(needsAccount ? [{ label: 'Sign in', onClick: () => openSignIn('Sign in to use a live model') }] : []),
+    { label: settings.mode === 'local' ? 'Pick another model' : 'Run one on this computer', onClick: () => setEditingSettings('local') },
     { label: settings.mode === 'custom' ? 'Open the settings' : 'Use my own key', onClick: () => setEditingSettings('custom') },
     ...(scripted
       ? [
@@ -419,7 +328,7 @@ export function AssistantPanel({
         <div className={COLUMN}>
           {mode === 'agent' && (scripted || canBringAgent) && <AgentPicker value={rook ? 'rook' : own ? 'own' : 'live'} scripted={scripted} onPick={pickAgent} />}
           {!(mode === 'agent' && (rook || own)) && (
-            <Settings
+            <ModelSettings
               key={editingSettings}
               initial={settings}
               startOn={editingSettings}
@@ -429,6 +338,8 @@ export function AssistantPanel({
                 saveAiSettings(next)
                 setEditingSettings(false)
                 setError(null)
+                // The name on the chip is who answered last, and that was somebody else.
+                setModel('')
               }}
             />
           )}
@@ -498,7 +409,7 @@ export function AssistantPanel({
                 )}
                 {busy && (
                   <TimelineItem dot={partial ? 'text' : 'busy'} last>
-                    {partial ? <Answer text={partial} /> : <span className="text-[12px] text-muted">Thinking...</span>}
+                    {partial ? <Answer text={partial} /> : <Thinking local={settings.mode === 'local'} />}
                   </TimelineItem>
                 )}
               </div>

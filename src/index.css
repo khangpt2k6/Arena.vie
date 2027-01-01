@@ -593,6 +593,9 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 }
 
 .animate-dash-flow { animation: dash-flow var(--dash-dur, 30s) linear infinite; }
+/* Where a model on this computer is writing. */
+.local-caret { display: inline-block; width: 6px; height: 1.05em; margin-left: 1px; vertical-align: text-bottom; border-radius: 1px; background: var(--color-brand); animation: local-caret 1s steps(2, jump-none) infinite; }
+@keyframes local-caret { from { opacity: 1; } to { opacity: 0.15; } }
 
 .animate-drift { animation: drift var(--drift-dur, 14s) ease-in-out var(--drift-delay, 0s) infinite; }
 
@@ -621,6 +624,7 @@ h1, h2, h3 { letter-spacing: -0.02em; }
      would leave them. */
   .animate-twinkle,
   .animate-dash-flow,
+  .local-caret,
   .animate-drift,
   .skeleton {
     animation: none !important;
@@ -780,6 +784,7 @@ h1, h2, h3 { letter-spacing: -0.02em; }
   padding: 1rem 0.9rem;
   background: var(--color-surface-alt);
 }
+.coach-body[hidden] { display: none; }
 .coach-empty { margin: auto 0; padding: 0.5rem 0.25rem; }
 .coach-starter {
   border-radius: 0.75rem;

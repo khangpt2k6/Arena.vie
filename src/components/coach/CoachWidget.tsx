@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent, MouseEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { aiReadiness, loadAiSettings, loadChat, saveChat, streamAssist } from '../../lib/ai/assistant'
-import type { AssistMessage } from '../../lib/ai/assistant'
+import { aiReadiness, loadAiSettings, loadChat, saveAiSettings, saveChat, streamAssist } from '../../lib/ai/assistant'
+import type { AiSettings, AssistMessage } from '../../lib/ai/assistant'
 import { coachRequest, coachScope } from '../../lib/ai/coach'
 import { useAuth } from '../../lib/auth'
 import { usePlan } from '../../lib/plan'
@@ -10,9 +10,12 @@ import { openSignIn } from '../../lib/signIn'
 import { isSupabaseConfigured } from '../../lib/supabase'
 import { handleCodeCopy } from '../../lib/highlight'
 import { route } from '../landing/welcomeAgent'
+import { Thinking } from '../ai/Thinking'
 import { Markdown } from './Markdown'
 import { Owl } from '../Owl'
 import { owlAway, setOwlOpen, useOwlOpen } from './owl'
+
+const ModelSettings = lazy(() => import('../ai/ModelSettings').then((module) => ({ default: module.ModelSettings })))
 
 const PROBLEM_STARTERS = ['Give me a small hint', 'Review my code', 'What is the time complexity?', 'What will the interviewer ask next?']
 const GENERAL_STARTERS = [
@@ -55,6 +58,8 @@ export function CoachWidget() {
   const [draft, setDraft] = useState('')
   const [streaming, setStreaming] = useState<string | null>(null)
   const [error, setError] = useState('')
+  /** Which side of the settings is up, or false. */
+  const [setup, setSetup] = useState<AiSettings['mode'] | false>(false)
   const abortRef = useRef<AbortController | null>(null)
   const cornerRef = useRef<HTMLButtonElement>(null)
   const panelRef = useRef<HTMLElement>(null)
@@ -214,7 +219,7 @@ export function CoachWidget() {
             <span className="coach-beta">beta</span>
           </div>
           <div className="truncate text-[11.5px] text-muted" title={scope.label}>
-            {problem ? `Coaching you on ${scope.label}` : 'Your interview prep agent'}
+            {problem ? `Coaching you on ${scope.label}` : settings.mode === 'local' && settings.local ? `${settings.local.name}, on this computer` : 'Your interview prep agent'}
           </div>
         </div>
         {messages.length > 0 && (
@@ -224,6 +229,13 @@ export function CoachWidget() {
             </svg>
           </button>
         )}
+        <button type="button" onClick={() => setSetup(setup ? false : settings.mode)} className="coach-icon" aria-label="Which model answers" aria-expanded={setup !== false} title="Which model answers">
+          <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden>
+            <path d="M2.5 5h6M12.5 5h1M2.5 11h1M7.5 11h6" />
+            <circle cx="10.5" cy="5" r="1.8" />
+            <circle cx="5.5" cy="11" r="1.8" />
+          </svg>
+        </button>
         <button type="button" onClick={() => setOwlOpen(false)} className="coach-icon" aria-label="Close" title="Close (Esc)">
           <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
             <path d="M4 4l8 8M12 4l-8 8" />
@@ -231,7 +243,25 @@ export function CoachWidget() {
         </button>
       </header>
 
-      <div ref={listRef} className="coach-body" onClick={onBodyClick} aria-live="polite">
+      {setup && (
+        <div className="min-h-0 flex-1 overflow-y-auto bg-surface-alt pb-3">
+          <Suspense fallback={null}>
+            <ModelSettings
+              key={setup}
+              initial={settings}
+              startOn={setup}
+              onCancel={() => setSetup(false)}
+              onSave={(next) => {
+                saveAiSettings(next)
+                setSetup(false)
+                setError('')
+              }}
+            />
+          </Suspense>
+        </div>
+      )}
+
+      <div ref={listRef} className="coach-body" hidden={setup !== false} onClick={onBodyClick} aria-live="polite">
         {messages.length === 0 && !busy && (
           <div className="coach-empty text-center">
             <Owl mood={problem ? 'thinking' : 'wink'} size={72} motion="pop" eager />
@@ -263,10 +293,13 @@ export function CoachWidget() {
             {streaming ? (
               <Markdown source={streaming} />
             ) : (
-              <span className="coach-typing" aria-label="Owl is thinking">
-                <i />
-                <i />
-                <i />
+              <span className="flex items-center gap-2">
+                <span className="coach-typing" aria-label="Owl is thinking">
+                  <i />
+                  <i />
+                  <i />
+                </span>
+                {settings.mode === 'local' && <Thinking local />}
               </span>
             )}
           </div>
@@ -285,7 +318,7 @@ export function CoachWidget() {
         )}
       </div>
 
-      {locked ? (
+      {setup ? null : locked ? (
         <div className="coach-gate">
           <p className="text-[12.5px] leading-5 text-ink-soft">Ask Owl is part of VIP, along with every locked track.</p>
           <Link to="/vip" onClick={() => setOwlOpen(false)} className="btn-amber press h-9 px-3.5 text-[13px]">
@@ -293,15 +326,23 @@ export function CoachWidget() {
           </Link>
         </div>
       ) : guest ? (
-        <div className="coach-gate">
-          <p className="text-[12.5px] leading-5 text-ink-soft">Your own questions go to a live model.</p>
-          <button type="button" onClick={() => openSignIn('Sign in to chat with Owl')} className="btn-brand press h-9 px-3.5 text-[13px]">
-            Sign in to chat
-          </button>
+        <div className="coach-gate flex-col items-stretch!">
+          <p className="text-[12.5px] leading-5 text-ink-soft">Your own questions need a live model: ours with an account, or one on this computer without.</p>
+          <div className="flex gap-2">
+            <button type="button" onClick={() => openSignIn('Sign in to chat with Owl')} className="btn-brand press h-9 flex-1 px-3.5 text-[13px]">
+              Sign in to chat
+            </button>
+            <button type="button" onClick={() => setSetup('local')} className="btn-outline press h-9 flex-1 px-3.5 text-[13px]">
+              Run one here
+            </button>
+          </div>
         </div>
       ) : notReady ? (
         <div className="coach-gate">
           <p className="text-[12.5px] leading-5 text-ink-soft">{notReady}</p>
+          <button type="button" onClick={() => setSetup(settings.mode)} className="btn-outline press h-9 px-3.5 text-[13px]">
+            Settings
+          </button>
         </div>
       ) : (
         <form

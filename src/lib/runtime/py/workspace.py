@@ -10,7 +10,9 @@ The test runner is a small pytest look alike rather than pytest itself. Real
 pytest is a second download in the browser and behaves differently under
 Pyodide. This one covers what the problems use: plain test functions and test
 classes, bare assert with the values shown, pytest.raises, pytest.approx,
-pytest.mark.parametrize, and the tmp_path and capsys fixtures.
+pytest.mark.parametrize, and the tmp_path and capsys fixtures. One thing it
+has that pytest does not: --calls lists what the first failing test called,
+with arguments and results.
 """
 
 import ast
@@ -20,9 +22,11 @@ import importlib
 import importlib.util
 import inspect
 import io
+import itertools
 import json
 import os
 import re
+import reprlib
 import runpy
 import shlex
 import shutil
@@ -429,6 +433,209 @@ def _failure_text(error, root):
     return relative("\n".join(lines), root)
 
 
+# ------------------------------------------------------------ calls
+
+CALLS_SHOWN = 36
+CALLS_CHARS = 2800
+CALLS_KEPT = 3000
+CALLS_WIDTH = 200
+CALLS_TOOL = 3  # 4 is the review engine's, see engine.py
+_GENERATORS = inspect.CO_GENERATOR | inspect.CO_COROUTINE | inspect.CO_ASYNC_GENERATOR
+
+_brief = reprlib.Repr()
+_brief.maxlevel = 3
+_brief.maxdict = _brief.maxlist = _brief.maxtuple = _brief.maxset = 5
+_brief.maxstring = 60
+_brief.maxother = 130
+# <rides.pricing.PricingService object at 0x000001702F50B230> says no more than its name.
+_ADDRESS = re.compile(r"<(?:function |bound method )?(?:[\w.]+(?:\.<locals>)?\.)?(<lambda>|\w+)(?: object| instance| of [^>]*)? at 0x[0-9a-fA-F]+>")
+
+
+class _Calls:
+    """What the project's own functions were called with and gave back.
+
+    An assert says where a wrong number shows. The number that went wrong
+    first is further down, and this is the quickest way to see it without a
+    debugger: `to_cents('1.15') -> 114`. A list or an object that was changed
+    behind the back of whoever holds it is marked, for a bug nothing else shows.
+
+    Without the story it only notes which functions ran, at next to no cost.
+    """
+
+    def __init__(self, root, story=True):
+        self.root = root
+        self.story = story
+        self.ran = {}  # (path, function), in the order they first ran
+        self.lines = []  # [depth, call, result, note]
+        self.stack = []
+        self.given = {}  # id -> (value, how it looked, what was in it, who returned it)
+        self.shared = []
+        self.busy = False
+
+    def __enter__(self):
+        watch = sys.monitoring
+        watch.use_tool_id(CALLS_TOOL, "arena-calls")
+        watch.register_callback(CALLS_TOOL, watch.events.PY_START, self._start)
+        watch.register_callback(CALLS_TOOL, watch.events.PY_RETURN, self._end)
+        watch.register_callback(CALLS_TOOL, watch.events.PY_UNWIND, self._unwind)
+        watch.set_events(CALLS_TOOL, watch.events.PY_START | watch.events.PY_RETURN | watch.events.PY_UNWIND)
+        watch.restart_events()
+        return self
+
+    def __exit__(self, *_):
+        watch = sys.monitoring
+        watch.set_events(CALLS_TOOL, 0)
+        for event in (watch.events.PY_START, watch.events.PY_RETURN, watch.events.PY_UNWIND):
+            watch.register_callback(CALLS_TOOL, event, None)
+        watch.free_tool_id(CALLS_TOOL)
+
+    def _counts(self, code):
+        """Whether a function is the project's own, has a name, and runs once from start to end."""
+        return self._home(code) is not None and not code.co_name.startswith(("<", "__")) and not code.co_flags & _GENERATORS
+
+    def _home(self, code):
+        """The file of the project a function is in, or None."""
+        if not code.co_filename.startswith(self.root):
+            return None
+        path = visible(code.co_filename, self.root)
+        return None if path.startswith(("tests/", "tmp_path-")) else path
+
+    def _show(self, value):
+        # A repr may be the project's own code, and that is not part of the story.
+        self.busy = True
+        try:
+            text = _ADDRESS.sub(lambda found: "<%s>" % found[1].strip("<>"), _brief.repr(value))
+            return relative(relative(text, self.root), self.root.replace(os.sep, "/")).replace("\n", " ")
+        except BaseException:  # noqa: BLE001 - somebody else's __repr__
+            return "<%s>" % type(value).__name__
+        finally:
+            self.busy = False
+
+    def _inside(self, value):
+        """What a list or a dict holds, to say later which part of it changed."""
+        if isinstance(value, dict):
+            return {key: self._show(item) for key, item in itertools.islice(value.items(), 200)}
+        if isinstance(value, list):
+            return {at: self._show(item) for at, item in enumerate(value[:200])}
+        return None
+
+    def _share(self, before, now, giver, taker):
+        """A copy of a list still has the same objects in it, which is the kind of thing nobody sees in a diff."""
+        for key in before or ():
+            if key in now and now[key] != before[key] and len(self.shared) < 3:
+                self.shared.append(
+                    "%s returned [%r] as %s.\n  By the time %s got it, it was %s.\n  The object inside is shared, not copied: it was changed somewhere else in between."
+                    % (giver, key, before[key], taker, now[key])
+                )
+                return
+
+    def _start(self, code, _offset):
+        if self.busy:
+            return None
+        home = self._home(code)
+        name = code.co_qualname.split(".<locals>")[0]
+        if home and not name.startswith("<"):
+            self.ran[home, name] = True
+        if not self.story or not self._counts(code):
+            return sys.monitoring.DISABLE
+        if len(self.lines) >= CALLS_KEPT:
+            self.stack.append(None)
+            return None
+        values = sys._getframe(1).f_locals
+        count = code.co_argcount + code.co_kwonlyargcount
+        shown = []
+        changed = ""
+        for name in code.co_varnames[:count]:
+            if name in ("self", "cls") or name not in values:
+                continue
+            value = values[name]
+            shown.append(self._show(value))
+            _, before, inside, giver = self.given.get(id(value), (None, shown[-1], None, ""))
+            if before != shown[-1]:
+                changed = "   (changed since %s returned it)" % giver
+                self._share(inside, self._inside(value), giver, code.co_qualname)
+        line = [sum(1 for entry in self.stack if entry), "%s(%s)" % (code.co_qualname, ", ".join(shown)), "", changed]
+        self.lines.append(line)
+        self.stack.append(line)
+        return None
+
+    def _end(self, code, _offset, value):
+        if self.busy:
+            return None
+        if not self.story or not self._counts(code):
+            return sys.monitoring.DISABLE
+        line = self.stack.pop() if self.stack else None
+        if line and value is not None:
+            shown = self._show(value)
+            line[2] = " -> " + shown
+            # Keeping the value keeps its id from being given to another one.
+            if type(value).__hash__ is None:
+                self.given[id(value)] = (value, shown, self._inside(value), code.co_qualname)
+        return None
+
+    def _unwind(self, code, _offset, error):
+        if self.busy or not self.story or not self._counts(code):
+            return None
+        line = self.stack.pop() if self.stack else None
+        if line:
+            line[2] = " raises %s" % self._show(error)
+        return None
+
+    def report(self, elsewhere):
+        """The calls, the functions behind them, and the ones no passing test gets to (`elsewhere` is what those ran)."""
+        parts = [self._calls()] + self.shared
+        if self.ran:
+            files = {}
+            for path, name in self.ran:
+                files.setdefault(path, []).append(name)
+            width = max(map(len, files))
+            parts.append("\n".join(["it went through"] + ["  %s  %s" % (path.ljust(width), ", ".join(names)) for path, names in files.items()]))
+            alone = [name for path, name in self.ran if (path, name) not in elsewhere]
+            # Most of them says nothing. A few are the first place to look.
+            if elsewhere and 0 < len(alone) <= len(self.ran) // 2:
+                parts.append("and no test that passes gets to\n  " + ", ".join(alone))
+        return "\n\n".join(parts)
+
+    def _calls(self):
+        lines = []  # [depth, text, how often in a row]
+        for depth, call, result, changed in self.lines:
+            room = CALLS_WIDTH - len(result) if len(result) < CALLS_WIDTH // 2 else CALLS_WIDTH // 2
+            text = "  " * depth + (call if len(call) <= room else call[: room - 4] + "...)") + result[:CALLS_WIDTH] + changed
+            if lines and lines[-1][1] == text:
+                lines[-1][2] += 1
+            else:
+                lines.append([depth, text, 1])
+        text = "(it called nothing of the project)"
+        for room in range(CALLS_SHOWN, 8, -4) if lines else ():
+            shown = list(lines)
+            while len(shown) > room:
+                self._thin(shown, len(shown) - room)
+            text = "\n".join(text if times == 1 else "%s   (%d times)" % (text, times) for _, text, times in shown)
+            if len(text) <= CALLS_CHARS:
+                break
+        return text
+
+    @staticmethod
+    def _thin(lines, extra):
+        """Leave out calls where there are most of them, the ones furthest down first."""
+        starts = [at for at, line in enumerate(lines) if not line[0]] + [len(lines)]
+        start, end = max(zip(starts, starts[1:]), key=lambda part: part[1] - part[0])
+        if end - start == 1:
+            start, end = 0, len(lines)
+        deepest = max(line[0] for line in lines[start:end])
+        there = [at for at in range(start, end) if lines[at][0] == deepest]
+        if deepest and len(there) <= extra:
+            for at in reversed(there):
+                del lines[at]
+            return
+        # Some of them can stay: the first few and the last few.
+        first = (len(there) - extra - 1) // 2
+        gone = there[first : first + extra + 1]
+        lines[gone[0]] = [deepest, "%s... %d more ..." % ("  " * deepest, len(gone)), 1]
+        for at in reversed(gone[1:]):
+            del lines[at]
+
+
 def _banner(text, fill="="):
     text = " %s " % text if text else ""
     side = max(WIDTH - len(text), 2)
@@ -436,7 +643,7 @@ def _banner(text, fill="="):
 
 
 def _parse_pytest_args(args):
-    options = {"targets": [], "keyword": None, "quiet": False, "verbose": False, "first": False}
+    options = {"targets": [], "keyword": None, "quiet": False, "verbose": False, "first": False, "calls": False}
     index = 0
     while index < len(args):
         arg = args[index]
@@ -451,6 +658,8 @@ def _parse_pytest_args(args):
             options["verbose"] = True
         elif arg in ("-x", "--exitfirst"):
             options["first"] = True
+        elif arg == "--calls":
+            options["calls"] = True
         elif arg.startswith("-"):
             pass
         else:
@@ -505,8 +714,18 @@ def pytest_main(args, root, out):
     current = None
     line = ""
     stopped = False
+    called = None   # (node id, its calls) of the first test that failed
+    elsewhere = {}  # the functions that tests which pass went through
     for index, (test_file, node_id, function, owner, kwargs) in enumerate(selected):
-        outcome, report = _call(function, owner, dict(kwargs), root)
+        if options["calls"]:
+            with _Calls(root, story=not called) as calls:
+                outcome, report = _call(function, owner, dict(kwargs), root)
+            if outcome == "passed":
+                elsewhere.update(calls.ran)
+            elif outcome == "failed" and not called:
+                called = (node_id, calls)
+        else:
+            outcome, report = _call(function, owner, dict(kwargs), root)
         results.append((test_file, node_id, outcome, report))
         if options["verbose"]:
             out.write("%s::%s %s\n" % (test_file, node_id, outcome.upper()))
@@ -536,6 +755,8 @@ def pytest_main(args, root, out):
         out.write("\n" + _banner("FAILURES") + "\n")
         for test_file, node_id, _outcome, report in failed:
             out.write(_banner(node_id.replace("::", "."), "_") + "\n" + report + "\n\n")
+        if called:
+            out.write(_banner("calls in " + called[0].replace("::", ".")) + "\n" + called[1].report(elsewhere) + "\n\n")
         out.write(_banner("short test summary info") + "\n")
         for test_file, node_id, _outcome, report in failed:
             first = next((line[4:] for line in report.splitlines() if line.startswith("E   ")), "")

@@ -17,7 +17,9 @@ import { CompanyTagChip } from '../companies/CompanyTagMark'
 import { SpoilerGate } from '../SpoilerGate'
 import { Segmented } from '../ui/Segmented'
 import { SplitPane } from '../SplitPane'
-import { Answer, Settings } from '../codebase/AssistantPanel'
+import { ModelSettings } from '../ai/ModelSettings'
+import { Thinking } from '../ai/Thinking'
+import { Answer } from '../codebase/AssistantPanel'
 import { clearBoard } from './boardStore'
 
 // Excalidraw is a large download, so the board only loads when its tab opens.
@@ -152,7 +154,8 @@ export function SystemDesignPage({ problem }: { problem: Problem }) {
   const panel = useRef<HTMLElement | null>(null)
 
   const [settings, setSettings] = useState<AiSettings>(loadAiSettings)
-  const [editingSettings, setEditingSettings] = useState(false)
+  /** Which side of the settings is up, or false. */
+  const [editingSettings, setEditingSettings] = useState<AiSettings['mode'] | false>(false)
   const [feedback, setFeedback] = useState('')
   const [feedbackError, setFeedbackError] = useState<string | null>(null)
   const [streaming, setStreaming] = useState(false)
@@ -470,7 +473,7 @@ export function SystemDesignPage({ problem }: { problem: Problem }) {
         </p>
         <button
           type="button"
-          onClick={() => setEditingSettings((value) => !value)}
+          onClick={() => setEditingSettings((value) => (value ? false : settings.mode))}
           className="press shrink-0 rounded-md px-2 py-1 text-[12px] font-semibold text-muted hover:bg-surface-alt hover:text-ink"
         >
           {editingSettings ? 'Close settings' : 'Settings'}
@@ -478,8 +481,10 @@ export function SystemDesignPage({ problem }: { problem: Problem }) {
       </div>
       {editingSettings && (
         <div className="rounded-xl border border-line">
-          <Settings
+          <ModelSettings
+            key={editingSettings}
             initial={settings}
+            startOn={editingSettings}
             onCancel={() => setEditingSettings(false)}
             onSave={(next) => {
               setSettings(next)
@@ -504,11 +509,13 @@ export function SystemDesignPage({ problem }: { problem: Problem }) {
             Stop
           </button>
         )}
-        {blocked && (
-          <span className="text-[12px] text-muted">
-            {needsAccount ? 'A live model needs an account, or a key of your own.' : blocked}
-          </span>
+        {needsAccount && !editingSettings && (
+          <button type="button" onClick={() => setEditingSettings('local')} className="btn-outline press h-9 px-3">
+            Run a model on this computer
+          </button>
         )}
+        {blocked && !needsAccount && <span className="text-[12px] text-muted">{blocked}</span>}
+        {streaming && !feedback && settings.mode === 'local' && <Thinking local />}
         {!blocked && written === 0 && <span className="text-[12px] text-muted">Write at least one stage first.</span>}
       </div>
       {feedbackError && <p className="rounded-lg border border-hard/40 bg-hard/5 px-3 py-2 text-[12.5px] text-hard">{feedbackError}</p>}

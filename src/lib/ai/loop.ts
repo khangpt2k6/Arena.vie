@@ -28,7 +28,8 @@ export interface AgentHost {
   read(path: string): string | undefined
   /** Shows the diff and resolves with what the solver made of it. */
   propose(change: ProposedWrite): Promise<Answered>
-  run(command: string): Promise<{ output: string; code: number }>
+  /** `over` holds files to run with instead of the solver's own, for an agent that tries something first. */
+  run(command: string, over?: Record<string, string>): Promise<{ output: string; code: number }>
 }
 
 /** Picks the next move. No tool call means the turn is over. */
@@ -144,12 +145,15 @@ export async function agentLoop({
   think,
   onUpdate,
   signal,
+  steps = MAX_STEPS,
 }: {
   history: AssistMessage[]
   host: AgentHost
   think: Think
   onUpdate: (history: AssistMessage[]) => void
   signal: AbortSignal
+  /** After this many the candidate has to say how to go on. */
+  steps?: number
 }): Promise<{ history: AssistMessage[]; model: string }> {
   let messages = history
   let model = ''
@@ -158,7 +162,7 @@ export async function agentLoop({
     onUpdate(messages)
   }
 
-  for (let step = 0; step < MAX_STEPS; step += 1) {
+  for (let step = 0; step < steps; step += 1) {
     const started = Date.now()
     const answer = await think(messages, signal)
     if (signal.aborted) throw new DOMException('Stopped', 'AbortError')
@@ -185,6 +189,6 @@ export async function agentLoop({
       }
     }
   }
-  push({ role: 'assistant', content: `*(Stopped after ${MAX_STEPS} steps. Tell the agent how to continue.)*` })
+  push({ role: 'assistant', content: `*(Stopped after ${steps} steps. Tell the agent how to continue.)*` })
   return { history: messages, model }
 }

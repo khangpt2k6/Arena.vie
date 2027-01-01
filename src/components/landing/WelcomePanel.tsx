@@ -104,7 +104,7 @@ export default function WelcomePanel({ onClose, prompt, nonce }: { onClose: () =
 
   const settings = loadAiSettings()
   const modelReady =
-    aiReadiness(settings, Boolean(session)) === null && (settings.mode === 'custom' || plan.vip || plan.admin)
+    aiReadiness(settings, Boolean(session)) === null && (settings.mode !== 'server' || plan.vip || plan.admin)
 
   const commit = (next: Message[]) => {
     messagesRef.current = next

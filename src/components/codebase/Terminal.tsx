@@ -47,6 +47,8 @@ const HELP = `Commands you can use here:
   pytest -k <word>       run only tests whose name contains <word>
   pytest <file>          run one test file, for example pytest tests/test_report.py
   pytest -x              stop at the first failure
+  pytest --calls         also list what the first failing test called, with
+                         arguments and results
   python <file> [args]   run a Python file, for example python main.py
   ls [folder]            list files
   tree                   show every file

@@ -1,11 +1,12 @@
 /**
  * Talking to the assistant in an AI-assisted round.
  *
- * Two ways in. With a key of their own, a solver's browser calls any OpenAI
+ * Three ways in. With a key of their own, a solver's browser calls any OpenAI
  * compatible endpoint directly (OpenRouter by default, which has free models
  * and allows browser calls). Without one, the `ai-assist` edge function calls
  * it on the server's key. Both stream server-sent events in the same format,
- * so one parser reads either.
+ * so one parser reads either. The third is a model on the solver's own
+ * computer, in `./local`, which is loaded when one is picked.
  *
  * The key is kept in this browser's localStorage and sent only to the endpoint
  * the solver typed. It never goes to Supabase.
@@ -13,15 +14,19 @@
 import { ASSIST_LIMITS, routeModels, upstreamBody } from '../../../supabase/functions/_shared/assistant'
 import type { AssistMessage, AssistRequest, ToolCall } from '../../../supabase/functions/_shared/assistant'
 import { supabase } from '../supabase'
+import type { LocalModel } from './local/types'
 
 export type { AssistMessage, AssistRequest, ToolCall }
 export { ASSIST_LIMITS }
 
 export interface AiSettings {
-  mode: 'server' | 'custom'
+  /** On the site's key, on the solver's own, or on their computer. */
+  mode: 'server' | 'custom' | 'local'
   baseUrl: string
   apiKey: string
   model: string
+  /** The model on this computer that was picked last. */
+  local?: LocalModel
 }
 
 // Under the pre-rename prefix every other key in the app keeps.
@@ -67,14 +72,15 @@ export function isSafeEndpoint(url: string): boolean {
 
 /** Whether a request can go anywhere with these settings, and if not, why. */
 export function aiReadiness(settings: AiSettings, signedIn: boolean): string | null {
+  if (settings.mode === 'local') return settings.local ? null : 'Pick a model on this computer in the settings.'
   if (settings.mode === 'custom') {
     if (!settings.apiKey.trim()) return 'Add your API key in the settings.'
     if (!settings.baseUrl.trim() || !settings.model.trim()) return 'Fill in the endpoint and the model in the settings.'
     if (!isSafeEndpoint(settings.baseUrl)) return NOT_SAFE
     return null
   }
-  if (!supabase) return 'This build has no server for the assistant. Add your own key in the settings.'
-  if (!signedIn) return 'Sign in to use the server assistant, or add your own key in the settings.'
+  if (!supabase) return 'This build has no server for the assistant. Pick a model on this computer, or add your own key in the settings.'
+  if (!signedIn) return 'Sign in to use the server assistant, or run a model on this computer.'
   return null
 }
 
@@ -143,11 +149,11 @@ const LIMITS: Record<string, string> = {
   off: 'The server assistant is switched off for now.',
 }
 
-/** What still works at a limit. Only the AI rounds have Rook, and Ask Owl shows no settings of its own. */
+/** What still works at a limit. Only the AI rounds have Rook. */
 function wayOut(kind: AssistRequest['kind']): string {
-  if (kind === 'agent') return 'Rook needs no key, and your own key still works. Both are in the settings.'
-  if (!kind) return 'Your own key still works: add it in the settings. Rook, in the Agent tab, needs none.'
-  return `Your own key still works: add it in the assistant settings${kind === 'coach' ? ' of any AI round' : ''}.`
+  if (kind === 'agent') return 'Rook needs no key, and a model on this computer or your own key still work. All of them are in the settings.'
+  if (!kind) return 'A model on this computer or your own key still work, both in the settings. Rook, in the Agent tab, needs neither.'
+  return `A model on this computer or your own key still work: pick one in the ${kind === 'coach' || kind === 'design' ? '' : 'assistant '}settings.`
 }
 
 /** The error in a failed response, whichever shape the endpoint used. */
@@ -252,6 +258,12 @@ async function open(request: AssistRequest, settings: AiSettings, signal?: Abort
 
 const EMPTY = 'The model sent back an empty answer. Try again, or pick another model.'
 
+async function askLocal(request: AssistRequest, { local }: AiSettings, onText?: (text: string) => void, signal?: AbortSignal) {
+  if (!local) throw new AssistError('Pick a model on this computer in the settings.')
+  const engine = await import('./local')
+  return engine.askLocal(request, local, onText, signal)
+}
+
 /**
  * Asks the assistant and streams its answer into `onText`, which receives the
  * whole answer so far each time. Resolves with the model that answered.
@@ -262,6 +274,7 @@ export async function streamAssist(
   onText: (text: string) => void,
   signal?: AbortSignal,
 ): Promise<{ model: string; text: string }> {
+  if (settings.mode === 'local') return askLocal(request, settings, onText, signal)
   const response = await open(request, settings, signal)
   if (!response.ok || !response.body) throw await readError(response, request, settings)
 
@@ -322,6 +335,10 @@ export async function completeAssist(
   settings: AiSettings,
   signal?: AbortSignal,
 ): Promise<{ model: string; content: string; toolCalls: ToolCall[] }> {
+  if (settings.mode === 'local') {
+    const { model, text } = await askLocal(request, settings, undefined, signal)
+    return { model, content: text, toolCalls: [] }
+  }
   const response = await open(request, settings, signal)
   if (!response.ok) throw await readError(response, request, settings)
   const body = (await response.json().catch(() => null)) as {

@@ -6,6 +6,7 @@ import { DIMENSIONS, DIMENSION_KEYS, gradeRequest, loadScorecards, measure, pars
 import type { DimensionKey, DimensionScore, Scorecard, Submission } from '../../lib/ai/grade'
 import type { CallVerdict } from '../../lib/replay/verdict'
 import type { Problem } from '../../problems/types'
+import { Thinking } from '../ai/Thinking'
 import { Coded } from '../replay/Coded'
 
 function tone(score: number): string {
@@ -116,7 +117,8 @@ export function ScorecardPanel({
   const waiting = (key: DimensionKey) => {
     if (key === 'ai_use') return grading ? 'Checking every call against the tests...' : 'You merged and turned down nothing, so there is nothing to score.'
     if (key === 'verification') return 'You submitted without a change, so there was nothing to check.'
-    return reading ? 'Reading your code...' : 'Not read yet.'
+    if (reading) return settings.mode === 'local' ? <Thinking local /> : 'Reading your code...'
+    return 'Not read yet.'
   }
 
   return (
