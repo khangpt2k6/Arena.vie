@@ -39,6 +39,25 @@ Sign in buttons follow the providers that are on in the dashboard, so there is n
 The hidden tests are in a public storage bucket and not in git. `npm run tests:pull` fetches them and
 `npm run tests:push` publishes a changed suite.
 
+## The MCP server
+
+`/mcp` is one Vercel function, [`api/mcp.js`](../api/mcp.js), bundled from [`server/mcp`](../server/mcp) by
+`npm run build`. It lets a player's own agent join a round and plays the merge queue inside a chat. It reads
+`VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`, and needs nothing else.
+
+A round and its agent meet on a Realtime channel, so "Allow public access" has to stay on in the Realtime
+settings of the Supabase project. Without it the merge queue and the two lookup tools still work.
+
+GitHub Pages has no functions, so there is no `/mcp` there.
+
+[Listing it in the app directories](listing.md) has the texts for Claude, ChatGPT and the MCP registry.
+
+## Models on the player's computer
+
+Nothing to set up. The tab talks to Ollama, LM Studio or llama.cpp on the same computer. The models that run
+inside the tab are fetched from Hugging Face at fixed commits, and the `connect-src` and `worker-src` lines in
+`vercel.json` allow for both.
+
 ## The live model
 
 The agent, the chat, the scorecard and the design feedback go through the

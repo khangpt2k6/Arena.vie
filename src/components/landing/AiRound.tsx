@@ -1,15 +1,25 @@
+import type { ReactNode } from 'react'
+import { Link } from 'react-router-dom'
 import { AgentDemo } from './AgentDemo'
 import { AssessmentDeck } from './AssessmentDeck'
 import { reveal } from './motion'
 
-const STEPS: { title: string; body: string }[] = [
+const STEPS: { title: string; body: ReactNode }[] = [
   {
     title: 'Open an unfamiliar repository',
     body: 'A README, a file tree and pytest running in your browser.',
   },
   {
     title: 'Chat or agent mode',
-    body: 'Every file the agent writes is a diff you accept or reject.',
+    body: (
+      <>
+        Every file the agent writes is a diff you accept or reject. You can{' '}
+        <Link to="/agents" className="l-link">
+          bring your own agent
+        </Link>
+        .
+      </>
+    ),
   },
   {
     title: 'Review your scorecard',

@@ -242,6 +242,41 @@ const INTENTS: Intent[] = [
     },
   },
   {
+    id: 'own-agent',
+    keys: [
+      ['my own agent', 5], ['own agent', 5], ['bring my', 4], ['mcp', 5], ['connect', 3], ['claude code', 4], ['codex', 4], ['cursor', 3],
+      ['my agent', 4], ['in claude', 4], ['in chatgpt', 4], ['app', 1], ['ket noi', 3],
+    ],
+    reply: () => ({
+      intent: 'own-agent',
+      text: [
+        'Claude Code, Codex, Cursor or any other agent that speaks **MCP** can join an AI round with a code. It reads the files and runs the tests, and every edit it wants to make waits for your yes in this tab.',
+        'The same address puts the merge queue into a chat, with the diff to read and the two buttons.',
+      ].join('\n\n'),
+      actions: [{ label: 'Set it up', to: '/agents' }],
+      suggestions: ['Can I use a local model?', 'What is the merge queue?'],
+    }),
+  },
+  {
+    id: 'local-model',
+    keys: [
+      ['local model', 5], ['local models', 5], ['localhost', 5], ['ollama', 5], ['lm studio', 5], ['llama cpp', 5], ['offline', 3], ['webgpu', 4],
+      ['on my computer', 4], ['on my machine', 4], ['own model', 4], ['without a key', 3], ['api key', 3], ['private', 2], ['privacy', 2], ['local', 3],
+    ],
+    reply: () => ({
+      intent: 'local-model',
+      text: [
+        'Yes. The assistant can run on your computer: in **Ollama**, **LM Studio** or **llama.cpp**, or as a small model inside this browser tab, downloaded once. No key and no account.',
+        'A small model gets more wrong than a big one, so there is more for you to catch.',
+      ].join('\n\n'),
+      actions: [
+        { label: 'How it works', to: '/agents' },
+        { label: 'Open Ride Fares', to: '/problem/ai-ride-fares' },
+      ],
+      suggestions: ['Can I bring my own agent?', 'How is it scored?'],
+    }),
+  },
+  {
     id: 'modes',
     keys: [['agent mode', 3], ['chat mode', 3], ['chat or agent', 3], ['agent', 1], ['difference', 1], [' vs ', 1], ['tools', 1], ['tool', 1]],
     reply: () => ({
@@ -252,7 +287,7 @@ const INTENTS: Intent[] = [
         '**Rook** is a scripted agent that needs no account. Some of its changes are wrong on purpose.',
       ].join('\n\n'),
       actions: [{ label: 'Open Ride Fares', to: '/problem/ai-ride-fares' }],
-      suggestions: ['What lowers my score?', 'Start an assessment'],
+      suggestions: ['Can I bring my own agent?', 'What lowers my score?'],
     }),
   },
   {
@@ -354,7 +389,7 @@ const INTENTS: Intent[] = [
     id: 'ai-round',
     keys: [
       ['ai assisted', 3], ['ai round', 3], ['ai interview', 3], ['ai allowed', 3], ['with ai', 2], ['ai in the room', 3],
-      ['copilot', 2], ['cursor', 2], ['claude code', 2], ['chatgpt', 2], ['what is', 1], ['how does', 1], ['work', 1],
+      ['copilot', 2], ['chatgpt', 2], ['what is', 1], ['how does', 1], ['work', 1],
       ['phong van ai', 3], ['vong ai', 3],
     ],
     reply: () => ({
@@ -386,6 +421,8 @@ const INTENTS: Intent[] = [
         '- **Routing with fallback**: ordered models per request kind, streamed over SSE.',
         '- **Anchored LLM judge**: a JSON scorecard anchored on hidden test results.',
         '- **A judgment score without a model**: every accept and reject is checked by running the tests both ways.',
+        '- **An MCP server**: your own agent joins a round, and the merge queue plays inside a chat.',
+        '- **Small models on your computer**: a grammar holds their answers in shape, and a traced test run shows them which call went wrong.',
         '- **Live evals**: `npm run check-ai` drives the agent loop against real pytest.',
       ].join('\n'),
       actions: [{ label: 'See it in action', to: '#ai-round' }],

@@ -103,6 +103,7 @@ const MODULE_OF: Record<string, string> = {
   '/problems': 'ProblemListPage',
   '/queue': 'QueuePage',
   '/loops': 'LoopsPage',
+  '/agents': 'AgentsPage',
   '/replay/sample': 'ReplayPage',
   '/interview': 'InterviewLobbyPage',
   '/roadmap': 'RoadmapPage',

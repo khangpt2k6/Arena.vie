@@ -76,8 +76,18 @@ export function LoopVideo({
   )
 }
 
-/** The pause and play switch drawn on a frame that holds clips. */
-export function PlayToggle({ paused, onToggle }: { paused: boolean; onToggle: () => void }) {
+/** The pause and play switch drawn on whatever moves by itself. */
+export function PlayToggle({
+  paused,
+  onToggle,
+  what = 'the recordings',
+  className = 'l-play',
+}: {
+  paused: boolean
+  onToggle: () => void
+  what?: string
+  className?: string
+}) {
   const reduced = useReducedMotion()
   // With reduced motion nothing plays, so there is nothing to pause.
   if (reduced) return null
@@ -86,9 +96,9 @@ export function PlayToggle({ paused, onToggle }: { paused: boolean; onToggle: ()
       type="button"
       onClick={onToggle}
       aria-pressed={paused}
-      aria-label={paused ? 'Play the recordings' : 'Pause the recordings'}
+      aria-label={`${paused ? 'Play' : 'Pause'} ${what}`}
       title={paused ? 'Play' : 'Pause'}
-      className="l-play"
+      className={className}
     >
       {paused ? (
         <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" aria-hidden="true">

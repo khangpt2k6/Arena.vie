@@ -11,7 +11,7 @@ import { VIP_PRICE } from '../lib/vipInfo'
  * or bucket in supabase/migrations, or to src/lib/analytics.ts.
  */
 
-const UPDATED = 'October 25, 2026'
+const UPDATED = 'January 1, 2027'
 const CONTACT = '2006tuankhang@gmail.com'
 
 function Privacy() {
@@ -54,6 +54,30 @@ function Privacy() {
           them.
         </li>
         <li>We do not sell your data, and we do not use it for advertising.</li>
+      </ul>
+
+      <h3>AI features</h3>
+      <ul>
+        <li>
+          <strong>The assistant on our server.</strong> Your question and the files you share with it go to the company
+          whose model answers. We keep the time, the cost and the size of each call, and not what was in it.
+        </li>
+        <li>
+          <strong>Your own key.</strong> The key stays in your browser, and questions go straight to the provider you
+          chose.
+        </li>
+        <li>
+          <strong>A model on your computer.</strong> Questions and answers do not leave it. A model that runs in the
+          browser is downloaded from Hugging Face once.
+        </li>
+        <li>
+          <strong>Your own agent.</strong> What it reads and writes in a round passes through our server and Supabase
+          on the way to your browser. Neither keeps it. The company behind your agent has its own rules for what it sees.
+        </li>
+        <li>
+          <strong>Arena.vie in a chat app.</strong> Our server gets the tool calls the app makes, such as which pull
+          request you were shown and what you decided. We do not store them and do not learn who you are.
+        </li>
       </ul>
 
       <h3>Google user data</h3>

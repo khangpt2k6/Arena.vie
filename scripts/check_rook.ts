@@ -32,6 +32,7 @@ import { seenInRound, spotsOf } from '../src/lib/spots'
 import { judgeTimeline, scoreJudgment } from '../src/lib/replay/verdict'
 import type { CallVerdict } from '../src/lib/replay/verdict'
 import type { Files, Grade, Replay } from '../src/lib/replay/types'
+import { EDITS as SCENE } from '../src/components/agents/agentScript'
 import { PROBLEMS } from './check_rook_rounds'
 import { Engine } from './engine'
 
@@ -215,6 +216,20 @@ async function check(slug: string): Promise<string[]> {
   const truthOf = truthsOf(script)
   const engine = new Engine()
   checkText(slug, script, fail)
+
+  // The page about agents shows two of these edits, a wrong one turned down and the right one merged.
+  if (slug === 'ai-ride-fares') {
+    const flat = (text: string) => text.replace(/\s+/g, '')
+    for (const { path, rows, answer } of SCENE) {
+      const now = flat(workspace.files[path])
+      const offers = script.stages[0].steps
+        .flatMap((step) => step.takes)
+        .filter((take) => take.path === path && Boolean(take.flawed) === (answer === 'reject'))
+        .map((take) => flat(applyEdits(workspace.files[path], take.edits) ?? ''))
+      const fits = (after: string) => rows.every(([mark, text]) => (mark === '-' || after.includes(flat(text))) && (mark === '+' || now.includes(flat(text))))
+      if (!offers.some(fits)) fail(`/agents shows an edit to ${path} that Rook does not make`)
+    }
+  }
 
   // Every take on its own: the rest of its stage done right, this one swapped in.
   let files: Files = { ...workspace.files }

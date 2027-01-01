@@ -1,0 +1,25 @@
+/* Something crossing from one window of a scene to the other (crossing.ts). */
+.crossing {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.crossing > i {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: var(--dot, 9px);
+  width: var(--dot, 9px);
+  border-radius: 50%;
+  background: #ffb84a;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.55), 0 0 14px 3px rgb(255 184 74 / 0.75);
+  offset-rotate: 0deg;
+}
+.crossing > i[data-tone="blue"] {
+  background: #5f86ff;
+  box-shadow: 0 0 0 1.5px #ffffff, 0 0 14px 3px rgb(95 134 255 / 0.85);
+}
+/* A size, not a scale: a scale would shrink the path along with the dot. */
+.crossing > i[data-tail="1"] { --dot: 6px; }
+.crossing > i[data-tail="2"] { --dot: 4px; }

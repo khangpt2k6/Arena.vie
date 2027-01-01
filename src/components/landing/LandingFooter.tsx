@@ -7,6 +7,7 @@ const LINKS = [
   { to: '/queue', label: 'Merge queue' },
   { to: '/loops', label: 'Interview loops' },
   { to: '/interview', label: 'Interview rooms' },
+  { to: '/agents', label: 'Your own agent' },
   { to: '/roadmap', label: 'Roadmap' },
   { to: '/guide', label: 'Scoring guide' },
   { to: '/privacy', label: 'Privacy' },

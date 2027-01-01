@@ -31,6 +31,7 @@ const ReplayPage = lazy(() => import('./pages/ReplayPage'))
 const QueuePage = lazy(() => import('./pages/QueuePage'))
 const LoopsPage = lazy(() => import('./pages/LoopsPage'))
 const LoopPage = lazy(() => import('./pages/LoopPage'))
+const AgentsPage = lazy(() => import('./pages/AgentsPage'))
 
 const pageFallback = <Loading />
 
@@ -104,6 +105,14 @@ export default function AppShell() {
               element={
                 <Suspense fallback={pageFallback}>
                   <LoopPage />
+                </Suspense>
+              }
+            />
+            <Route
+              path="/agents"
+              element={
+                <Suspense fallback={pageFallback}>
+                  <AgentsPage />
                 </Suspense>
               }
             />

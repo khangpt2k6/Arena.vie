@@ -25,6 +25,11 @@ export const PUBLIC_PAGES: Readonly<Record<string, PageMeta>> = {
     title: 'Software engineer interview loops, round by round | Arena.vie',
     description: 'What 27 companies ask an intern, in which order and for how long, with sources. Practice a round or run the whole loop on the clock.',
   },
+  '/agents': {
+    title: 'Practice interviews with your own AI agent | Arena.vie',
+    description: 'Claude Code, Codex or Cursor joins an interview round over MCP. You judge every edit and hidden tests say who was right. Local models work too.',
+    image: '/og/agents.png',
+  },
   '/replay/sample': {
     title: 'An AI coding round, reviewed | Arena.vie',
     description: 'Nine answers to an AI agent, each one checked by running the tests both ways. See which merge let the bug in.',

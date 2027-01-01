@@ -18,6 +18,7 @@ const LINKS = [
   { to: '/queue', label: 'Merge queue' },
   { to: '/loops', label: 'Loops' },
   { to: '/interview', label: 'Rooms' },
+  { to: '/agents', label: 'Agents' },
   { to: '/roadmap', label: 'Roadmap' },
   { to: '/progress', label: 'Progress' },
   { to: '/leaderboard', label: 'Leaderboard' },
