@@ -12,6 +12,9 @@ import { READ_ONLY, say } from './say'
 /** Under the 60 seconds most clients give a tool. An answer that takes longer is fetched with wait_for_answer. */
 export const WAIT_MS = 45_000
 
+/** For a client that wants to be told which tools it may use without asking. */
+export const ROUND_TOOLS = ['join_round', 'list_files', 'read_file', 'edit_file', 'write_file', 'run_command', 'wait_for_answer', 'post_message'] as const
+
 
 const code = z.string().max(40).describe('The round code the candidate gave you, like K7QF2-9MXTB')
 const path = z.string().max(300).describe('Path inside the round, like src/cart.py')

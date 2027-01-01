@@ -1,6 +1,6 @@
 import { CLIENT_INFO_META_KEY } from '@modelcontextprotocol/server'
 import type { ServerContext } from '@modelcontextprotocol/server'
-import { MAX_NAME_CHARS } from '../../src/lib/agent/wire'
+import { MAX_NAME_CHARS, UNNAMED } from '../../src/lib/agent/wire'
 import type { Caller } from '../../src/lib/agent/wire'
 
 /** Clients name themselves for machines. These are the ones people know by another name. */
@@ -29,5 +29,5 @@ export function callerOf(ctx: ServerContext): Caller {
   const envelope = ctx.mcpReq.envelope as Record<string, unknown> | undefined
   const info = envelope?.[CLIENT_INFO_META_KEY] as { name?: string; title?: string; version?: string } | undefined
   if (info?.name) return { name: known(info.name) ?? (info.title ?? info.name).slice(0, MAX_NAME_CHARS), ...(info.version ? { version: info.version } : {}) }
-  return { name: known(ctx.http?.req?.headers.get('user-agent') ?? '') ?? 'Your agent' }
+  return { name: known(ctx.http?.req?.headers.get('user-agent') ?? '') ?? UNNAMED }
 }

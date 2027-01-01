@@ -7,7 +7,9 @@ import lintSource from './py/lint.py?raw'
 import { PY_IMPORTS } from '../../problems/leetcode'
 
 const PYODIDE_VERSION = 'v0.28.3'
-const INDEX_URL = `https://cdn.jsdelivr.net/pyodide/${PYODIDE_VERSION}/full/`
+// The desktop app carries its own copy. The sandbox for other people's code has no origin to load that from.
+const OWN_COPY = self.origin === 'null' ? undefined : (import.meta.env.VITE_PYTHON as string | undefined)
+const INDEX_URL = OWN_COPY ? new URL(OWN_COPY, self.location.href).href : `https://cdn.jsdelivr.net/pyodide/${PYODIDE_VERSION}/full/`
 const MODULE_DIR = '/oop_arena'
 
 type Incoming =
@@ -53,7 +55,7 @@ async function boot(): Promise<void> {
   if (harness && analyzer && workspace && linter) return
   if (!booting) {
     booting = (async () => {
-      post({ type: 'progress', message: 'Downloading the Python runtime, about 10MB on first load' })
+      post({ type: 'progress', message: OWN_COPY ? 'Starting Python' : 'Downloading the Python runtime, about 10MB on first load' })
       const mod = await import(/* @vite-ignore */ `${INDEX_URL}pyodide.mjs`)
       const py = await mod.loadPyodide({ indexURL: INDEX_URL })
       post({ type: 'progress', message: 'Preparing the judge' })

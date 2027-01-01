@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import { desktop } from './desktop'
 
 /**
  * Supabase is optional. With no credentials the app behaves exactly as it did
@@ -16,7 +17,9 @@ export const supabase: SupabaseClient | null =
           persistSession: true,
           autoRefreshToken: true,
           // The magic link comes back as a hash on whatever page it lands on.
-          detectSessionInUrl: true,
+          detectSessionInUrl: !desktop,
+          // The app is signed in from a browser, by a link any program could read. With this flow it only works for who asked.
+          ...(desktop ? { flowType: 'pkce' as const } : {}),
         },
         realtime: {
           // Realtime throttles a client to ten messages a second by default.

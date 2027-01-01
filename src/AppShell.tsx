@@ -1,14 +1,17 @@
 import { Suspense, lazy, useEffect } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { AppLinks } from './components/AppLinks'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { SignedInGate } from './components/SignedInGate'
 import { SignInDialog } from './components/SignInDialog'
 import { Navbar } from './components/Navbar'
 import { StorageBanner } from './components/StorageBanner'
+import { UpdateNote } from './components/UpdateNote'
 import { Walkthrough } from './components/Walkthrough'
 import { Loading } from './components/Loading'
 import { VipGate } from './components/vip/Vip'
 import { LoopBar } from './components/loops/LoopBar'
+import { desktop } from './lib/desktop'
 import { titleFor } from './lib/pageMeta'
 
 const ProblemListPage = lazy(() => import('./pages/ProblemListPage').then((module) => ({ default: module.ProblemListPage })))
@@ -32,6 +35,7 @@ const QueuePage = lazy(() => import('./pages/QueuePage'))
 const LoopsPage = lazy(() => import('./pages/LoopsPage'))
 const LoopPage = lazy(() => import('./pages/LoopPage'))
 const AgentsPage = lazy(() => import('./pages/AgentsPage'))
+const SignedInPage = lazy(() => import('./pages/SignedInPage').then((module) => ({ default: module.SignedInPage })))
 
 const pageFallback = <Loading />
 
@@ -63,6 +67,8 @@ export default function AppShell() {
         Skip to content
       </a>
       <Navbar />
+      {desktop && <AppLinks />}
+      {desktop && <UpdateNote />}
       <StorageBanner />
       <Walkthrough />
       <SignInDialog />
@@ -171,6 +177,7 @@ export default function AppShell() {
               }
             />
             <Route path="/interview/:roomId" element={<InterviewRoomPage />} />
+            <Route path="/signed-in" element={<SignedInPage />} />
             <Route path="/privacy" element={<LegalPage doc="privacy" />} />
             <Route path="/terms" element={<LegalPage doc="terms" />} />
             <Route path="*" element={<Navigate to="/problems" replace />} />

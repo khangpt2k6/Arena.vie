@@ -35,6 +35,8 @@ supabase db query --linked --file supabase/migrations/<file>.sql
 ```
 
 Sign in buttons follow the providers that are on in the dashboard, so there is nothing to set in the code.
+A sign in comes back to the page it started on, so add `https://your.site/**` to the redirect URLs under
+Authentication, URL Configuration.
 
 The hidden tests are in a public storage bucket and not in git. `npm run tests:pull` fetches them and
 `npm run tests:push` publishes a changed suite.
@@ -57,6 +59,41 @@ GitHub Pages has no functions, so there is no `/mcp` there.
 Nothing to set up. The tab talks to Ollama, LM Studio or llama.cpp on the same computer. The models that run
 inside the tab are fetched from Hugging Face at fixed commits, and the `connect-src` and `worker-src` lines in
 `vercel.json` allow for both.
+
+## The desktop app
+
+[`desktop/`](../desktop) is an Electron app around the same site. It carries the pages, Python and every test
+suite, so a round works offline. On top of a browser it can do two things: start Claude Code or Codex in a
+terminal next to the round, and reach Ollama or LM Studio without a CORS setting in them.
+
+```bash
+npm ci && npm run tests:pull
+cd desktop && npm ci
+npm start          # build it and open it
+npm run dist       # an installer for this system, in desktop/release
+```
+
+[`desktop.yml`](../.github/workflows/desktop.yml) builds the installers for Windows, macOS and Linux whenever
+`desktop/` changes, and keeps them on the run. To release:
+
+1. Once: add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` as repository variables (not secrets, the site
+   shows both to everybody). Without them the app has no accounts and no rooms, and a tagged build stops.
+2. Raise `version` in `desktop/package.json`, commit, and push a tag with the same number: `desktop-v0.1.0`.
+3. Look at the draft release that appears, and publish it.
+
+From then on `/agents` offers the download and older copies say that a new one is out. Both read the list of
+releases, so nothing has to be deployed.
+
+A sign in with Google or GitHub goes on in the browser and comes back through `/signed-in` and an
+`arena-vie://` link. The code in that link is of use only to the app that asked.
+
+The installers are not signed. Windows shows a SmartScreen warning, and macOS wants "Open Anyway" under
+Privacy & Security. Signing for macOS needs an Apple developer account: replace `"identity": "-"` and
+`"hardenedRuntime": false` in `desktop/package.json`, and give the workflow the certificate and the notary
+key as [electron-builder describes](https://www.electron.build/code-signing). The Microsoft Store signs the
+packages it hosts, and
+[an individual registers for free](https://learn.microsoft.com/en-us/windows/apps/publish/whats-new-individual-developer).
+That way needs an `appx` target with the identity Partner Center hands out, which nobody has tried here yet.
 
 ## The live model
 

@@ -78,6 +78,11 @@ function Privacy() {
           <strong>Arena.vie in a chat app.</strong> Our server gets the tool calls the app makes, such as which pull
           request you were shown and what you decided. We do not store them and do not learn who you are.
         </li>
+        <li>
+          <strong>The desktop app.</strong> An agent it starts is your own copy, on your own account, and reaches the
+          round without our server. The app asks GitHub whether there is a newer version, and so does the page that
+          offers it, so GitHub sees your IP address.
+        </li>
       </ul>
 
       <h3>Google user data</h3>

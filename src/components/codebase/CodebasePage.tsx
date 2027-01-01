@@ -3,6 +3,8 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { problems } from '../../problems/catalog'
 import { encodeWorkspace } from '../../problems/codebase/grading'
 import type { Problem } from '../../problems/types'
+import type { FoundAgent } from '../../../desktop/src/bridge'
+import { desktop } from '../../lib/desktop'
 import { getRuntime, prewarm } from '../../lib/runtime'
 import { judge } from '../../lib/judge'
 import type { CaseResult, JudgeResult } from '../../lib/judge'
@@ -29,6 +31,7 @@ import { ResultsPanel } from './ResultsPanel'
 import { Terminal } from './Terminal'
 import { AssistantPanel } from './AssistantPanel'
 import type { AgentWorkspace } from './AgentPanel'
+import type { AgentHosting } from './OwnAgent'
 import { OfferPane } from './OfferPane'
 import type { Offer } from './OfferPane'
 import { ScorecardPanel } from './ScorecardPanel'
@@ -41,6 +44,7 @@ import type { Files } from './workspaceState'
 import { Owl } from '../Owl'
 
 const WorkspaceEditor = lazy(() => import('./WorkspaceEditor'))
+const AgentTerminal = lazy(() => import('./AgentTerminal'))
 
 const CARD = 'h-full min-h-0 min-w-0 overflow-hidden rounded-xl border border-line bg-surface'
 const GUTTERS = '[&_.split-gutter[data-axis=x]]:w-2 [&_.split-gutter[data-axis=y]]:h-2'
@@ -51,7 +55,7 @@ const OFFER = 'offer:'
 const TYPING_MS = 3000
 const COMMAND_TIMEOUT_MS = 10000
 
-type Panel = 'terminal' | 'results' | 'notes' | 'assistant' | 'scorecard'
+type Panel = 'terminal' | 'agent' | 'results' | 'notes' | 'assistant' | 'scorecard'
 
 function basename(path: string): string {
   return path.slice(path.lastIndexOf('/') + 1)
@@ -120,6 +124,23 @@ export function CodebasePage({ problem }: { problem: Problem }) {
   )
   const [assistantOpen, setAssistantOpen] = useState(true)
   const [agentBusy, setAgentBusy] = useState(false)
+  /** The candidate's own agent in a terminal here, which only the desktop app can do. */
+  const [hosted, setHosted] = useState<{ agent: FoundAgent; code: string; run: number; ended: boolean } | null>(null)
+  const hosting = useMemo<AgentHosting | undefined>(
+    () =>
+      desktop && {
+        running: hosted && !hosted.ended ? hosted.agent : null,
+        start: (agent, code) => {
+          setHosted((last) => ({ agent, code, run: (last?.run ?? 0) + 1, ended: false }))
+          setPanel('agent')
+        },
+        stop: () => {
+          setHosted(null)
+          setPanel((now) => (now === 'agent' ? 'terminal' : now))
+        },
+      },
+    [hosted],
+  )
   // The files as last submitted this sitting, so the leave warning knows what is new.
   const [submittedDraft, setSubmittedDraft] = useState<string | null>(null)
   const [offer, setOffer] = useState<Offer | null>(null)
@@ -661,6 +682,7 @@ export function CodebasePage({ problem }: { problem: Problem }) {
       onBusyChange={setAgentBusy}
       onOffer={phone ? undefined : onOffer}
       onShowOffer={phone ? undefined : showOffer}
+      hosting={hosting}
     />
   ) : null
 
@@ -679,6 +701,7 @@ export function CodebasePage({ problem }: { problem: Problem }) {
     <div className={`${CARD} flex flex-col`}>
       <div className="flex h-9 shrink-0 items-stretch gap-1 border-b border-line px-1.5">
         {panelTab('terminal', 'Terminal')}
+        {hosted && panelTab('agent', hosted.agent.name)}
         {panelTab('results', 'Results', result ? `${result.passed}/${result.total}` : undefined)}
         {panelTab('scorecard', 'Scorecard')}
         {solutionShown && panelTab('notes', 'Solution notes')}
@@ -712,6 +735,13 @@ export function CodebasePage({ problem }: { problem: Problem }) {
             onBusy={setTerminalBusy}
           />
         </div>
+        {hosted && (
+          <div className={panel === 'agent' ? 'h-full' : 'hidden'}>
+            <Suspense fallback={null}>
+              <AgentTerminal key={hosted.run} agent={hosted.agent.key} code={hosted.code} shown={panel === 'agent'} onExit={() => setHosted((now) => now && { ...now, ended: true })} />
+            </Suspense>
+          </div>
+        )}
         {panel === 'results' && (
           <ResultsPanel result={result} live={live} running={judging} progress={progressLabel} reviewHref={reviewId ? `/replay/${reviewId}` : undefined} assisted={assisted} />
         )}
@@ -743,6 +773,7 @@ export function CodebasePage({ problem }: { problem: Problem }) {
       storageKey="codebase.editorPanel"
       label="Resize the editor and the terminal"
       gutter
+      makeRoom={hosted ? 42 : undefined}
       first={editorPane}
       second={bottomPane}
     />

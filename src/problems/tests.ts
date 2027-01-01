@@ -7,7 +7,8 @@ import type { TestCase } from './types'
  * the version every problem uses. scripts/problem_tests.py moves them.
  *
  * A published file never changes, so the browser may keep it for good, and a
- * tab still running last week's build reads last week's cases.
+ * tab still running last week's build reads last week's cases. The desktop app
+ * has all of them in its own folder (VITE_TESTS).
  */
 type SuiteName = keyof typeof manifest.files
 
@@ -34,7 +35,7 @@ async function load(name: SuiteName): Promise<TestCase[]> {
     if (response.status === 200) return (await response.json()) as TestCase[]
   }
 
-  const url = `${manifest.base}/${name}.${manifest.files[name]}.json`
+  const url = `${import.meta.env?.VITE_TESTS ?? manifest.base}/${name}.${manifest.files[name]}.json`
   try {
     // One more try, since a dropped request would leave the page unrunnable.
     return await get(url).catch(() => get(url))

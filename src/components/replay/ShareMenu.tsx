@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { siteOrigin } from '../../lib/desktop'
 import { LONGEST_LINK, pack } from '../../lib/replay/pack'
 import type { Review } from '../../lib/replay/useReview'
 import type { CallMark } from '../../lib/replay/verdict'
@@ -52,7 +53,7 @@ export function ShareMenu({ review }: { review: Review }) {
     void (async () => {
       const script = replay.agent === 'rook' ? await loadRook(replay.slug) : null
       const data = await pack({ ...replay, quiz: answers }, starter, script)
-      if (!left) setLink(`${location.origin}${import.meta.env.BASE_URL}replay/shared#${data}`)
+      if (!left) setLink(`${siteOrigin()}${import.meta.env.BASE_URL}replay/shared#${data}`)
     })().catch(() => !left && setLink(null))
     return () => {
       left = true
@@ -78,7 +79,7 @@ export function ShareMenu({ review }: { review: Review }) {
   }, [open])
 
   const copy = async (what: 'link' | 'text') => {
-    const text = what === 'link' ? link! : resultText(review, `${location.origin}${import.meta.env.BASE_URL}problem/${problem.slug}`)
+    const text = what === 'link' ? link! : resultText(review, `${siteOrigin()}${import.meta.env.BASE_URL}problem/${problem.slug}`)
     try {
       await navigator.clipboard.writeText(text)
       setCopied(what)

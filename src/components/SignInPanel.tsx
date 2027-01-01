@@ -195,8 +195,8 @@ export function SignInPanel({ compact = false }: { compact?: boolean }) {
     setBusy(id)
     setNotice(null)
     const result = await signInWithProvider(id)
-    // A success navigates away, so only a failure ever lands back here.
-    if (!result.ok) setNotice(result)
+    // A success navigates away. In the desktop app it goes on in the browser, and says so here.
+    if (result.message) setNotice(result)
     setBusy(null)
   }
 

@@ -65,6 +65,8 @@ export const EVENT = {
 
 export const MAX_FILE_CHARS = 100_000
 export const MAX_NAME_CHARS = 40
+/** What an agent is called that never said its name. */
+export const UNNAMED = 'Your agent'
 
 /** A call as it came off the channel, or null when it is not one. Anybody with the code can send, so nothing is taken on trust. */
 export function readCall(payload: unknown): Call | null {
@@ -77,7 +79,7 @@ export function readCall(payload: unknown): Call | null {
     tool,
     args: args as Record<string, unknown>,
     by: {
-      name: typeof name === 'string' && name.trim() ? name.trim().slice(0, MAX_NAME_CHARS) : 'Your agent',
+      name: typeof name === 'string' && name.trim() ? name.trim().slice(0, MAX_NAME_CHARS) : UNNAMED,
       ...(typeof version === 'string' ? { version: version.slice(0, MAX_NAME_CHARS) } : {}),
     },
   }

@@ -1,7 +1,9 @@
+import { siteOrigin } from '../desktop'
+
 /** How each agent is told about this server. The address is the only thing that changes between them. */
 
 /** The copy on GitHub Pages has no server of its own, so it hands out the main site's. */
-export const MCP_URL = typeof location === 'undefined' || import.meta.env.BASE_URL !== '/' ? 'https://arenaofoop.vercel.app/mcp' : `${location.origin}/mcp`
+export const MCP_URL = import.meta.env.BASE_URL !== '/' ? 'https://arenaofoop.vercel.app/mcp' : `${siteOrigin()}/mcp`
 
 export type ClientKey = 'claude' | 'codex' | 'cursor' | 'vscode' | 'other'
 

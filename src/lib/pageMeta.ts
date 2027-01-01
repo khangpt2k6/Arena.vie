@@ -65,6 +65,7 @@ const OWN_PAGES: readonly (readonly [RegExp, string])[] = [
   [/^\/interview\/join\//, 'Join an interview'],
   [/^\/interview\//, 'Interview room'],
   [/^\/admin$/, 'Admin'],
+  [/^\/signed-in$/, 'Back to the app'],
 ]
 
 /** The tab title for an address inside the app. */

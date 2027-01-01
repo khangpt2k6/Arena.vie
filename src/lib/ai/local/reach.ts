@@ -6,21 +6,27 @@
  * it answers. A closed door looks the same as nobody home, so this finds out
  * which one it was: what to do about it differs.
  */
+import { desktop } from '../../desktop'
 import { LocalError } from './types'
 
-/** What the desktop app puts on the page: requests that leave from the app and not from a website. */
-interface Bridge {
-  fetch(url: string, init: { method: string; headers: Record<string, string>; body?: string }, signal?: AbortSignal): Promise<Response>
+/**
+ * The desktop app passes a request on itself, so there is no website in it that
+ * a program could turn away. The header is one a page elsewhere may not send.
+ */
+function throughApp(url: string, init: RequestInit & { headers: Record<string, string> }): Promise<Response> {
+  const { port, pathname, search } = new URL(url)
+  return fetch(`/__local/${port}${pathname}${search}`, { ...init, headers: { ...init.headers, 'x-arena': '1' } }).then((response) => {
+    if (response.status === 502) throw new TypeError('Nobody listens there')
+    return response
+  })
 }
-
-const bridge = (): Bridge | undefined => (globalThis as { arenaDesktop?: Bridge }).arenaDesktop
 
 /** `denied` is a no from the person, `prompt` means they will be asked. */
 export type Permission = 'granted' | 'denied' | 'prompt' | 'unknown'
 
 export async function permission(): Promise<Permission> {
   // A page that comes from this computer itself may ask without a question.
-  if (bridge() || isHere(globalThis.location?.origin ?? '')) return 'granted'
+  if (desktop || isHere(globalThis.location?.origin ?? '')) return 'granted'
   try {
     const { state } = await navigator.permissions.query({ name: 'loopback-network' as PermissionName })
     return state
@@ -61,12 +67,11 @@ export async function reach(url: string, { body, signal, patience }: Ask = {}): 
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   }
   try {
-    const app = bridge()
-    return await (app ? app.fetch(url, init, ended.signal) : fetch(url, { ...init, signal: ended.signal }))
+    return await (desktop ? throughApp : fetch)(url, { ...init, signal: ended.signal })
   } catch (error) {
     if (signal?.aborted) throw error
     if ((await permission()) === 'denied') throw new LocalError('This browser does not let the site reach programs on your computer.', 'blocked')
-    if (!bridge() && (await answers(url))) throw new LocalError('It is running and turns this site away.', 'refused')
+    if (!desktop && (await answers(url))) throw new LocalError('It is running and turns this site away.', 'refused')
     throw new LocalError('Nothing answered there.', 'silent')
   } finally {
     clearTimeout(timer)

@@ -7,13 +7,15 @@
  * GitHub Pages prefix and already ends in a slash.
  */
 
+import { siteOrigin } from '../desktop'
+
 export const CODE_LENGTH = 6
 
 /** join_room upper cases before it compares, so case never matters on the way in. */
 const BARE = /^[A-Za-z0-9]{6}$/
 
 export function inviteLink(code: string): string {
-  return `${window.location.origin}${import.meta.env.BASE_URL}interview/join/${code.toUpperCase()}`
+  return `${siteOrigin()}${import.meta.env.BASE_URL}interview/join/${code.toUpperCase()}`
 }
 
 /**

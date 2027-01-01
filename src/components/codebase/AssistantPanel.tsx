@@ -21,6 +21,7 @@ import { COLUMN, Chip, Composer, EmptyState, ICONS, Icon, IconButton, Stuck, Tim
 import type { Starter, WayOut } from './assistantUi'
 import type { AgentWorkspace } from './AgentPanel'
 import type { Offer } from './OfferPane'
+import type { AgentHosting } from './OwnAgent'
 import { canBringAgent } from '../../lib/agent/useDesk'
 import { hasRook } from '../../lib/rook'
 import type { Tape } from '../../lib/replay/useTape'
@@ -133,6 +134,7 @@ export function AssistantPanel({
   onBusyChange,
   onOffer,
   onShowOffer,
+  hosting,
 }: {
   slug: string
   title: string
@@ -150,6 +152,8 @@ export function AssistantPanel({
   /** Told about each diff waiting for an answer, so the page can show it at full size. */
   onOffer?: (offer: Offer | null) => void
   onShowOffer?: () => void
+  /** In the desktop app: the candidate's own agent in a terminal under the editor. */
+  hosting?: AgentHosting
 }) {
   const [messages, setMessages] = useState<AssistMessage[]>(() => loadChat(slug))
   const [input, setInput] = useState('')
@@ -359,6 +363,7 @@ export function AssistantPanel({
             onOffer={onOffer}
             onShowOffer={full ? undefined : onShowOffer}
             clearSignal={agentClears}
+            hosting={hosting}
           />
         ) : (
           <AgentChat

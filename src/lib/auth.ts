@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import type { Session } from '@supabase/supabase-js'
+import { desktop, siteOrigin } from './desktop'
 import { supabase, isSupabaseConfigured, supabaseEndpoint } from './supabase'
 import { leaveRounds } from './replay/store'
 import { claimWork, dropSession, forgetWork, OWNER_KEY, sealStore, storeOwner } from './storage'
@@ -137,6 +138,15 @@ if (supabase) {
   })
 }
 
+/** Where a sign in that started in the app comes out. That page on the website hands it back. */
+const comeBack = () => (desktop ? `${siteOrigin()}/signed-in` : window.location.origin)
+
+/** The code from that page, which only the app that asked can turn into a session. */
+export async function finishSignIn(code: string): Promise<void> {
+  const { error } = (await supabase?.auth.exchangeCodeForSession(code)) ?? {}
+  if (error) console.warn('sign in', error.message)
+}
+
 export type OAuthProvider =
   | 'google'
   | 'github'
@@ -192,16 +202,21 @@ export async function signInWithProvider(
   if (!supabase) {
     return { ok: false, message: 'This build has no Supabase credentials.' }
   }
-  const { error } = await supabase.auth.signInWithOAuth({
+  const { data, error } = await supabase.auth.signInWithOAuth({
     provider,
     options: {
-      redirectTo: window.location.href,
+      redirectTo: desktop ? comeBack() : window.location.href,
+      skipBrowserRedirect: desktop !== undefined,
       // Microsoft only returns an email address when asked for it, and an
       // account with no email cannot be told apart from a new one.
       scopes: provider === 'azure' ? 'email' : undefined,
     },
   })
   if (error) return { ok: false, message: error.message }
+  if (desktop && data.url) {
+    desktop.openSignIn(data.url)
+    return { ok: true, message: 'Go on in your browser. It brings you back here.' }
+  }
   // On success the browser is already navigating away, so nothing to report.
   return { ok: true, message: '' }
 }
@@ -212,7 +227,7 @@ export async function sendMagicLink(email: string): Promise<{ ok: boolean; messa
   }
   const { error } = await supabase.auth.signInWithOtp({
     email,
-    options: { emailRedirectTo: window.location.origin },
+    options: { emailRedirectTo: comeBack() },
   })
   if (error) return { ok: false, message: error.message }
   return { ok: true, message: `Check ${email} for the sign in link.` }
@@ -255,7 +270,7 @@ export async function signUpWithPassword(
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
-    options: { emailRedirectTo: window.location.origin },
+    options: { emailRedirectTo: comeBack() },
   })
   if (error) {
     if (error.code === 'user_already_exists') {

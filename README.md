@@ -71,6 +71,20 @@ the tab. The agent cannot approve its own edits, see the hidden tests or reach a
 The same address serves the merge queue as an [MCP app](https://modelcontextprotocol.io/seps/1865-mcp-apps-interactive-user-interfaces-for-mcp),
 and two tools that find a problem or tell how a company interviews.
 
+### As an app
+
+The [desktop app](desktop) is the same site with a terminal in it. One click starts the Claude Code or Codex you
+already have under your editor, its tool calls take about 10 ms because they never leave the computer, and a
+round works offline: pages, Python and the tests are all inside. [How to build it](docs/deploying.md#the-desktop-app).
+
+```mermaid
+flowchart LR
+  term["Your agent, in the app's terminal"] -- "MCP on 127.0.0.1,<br/>secret path" --> main["The app"]
+  main --> page["The round"]
+  page -- "needs your yes" --> term
+  page -- "no CORS setting" --> local["Ollama, LM Studio,<br/>llama.cpp"]
+```
+
 ## Small models that can hold a round
 
 A model of two to four billion parameters does not survive a normal agent loop. It forgets the format, edits
@@ -130,6 +144,7 @@ src/lib/replay/    recording a round, grading its versions, the judgment score
 src/lib/ai/        the agent loop, local models, the loop for small ones, the scorecard
 src/lib/agent/     your own agent in a round, the tab's side
 server/mcp/        the MCP server
+desktop/           the site as an app, with a terminal for your agent
 src/card/          the merge queue as a card in a chat
 supabase/          migrations and edge functions
 scripts/           everything npm run verify runs

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { AgentClients } from '../components/agents/AgentClients'
 import { AgentScene } from '../components/agents/AgentScene'
+import { AppSection } from '../components/agents/AppSection'
 import { CallTrace } from '../components/agents/CallTrace'
 import { CopyLine } from '../components/CopyLine'
 import { useClip } from '../components/landing/LoopVideo'
@@ -84,6 +85,8 @@ export default function AgentsPage() {
           ))}
         </dl>
       </section>
+
+      <AppSection round={ROUND} />
 
       <section className="ag-section ag-chat">
         <div>

@@ -1,0 +1,117 @@
+{
+  "name": "arena-vie-desktop",
+  "productName": "Arena.vie",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Interview practice for software engineers: judge what an AI wrote.",
+  "homepage": "https://arenaofoop.vercel.app",
+  "author": "khangpt2k6",
+  "main": "app/main.cjs",
+  "scripts": {
+    "bundle": "node build.mjs",
+    "start": "node build.mjs && electron .",
+    "pack": "node build.mjs && electron-builder --dir",
+    "dist": "node build.mjs && electron-builder --publish never"
+  },
+  "dependencies": {
+    "node-pty": "1.1.0"
+  },
+  "devDependencies": {
+    "electron": "45.8.3",
+    "electron-builder": "26.18.0",
+    "pyodide": "0.28.3"
+  },
+  "build": {
+    "appId": "vie.arena.desktop",
+    "productName": "Arena.vie",
+    "npmRebuild": false,
+    "directories": {
+      "output": "release",
+      "buildResources": "icons"
+    },
+    "files": [
+      "app/**",
+      "!node_modules/node-pty/{deps,src,third_party,scripts,typings}/**",
+      "!node_modules/node-pty/**/*.{pdb,map,test.js}"
+    ],
+    "asarUnpack": [
+      "node_modules/node-pty/**"
+    ],
+    "protocols": [
+      {
+        "name": "Arena.vie",
+        "schemes": [
+          "arena-vie"
+        ]
+      }
+    ],
+    "artifactName": "arena-vie-${os}-${arch}.${ext}",
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "icons/icon.ico",
+      "files": [
+        "!node_modules/node-pty/prebuilds/darwin-*/**",
+        "!node_modules/node-pty/prebuilds/win32-arm64/**"
+      ]
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "category": "public.app-category.developer-tools",
+      "icon": "icons/mac.png",
+      "extendInfo": {
+        "NSCameraUsageDescription": "For your picture in an interview room.",
+        "NSMicrophoneUsageDescription": "For your voice in an interview room."
+      },
+      "identity": "-",
+      "hardenedRuntime": false,
+      "files": [
+        "!node_modules/node-pty/prebuilds/win32-*/**"
+      ]
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "category": "Development",
+      "maintainer": "khangpt2k6",
+      "icon": "icons/icon.png",
+      "files": [
+        "!node_modules/node-pty/prebuilds/*/**"
+      ]
+    },
+    "electronLanguages": [
+      "en-US"
+    ],
+    "electronFuses": {
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "enableEmbeddedAsarIntegrityValidation": true,
+      "onlyLoadAppFromAsar": true,
+      "grantFileProtocolExtraPrivileges": false
+    }
+  }
+}

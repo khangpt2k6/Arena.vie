@@ -29,3 +29,7 @@ demo/
 
 # Test cases, synced with Supabase by scripts/problem_tests.py
 .problem-tests/
+
+# The desktop app: its packages are ignored above, this is what it builds
+desktop/app
+desktop/release

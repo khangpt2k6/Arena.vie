@@ -56,6 +56,12 @@ interface Props {
    * statement and board, where a hidden grip reads as a fixed layout.
    */
   handle?: boolean
+  /**
+   * Something in the second pane needs room: the first gets no more than this
+   * many percent from now on, and its old share back once this is gone. In
+   * between the divider is the person's, as always.
+   */
+  makeRoom?: number
 }
 
 const PREFIX = 'oop-arena.split.v1:'
@@ -97,6 +103,7 @@ export function SplitPane({
   collapsedSize,
   gutter = false,
   handle = false,
+  makeRoom,
 }: Props) {
   const [percent, setPercent] = useState(() => readStored(storageKey, initial))
   const [dragging, setDragging] = useState(false)
@@ -110,6 +117,16 @@ export function SplitPane({
     (value: number) => Math.min(max, Math.max(min, value)),
     [max, min],
   )
+
+  useEffect(() => {
+    if (makeRoom === undefined) return
+    let before = makeRoom
+    setPercent((value) => {
+      before = value
+      return Math.min(value, makeRoom)
+    })
+    return () => setPercent((value) => (value === makeRoom ? before : value))
+  }, [makeRoom])
 
   // Written on change rather than on drag end, so a browser closed mid drag
   // still keeps the position.

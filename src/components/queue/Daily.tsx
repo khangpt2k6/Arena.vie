@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { track } from '../../lib/analytics'
 import { formatDuration } from '../../lib/clock'
+import { siteOrigin } from '../../lib/desktop'
 import { dailyFor, dayOf, isPlayed, longDate, shareText } from '../../lib/queue/daily'
 import type { Bank } from '../../lib/queue/order'
 import type { Daily as Played } from '../../lib/queue/state'
@@ -24,7 +25,7 @@ function Share({ played }: { played: Played }) {
   const [label, setLabel] = useState('Share')
   const copy = async () => {
     try {
-      const url = `${window.location.origin}${import.meta.env.BASE_URL}queue?mode=daily`
+      const url = `${siteOrigin()}${import.meta.env.BASE_URL}queue?mode=daily`
       await navigator.clipboard.writeText(shareText({ ...played, right: played.score > 0, url }))
       setLabel('Copied')
       track('queue_daily_shared')

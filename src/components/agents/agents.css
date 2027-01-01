@@ -438,6 +438,38 @@
   margin-top: 1.2rem;
   color: var(--color-ink-soft);
 }
+/* ---------- the desktop app ---------- */
+
+.ag-app > img {
+  height: auto;
+  width: 8.5rem;
+  filter: drop-shadow(0 22px 26px rgb(23 56 214 / 0.3));
+}
+.ag-app > div > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.4rem;
+  margin-top: 1.6rem;
+}
+.ag-app .btn-outline { margin-top: 0; }
+.ag-other {
+  font-weight: 600;
+  color: var(--color-brand);
+}
+.ag-other:hover { text-decoration: underline; }
+.ag-app .ag-more {
+  max-width: 62ch;
+  font-size: 14px;
+}
+@media (min-width: 960px) {
+  .ag-app {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+  }
+  .ag-app > img { width: 15rem; }
+}
+
 .ag-card {
   height: auto;
   width: 100%;
