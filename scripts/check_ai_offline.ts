@@ -9,7 +9,8 @@ import { assistantMessages, validateAssist } from '../supabase/functions/_shared
 import { gradeRequest, grounded, measure, parseReading, scorecardOf } from '../src/lib/ai/grade'
 import type { DimensionKey, Submission } from '../src/lib/ai/grade'
 import { settle } from '../src/lib/ai/agent'
-import type { AssistMessage, ToolCall } from '../src/lib/ai/assistant'
+import { readError } from '../src/lib/ai/assistant'
+import type { AiSettings, AssistMessage, ToolCall } from '../src/lib/ai/assistant'
 import { agentLoop, writeOutcome } from '../src/lib/ai/loop'
 import type { AgentHost, ProposedWrite } from '../src/lib/ai/loop'
 import type { JudgeResult } from '../src/lib/judge'
@@ -224,7 +225,18 @@ async function loop() {
   expect('a stopped call is answered, as stopped', [after.at(-1)?.role, writeOutcome(after.at(-1)?.content)], ['tool', 'stopped'])
 }
 
-void loop().then(() => {
+/** What a provider says about the key behind the site never reaches the screen, but a solver's own key does explain itself. */
+async function refusals() {
+  const expired = 'No model answered (some-model: 401 Your API key has expired).'
+  const ask = (status: number, mode: AiSettings['mode']) =>
+    readError(new Response(JSON.stringify({ error: expired }), { status }), { kind: 'coach', problem: '', files: {}, messages: [] }, { mode, baseUrl: '', apiKey: '', model: '' } as AiSettings)
+  const ours = await ask(502, 'server')
+  expect('our key is not talked about', [/key has expired|some-model|401/.test(ours.message), ours.status], [false, 502])
+  expect('it says what still works', /model on this computer or your own key/.test(ours.message), true)
+  expect('their own key is', (await ask(502, 'custom')).message, expired)
+}
+
+void loop().then(refusals).then(() => {
   console.log(wrong.length ? `FAILED ${wrong.length} of ${checks}:\n- ${wrong.join('\n- ')}` : `AI round, offline: ${checks} checks pass.`)
   process.exit(wrong.length ? 1 : 0)
 })

@@ -157,7 +157,7 @@ function wayOut(kind: AssistRequest['kind']): string {
 }
 
 /** The error in a failed response, whichever shape the endpoint used. */
-async function readError(response: Response, request: AssistRequest, settings: AiSettings): Promise<AssistError> {
+export async function readError(response: Response, request: AssistRequest, settings: AiSettings): Promise<AssistError> {
   const { status } = response
   const body = (await response.json().catch(() => null)) as {
     error?: string | { message?: string }
@@ -174,6 +174,11 @@ async function readError(response: Response, request: AssistRequest, settings: A
     }
     const brief = `${LIMITS[code]}${time ? ` It resets at ${time}.` : ''}`
     return new AssistError(`${brief} ${wayOut(request.kind)}`, status, code, resetAt, brief)
+  }
+  // What a provider says about our key is for our log, whatever the server passed on.
+  if (settings.mode === 'server' && status >= 500) {
+    const brief = "The site's model is not answering right now."
+    return new AssistError(`${brief} ${wayOut(request.kind)}`, status, undefined, undefined, brief)
   }
   const said = typeof body?.error === 'string' ? body.error : body?.error?.message
   if (said) return new AssistError(said, status)
